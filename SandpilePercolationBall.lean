@@ -5,3 +5,4 @@ import SandpilePercolationBall.Continuum.ProfileLemmas
 import SandpilePercolationBall.Green.Normalized
 import SandpilePercolationBall.Percolation.Uniqueness
 import SandpilePercolationBall.LinearAlgebra.Sparsification
+import SandpilePercolationBall.LocalDensity.Comparison
