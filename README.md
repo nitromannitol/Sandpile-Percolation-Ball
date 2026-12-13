@@ -165,8 +165,9 @@ function, the representation of finitely supported functions as Green potentials
 Laplacians, the decay of potentials of neutral charges, and the bound one on open-edge drops of
 the Green function, and, from the good-cube estimate, measurability of cube events, translation invariance,
 almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`; the one-sided
-spectral sparsification lemma used in Section 4.1 of the proof; and the integer comparison
-principle `(mp)` of Section 3.1.
+spectral sparsification lemma used in Section 4.1 of the proof; the integer comparison
+principle `(mp)` of Section 3.1, and the existence and uniqueness of stable burnable (recurrent)
+representatives and of phase potentials on finite subsets of the cluster.
 
 ## Building
 

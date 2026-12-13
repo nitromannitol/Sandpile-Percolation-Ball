@@ -10,3 +10,4 @@ import SandpilePercolationBall.Sandpile.Termination
 import SandpilePercolationBall.Sandpile.LeastAction
 import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Sandpile.OneStep
+import SandpilePercolationBall.LocalDensity.Recurrent
