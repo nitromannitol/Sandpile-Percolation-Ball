@@ -12,3 +12,4 @@ import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Sandpile.OneStep
 import SandpilePercolationBall.LocalDensity.Recurrent
 import SandpilePercolationBall.Percolation.Ergodic
+import SandpilePercolationBall.Percolation.Density
