@@ -159,7 +159,9 @@ Proved so far, without `sorry` and with only the standard axioms:
 * **Sandpile.** Existence and uniqueness of the odometer, conservation of mass, stability and
   burnability of the final heights, at most `n + 1` fired sites (`Sandpile/`); the one-step
   observation relating fired and occupied sites, and the strict superharmonicity of
-  `u + s/(2d+1)` where it is positive off the source (`Sandpile/OneStep.lean`).
+  `u + s/(2d+1)` where it is positive off the source (`Sandpile/OneStep.lean`); the torsion
+  function of finite parts of the cluster, and the growth estimate `(7)` by repeated doubling,
+  deterministically from torsion bounds on balls (`Sandpile/Torsion.lean`, `Sandpile/Growth.lean`).
 * **Percolation.** From the good-cube estimate: measurability of cube events, translation
   invariance, almost sure existence and uniqueness of the infinite cluster, `θ(p) > 0`. From the
   cluster density estimate: convergence of the rescaled counting measure of the cluster to `θ`
