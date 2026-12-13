@@ -33,7 +33,7 @@ theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
               IsStableOn ω (laplacian ω (v k))
                   {x | x ∈ infiniteCluster ω ∧
                     (scale d (N k))⁻¹ • toEuclidean x ∈ Metric.ball c r} ∧
-                IsBurnableOn ω (laplacian ω (v k))
+                IsBurnable ω (laplacian ω (v k))
                   {x | x ∈ infiniteCluster ω ∧
                     (scale d (N k))⁻¹ • toEuclidean x ∈ Metric.ball c r}) →
           (∀ K : Set (Space d), IsCompact K → K ⊆ O → ∀ ε : ℝ, 0 < ε →

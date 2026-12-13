@@ -107,7 +107,8 @@ Some conventions deserve a word.
   infinite cluster, so this is the infinite cluster.
 * The odometer is not a function defined by a formula: the theorem holds for every `u` such that
   `u n` counts the firings of a legal firing sequence that starts from `n` grains at `o n` and
-  ends with a configuration stable on `V`. Such a `u n` exists and is unique when `o n ∈ V`.
+  ends with a configuration stable on `V`. Such a `u n` exists and is unique
+  (`exists_isOdometer`, `IsOdometer.unique`).
 * `κ` is characterized by the central limit theorem of the walk: `IsHomogenizedDiffusivity d p κ`
   says that `κ > 0` and that for almost every configuration with `0 ∈ V` the walk from `0`, with
   rate one along each open bond, satisfies `E₀[exp(i⟨ξ, X_t⟩/√t)] → exp(−κ|ξ|²)` as `t → ∞`.
@@ -153,7 +154,9 @@ proof is organized as follows, and the formalization follows the same order.
 6. Detecting a pole by its first moment.
 7. Simultaneous tests.
 
-Proved so far: the normalization of the diffusivity on the full lattice, elementary properties
+Proved so far: existence and uniqueness of the odometer, with conservation of mass, stability,
+burnability of the final heights and the bound of `n + 1` fired sites; the normalization of the
+diffusivity on the full lattice, elementary properties
 of the limiting profile (including the identification of the homogenized Green function of
 Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
 function, and, from the good-cube estimate, measurability of cube events, translation invariance,

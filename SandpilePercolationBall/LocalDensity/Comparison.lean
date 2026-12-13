@@ -31,6 +31,66 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
+/-- The number of open bonds joining `x` to a site of `E`, counted bond by bond. -/
+noncomputable def openDegreeIn (ω : Config d) (E : Set (Site d)) (x : Site d) : ℕ := by
+  classical
+  exact ∑ i : Fin d,
+    ((if ω (x, i) = true ∧ x + unitVec i ∈ E then 1 else 0) +
+      (if ω (x - unitVec i, i) = true ∧ x - unitVec i ∈ E then 1 else 0))
+
+/-- Counting open bonds from `x` into `E` is the same as counting open neighbours of `x` in `E`:
+the `2d` lattice neighbours `x ± eᵢ` are distinct. -/
+theorem openDegreeIn_eq_degreeIn (ω : Config d) (E : Finset (Site d)) (x : Site d) :
+    openDegreeIn ω E x = degreeIn ω E x := by
+  classical
+  let f : Fin d ⊕ Fin d → Site d := fun k => Sum.elim (fun i => x + unitVec i)
+    (fun i => x - unitVec i) k
+  have hf : Function.Injective f := by
+    have hsingle : ∀ i j : Fin d, unitVec (d := d) i j = if j = i then 1 else 0 := by
+      intro i j
+      simp [unitVec, Pi.single_apply]
+    rintro (i | i) (j | j) h <;> simp only [f, Sum.elim_inl, Sum.elim_inr] at h
+    · have h' := congrFun (add_left_cancel h) i
+      rw [hsingle, hsingle] at h'
+      split_ifs at h' with hji <;> simp_all
+    · have h' := congrFun h i
+      simp only [Pi.add_apply, Pi.sub_apply, hsingle, ↓reduceIte] at h'
+      split_ifs at h' <;> omega
+    · have h' := congrFun h j
+      simp only [Pi.add_apply, Pi.sub_apply, hsingle, ↓reduceIte] at h'
+      split_ifs at h' <;> omega
+    · have h' := congrFun (sub_right_injective h) i
+      rw [hsingle, hsingle] at h'
+      split_ifs at h' with hji <;> simp_all
+  let q : Fin d ⊕ Fin d → Prop := fun k => Sum.elim
+    (fun i => ω (x, i) = true ∧ x + unitVec i ∈ E)
+    (fun i => ω (x - unitVec i, i) = true ∧ x - unitVec i ∈ E) k
+  have hset : E.filter (OpenAdj ω x) = (Finset.univ.filter q).map ⟨f, hf⟩ := by
+    ext y
+    simp only [Finset.mem_filter, Finset.mem_map, Finset.mem_univ, true_and,
+      Function.Embedding.coeFn_mk]
+    constructor
+    · rintro ⟨hyE, i, ⟨rfl, hb⟩ | ⟨hxy, hb⟩⟩
+      · exact ⟨Sum.inl i, ⟨hb, hyE⟩, rfl⟩
+      · have hy : y = x - unitVec i := by rw [hxy]; abel
+        subst hy
+        exact ⟨Sum.inr i, ⟨hb, hyE⟩, rfl⟩
+    · rintro ⟨(i | i), hq, rfl⟩
+      · exact ⟨hq.2, i, Or.inl ⟨rfl, hq.1⟩⟩
+      · exact ⟨hq.2, i, Or.inr ⟨by simp [f], hq.1⟩⟩
+  rw [degreeIn_eq_card_filter, hset, Finset.card_map, Finset.card_filter,
+    Fintype.sum_sum_type, ← Finset.sum_add_distrib]
+  unfold openDegreeIn
+  refine Finset.sum_congr rfl fun i _ => ?_
+  congr 1 <;> split_ifs with h1 h2 <;> simp_all [q]
+
+/-- Burnability, stated with open bonds instead of open neighbours. -/
+lemma IsBurnable.exists_openDegreeIn_le {s : Site d → ℤ} {D : Set (Site d)}
+    (h : IsBurnable ω s D) {E : Finset (Site d)} (hED : (E : Set (Site d)) ⊆ D)
+    (hE : E.Nonempty) : ∃ x ∈ E, (openDegreeIn ω E x : ℤ) ≤ s x := by
+  obtain ⟨x, hx, hle⟩ := h E hE hED
+  exact ⟨x, hx, by rw [openDegreeIn_eq_degreeIn]; exact hle⟩
+
 /-- At a site where `h` is maximal among `h x` and the values at the open neighbours, and where
 every open neighbour outside `P` has a strictly smaller value, each open bond leaving `P`
 contributes at least one to the Laplacian. -/
@@ -75,7 +135,7 @@ is stable on `D`, then `h ≤ M` on `D` as soon as `h ≤ M` at every open neigh
 `D`. -/
 theorem le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {h s' : Site d → ℤ} {M : ℤ}
     (hstab : IsStableOn ω (fun x => s' x + laplacian ω h x) D)
-    (hburn : IsBurnableOn ω s' D)
+    (hburn : IsBurnable ω s' D)
     (hbd : ∀ x ∈ D, ∀ y, OpenAdj ω x y → y ∉ D → h y ≤ M) :
     ∀ x ∈ D, h x ≤ M := by
   classical
@@ -89,7 +149,7 @@ theorem le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {h s' : Site d �
   set P : Finset (Site d) := D.filter (fun x => h x = m) with hPdef
   have hPD : (P : Set (Site d)) ⊆ D := fun x hx => (Finset.mem_filter.1 hx).1
   have hPne : P.Nonempty := ⟨xm, Finset.mem_filter.2 ⟨hxmD, rfl⟩⟩
-  obtain ⟨x, hxP, hxburn⟩ := hburn P hPD hPne
+  obtain ⟨x, hxP, hxburn⟩ := hburn.exists_openDegreeIn_le hPD hPne
   obtain ⟨hxD, hxm'⟩ := Finset.mem_filter.1 hxP
   have hlap := degree_sub_openDegreeIn_le_laplacian (ω := ω) (h := h) (P := (P : Set (Site d)))
     (x := x) (fun y _ hyP => by
@@ -113,7 +173,7 @@ neighbour of `D` outside `D`. -/
 theorem sub_le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site d → ℝ}
     {s s' k : Site d → ℤ} {M : ℝ}
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hs' : ∀ x ∈ D, laplacian ω v' x = s' x)
-    (hstab : IsStableOn ω s D) (hburn : IsBurnableOn ω s' D)
+    (hstab : IsStableOn ω s D) (hburn : IsBurnable ω s' D)
     (hk : ∀ x, (x ∈ D ∨ ∃ z ∈ D, OpenAdj ω z x) → v x - v' x = k x)
     (hbd : ∀ x ∈ D, ∀ y, OpenAdj ω x y → y ∉ D → v y - v' y ≤ M) :
     ∀ x ∈ D, v x - v' x ≤ M := by
@@ -167,8 +227,8 @@ neighbours of `D` outside `D`, agree on `D`. -/
 theorem eq_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site d → ℝ}
     {s s' k : Site d → ℤ}
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hs' : ∀ x ∈ D, laplacian ω v' x = s' x)
-    (hstab : IsStableOn ω s D) (hburn : IsBurnableOn ω s D)
-    (hstab' : IsStableOn ω s' D) (hburn' : IsBurnableOn ω s' D)
+    (hstab : IsStableOn ω s D) (hburn : IsBurnable ω s D)
+    (hstab' : IsStableOn ω s' D) (hburn' : IsBurnable ω s' D)
     (hk : ∀ x, (x ∈ D ∨ ∃ z ∈ D, OpenAdj ω z x) → v x - v' x = k x)
     (hbd : ∀ x ∈ D, ∀ y, OpenAdj ω x y → y ∉ D → v y = v' y) :
     ∀ x ∈ D, v x = v' x := by

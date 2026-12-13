@@ -6,3 +6,5 @@ import SandpilePercolationBall.Green.Normalized
 import SandpilePercolationBall.Percolation.Uniqueness
 import SandpilePercolationBall.LinearAlgebra.Sparsification
 import SandpilePercolationBall.LocalDensity.Comparison
+import SandpilePercolationBall.Sandpile.Termination
+import SandpilePercolationBall.Sandpile.LeastAction

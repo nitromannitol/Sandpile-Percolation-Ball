@@ -1,5 +1,6 @@
 import SandpilePercolationBall.Main.Statement
 import SandpilePercolationBall.Continuum.ProfileLemmas
+import SandpilePercolationBall.Percolation.Laplacian
 
 /-!
 # The Green function normalized at infinity
@@ -8,6 +9,11 @@ The headline theorem compares the odometer with the Green function `g` of the in
 normalized at infinity by `Γ` (`IsNormalizedGreenFunction`). This file shows that this object is
 well defined:
 
+* `nonpos_of_laplacian_nonpos_of_tendsto_zero`, `nonneg_of_laplacian_nonneg_of_tendsto_zero`:
+  the maximum principle on the infinite cluster. A subharmonic function (`laplacian ω h ≤ 0`)
+  tending to zero at infinity is nonpositive, and a superharmonic one (`laplacian ω h ≥ 0`) is
+  nonnegative. At a maximum, every term `h x - h y` of the Laplacian is nonnegative, so a
+  subharmonic function is constant on the open neighbours of a maximum.
 * `IsNormalizedGreenFunction.eq`: two normalized Green functions agree on the infinite cluster.
   The difference is harmonic on the infinite cluster and tends to zero at infinity, so it
   vanishes by the maximum principle (`eq_zero_of_harmonic_of_tendsto_zero`).
@@ -37,28 +43,11 @@ lemma mem_infiniteCluster_of_openAdj {ω : Config d} {x y : Site d}
   rw [cluster_eq_of_openAdj hxy]
   exact hx
 
-/-- The Laplacian is additive. -/
-lemma laplacian_sub_apply {G : Type*} [AddCommGroup G] (ω : Config d) (f g : Site d → G)
-    (x : Site d) : laplacian ω (fun z => f z - g z) x = laplacian ω f x - laplacian ω g x := by
-  unfold laplacian
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  split_ifs
-  · rw [sub_sub_sub_comm, sub_sub_sub_comm (f x) (g x), add_sub_add_comm]
-  · simp only [add_zero, sub_sub_sub_comm]
-  · simp only [zero_add, sub_sub_sub_comm]
-  · simp only [add_zero, sub_self]
-
-/-- The Laplacian of a constant function vanishes. -/
-lemma laplacian_const {G : Type*} [AddCommGroup G] (ω : Config d) (c : G) (x : Site d) :
-    laplacian ω (fun _ => c) x = 0 := by
-  unfold laplacian
-  exact Finset.sum_eq_zero fun i _ => by simp
-
-/-- If `h` is harmonic at `x` and no open neighbour of `x` exceeds `h x`, then every open
-neighbour has the value `h x`. -/
-lemma eq_of_openAdj_of_laplacian_eq_zero {ω : Config d} {h : Site d → ℝ} {x : Site d}
-    (hlap : laplacian ω h x = 0) (hmax : ∀ y, OpenAdj ω x y → h y ≤ h x) :
+/-- If `h` is subharmonic at `x` (`laplacian ω h x ≤ 0`) and no open neighbour of `x` exceeds
+`h x`, then every open neighbour has the value `h x`: each term `h x - h y` of the Laplacian is
+nonnegative, and their sum is nonpositive. -/
+lemma eq_of_openAdj_of_laplacian_nonpos {ω : Config d} {h : Site d → ℝ} {x : Site d}
+    (hlap : laplacian ω h x ≤ 0) (hmax : ∀ y, OpenAdj ω x y → h y ≤ h x) :
     ∀ y, OpenAdj ω x y → h y = h x := by
   have hterm : ∀ i ∈ (Finset.univ : Finset (Fin d)),
       0 ≤ (if ω (x, i) then h x - h (x + unitVec i) else 0) +
@@ -73,7 +62,8 @@ lemma eq_of_openAdj_of_laplacian_eq_zero {ω : Config d} {h : Site d → ℝ} {x
       · exact sub_nonneg.2 (hmax _ ⟨i, Or.inr ⟨by abel, hb⟩⟩)
       · exact le_rfl
     exact add_nonneg h1 h2
-  have hzero := (Finset.sum_eq_zero_iff_of_nonneg hterm).1 hlap
+  have hzero := (Finset.sum_eq_zero_iff_of_nonneg hterm).1
+    (le_antisymm hlap (Finset.sum_nonneg hterm))
   intro y ⟨i, hi⟩
   have hi0 := hzero i (Finset.mem_univ i)
   have h1 : 0 ≤ (if ω (x, i) then h x - h (x + unitVec i) else 0) := by
@@ -94,6 +84,13 @@ lemma eq_of_openAdj_of_laplacian_eq_zero {ω : Config d} {h : Site d → ℝ} {x
     simp only [hb, ↓reduceIte] at this
     linarith
 
+/-- If `h` is harmonic at `x` and no open neighbour of `x` exceeds `h x`, then every open
+neighbour has the value `h x`. -/
+lemma eq_of_openAdj_of_laplacian_eq_zero {ω : Config d} {h : Site d → ℝ} {x : Site d}
+    (hlap : laplacian ω h x = 0) (hmax : ∀ y, OpenAdj ω x y → h y ≤ h x) :
+    ∀ y, OpenAdj ω x y → h y = h x :=
+  eq_of_openAdj_of_laplacian_nonpos hlap.le hmax
+
 /-- The sites reachable by open paths from a point of a set closed under open neighbours stay
 in the set. -/
 lemma mem_of_reachable_of_closed {ω : Config d} {A : Set (Site d)}
@@ -104,10 +101,11 @@ lemma mem_of_reachable_of_closed {ω : Config d} {A : Set (Site d)}
   | nil => exact hx
   | cons hadj _ ih => exact ih (hA _ hx _ hadj)
 
-/-- **Maximum principle.** A function harmonic on the infinite cluster that tends to zero at
-infinity along the infinite cluster is bounded above by zero there. -/
-lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
-    (hharm : ∀ x ∈ infiniteCluster ω, laplacian ω h x = 0)
+/-- **Maximum principle.** A function subharmonic on the infinite cluster
+(`laplacian ω h ≤ 0`) that tends to zero at infinity along the infinite cluster is bounded above
+by zero there. -/
+lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
+    (hsub : ∀ x ∈ infiniteCluster ω, laplacian ω h x ≤ 0)
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
     ∀ x ∈ infiniteCluster ω, h x ≤ 0 := by
   by_contra hcon
@@ -143,7 +141,7 @@ lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     rintro x ⟨hxV, hxval⟩ y hxy
     have hyV := mem_infiniteCluster_of_openAdj hxV hxy
     refine ⟨hyV, ?_⟩
-    have := eq_of_openAdj_of_laplacian_eq_zero (hharm x hxV)
+    have := eq_of_openAdj_of_laplacian_nonpos (hsub x hxV)
       (fun z hz => hxval ▸ hglob z (mem_infiniteCluster_of_openAdj hxV hz)) y hxy
     rw [this, hxval]
   -- The cluster of `xs` lies in `A`, which is finite: a contradiction.
@@ -159,6 +157,27 @@ lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     exact (hfin.image _).subset this
   exact xs.2 (hAfin.subset hsub)
 
+/-- **Minimum principle.** A function superharmonic on the infinite cluster
+(`laplacian ω h ≥ 0`) that tends to zero at infinity along the infinite cluster is bounded below
+by zero there. -/
+lemma nonneg_of_laplacian_nonneg_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
+    (hsup : ∀ x ∈ infiniteCluster ω, 0 ≤ laplacian ω h x)
+    (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
+    ∀ x ∈ infiniteCluster ω, 0 ≤ h x := by
+  intro x hx
+  have := nonpos_of_laplacian_nonpos_of_tendsto_zero (h := fun z => -h z)
+    (fun z hz => by rw [laplacian_neg_apply, neg_nonpos]; exact hsup z hz)
+    (by simpa using hlim.neg) x hx
+  exact neg_nonpos.1 this
+
+/-- **Maximum principle.** A function harmonic on the infinite cluster that tends to zero at
+infinity along the infinite cluster is bounded above by zero there. -/
+lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
+    (hharm : ∀ x ∈ infiniteCluster ω, laplacian ω h x = 0)
+    (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
+    ∀ x ∈ infiniteCluster ω, h x ≤ 0 :=
+  nonpos_of_laplacian_nonpos_of_tendsto_zero (fun x hx => (hharm x hx).le) hlim
+
 /-- **Maximum principle.** A function harmonic on the infinite cluster that tends to zero at
 infinity along the infinite cluster vanishes there. -/
 theorem eq_zero_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
@@ -166,15 +185,8 @@ theorem eq_zero_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
     ∀ x ∈ infiniteCluster ω, h x = 0 := by
   intro x hx
-  have hneg : ∀ x ∈ infiniteCluster ω, -h x ≤ 0 := by
-    refine nonpos_of_harmonic_of_tendsto_zero (h := fun z => -h z) (fun z hz => ?_) ?_
-    · have := laplacian_sub_apply ω (fun _ => (0 : ℝ)) h z
-      simp only [zero_sub, laplacian_const] at this
-      rw [this, hharm z hz, neg_zero]
-    · simpa using hlim.neg
-  have h1 := nonpos_of_harmonic_of_tendsto_zero hharm hlim x hx
-  have h2 := hneg x hx
-  linarith
+  exact le_antisymm (nonpos_of_harmonic_of_tendsto_zero hharm hlim x hx)
+    (nonneg_of_laplacian_nonneg_of_tendsto_zero (fun z hz => (hharm z hz).ge) hlim x hx)
 
 /-- The normalized Green function is unique on the infinite cluster. -/
 theorem IsNormalizedGreenFunction.eq {a : ℝ} {ω : Config d} {g g' : Site d → Site d → ℝ}

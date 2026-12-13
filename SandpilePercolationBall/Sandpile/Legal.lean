@@ -19,7 +19,8 @@ This file develops the calculus of firings for the sandpile on the infinite clus
 ## Legal sequences
 
 * `finalConfig ω η xs = η - laplacian ω (firingCount xs)`: the configuration obtained from `η`
-  by firing the sites of `xs` in order (`finalConfig_cons`, `finalConfig_append`).
+  by firing the sites of `xs` in order (`finalConfig_cons`, `finalConfig_append`,
+  `finalConfig_eq_foldl`).
 * `isLegalSequence_append`: a concatenation `xs ++ ys` is legal from `η` if and only if `xs` is
   legal from `η` and `ys` is legal from `finalConfig ω η xs`.
 * `IsLegalSequence.invariant`: a property of a configuration together with a set of fired sites
@@ -46,6 +47,7 @@ section Laplacian
 
 variable {G : Type*} [AddCommGroup G]
 
+/-- The Laplacian is additive. -/
 theorem laplacian_add (f g : Site d → G) :
     laplacian ω (f + g) = laplacian ω f + laplacian ω g := by
   funext x
@@ -53,6 +55,7 @@ theorem laplacian_add (f g : Site d → G) :
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> abel
 
+/-- The Laplacian commutes with subtraction. -/
 theorem laplacian_sub (f g : Site d → G) :
     laplacian ω (f - g) = laplacian ω f - laplacian ω g := by
   funext x
@@ -60,6 +63,7 @@ theorem laplacian_sub (f g : Site d → G) :
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> abel
 
+/-- The Laplacian of the zero function vanishes. -/
 @[simp]
 theorem laplacian_zero : laplacian ω (0 : Site d → G) = 0 := by
   funext x
@@ -116,11 +120,14 @@ theorem hasFiniteSupport_laplacian {w : Site d → G} (hw : w.HasFiniteSupport) 
 theorem finsum_laplacian {w : Site d → G} (hw : w.HasFiniteSupport) :
     ∑ᶠ x, laplacian ω w x = 0 := by
   simp_rw [laplacian_eq_sum_bondDiff w]
-  rw [finsum_sum_comm _ _ fun i _ =>
+  rw [finsum_sum_comm Finset.univ
+    (fun x i => bondDiff ω w i x - bondDiff ω w i (x - unitVec i)) fun i _ =>
     (hasFiniteSupport_bondDiff hw i).sub (hasFiniteSupport_bondDiff_comp hw i)]
   refine Finset.sum_eq_zero fun i _ => ?_
+  have hshift : ∑ᶠ x, bondDiff ω w i (x - unitVec i) = ∑ᶠ x, bondDiff ω w i x :=
+    finsum_comp_equiv (Equiv.subRight (unitVec i))
   rw [finsum_sub_distrib (hasFiniteSupport_bondDiff hw i) (hasFiniteSupport_bondDiff_comp hw i),
-    finsum_comp_equiv (Equiv.subRight (unitVec i)) (f := bondDiff ω w i), sub_self]
+    hshift, sub_self]
 
 end Laplacian
 
@@ -181,6 +188,7 @@ section Fire
 
 variable {η : Site d → ℤ} {x y : Site d}
 
+/-- Firing `x` removes `degree ω x` grains from `x`. -/
 theorem fire_apply_self (x : Site d) (η : Site d → ℤ) : fire ω x η x = η x - degree ω x := by
   rw [fire, Pi.sub_apply, laplacian_indicator_apply_self]
 
@@ -203,7 +211,8 @@ theorem add_one_le_fire_apply (η : Site d → ℤ) (h : OpenAdj ω y x) : η y 
 theorem fire_apply_of_ne_of_not_openAdj (η : Site d → ℤ) (h : y ≠ x) (h' : ¬ OpenAdj ω y x) :
     fire ω x η y = η y := by
   have : laplacian ω (fun z => if z = x then (1 : ℤ) else 0) y = 0 :=
-    laplacian_apply_eq_zero (ite_eq_right h) fun z hz => ite_eq_right fun hzx => h' (hzx ▸ hz)
+    laplacian_apply_eq_zero (ite_eq_right h) fun z hz =>
+      ite_eq_right fun hzx : z = x => h' (hzx ▸ hz)
   rw [fire, Pi.sub_apply, this, sub_zero]
 
 /-- A legal firing preserves nonnegativity. -/
@@ -221,35 +230,42 @@ end Fire
 
 section FinalConfig
 
+/-- The empty sequence fires no site. -/
 @[simp]
 theorem firingCount_nil : firingCount ([] : List (Site d)) = 0 := rfl
 
+/-- Prepending `x` to a sequence adds one firing of `x`. -/
 theorem firingCount_cons (x : Site d) (xs : List (Site d)) :
     firingCount (x :: xs) = firingCount xs + fun y => if y = x then 1 else 0 := by
   funext y
   by_cases hyx : y = x
   · subst hyx
-    simp [firingCount, List.count_cons]
-  · simp [firingCount, List.count_cons, Ne.symm hyx]
+    simp [firingCount]
+  · simp [firingCount, hyx, Ne.symm hyx]
 
+/-- The firing counts of a concatenation add up. -/
 theorem firingCount_append (xs ys : List (Site d)) :
     firingCount (xs ++ ys) = firingCount xs + firingCount ys := by
   funext y
   simp [firingCount, List.count_append]
 
+/-- A site is fired by `xs` if and only if it occurs in `xs`. -/
 theorem firingCount_pos_iff {xs : List (Site d)} {x : Site d} :
     0 < firingCount xs x ↔ x ∈ xs :=
   List.count_pos_iff
 
+/-- A site is not fired by `xs` if and only if it does not occur in `xs`. -/
 theorem firingCount_eq_zero_iff {xs : List (Site d)} {x : Site d} :
     firingCount xs x = 0 ↔ x ∉ xs :=
   List.count_eq_zero
 
+/-- The set of sites fired by `xs` is the finite set of sites of `xs`. -/
 theorem setOf_firingCount_pos (xs : List (Site d)) :
     {x | 0 < firingCount xs x} = ↑xs.toFinset := by
   ext x
   simp [firingCount_pos_iff]
 
+/-- The firing counts of a finite sequence are finitely supported. -/
 theorem hasFiniteSupport_firingCount (xs : List (Site d)) :
     (fun x => (firingCount xs x : ℤ)).HasFiniteSupport := by
   refine Set.Finite.subset xs.toFinset.finite_toSet fun x hx => ?_
@@ -261,11 +277,13 @@ theorem hasFiniteSupport_firingCount (xs : List (Site d)) :
 def finalConfig (ω : Config d) (η : Site d → ℤ) (xs : List (Site d)) : Site d → ℤ :=
   η - laplacian ω fun x => (firingCount xs x : ℤ)
 
+/-- Firing the empty sequence leaves the configuration unchanged. -/
 @[simp]
 theorem finalConfig_nil (η : Site d → ℤ) : finalConfig ω η [] = η := by
   rw [finalConfig, show (fun x => (firingCount ([] : List (Site d)) x : ℤ)) = 0 from rfl,
     laplacian_zero, sub_zero]
 
+/-- Firing `xs ++ ys` amounts to firing `xs`, then `ys`. -/
 theorem finalConfig_append (η : Site d → ℤ) (xs ys : List (Site d)) :
     finalConfig ω η (xs ++ ys) = finalConfig ω (finalConfig ω η xs) ys := by
   have h : (fun x => (firingCount (xs ++ ys) x : ℤ)) =
@@ -274,6 +292,7 @@ theorem finalConfig_append (η : Site d → ℤ) (xs ys : List (Site d)) :
     simp [firingCount_append]
   rw [finalConfig, h, laplacian_add, finalConfig, finalConfig, sub_sub]
 
+/-- Firing the one-element sequence `[x]` is firing `x`. -/
 @[simp]
 theorem finalConfig_singleton (η : Site d → ℤ) (x : Site d) : finalConfig ω η [x] = fire ω x η := by
   have h : (fun y => (firingCount [x] y : ℤ)) = fun y => if y = x then (1 : ℤ) else 0 := by
@@ -282,10 +301,20 @@ theorem finalConfig_singleton (η : Site d → ℤ) (x : Site d) : finalConfig �
     split_ifs <;> simp
   rw [finalConfig, h, fire]
 
+/-- Firing `x :: xs` amounts to firing `x`, then `xs`. -/
 theorem finalConfig_cons (η : Site d → ℤ) (x : Site d) (xs : List (Site d)) :
     finalConfig ω η (x :: xs) = finalConfig ω (fire ω x η) xs := by
   rw [← List.singleton_append, finalConfig_append, finalConfig_singleton]
 
+/-- `finalConfig ω η xs` is the configuration obtained from `η` by firing the sites of `xs` one
+after the other. -/
+theorem finalConfig_eq_foldl (η : Site d → ℤ) (xs : List (Site d)) :
+    finalConfig ω η xs = xs.foldl (fun η x => fire ω x η) η := by
+  induction xs generalizing η with
+  | nil => rw [finalConfig_nil, List.foldl_nil]
+  | cons x xs ih => rw [finalConfig_cons, ih, List.foldl_cons]
+
+/-- Firings preserve finite support. -/
 theorem hasFiniteSupport_finalConfig {η : Site d → ℤ} (hη : η.HasFiniteSupport)
     (xs : List (Site d)) : (finalConfig ω η xs).HasFiniteSupport :=
   hη.sub (hasFiniteSupport_laplacian (hasFiniteSupport_firingCount xs))
@@ -305,14 +334,19 @@ section Legal
 
 variable {η : Site d → ℤ} {x : Site d} {xs ys : List (Site d)}
 
+/-- The empty sequence is legal. -/
 @[simp]
 theorem isLegalSequence_nil (η : Site d → ℤ) : IsLegalSequence ω η [] := trivial
 
+/-- The sequence `x :: xs` is legal from `η` if and only if `x` can fire in `η` and `xs` is
+legal from the configuration obtained by firing `x`. -/
 @[simp]
 theorem isLegalSequence_cons :
     IsLegalSequence ω η (x :: xs) ↔ CanFire ω η x ∧ IsLegalSequence ω (fire ω x η) xs :=
   Iff.rfl
 
+/-- The sequence `xs ++ ys` is legal from `η` if and only if `xs` is legal from `η` and `ys` is
+legal from the configuration produced by `xs`. -/
 theorem isLegalSequence_append :
     IsLegalSequence ω η (xs ++ ys) ↔
       IsLegalSequence ω η xs ∧ IsLegalSequence ω (finalConfig ω η xs) ys := by
@@ -321,6 +355,8 @@ theorem isLegalSequence_append :
   | cons x xs ih => simp only [List.cons_append, isLegalSequence_cons, ih, finalConfig_cons,
       and_assoc]
 
+/-- Extending a legal sequence by one firing is legal if and only if that firing is legal in
+the configuration produced by the sequence. -/
 theorem isLegalSequence_append_singleton :
     IsLegalSequence ω η (xs ++ [x]) ↔
       IsLegalSequence ω η xs ∧ CanFire ω (finalConfig ω η xs) x := by
@@ -370,17 +406,21 @@ section PointMass
 
 variable {o : Site d} {n : ℕ}
 
+/-- The point mass is nonnegative. -/
 theorem pointMass_nonneg (o : Site d) (n : ℕ) (x : Site d) : 0 ≤ pointMass o n x := by
   unfold pointMass
   split_ifs <;> simp
 
+/-- The point mass at `o` vanishes away from `o`. -/
 theorem pointMass_apply_of_ne {x : Site d} (h : x ≠ o) : pointMass o n x = 0 := ite_eq_right h
 
+/-- The point mass is finitely supported. -/
 theorem hasFiniteSupport_pointMass (o : Site d) (n : ℕ) : (pointMass o n).HasFiniteSupport := by
   refine Set.Finite.subset (Set.finite_singleton o) fun x hx => ?_
   by_contra h
   exact hx (pointMass_apply_of_ne h)
 
+/-- The point mass `n δ_o` carries `n` grains in total. -/
 theorem finsum_pointMass (o : Site d) (n : ℕ) : ∑ᶠ x, pointMass o n x = n := by
   rw [finsum_eq_single _ o fun x hx => pointMass_apply_of_ne hx]
   exact ite_eq_left rfl
@@ -393,6 +433,7 @@ section InfiniteCluster
 
 variable {x : Site d}
 
+/-- A site with an open neighbour has positive degree. -/
 theorem one_le_degree_of_openAdj {y : Site d} (h : OpenAdj ω x y) : 1 ≤ degree ω x := by
   obtain ⟨i, hi⟩ := h
   unfold degree
@@ -401,13 +442,14 @@ theorem one_le_degree_of_openAdj {y : Site d} (h : OpenAdj ω x y) : 1 ≤ degre
         · simp [bondIndicator, hω]
         · simp [bondIndicator, hω]
     _ ≤ ∑ j, (bondIndicator ω (x, j) + bondIndicator ω (x - unitVec j, j)) :=
-        Finset.single_le_sum (f := fun j => bondIndicator ω (x, j) + bondIndicator ω (x - unitVec j, j))
+        Finset.single_le_sum
+          (f := fun j => bondIndicator ω (x, j) + bondIndicator ω (x - unitVec j, j))
           (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
 
 /-- Every site of the infinite cluster has an open neighbour. -/
 theorem exists_openAdj_of_mem_infiniteCluster (hx : x ∈ infiniteCluster ω) :
     ∃ y, OpenAdj ω x y := by
-  obtain ⟨y, hy, hyx⟩ := Set.Infinite.exists_ne hx x
+  obtain ⟨y, hy, hyx⟩ := hx.nontrivial.exists_ne x
   obtain ⟨p⟩ : (openGraph ω).Reachable x y := hy
   cases p with
   | nil => exact absurd rfl hyx
