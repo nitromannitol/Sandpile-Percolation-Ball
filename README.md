@@ -155,8 +155,9 @@ proof is organized as follows, and the formalization follows the same order.
 
 Proved so far: the normalization of the diffusivity on the full lattice, elementary properties
 of the limiting profile (including the identification of the homogenized Green function of
-Dario and Gu with `Γ`), and the uniqueness and almost sure existence of the normalized Green
-function.
+Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
+function, and, from the good-cube estimate, measurability of cube events, translation invariance,
+almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`.
 
 ## Building
 

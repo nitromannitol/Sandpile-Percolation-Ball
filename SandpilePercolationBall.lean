@@ -3,3 +3,4 @@ import SandpilePercolationBall.LocalDensity.Theorem
 import SandpilePercolationBall.Walk.FullLattice
 import SandpilePercolationBall.Continuum.ProfileLemmas
 import SandpilePercolationBall.Green.Normalized
+import SandpilePercolationBall.Percolation.Uniqueness
