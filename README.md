@@ -1,0 +1,172 @@
+# The sandpile on the supercritical percolation cluster is a ball
+
+A Lean 4 formalization, built on [Mathlib](https://github.com/leanprover-community/mathlib4), of
+the shape theorem for the single-source Abelian sandpile on the infinite cluster of
+supercritical bond percolation on `ℤ^d`.
+
+## The theorem
+
+Fix `d ≥ 2` and `p_c(d) < p < 1`. Let `V` be the infinite cluster of independent bond
+percolation with parameter `p` on `ℤ^d`, let `θ = ℙ(0 ∈ V)`, and let `κΔ` be the homogenized
+generator of the random walk on `V` that jumps at rate one along each open bond. Put `a = θκ`,
+and let `ω_d` be the volume of the unit ball of `ℝ^d`.
+
+Place `n` grains at a site `o ∈ V`. A site of `V` carrying at least its degree in grains may
+fire, sending one grain along each open bond. Let `u_n(x)` be the number of times `x` fires
+before the pile is stable, and `s_n = nδ_o − L u_n` the final heights, where
+`Lh(x) = Σ_{y∼x} (h(x) − h(y))`. Write `R = n^{1/d}` and `X_x = (x − o)/R`.
+
+There is a deterministic `ρ = ρ(d, p) > 0` such that, with `b = (ω_d ρ)^{−1/d}`, almost surely,
+as `n → ∞`:
+
+1. `n⁻¹ Σ_{x∈V} s_n(x) δ_{X_x}` converges weakly to `ρ 1_{B_b} dX`;
+2. the fired set `{X_x : u_n(x) > 0}` and the occupied set `{X_x : s_n(x) > 0}` converge to the
+   closed ball `B̄_b` in Hausdorff distance;
+3. for every `0 < ε < b`, eventually every `x ∈ V` with `|X_x| < b − ε` has fired;
+4. `R^{−2} u_n(x) → U(X_x)` locally uniformly off the origin on cluster sites, where for
+   `r = |X|`
+   `U(X) = Γ(r) − Γ(b) + ρ(r² − b²)/(2da)` for `0 < r < b`, `U(X) = 0` for `r ≥ b`, and
+   `Γ(r) = −log r/(2πa)` if `d = 2`, `Γ(r) = r^{2−d}/(d(d−2)ω_d a)` if `d > 2`;
+5. `R^{−2} u_n(x_n) → ∞` along every sequence of cluster sites with `X_{x_n} → 0`;
+6. uniformly on `V`, including at the pole,
+   `R^{−2} u_n(x) − R^{d−2} g_R(x, o) = (U − Γ)(X_x) + o(1)`, where `g` is the Green function of
+   `V` normalized at infinity by `Γ`, `g_R = g + 1_{d=2} (log R)/(2πa)`, and `U − Γ` takes its
+   continuous value at the origin.
+
+These hold simultaneously for all sources `o` with `|o| ≤ CR`, for each fixed `C`.
+
+## The Lean statement
+
+The headline theorem is `SandpileBall.sandpile_limit_ball` in
+[`SandpilePercolationBall/Main/Theorem.lean`](SandpilePercolationBall/Main/Theorem.lean):
+
+```lean
+theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
+    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
+    (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
+    (hgood : GoodCubeEstimate d p) (hdensity : ClusterDensityEstimate d p)
+    (hgreen : GreenFunctionEstimate d p κ) :
+    ∃ ρ : ℝ, 0 < ρ ∧
+      ∀ᵐ ω ∂(percolation d p),
+        ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
+          (∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
+            ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n)) →
+          -- the rescaled heights converge weakly to `ρ 1_{B_b} dX`
+          (∀ φ : Space d →ᵇ ℝ,
+            Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ᶠ x ∈ infiniteCluster ω,
+                (heights ω (o n) n (u n) x : ℝ) * φ (scaledPosition d (o n) n x))
+              atTop (𝓝 (ρ * ∫ X in Metric.ball 0 (ballRadius d ρ), φ X))) ∧
+          -- the fired set converges to the closed ball in Hausdorff distance
+          Tendsto (fun n : ℕ => Metric.hausdorffEDist
+              (scaledPosition d (o n) n '' {x | x ∈ infiniteCluster ω ∧ 0 < u n x})
+              (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
+          -- the occupied set converges to the closed ball in Hausdorff distance
+          Tendsto (fun n : ℕ => Metric.hausdorffEDist
+              (scaledPosition d (o n) n ''
+                {x | x ∈ infiniteCluster ω ∧ 0 < heights ω (o n) n (u n) x})
+              (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
+          -- every cluster site at scaled distance less than `b - ε` eventually fires
+          (∀ ε : ℝ, 0 < ε → ε < ballRadius d ρ → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
+            ‖scaledPosition d (o n) n x‖ < ballRadius d ρ - ε → 0 < u n x) ∧
+          -- `R⁻² u_n → U` locally uniformly off the origin on cluster sites
+          (∀ K : Set (Space d), IsCompact K → (0 : Space d) ∉ K → ∀ ε : ℝ, 0 < ε →
+            ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
+              |(u n x : ℝ) / scale d n ^ 2 -
+                odometerProfile d (homogenizedConductivity d p κ) ρ
+                  (scaledPosition d (o n) n x)| < ε) ∧
+          -- the scaled counts diverge along every sequence with `X_x → 0`
+          (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
+            Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
+            Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
+          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on the cluster, pole included
+          (∀ g : Site d → Site d → ℝ,
+            IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
+            ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
+              |(u n x : ℝ) / scale d n ^ 2 -
+                  scale d n ^ ((d : ℝ) - 2) *
+                    shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
+                poleProfile d (homogenizedConductivity d p κ) ρ
+                  (scaledPosition d (o n) n x)| < ε)
+```
+
+### How the objects are defined
+
+| Object | Lean | File |
+| --- | --- | --- |
+| sites, bonds, `ℤ^d ↪ ℝ^d` | `Site`, `Bond`, `toEuclidean` | `Lattice/Basic.lean` |
+| bond percolation `ℙ_p`, `p_c(d)`, `θ(p)` | `percolation`, `criticalProbability`, `percolationProbability` | `Percolation/Basic.lean` |
+| open bonds, degree, `L`, the infinite cluster `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | `Percolation/Basic.lean` |
+| `κ`: `κΔ` is the homogenized generator of the walk | `IsHomogenizedDiffusivity` | `Walk/Diffusivity.lean` |
+| firing rule, odometer `u_n`, heights `s_n` | `IsLegalSequence`, `IsOdometer`, `heights` | `Sandpile/Basic.lean` |
+| `ω_d`, `Γ`, `b`, `U`, `U − Γ` | `unitBallVolume`, `fundamentalSolution`, `ballRadius`, `odometerProfile`, `poleProfile` | `Continuum/Profile.lean` |
+| `a = θκ`, `R`, `X_x`, `g`, `g_R` | `homogenizedConductivity`, `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | `Main/Statement.lean` |
+
+Some conventions deserve a word.
+
+* `V` is the set of sites whose open cluster is infinite. Almost surely there is exactly one
+  infinite cluster, so this is the infinite cluster.
+* The odometer is not a function defined by a formula: the theorem holds for every `u` such that
+  `u n` counts the firings of a legal firing sequence that starts from `n` grains at `o n` and
+  ends with a configuration stable on `V`. Such a `u n` exists and is unique when `o n ∈ V`.
+* `κ` is characterized by the central limit theorem of the walk: `IsHomogenizedDiffusivity d p κ`
+  says that `κ > 0` and that for almost every configuration with `0 ∈ V` the walk from `0`, with
+  rate one along each open bond, satisfies `E₀[exp(i⟨ξ, X_t⟩/√t)] → exp(−κ|ξ|²)` as `t → ∞`.
+  This is the statement that `κΔ` is the generator of the limiting Brownian motion. The walk's
+  transition operator is written through the lazy one-step operator `P = I − L/(2d)` as
+  `e^{−tL} = Σ_k e^{−2dt}(2dt)^k/k! P^k`. On the full lattice the definition gives `κ = 1`
+  (`isHomogenizedDiffusivity_one`). That such a `κ` exists for `p > p_c(d)` is the quenched
+  invariance principle (Berger–Biskup, Mathieu–Piatnitski; see Dario–Gu (1.4) for the walk used
+  here).
+* The Green function `g` is likewise characterized by its equation and its normalization at
+  infinity (`IsNormalizedGreenFunction`). It is unique on `V` (`IsNormalizedGreenFunction.eq`),
+  and under the Dario–Gu hypothesis it exists almost surely
+  (`ae_exists_isNormalizedGreenFunction`).
+* Formula (4) of the source, which expresses `ρ` through the wired recurrent identity on balls,
+  follows the theorem in the source and is not part of it; it is not formalized here.
+* Weak convergence is tested against all bounded continuous functions, and Hausdorff distance is
+  the extended Hausdorff distance, which is infinite when exactly one of the two sets is empty.
+
+## Hypotheses: published results
+
+The proof uses three results of Dario and Gu that are not yet proved in Lean. They are explicit
+hypotheses of the headline theorem, stated in
+[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean). Replacing them
+by proofs is part of the project.
+
+| Hypothesis | Statement | Source |
+| --- | --- | --- |
+| `GoodCubeEstimate d p` | every cube of size `N` is good with probability at least `1 − C exp(−N/C)` | P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's functions on percolation clusters*, Ann. Probab. 49 (2021), [arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4), Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1); due to Penrose and Pisztora |
+| `ClusterDensityEstimate d p` | the density of `V` in a triadic cube of size `3^m` is within `O_s(C 3^{−dm/2})` of `θ(p)`, `s = 2(d−1)/(3d²+2d−1)` | same paper, Proposition A.1, estimate (A.1), with the notation `O_s` of (1.22) |
+| `GreenFunctionEstimate d p κ` | the Green function of `V` is within `C|x−y|^{2−d−(1−δ)}` of the homogenized Green function beyond a random scale with stretched exponential tail (with the constant `K(y)` in `d = 2`) | same paper, Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` |
+
+## Status
+
+The definitions and the headline statement are complete. The proof of the headline theorem is in
+progress: it currently depends on `sorryAx`, which the axiom check below reports. The source
+proof is organized as follows, and the formalization follows the same order.
+
+1. Shape from a local density (sandpile basics, growth, compactness, identification).
+2. Linear estimates on the cluster from the results of Dario and Gu.
+3. Integer comparison and the local density theorem.
+4. Where a compact potential can be nonzero.
+5. Cancellation by changing distant bonds.
+6. Detecting a pole by its first moment.
+7. Simultaneous tests.
+
+Proved so far: the normalization of the diffusivity on the full lattice, elementary properties
+of the limiting profile (including the identification of the homogenized Green function of
+Dario and Gu with `Γ`), and the uniqueness and almost sure existence of the normalized Green
+function.
+
+## Building
+
+Install [elan](https://github.com/leanprover/elan), then run
+
+```sh
+lake exe cache get
+lake build
+lake env lean scripts/CheckAxioms.lean
+```
+
+The last command prints the axioms used by the headline theorem and fails unless they are among
+`propext`, `Classical.choice` and `Quot.sound`. Continuous integration runs the same steps.
