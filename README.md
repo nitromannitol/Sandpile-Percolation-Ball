@@ -155,7 +155,9 @@ proof is organized as follows, and the formalization follows the same order.
 7. Simultaneous tests.
 
 Proved so far: existence and uniqueness of the odometer, with conservation of mass, stability,
-burnability of the final heights and the bound of `n + 1` fired sites; the normalization of the
+burnability of the final heights and the bound of `n + 1` fired sites; the one-step
+observation relating fired and occupied sites, and the superharmonicity of `u + s/(2d+1)` off the
+source; the normalization of the
 diffusivity on the full lattice, elementary properties
 of the limiting profile (including the identification of the homogenized Green function of
 Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
