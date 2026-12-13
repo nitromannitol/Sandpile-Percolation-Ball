@@ -173,7 +173,9 @@ Proved so far, without `sorry` and with only the standard axioms:
   potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one.
 * **Integer comparison (Section 3.1).** The comparison principle `(mp)`; existence and
   uniqueness of stable burnable (recurrent) representatives and of phase potentials on finite
-  subsets of the cluster.
+  subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
+  indicators of `Λ`, their consistency under restriction, Fourier uniqueness and Lévy continuity
+  on tori, and the equidistribution of the fractional parts of `c + tφ`.
 * **Linear algebra (Section 4.1).** One-sided spectral sparsification.
 * **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
   identification of the homogenized Green function of Dario and Gu with `Γ`; the radial mean
