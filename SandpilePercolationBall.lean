@@ -14,3 +14,5 @@ import SandpilePercolationBall.LocalDensity.Recurrent
 import SandpilePercolationBall.Percolation.Ergodic
 import SandpilePercolationBall.Percolation.Density
 import SandpilePercolationBall.Sandpile.Growth
+import SandpilePercolationBall.Continuum.WeakPoisson
+import SandpilePercolationBall.Continuum.MaximumPrinciple

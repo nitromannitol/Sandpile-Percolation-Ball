@@ -176,7 +176,10 @@ Proved so far, without `sorry` and with only the standard axioms:
   subsets of the cluster.
 * **Linear algebra (Section 4.1).** One-sided spectral sparsification.
 * **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
-  identification of the homogenized Green function of Dario and Gu with `Γ`; the normalization
+  identification of the homogenized Green function of Dario and Gu with `Γ`; the radial mean
+  value identity, Weyl's lemma for continuous weakly harmonic functions (so weak solutions of
+  `-κΔW = λ` are smooth classical solutions), and the maximum principle for continuous weakly
+  subharmonic functions on bounded open sets; the normalization
   `κ = 1` of the diffusivity on the full lattice.
 
 ## Building
