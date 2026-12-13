@@ -8,3 +8,4 @@ import SandpilePercolationBall.LinearAlgebra.Sparsification
 import SandpilePercolationBall.LocalDensity.Comparison
 import SandpilePercolationBall.Sandpile.Termination
 import SandpilePercolationBall.Sandpile.LeastAction
+import SandpilePercolationBall.Green.Representation

@@ -159,7 +159,9 @@ burnability of the final heights and the bound of `n + 1` fired sites; the norma
 diffusivity on the full lattice, elementary properties
 of the limiting profile (including the identification of the homogenized Green function of
 Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
-function, and, from the good-cube estimate, measurability of cube events, translation invariance,
+function, the representation of finitely supported functions as Green potentials of their
+Laplacians, the decay of potentials of neutral charges, and the bound one on open-edge drops of
+the Green function, and, from the good-cube estimate, measurability of cube events, translation invariance,
 almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`; the one-sided
 spectral sparsification lemma used in Section 4.1 of the proof; and the integer comparison
 principle `(mp)` of Section 3.1.
