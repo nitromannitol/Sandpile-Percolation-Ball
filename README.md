@@ -157,7 +157,8 @@ Proved so far: the normalization of the diffusivity on the full lattice, element
 of the limiting profile (including the identification of the homogenized Green function of
 Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
 function, and, from the good-cube estimate, measurability of cube events, translation invariance,
-almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`.
+almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`; and the one-sided
+spectral sparsification lemma used in Section 4.1 of the proof.
 
 ## Building
 
