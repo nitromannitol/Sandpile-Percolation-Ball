@@ -154,20 +154,28 @@ proof is organized as follows, and the formalization follows the same order.
 6. Detecting a pole by its first moment.
 7. Simultaneous tests.
 
-Proved so far: existence and uniqueness of the odometer, with conservation of mass, stability,
-burnability of the final heights and the bound of `n + 1` fired sites; the one-step
-observation relating fired and occupied sites, and the superharmonicity of `u + s/(2d+1)` off the
-source; the normalization of the
-diffusivity on the full lattice, elementary properties
-of the limiting profile (including the identification of the homogenized Green function of
-Dario and Gu with `Γ`), the uniqueness and almost sure existence of the normalized Green
-function, the representation of finitely supported functions as Green potentials of their
-Laplacians, the decay of potentials of neutral charges, and the bound one on open-edge drops of
-the Green function, and, from the good-cube estimate, measurability of cube events, translation invariance,
-almost sure existence and uniqueness of the infinite cluster, and `θ(p) > 0`; the one-sided
-spectral sparsification lemma used in Section 4.1 of the proof; the integer comparison
-principle `(mp)` of Section 3.1, and the existence and uniqueness of stable burnable (recurrent)
-representatives and of phase potentials on finite subsets of the cluster.
+Proved so far, without `sorry` and with only the standard axioms:
+
+* **Sandpile.** Existence and uniqueness of the odometer, conservation of mass, stability and
+  burnability of the final heights, at most `n + 1` fired sites (`Sandpile/`); the one-step
+  observation relating fired and occupied sites, and the strict superharmonicity of
+  `u + s/(2d+1)` where it is positive off the source (`Sandpile/OneStep.lean`).
+* **Percolation.** From the good-cube estimate: measurability of cube events, translation
+  invariance, almost sure existence and uniqueness of the infinite cluster, `θ(p) > 0`. From the
+  cluster density estimate: convergence of the rescaled counting measure of the cluster to `θ`
+  times Lebesgue measure, uniformly over centers at distance `O(s)` at scale `s`, also for counts
+  in balls. The pointwise ergodic theorem for cube averages of shifts of an integrable function of
+  the configuration.
+* **Green functions.** Maximum principle on the cluster; uniqueness and almost sure existence of
+  the normalized Green function; representation of finitely supported functions as Green
+  potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one.
+* **Integer comparison (Section 3.1).** The comparison principle `(mp)`; existence and
+  uniqueness of stable burnable (recurrent) representatives and of phase potentials on finite
+  subsets of the cluster.
+* **Linear algebra (Section 4.1).** One-sided spectral sparsification.
+* **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
+  identification of the homogenized Green function of Dario and Gu with `Γ`; the normalization
+  `κ = 1` of the diffusivity on the full lattice.
 
 ## Building
 
