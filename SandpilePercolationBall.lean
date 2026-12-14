@@ -147,3 +147,6 @@ import SandpilePercolationBall.Percolation.BondSupplyCompact
 import SandpilePercolationBall.Continuum.VisibleBound
 import SandpilePercolationBall.LocalDensity.PassLayerIterate
 import SandpilePercolationBall.Green.SlotsEventually
+import SandpilePercolationBall.LocalDensity.ChildComparisonCell
+import SandpilePercolationBall.LocalDensity.ChildComparisonHarmonic
+import SandpilePercolationBall.LocalDensity.ChildComparisonLimit
