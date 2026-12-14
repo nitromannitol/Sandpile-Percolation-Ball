@@ -101,3 +101,4 @@ import SandpilePercolationBall.Lifts.DifferencesPoisson
 import SandpilePercolationBall.Lifts.DifferencesTangent
 import SandpilePercolationBall.Percolation.ConnectivityThreshold
 import SandpilePercolationBall.Continuum.CellLemmaCompact
+import SandpilePercolationBall.Combinatorics.FilledThickeningSelection
