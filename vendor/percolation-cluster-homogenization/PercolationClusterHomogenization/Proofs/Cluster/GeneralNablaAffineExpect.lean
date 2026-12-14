@@ -26,10 +26,6 @@ namespace Rigidity.Percolation
 
 variable {d : ℕ} {ω : Configuration d}
 
-/-- The square of the sum of the absolute values bounds the sum of the squares. -/
-@[deprecated sum_sq_le_sq_sum_abs_vec (since := "2026-11-24")]
-alias sum_sq_le_sq_sum_abs_general := sum_sq_le_sq_sum_abs_vec
-
 /-- **The pointwise majorant of display (4.26)** on the partition event. -/
 theorem sum_sq_cubeNuGradAvg_sub_le (hd : 0 < d) (hP : PartitionEvent ω) (U : TriadicCube d)
     (ξ : Fin d → ℝ) :

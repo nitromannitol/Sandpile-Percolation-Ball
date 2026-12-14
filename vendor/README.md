@@ -19,7 +19,9 @@ modules in the import closure of the results used here are copied. The changes a
 porting: renamed or deprecated Mathlib declarations, changed tactic behaviour, and similar. No
 statement is changed in substance. One file is also trimmed, as its header says:
 `Rigidity/Proofs/Green/SupercriticalGreenColumn.lean` keeps only its first theorem, so that the
-paper assembly of Percolation-Rigidity is not copied.
+paper assembly of Percolation-Rigidity is not copied. The unused deprecated alias
+`Rigidity.Percolation.sum_sq_le_sq_sum_abs_general` of
+`PercolationClusterHomogenization/Proofs/Cluster/GeneralNablaAffineExpect.lean` is omitted.
 
 ## Code from other authors inside Percolation-Cluster-Homogenization
 
