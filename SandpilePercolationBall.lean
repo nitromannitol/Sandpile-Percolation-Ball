@@ -30,3 +30,4 @@ import SandpilePercolationBall.Percolation.DensityThreshold
 import SandpilePercolationBall.Continuum.LatticeCompactness
 import SandpilePercolationBall.Shape.Environment
 import SandpilePercolationBall.Shape.Theorem
+import SandpilePercolationBall.Green.PotentialLimit
