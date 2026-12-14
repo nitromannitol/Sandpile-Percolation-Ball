@@ -139,3 +139,5 @@ import SandpilePercolationBall.LocalDensity.UniqueOriginal
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementMixed
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementRates
 import SandpilePercolationBall.LocalDensity.ForcingLowerLimit
+import SandpilePercolationBall.LocalDensity.Medians
+import SandpilePercolationBall.LocalDensity.CompactFamily
