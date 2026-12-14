@@ -5,12 +5,12 @@
 
 A Lean 4 formalization of Theorem 1.1 of the paper
 
-> Ahmed Bou-Rabee, *The sandpile on the supercritical percolation cluster*.
+> Ahmed Bou-Rabee, [*The sandpile on the supercritical percolation cluster*](paper/main.pdf).
 
 On the infinite cluster of supercritical bond percolation on `ℤ^d`, the Abelian sandpile started
 from `n` chips at one vertex grows, almost surely, into a Euclidean ball. Lean proves this theorem,
 and the results of other papers that its proof uses, with no hypothesis beyond the setting of the
-paper.
+paper. The paper is in [`paper/`](paper/).
 
 ## The paper
 
@@ -209,6 +209,10 @@ lake env lean SandpileBallAudit/Axioms.lean # the axioms of Theorem 1.1
 `import SandpilePercolationBall.Main.Theorem` loads Theorem 1.1 and what it uses. The copied
 modules have no prebuilt cache, so the first build compiles them as well as the library.
 
+To rebuild the PDF of the paper, run `pdflatex` three times on `main.tex` in [`paper/`](paper/);
+the bibliography is included as `main.bbl`, so BibTeX is not needed. The figure is made by
+`paper/figures/sandpile/stab.c` and `plot.py`.
+
 ### Running the comparator
 
 The comparator pair has the configuration
@@ -250,6 +254,7 @@ SandpilePercolationBall/
                               counting, sparsification and probability lemmas
 SandpileBallAudit/            the axiom report and the comparator pair of Theorem 1.1
 vendor/                       modules copied from three other formalizations, see below
+paper/                        the paper (LaTeX and PDF) and the code of its figure
 scripts/                      run_comparators.sh and prefetch_toolchain.py
 ```
 
@@ -285,6 +290,6 @@ It is built on [Lean 4](https://lean-lang.org) and
 
 ## License
 
-The Lean library, software and documentation are distributed under the
+The Lean library, software, documentation and included paper are distributed under the
 [Apache License 2.0](LICENSE). The copied modules listed in [Copied code](#copied-code) keep the
 terms of their sources. Cited third-party works and dependencies retain their own licenses.

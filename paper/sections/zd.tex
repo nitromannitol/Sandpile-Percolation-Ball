@@ -1,0 +1,173 @@
+\section{The sandpile on the integer lattice}\label{sec:zd}
+
+In this section we prove Theorem~\ref{thm:zd}. Here $u_n$ is the odometer function of the sandpile on $\Z^d$ started from $n\delta_0$, its stabilization is $\eta_n=n\delta_0+\Delta u_n$, and $U$ and $K$ and $r_K$ are as in Theorem~\ref{thm:zd}. Let $h\coloneqq n^{-1/d}$. We write points of $\R^d$ as $(x_1,z)$ with $z\in\R^{d-1}$, and points of $\Z^d$ as $(x_1,z)$ with $z\in\Z^{d-1}$. The second difference at $j$ of a function on $\Z$ is the sum of its values at $j+1$ and $j-1$ minus twice its value at $j$. The second difference of $i\mapsto\binom{i_++1}2$ at $j$ is $1$ for $j\geq0$ and $0$ for $j<0$.
+
+\subsection{The odometer function}
+Let $v_0(x)\coloneqq\binom{(n-\max_i\abs{x_i})_++1}2$. For each $i$ and each sign, the function $x\mapsto\binom{(n\mp x_i)_++1}2$ has Laplacian at most $1$, and $v_0$ is the minimum of these $2d$ functions. At each $x\neq0$, the function $v_0$ lies below each of them with equality for one of them, so $\Delta v_0(x)\leq1$. Also $\Delta v_0(0)=-2dn$. In a legal toppling sequence for $n\delta_0$, no $x$ topples for the $(v_0(x)+1)$st time. Indeed, just before such a toppling, $x$ has toppled $v_0(x)$ times and each neighbor $y$ of $x$ at most $v_0(y)$ times, so the height at $x$ is at most $n\delta_0(x)+\Delta v_0(x)\leq1$. Since $v_0$ has finite support, every legal toppling sequence for $n\delta_0$ is finite. Hence $n\delta_0$ is not exploding in the sense of~\citet[Section~2]{FLP10}, and $u_n$ is its odometer function as defined in~\citet[(2)]{FLP10}. Its stabilization satisfies $0\leq\eta_n\leq2d-1$, so $\Delta u_n\leq2d-1$ on $\Z^d$. By the least action principle~\citep[Lemma~2.3]{FLP10}, every $v\colon\Z^d\to\{0,1,2,\dots\}$ with $n\delta_0+\Delta v\leq2d-1$ satisfies $u_n\leq v$. For $D\subset\Z^d$ let $\partial D\coloneqq\{y\in\Z^d\setminus D:y\text{ has a neighbor in }D\}$.
+
+\begin{lemma}\label{zd:comp}
+Let $D\subset\Z^d\setminus\{0\}$, possibly infinite, and let $\varphi\colon D\cup\partial D\to\{0,1,2,\dots\}$. Suppose that at every $x\in D$ with $\varphi(x)<u_n(x)$ we have $\Delta\varphi(x)\leq2d-1$, and $u_n(y)\leq\varphi(y)$ for every neighbor $y\in\partial D$ of $x$. Then $u_n\leq\varphi$ on $D$.
+\end{lemma}
+
+\begin{proof}
+Let $v\coloneqq\min(u_n,\varphi)$ on $D$ and $v\coloneqq u_n$ off $D$. Let $x\in D$ with $v(x)=\varphi(x)<u_n(x)$. Every neighbor $y$ of $x$ has $v(y)\leq\varphi(y)$, by the hypothesis if $y\in\partial D$. Since $x\neq0$, this gives $n\delta_0(x)+\Delta v(x)=\Delta v(x)\leq\Delta\varphi(x)\leq2d-1$. At every other point $x$ we have $v(x)=u_n(x)$ and $v\leq u_n$, so $n\delta_0(x)+\Delta v(x)\leq n\delta_0(x)+\Delta u_n(x)\leq2d-1$. The least action principle gives $u_n\leq v$, hence $u_n\leq\varphi$ on $D$.
+\end{proof}
+
+The odometer function inherits the symmetries of $\Z^d$.
+\begin{lemma}\label{zd:sym}
+For every signed permutation matrix $\mathcal S$ we have $u_n\circ\mathcal S=u_n$. For every $i$, the function $u_n$ is nonincreasing in $\abs{x_i}$ when the other coordinates are fixed.
+\end{lemma}
+
+\begin{proof}
+The function $u_n\circ\mathcal S$ satisfies $n\delta_0+\Delta(u_n\circ\mathcal S)=\eta_n\circ\mathcal S\leq2d-1$, so $u_n\leq u_n\circ\mathcal S$ by the least action principle, and the same holds for $\mathcal S^{-1}$. For the monotonicity, let $l\geq0$ be an integer, let $\varsigma$ be the reflection of $\Z^d$ in the hyperplane $\{x_i=l+1/2\}$, and let $D\coloneqq\{x:x_i\geq l+1\}$. We apply Lemma~\ref{zd:comp} on $D$ to $\varphi\coloneqq u_n\circ\varsigma$, which satisfies $\Delta\varphi=(\eta_n-n\delta_0)\circ\varsigma\leq2d-1$. The only neighbor in $\partial D$ of a point $x\in D$ is $y=\varsigma x$, when $x_i=l+1$. If $\varphi(x)<u_n(x)$, then $u_n(y)=\varphi(x)<u_n(x)=\varphi(y)$. Hence $u_n\leq u_n\circ\varsigma$ on $D$. Together with the symmetries, this proves the monotonicity.
+\end{proof}
+
+We extend functions on $h\Z^d$ to $\R^d$ by nearest-site interpolation, as in~\citet[Section~2.2]{PS13}. Let $\Xi(X)\coloneqq\abs X^{2-d}/(d(d-2)\omega_d)$ for $d\geq3$ and $\Xi(X)\coloneqq-(\log\abs X)/(2\pi)$ for $d=2$, so that $-\Delta\Xi=\delta_0$. Let $\Xi_n\colon h\Z^d\to\R$ be the function of~\citet[Section~2.3]{PS13}, which satisfies $\sum_{y\sim x}(\Xi_n(hy)-\Xi_n(hx))=-h^2n\delta_0(x)$ for $x\in\Z^d$. By~\citet[Section~2.3]{PS13}, $\Xi_n\to\Xi$ locally uniformly on $\R^d\setminus\{0\}$. We let $U(0)\coloneqq+\infty$.
+
+\begin{lemma}\label{zd:limit}
+\begin{enumerate}[label=(\alph*)]
+\item The sets $h\{u_n>0\}$ lie in a fixed ball, and $U\geq0$ has compact support.
+\item The function $U$ is $C^1$ on $\R^d\setminus\{0\}$, and $U(X)\to+\infty$ as $X\to0$.
+\item The function $U$ is invariant under signed permutations of the coordinates, and it is nonincreasing in each $\abs{x_i}$ when the other coordinates are fixed.
+\item The set $\Omega\coloneqq\{U>0\}$ is open and contains a neighborhood of the origin, and $K=\overline\Omega$ is compact.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By~\citet[Theorem~3.1, (3)]{FLP10} with background height $0$, the sets $h\{u_n>0\}$ lie in a fixed ball, which proves~(a). By~\citet[Theorem~4.2]{PS13}, the functions $hx\mapsto h^2u_n(x)-\Xi_n(hx)$ converge locally uniformly on $\R^d$ to a continuous function, which equals $U-\Xi$ on $\R^d\setminus\{0\}$. The same theorem gives $f\in L^\infty(\R^d)$, vanishing outside a ball, with $\Delta(U-\Xi)=f$ in the weak sense. The function $\Xi*f$ is $C^1$ by~\citet[Lemma~4.1]{GT01}. The continuous function $U-\Xi+\Xi*f$ is weakly harmonic on $\R^d$. Its mollifications are harmonic and converge to it locally uniformly, so it is harmonic by~\citet[Theorem~1.23]{ABR01}. Hence $U-\Xi$ is $C^1$ on $\R^d$, which proves~(b), since $\Xi(X)\to+\infty$ as $X\to0$. Part~(c) follows from Lemma~\ref{zd:sym}. Part~(d) follows from~(a) and~(b).
+\end{proof}
+
+The rescaled sets where $u_n$ and $\eta_n$ are positive converge to $K$.
+\begin{lemma}\label{zd:hausdorff}
+The sets $h\{u_n>0\}$ and $h\{\eta_n>0\}$ converge to $K$ in the Hausdorff distance.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that every point of $K$ is close to $h\{u_n>0\}$ for large $n$. For $n\geq2d$ the origin topples. By the locally uniform convergence, every point of $\Omega\setminus\{0\}$ is a limit of points $hx$ with $u_n(x)>0$. Since $K$ is compact, $\sup_{X\in K}\dist(X,h\{u_n>0\})\to0$.
+
+\emph{Step 2.} We show that every point of $h\{u_n>0\}$ is close to $K$ for large $n$. If Step~2 fails, then by Lemma~\ref{zd:limit}(a) there are lattice points $x_n$ with $u_n(x_n)>0$ and $hx_n\to X\notin K$ along a subsequence. Let $r>0$ with $\overline B_{2r}(X)\cap K=\emptyset$, and let $D$ be the set of lattice points $y$ with $\abs{y-x_n}<r/h$. For large $n$ we have $h(D\cup\partial D)\subset B_{2r}(X)$ and $0\notin D\cup\partial D$. Let
+\begin{equation*}
+\varphi(y)\coloneqq u_n(x_n)-1+\sum_{i=1}^d\frac{(y_i-x_{n,i})(y_i-x_{n,i}-1)}2\,.
+\end{equation*}
+This is a nonnegative integer function with $\Delta\varphi=d\leq2d-1$, and $\varphi(x_n)<u_n(x_n)$. By Lemma~\ref{zd:comp}, some $y\in\partial D$ has $u_n(y)>\varphi(y)$. Since $r/h\leq\abs{y-x_n}<r/h+1$, this gives $h^2u_n(y)\geq r^2/2-o(1)$. This contradicts the uniform convergence of $h^2u_n$ to $U=0$ on $\overline B_{2r}(X)$.
+
+\emph{Step 3.} We show that $h\{\eta_n>0\}$ has the same limit. Let $x$ satisfy $u_n(x)>0$ and $\eta_n(x)=0$. Then no neighbor of $x$ topples after the last toppling of $x$, so every neighbor of $x$ has $\eta_n\geq1$. Every $x\neq0$ with $\eta_n(x)>0$ has a neighbor with $u_n>0$. Hence the Hausdorff distance between $h\{u_n>0\}$ and $h\{\eta_n>0\}$ is at most $h$.
+\end{proof}
+
+\subsection{Depth coordinates}
+We have $r_K>0$ by Lemma~\ref{zd:limit}(d). For large $n$ let $m_n\coloneqq1+\max\{x_1:u_n(x)>0\}$, and let
+\begin{equation*}
+\tilde u_n(j,z)\coloneqq u_n(m_n-j,z)\quad\text{and}\quad\widetilde U(t,z)\coloneqq U(r_K-t,z)\,.
+\end{equation*}
+The variables $j$ and $t$ measure the depth below the hyperplane $\{x_1=r_K\}$. By Lemma~\ref{zd:hausdorff}, $hm_n\to r_K$. We have $\tilde u_n=0$ for $j\leq0$. Since $\Omega$ is open and $K\subset\{x_1\leq r_K\}$, we have $\widetilde U=0$ for $t\leq0$. Let $T<r_K$. The points $(r_K-t,z)$ with $t\leq T$ stay away from the origin, and $\tilde u_n$ and $\widetilde U$ vanish for large $\abs z$. Hence
+\begin{equation}\label{zd:strip}
+ \sup\bigl\{\abs{h^2\tilde u_n(j,z)-\widetilde U(hj,hz)}:j\leq T/h\text{ and }z\in\Z^{d-1}\bigr\}\longrightarrow0\,.
+\end{equation}
+
+\begin{lemma}\label{zd:axis}
+For $0<t<r_K$ we have $\widetilde U(t,0)\geq(2d-1)t^2/2$.
+\end{lemma}
+
+\begin{proof}
+The definition of $m_n$ and Lemma~\ref{zd:sym} give $\tilde u_n(1,0)>0$. Let $1\leq l<m_n$. We show that $\tilde u_n(l,0)>(2d-1)\binom l2$. For $l=1$ this is $\tilde u_n(1,0)>0$. Let $l\geq2$ and suppose the contrary. Let $\varphi(j,z)\coloneqq(2d-1)\binom{(j-1)_++1}2$, which has $\Delta\varphi=2d-1$ for $j\geq1$. By Lemma~\ref{zd:sym}, $\tilde u_n(l,z)\leq\tilde u_n(l,0)\leq\varphi(l,z)$, and $\tilde u_n=0\leq\varphi$ at $j=0$. Lemma~\ref{zd:comp} on $\{0<j<l\}$, which avoids the origin, gives $\tilde u_n(1,0)\leq\varphi(1,0)=0$, a contradiction. Letting $hl\to t$ and using~\eqref{zd:strip} proves the lemma.
+\end{proof}
+
+The next lemma bounds the increments of $\widetilde U$ in one transverse coordinate.
+\begin{lemma}\label{zd:slope}
+Let $0<t_1<r_K$. There is $\delta>0$ with the following property. Let $s$ be one of the coordinates of $z$, and write $z=(z',s)$, where $z'$ is absent if $d=2$. Then for $0<b\leq2\delta$
+\begin{equation}\label{zd:slope-eq}
+ \widetilde U(t,z',s)\leq\widetilde U(t,z',s+b)+t(s+b/2)\qquad\text{for }0\leq t\leq t_1\text{ and }s\geq-b/2\,.
+\end{equation}
+Consequently,
+\begin{equation}\label{zd:small}
+ \widetilde U(t,z',s_1)-\widetilde U(t,z',s_2)\leq t(s_2-s_1)/2\qquad\text{for }0\leq s_1\leq s_2\leq\delta\text{ and }0\leq t\leq t_1\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that \eqref{zd:slope-eq} holds for $t=t_1$. For each choice of $s$, the difference $\widetilde U(t_1,z',s)-\widetilde U(t_1,z',s+b)$ vanishes at $s=-b/2$ by Lemma~\ref{zd:limit}(c). By Lemma~\ref{zd:limit}(a) and~(b), the derivatives of $\widetilde U(t_1,\cdot)$ are continuous with compact support, hence uniformly continuous. So if $\delta$ is small, then for every choice of $s$ and every $0<b\leq2\delta$, the derivative in $s$ of this difference is at most $t_1$ in absolute value. This gives~\eqref{zd:slope-eq} at $t=t_1$.
+
+\emph{Step 2.} We show that for fixed $b$ and large $n$, we have $\tilde u_n\leq\varphi$ on the set $D$ below. Let $a_n\coloneqq\lfloor t_1/h\rfloor$, and let $b_n$ be positive even integers with $hb_n\to b$. Let $D\coloneqq\{(j,z',s):0<j<a_n\text{ and }s>-b_n/2\}$, which avoids the origin for large $n$. Let
+\begin{equation*}
+\varphi(j,z',s)\coloneqq\tilde u_n(j,z',s+b_n)+j(s+b_n/2)+\ell_n\,,
+\end{equation*}
+where $\ell_n$ is the least nonnegative integer with $\tilde u_n\leq\varphi$ on $\{j=a_n\text{ and }s\geq-b_n/2\}$. Since $b_n$ is even, $j(s+b_n/2)$ is an integer, and the reflection $s\mapsto-s$ maps the lattice hyperplane $\{s=-b_n/2\}$ to $\{s=b_n/2\}$. On $D\cup\partial D$ we have $j\geq0$ and $s\geq-b_n/2$, so $\varphi$ is a nonnegative integer function. Since the second differences of $j(s+b_n/2)$ vanish, $\Delta\varphi\leq2d-1$ on $D$. At $j=0$ we have $\tilde u_n=0\leq\varphi$. By the symmetry of $\tilde u_n$ in $s$, we have $\varphi(j,z',-b_n/2)=\tilde u_n(j,z',b_n/2)+\ell_n\geq\tilde u_n(j,z',-b_n/2)$. Lemma~\ref{zd:comp} gives $\tilde u_n\leq\varphi$ on $D$.
+
+\emph{Step 3.} We show that $h^2\ell_n\to0$. If $\ell_n>0$, then $\tilde u_n(a_n,z',s)>0$ at a point where the bound defining $\ell_n$ is attained. Hence the scaled transverse coordinates of such points lie in a fixed compact set. If $h^2\ell_n$ stayed bounded away from zero along a subsequence, a limit of these scaled points would violate~\eqref{zd:slope-eq} at $t=t_1$, by~\eqref{zd:strip}.
+
+\emph{Step 4.} We show that \eqref{zd:slope-eq} and~\eqref{zd:small} hold. Since $h^2j(s+b_n/2)=(hj)(hs+hb_n/2)$, Steps~2 and~3 and~\eqref{zd:strip} give~\eqref{zd:slope-eq} at interior points, and continuity gives it everywhere. The case $s_2=0$ of~\eqref{zd:small} is trivial. For $s_2>0$ we take $s=-s_1$ and $b=s_1+s_2$ in~\eqref{zd:slope-eq}, and we use $\widetilde U(t,z',-s_1)=\widetilde U(t,z',s_1)$.
+\end{proof}
+
+We fix $t_1\in(0,r_K)$ and $\delta$ as in Lemma~\ref{zd:slope}. By Lemma~\ref{zd:limit}(a) and~(b), $\widetilde U$ is $C^1$ near $\{t=0\}$ and has compact support, and it vanishes for $t\leq0$. Hence there is $t_0\in(0,t_1)$ with $\abs{\partial_s\widetilde U(t_0,z',s)}\leq\delta$ for every choice of the coordinate $s$ and every $(z',s)$. Then $s\mapsto\widetilde U(t_0,z',s)+s^2/2$ is nondecreasing for $s\geq\delta$, and
+\begin{equation}\label{zd:price}
+ \widetilde U(t_0,z',s_1)-\widetilde U(t_0,z',s_2)-\frac{s_2^2-s_1^2}2\leq\frac{t_0^2}8\qquad\text{for }0\leq s_1\leq s_2\,.
+\end{equation}
+Indeed, for $s_1\geq\delta$ the left side is nonpositive by this monotonicity. Let $s_1<\delta$ and $s_2'\coloneqq\min(s_2,\delta)$. Replacing $s_2$ by $s_2'$ does not decrease the left side, by the monotonicity. Then~\eqref{zd:small} bounds the left side by $(s_2'-s_1)(t_0-s_2'-s_1)/2\leq(s_2'-s_1)(t_0-(s_2'-s_1))/2\leq t_0^2/8$.
+
+\subsection{A minimum over one transverse coordinate}
+The next lemma is the lower bound for $U$ near the pole $r_K\mathbf e_1$ displayed in Section~\ref{sec:overview-zd}.
+\begin{lemma}\label{zd:quad}
+For $t<t_0/3$ and $z\in\R^{d-1}$, the function $w(t,z)\coloneqq\widetilde U(t,z)-(2d-1)t_+^2/2$ satisfies $w(t,z)\geq-\abs z^2/2$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that the minimum $\hat u_n$ below has Laplacian at most $2d-2$ wherever it is below $\tilde u_n$. Let $s$ be one of the coordinates of $z$, and write lattice points as $(j,z',s)$. Let
+\begin{equation*}
+\hat u_n(j,z',s)\coloneqq\min\Bigl\{\tilde u_n(j,z',k)+\binom{k+1}2:k\in\Z\text{ and }k\geq\abs s\Bigr\}-\binom{\abs s+1}2\,.
+\end{equation*}
+The minimum is attained since $\tilde u_n\geq0$. Since $\tilde u_n\geq0$ and $k\mapsto\binom{k+1}2$ is nondecreasing for $k\geq0$, we have $\hat u_n\geq0$. The choice $k=\abs s$ and the symmetry of $\tilde u_n$ in $s$ give $\hat u_n\leq\tilde u_n$. We show that
+\begin{equation}\label{zd:saving}
+ \Delta\hat u_n(j,z',s)\leq2d-2\qquad\text{wherever }\hat u_n(j,z',s)<\tilde u_n(j,z',s)\,.
+\end{equation}
+At such a point let $k$ be the smallest minimizer, and let $g(i)\coloneqq\tilde u_n(j,z',i)+\binom{i+1}2$. Then $k>\abs s$, so $k-1$ and $k+1$ are admissible, and integrality gives $g(k-1)\geq g(k)+1$ and $g(k+1)\geq g(k)$. Since the second difference of $i\mapsto\binom{i+1}2$ at $k\geq1$ is $1$, the second difference of $\tilde u_n$ in $s$ at $(j,z',k)$ is nonnegative. As $\Delta\tilde u_n(j,z',k)\leq2d-1$, the second differences of $\tilde u_n$ at $(j,z',k)$ in $j$ and in the coordinates of $z'$ sum to at most $2d-1$. Since $k\geq\abs s+1$, the value $k$ is admissible at every neighbor of $(j,z',s)$, and we use it there as a competitor. Hence the second differences of $\hat u_n$ at $(j,z',s)$ in $j$ and in the coordinates of $z'$ are at most those of $\tilde u_n$ at $(j,z',k)$. The second difference of $\hat u_n$ in $s$ at $(j,z',s)$ is at most minus that of $s\mapsto\binom{\abs s+1}2$, which is $1$ for $s\neq0$ and $2$ for $s=0$. This proves~\eqref{zd:saving}.
+
+\emph{Step 2.} We show that $\hat u_n=\tilde u_n$ for $0\leq j\leq p_n$, where $p_n\coloneqq\lfloor l_n/3\rfloor$ and $l_n\coloneqq\lfloor t_0/h\rfloor$. For $k\geq\abs s$ we have $\binom{k+1}2-\binom{\abs s+1}2\geq(k^2-s^2)/2$. With~\eqref{zd:strip}, the uniform continuity of $\widetilde U$ and~\eqref{zd:price}, this gives $h^2(\tilde u_n-\hat u_n)\leq t_0^2/8+o(1)$ on $\{j=l_n\}$, uniformly in the transverse coordinates. Let
+\begin{equation*}
+\varphi(j,z)\coloneqq\hat u_n(j,z)+\binom{(j-p_n)_++1}2\,.
+\end{equation*}
+At a point with $0<j<l_n$ and $\varphi<\tilde u_n$ we have $\hat u_n<\tilde u_n$, so~\eqref{zd:saving} gives $\Delta\varphi\leq2d-1$. At $j=0$ we have $\tilde u_n=0\leq\varphi$. At $j=l_n$ the added term times $h^2$ tends to $2t_0^2/9>t_0^2/8$, so $\tilde u_n\leq\varphi$ there for large $n$. Lemma~\ref{zd:comp} on $\{0<j<l_n\}$ gives $\tilde u_n\leq\varphi$, hence $\tilde u_n=\hat u_n$ for $0\leq j\leq p_n$.
+
+\emph{Step 3.} We show that for $0\leq j\leq p_n$ we have $\tilde u_n(j,z)\geq\tilde u_n(j,0)-\sum_{i=1}^{d-1}\binom{\abs{z_i}+1}2$, which gives the lemma. Let $0\leq j\leq p_n$. At $s=0$, Step~2 gives $\tilde u_n(j,z',0)=\hat u_n(j,z',0)\leq\tilde u_n(j,z',k)+\binom{k+1}2$ for every integer $k\geq0$. By the symmetry in $s$ we get $\tilde u_n(j,z',k)\geq\tilde u_n(j,z',0)-\binom{\abs k+1}2$ for every integer $k$. Steps~1 and~2 hold for every choice of $s$, and we apply this bound to one transverse coordinate after another. Since $hp_n\to t_0/3$, \eqref{zd:strip} and Lemma~\ref{zd:axis} give $w(t,z)\geq-\abs z^2/2$ for $0<t<t_0/3$. For $t\leq0$ we have $w=0$.
+\end{proof}
+
+\subsection{Concavity of an infimal convolution}
+We use the following concavity property of the minima $F_h$ below.
+\begin{lemma}\label{zd:concavity}
+Let $S\subset\Z^d$ be finite and nonempty, let $\psi\colon\Z^d\to\Z$ and let $h>0$. Let
+\begin{equation*}
+F_h(X)\coloneqq\min_{m\in S}\bigl\{h^2\psi(m)+\abs{X-hm}^2/2\bigr\}\quad\text{and}\quad q_h(X)\coloneqq\dist(X,h\Z^d)^2/2
+\end{equation*}
+for $X\in\R^d$. Let $B\subset\R^d$ be an open ball such that for every $X\in B$, every minimizer $m$ of $F_h(X)$ has all its neighbors in $S$ and satisfies $\Delta\psi(m)\leq0$. Then $F_h-q_h$ is concave on $B$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that at a minimizer, the increments of $\psi$ are determined by the nearest lattice point. Let $X\in B$ lie on none of the hyperplanes $\{X_i/h\in\Z+1/2\}$, and let $a\in\Z^d$ be the lattice point nearest to $X/h$. Let $m$ be a minimizer of $F_h(X)$. Testing the competitors $m\pm \mathbf e_i$ gives
+\begin{equation*}
+\psi(m\pm\mathbf e_i)-\psi(m)\geq\pm(X_i/h-m_i)-1/2\,.
+\end{equation*}
+The left sides are integers, and the right sides rounded up are $\pm(a_i-m_i)$. These $2d$ integer lower bounds sum to zero, and $\Delta\psi(m)\leq0$, so $\psi(m\pm\mathbf e_i)-\psi(m)=\pm(a_i-m_i)$ for every $i$.
+
+\emph{Step 2.} We show that $F_h-q_h$ is concave in each open cell. In the open cell containing $X$ we have $q_h(Y)=\abs{Y-ha}^2/2$ for every $Y$, so $F_h-q_h$ is a minimum of affine functions of $Y$ there.
+
+\emph{Step 3.} We show that the derivative of $F_h-q_h$ along a line does not jump up where the line crosses one hyperplane. Let $X\in B$ lie on exactly one hyperplane $\{X_i/h=l+1/2\}$. Since $S$ is finite, some $m\in S$ minimizes $F_h$ at points of the cell on the side $\{X_i/h<l+1/2\}$ arbitrarily close to $X$. By Step~1, $\psi(m+\mathbf e_i)-\psi(m)=l-m_i$. At $X$ the costs of $m$ and of $m+\mathbf e_i$ are then equal, and both are minimizers by continuity. Let $\nu\in\R^d$ with $\nu_i\neq0$. Along the line through $X$ with velocity $\nu$, the left derivative of $F_h$ at $X$ is at least the larger of the derivatives of these two costs, and its right derivative is at most the smaller one. These two derivatives differ by $h\abs{\nu_i}$, so the derivative of $F_h$ drops by at least $h\abs{\nu_i}$ at $X$. The derivative of $q_h$ drops by exactly $h\abs{\nu_i}$, since the nearest lattice point changes by $\pm he_i$.
+
+\emph{Step 4.} We show that $F_h-q_h$ is concave on $B$. By Steps~2 and~3, $F_h-q_h$ is concave on every segment in $B$ that crosses the hyperplanes transversally and one at a time. Let a segment in $B$ be given. Only finitely many of the hyperplanes meet a compact neighborhood of it in $B$. A small generic translate of the segment lies in $B$, lies in none of these hyperplanes and avoids their pairwise intersections, which have codimension two. Such translates cross the hyperplanes transversally and one at a time, and they converge to the given segment. Since $F_h-q_h$ is continuous, it is concave on the given segment.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:zd}}
+Let $\Lambda\coloneqq[-t_0/4,t_0/4]\times[-\sqrt d\,t_0,\sqrt d\,t_0]^{d-1}$. For $X\in\R^d$ let
+\begin{equation*}
+F(X)\coloneqq\min_{Y\in\Lambda}\bigl\{w(Y)+\abs{X-Y}^2/2\bigr\}\,.
+\end{equation*}
+
+\emph{Step 1.} We show that $F$ is concave on an open ball $B$ around the origin. By Lemma~\ref{zd:quad}, $w(Y)+\abs Y^2/2\geq t^2/2\geq0$ for $Y=(t,z)\in\Lambda$, with equality at $Y=0$. On the faces $\{t=\pm t_0/4\}$ of $\Lambda$ this cost is at least $t_0^2/32$. Since $\widetilde U\geq0$ gives $w(t,z)\geq-(2d-1)t_+^2/2$, this cost is at least $dt_0^2/2-(2d-1)t_0^2/32>0$ on the other faces. Hence there is an open ball $B$ around the origin with $\overline B$ inside the interior of $\Lambda$ with the following property. For $X\in\overline B$, the cost on a fixed neighborhood of $\partial\Lambda$ in $\Lambda$ exceeds the cost at $Y=0$ by a fixed positive amount. We use the coordinates $(j,z)$ of $\tilde u_n$ on $\Z^d$, and we let $\psi(j,z)\coloneqq\tilde u_n(j,z)-(2d-1)\binom{j_++1}2$. Then $\Delta\psi\leq0$ on $\Z^d$. Indeed, for $j\geq0$ the subtracted term has second difference $2d-1$ in $j$ and $\Delta\tilde u_n\leq2d-1$, and for $j<0$ all values entering $\Delta\psi(j,z)$ vanish. Let $S\coloneqq\{m\in\Z^d:hm\in\Lambda\}$, and let $F_h$ and $q_h$ be as in Lemma~\ref{zd:concavity}. By~\eqref{zd:strip}, $h^2\psi(m)-w(hm)\to0$ uniformly on $S$. Hence for large $n$, by the gap near $\partial\Lambda$ and the competitor $m=0$, every minimizer of $F_h(X)$ with $X\in B$ has all its neighbors in $S$. Lemma~\ref{zd:concavity} shows that $F_h-q_h$ is concave on $B$. The functions $F_h$ converge to $F$ uniformly on $B$, since the points $hm$ with $m\in S$ fill $\Lambda$ and the cost is uniformly continuous on $\overline B\times\Lambda$. Since $0\leq q_h\leq dh^2/8$, the function $F$ is concave on $B$.
+
+\emph{Step 2.} We show that $F\geq0$ near the origin. Let $\tau>0$ with $(\pm\tau,0)\in B$, and let $Y=(t,\zeta)\in\Lambda$. Lemma~\ref{zd:quad} gives $w(Y)+\abs{(\tau,0)-Y}^2/2\geq(\tau-t)^2/2\geq0$, so $F(\tau,0)\geq0$. Let $z\in\R^{d-1}$ with $(-\tau,z)\in B$. If $t\leq0$, then $w(Y)=0$. If $t>0$, then Lemma~\ref{zd:quad} gives
+\begin{equation*}
+w(Y)+\abs{(-\tau,z)-Y}^2/2\geq\tau^2/2-z\cdot\zeta+\abs z^2/2\geq\tau^2/2-d\,t_0\abs z\,.
+\end{equation*}
+Hence $F(-\tau,z)\geq0$ for small $\abs z$. The convex hull of the point $(\tau,0)$ and a small disk centered at $(-\tau,0)$ in the hyperplane $\{t=-\tau\}$ contains a neighborhood of the origin, and $F\geq0$ there by concavity.
+
+\emph{Step 3.} We show that $w=0$ near the origin, which is~\eqref{eq:collar}. We have $F(0)=0$, and $F\leq w$ on $B$ by the choice $Y=X$. On a small ball around the origin, concavity gives $0=2F(0)\geq F(X)+F(-X)\geq0$, so $F=0$ on this ball. Let $X$ be in this ball and let $Y$ be a minimizer of $F(X)$. The function $X'\mapsto w(Y)+\abs{X'-Y}^2/2$ is at least $F(X')=0$ on the ball and vanishes at $X$, so its gradient $X-Y$ vanishes at $X$. Hence $w(X)=F(X)=0$. So $w=0$ on a ball around the origin, which contains $\{(t,z):\abs t<\eps\text{ and }\abs z<\eps\}$ for some $\eps>0$. This is~\eqref{eq:collar}.
+
+\emph{Step 4.} We show that $K$ is not a Euclidean ball. Let $\abs z<\eps$. By~\eqref{eq:collar}, the points $(r_K-t,z)$ with $0<t<\eps$ lie in $\Omega$, so $(r_K,z)\in K\cap\{x_1=r_K\}$. Hence $K\cap\{x_1=r_K\}$ contains a relatively open subset of the supporting hyperplane $\{x_1=r_K\}$. By Lemma~\ref{zd:limit}(c), the same holds at each of the $2d$ points $\pm r_K\mathbf e_i$. A Euclidean ball meets each supporting hyperplane in exactly one point, so $K$ is not a Euclidean ball. With Lemma~\ref{zd:hausdorff}, this proves Theorem~\ref{thm:zd}.

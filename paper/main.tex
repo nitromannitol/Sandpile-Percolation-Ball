@@ -1,0 +1,80 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,graphicx,nicefrac}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[square,authoryear]{natbib}
+\usepackage[citecolor=PineGreen,colorlinks=true,linkcolor=RoyalBlue,urlcolor=BrickRed]{hyperref}
+\hypersetup{pdftitle={The sandpile on the supercritical percolation cluster},pdfauthor={Ahmed Bou-Rabee}}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\nf}{\nicefrac}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\pp}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\providecommand{\fint}{\mathop{\rlap{\ensuremath{-}}\!\!\int}\nolimits}
+\newcommand{\expi}[1]{e^{2\pi i #1}}
+
+\title[The sandpile on the percolation cluster]{The sandpile on the supercritical percolation cluster}
+\author{Ahmed Bou-Rabee}
+\date{}
+
+\begin{document}
+\raggedbottom
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+\maketitle
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\textwidth]{figures/sandpile/figure.pdf}
+\caption{The stabilization of $400{,}000$ grains started at one vertex, on the infinite cluster of bond percolation on $\Z^2$ with $p=0.7$ (left) and on $\Z^2$ (right), at the same scale. Darker vertices hold more grains, and white vertices hold no grains and did not topple, or are not in the cluster. On the cluster the shape is close to a disk, as Theorem~\ref{thm:ball} predicts, while on $\Z^2$ it is flat near the four coordinate poles, as Theorem~\ref{thm:zd} predicts.}
+\label{fig:sandpile}
+\end{figure}
+\clearpage
+
+\input{sections/intro}
+\input{sections/prelim}
+\input{sections/sandpile}
+\input{sections/geometry}
+\input{sections/lists}
+\input{sections/planes}
+\input{sections/density}
+\input{sections/ball}
+\input{sections/zd}
+
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

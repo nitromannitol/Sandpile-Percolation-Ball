@@ -1,0 +1,588 @@
+\section{Compact potentials}\label{sec:geometry}
+
+In this section we prove Proposition~\ref{prop:split}. Section~\ref{sec:geo-exponents} proves a Poincar\'e inequality on the cluster and fixes the exponents. Section~\ref{sec:geo-detect} bounds from below the oscillation, on balls away from the charge, of the potential of a charge carried by one or two bonds. Section~\ref{sec:geo-deletions} shows that a long simple open path contains many bonds whose endpoints are still joined by a short open path after the bond is closed. Section~\ref{sec:geo-counting} bounds the probabilities of events that require many such bonds near each of many separated centers, by counting bond configurations. Section~\ref{sec:geo-row} proves Proposition~\ref{prop:split}.
+
+Let $\Omega_0$ be the event of probability one fixed in Section~\ref{sec:prelim}, whose elements are bond configurations $\omega$. We indicate the configuration by an argument or a subscript, as in $V(\omega)$ and $G_\omega$, and we omit it when it is fixed. For a bond $e$ let $\omega^e$ be the configuration $\omega$ with $e$ closed. Since $\Omega_0$ is invariant under changes of finitely many bonds, $\omega^e\in\Omega_0$ for every $\omega\in\Omega_0$. Every bond has the form $e=\{x_e,x_e+\mathbf e_j\}$ for a unique $x_e\in\Z^d$ and a unique standard basis vector $\mathbf e_j$. When both endpoints lie in $V$ we regard $e$ as the pair $(x_e,x_e+\mathbf e_j)$.
+
+For $x\in\Z^d$ let $\Phi^x\coloneqq\bigl((\widetilde{X_1})_x,\dots,(\widetilde{X_d})_x\bigr)$. By Section~\ref{sec:lifts}, the function $\Phi^x-\Phi$ is constant. For $z\in\Z^d$ and $r>0$ and a function $v$ on $V$ let
+\begin{equation*}
+O_{r,z}v(x)\coloneqq v(x)-\frac1{\#(V\cap B_r(z))}\sum_{y\in V\cap B_r(z)}v(y)\qquad\text{for }x\in V\cap B_r(z)\,,
+\end{equation*}
+with $O_{r,z}v\coloneqq0$ if $V\cap B_r(z)$ is empty. Then $\norm{O_{r,z}v}_{r,z}=\min_{b\in\R}\norm{v-b}_{r,z}$.
+
+\subsection{A Poincar\'e inequality and the exponents}\label{sec:geo-exponents}
+The averages $O_{r,z}$ satisfy the following Poincar\'e inequality.
+\begin{lemma}\label{lem:geo-poinc}
+There is a minimal scale $T$ such that for every $z\in\Z^d$ and every $r\geq T(z)$ every function $v$ on $V$ satisfies
+\begin{equation}\label{eq:geo-poinc}
+ \norm{O_{r,z}v}_{r,z}^2\leq Cr^{2-d}\sum_e(D_ev)^2\,,
+\end{equation}
+where the sum runs over the open bonds $e$ with both endpoints in $V\cap B_{4\sqrt d r}(z)$.
+\end{lemma}
+
+\begin{proof}
+Let $k_0$ and $m_0(k_0)$ be the integers of~\citet[Lemma~2.9]{Bar04}, which depend only on $d$ and $p$. For a cube $\widetilde Q\subset\Z^d$ of side $m\geq1$ let
+\begin{equation*}
+Q\coloneqq\bigcup_{\tilde x\in\widetilde Q}\bigl(k_0\tilde x+\{0,\dots,k_0-1\}^d\bigr)^+\,,
+\end{equation*}
+where the cubes $k_0\tilde x+\{0,\dots,k_0-1\}^d$ form the tiling~\citep[(2.7)]{Bar04} with $k=k_0$. Here the cube $A^+$ has the same center as a cube $A$ and $3/2$ times its side~\citep[Definition~2.1]{Bar04}. These sets $Q$ are the special cubes of~\citet[Lemma~2.9 and Proposition~2.12]{Bar04}, and $\widetilde Q$ is the macroscopic cube of $Q$. For a special cube $Q$ let $H_0(Q)\coloneqq\widetilde K(\widetilde Q,7/8)\cap\widetilde F(\widetilde Q,1/(4d+2))$ be the event of~\citet[Proposition~2.12]{Bar04}. Here $\widetilde K$ and $\widetilde F$ are the events $K$ of~\citet[(2.1)]{Bar04} and $F$ of~\citet[Lemma~2.5]{Bar04} for the site process~\citep[(2.8)]{Bar04} with $k=k_0$. For a cube $Q$ let $C^\vee(Q)\coloneqq\operatorname{arg\,max}\{\#C:C\text{ is an open cluster of }Q\}$, with ties broken as in~\citet[Section~2]{Bar04}. In~\citet[Section~1.6.3]{DG21} the cube $\Z^d\cap(z+[-N,N]^d)$ has center $z$ and size $N$, so a cube of side $s$ has size $s/2$. For $t\geq1$ let
+\begin{equation*}
+\mathfrak Q_t\coloneqq\{Q:Q\text{ is a special cube of side at least }4t\text{ with }0\in Q\}\,,
+\end{equation*}
+and let
+\begin{equation*}
+T(0)\coloneqq\min\bigl\{t\in\mathbb N:t\geq k_0(m_0(k_0)+2)\text{ and every }Q\in\mathfrak Q_t\text{ is pre-good and lies in }H_0(Q)\bigr\}\,,
+\end{equation*}
+where pre-good refers to~\citet[Definition~1]{DG21}. Let $T(z)$ be the translate of $T(0)$ by $z$.
+
+\emph{Step 1.} We show that $T$ is a minimal scale. There are at most $Cs^d$ special cubes of side $s$ that contain the origin. By~\citet[Proposition~2.12(a)]{Bar04} and~\citet[Definition~2 and Proposition~1]{DG21}, the probability that one of them is not pre-good or lies outside $H_0(Q)$ is at most $C\exp(-s^c/C)$. Summing over $s\geq4t$ gives $\PP(T(0)>t)\leq C\exp(-t^c/C)$.
+
+By translation it suffices to prove~\eqref{eq:geo-poinc} for $z=0$.
+
+\emph{Step 2.} We show that for $r\geq T(0)$ there is $Q\in\mathfrak Q_{T(0)}$ with $Q_{2r}\subset Q\subset Q_{3r}$ and $V\cap B_r\subset C^\vee(Q)$. The set of $\tilde x$ whose cube $k_0\tilde x+\{0,\dots,k_0-1\}^d$ meets $Q_{2r}$ is a cube, and we let $Q$ be its special cube. Since $r\geq T(0)\geq2k_0$, we get $Q_{2r}\subset Q\subset Q_{3r}$. The side $s$ of $Q$ satisfies $4r\leq s\leq6r$, so $Q\in\mathfrak Q_{T(0)}$. The macroscopic cube of $Q$ has side at least $s/k_0-2\geq m_0(k_0)$. Hence~\citep[Lemma~2.9]{Bar04} applies on $H_0(Q)$, and the cluster $C^\vee(Q)$ has diameter $s$ in the maximum norm, which is the norm of~\citet[Definition~2.1(3)]{Bar04}. Since $Q$ is pre-good and has size $s/2$, all open clusters of $Q$ except one have Euclidean diameter less than $s/20$, and hence diameter less than $s/20$ in the maximum norm. Hence $C^\vee(Q)$ is this exceptional cluster. A vertex $x\in V\cap B_r$ lies on an infinite open path. The part of this path before its first exit from $Q$ joins $x$ to a vertex at maximum norm more than $2r-1$. Hence the open cluster of $x$ in $Q$ has diameter more than $r-1>3r/10\geq s/20$ in the maximum norm, and $x\in C^\vee(Q)$.
+
+\emph{Step 3.} We show that \eqref{eq:geo-poinc} holds for $z=0$. If $V\cap B_r$ is empty, then $O_{r,0}v=0$. Otherwise $C^\vee(Q)$ meets $V$, and $C^\vee(Q)\subset V$ since $C^\vee(Q)$ is connected by open bonds. By~\citet[Proposition~2.12(b)]{Bar04} there is $\bar v\in\R$ such that the sum of $(v-\bar v)^2\deg$ over $C^\vee(Q)$ is at most $Cs^2$ times the sum of $(D_ev)^2$ over the open bonds of $C^\vee(Q)$. These bonds have both endpoints in $V\cap Q\subset V\cap B_{4\sqrt dr}$. Since $\deg\geq1$ on $C^\vee(Q)$ and $V\cap B_r\subset C^\vee(Q)$, we get $\abs{B_r}\norm{v-\bar v}_{r}^2\leq Cr^2\sum_e(D_ev)^2$, which implies~\eqref{eq:geo-poinc}.
+\end{proof}
+
+We include the minimal scale of Lemma~\ref{lem:geo-poinc} in all minimal scales below, and we write $T(x)$ for the maximum at $x$ of all minimal scales. Let $\mu_0$ and $\delta_0$ be the exponents $\mu$ and $\delta'$ of Lemma~\ref{lem:sup} for $k=2$. We fix exponents $\gamma_1$ and $\gamma_2$ and $\gamma_3$ with
+\begin{equation}\label{eq:geo-exp}
+ 0<\gamma_1<\frac1{10d}\quad\text{and}\quad0<\gamma_2<\min\Bigl(\frac{\gamma_1}4,\frac{\gamma_1\delta_0}2\Bigr)\quad\text{and}\quad0<\gamma_3<\frac{\gamma_2}{d-1}\,,
+\end{equation}
+and an exponent $\mu$ with $0<\mu\leq\gamma_3\mu_0/4$. Each lemma below holds once $\mu$ is small enough depending on $\gamma_1$ and $\gamma_2$ and $\gamma_3$. Constants $C$ and $c$ may depend on these four exponents.
+
+\subsection{Detection of charges}\label{sec:geo-detect}
+
+\begin{definition}\label{def:geo-F}
+Let $\omega\in\Omega_0$ and $l\geq1$. Let
+\begin{equation*}
+\begin{split}
+ \mathcal F_l\coloneqq\Bigl\{\sum_{i=1}^jc_ib_{e_i}:{}&j\in\{1,2\}\text{ and }c_i\neq0\text{ and }\abs{\xi_{e_i}}\geq l^{-\gamma_1/4}\text{ for }i\leq j,\\
+ &\text{and }\abs{x_1-x_2}\geq l^{\gamma_1}/2\text{ if }j=2\Bigr\}\,,
+ \end{split}
+\end{equation*}
+where $c_i\in\R$ and where $e_i=(x_i,x_i')$ are pairs. For $f\in\mathcal F_l$ let $\sigma\coloneqq\abs{x_1-x_2}$ if $f$ has two terms and $\sigma\coloneqq0$ otherwise. For $r>0$ let
+\begin{equation*}
+\mathfrak m_r(f)\coloneqq\frac1r\Bigl\lvert\sum_ic_i\xi_{e_i}\Bigr\rvert+\frac\sigma{r^2}\sum_i\abs{c_i\xi_{e_i}}\quad\text{and}\quad\mathfrak m(f)\coloneqq\mathfrak m_l(f)\,.
+\end{equation*}
+The pairs of $f$ lie in a set if their endpoints do.
+\end{definition}
+
+The quantity $\mathfrak m_r(f)$ bounds the pairings of $f$ with harmonic functions.
+\begin{lemma}\label{lem:geo-pair}
+Let $\omega\in\Omega_0$ and $l\geq C$, and let $f\in\mathcal F_l$ have pairs $e_i=(x_i,x_i')$ with $T(x_i)\leq l^\mu$. Let $l^{\gamma_1}\leq r\leq l$ and let $h$ be harmonic on $V\cap B_r(x_i)$ for each $i$. Then
+\begin{equation}\label{eq:geo-pair}
+ \abs{\pp{f,h}}\leq C\mathfrak m_r(f)\max_i\norm h_{r,x_i}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $l^{\gamma_1}/2\leq s\leq r$ and let $u$ be harmonic on $V\cap B_s(x_i)$. Since $s\geq2l^\mu+2\geq2T(x_i)+2$ for $l\geq C$, Lemma~\ref{lem:diff} at radius $s$ gives
+\begin{equation}\label{eq:geo-drop}
+ \abs{D_{e_i}u}\leq C\bigl(\abs{\xi_{e_i}}s^{-1}+T(x_i)^Cs^{-2}\bigr)\norm u_{s,x_i}\leq C\abs{\xi_{e_i}}s^{-1}\norm u_{s,x_i}\,,
+\end{equation}
+because $T(x_i)^Cs^{-1}\leq2l^{C\mu-\gamma_1}\leq l^{-\gamma_1/4}\leq\abs{\xi_{e_i}}$ for small $\mu$ and large $l$. If $f$ has one term or $\sigma\geq r/10$, then~\eqref{eq:geo-drop} with $s=r$ bounds $\abs{\pp{f,h}}$ by $Cr^{-1}\sum_i\abs{c_i\xi_{e_i}}\max_i\norm h_{r,x_i}$. This is at most $10C\mathfrak m_r(f)\max_i\norm h_{r,x_i}$.
+
+Let $f$ have two terms with $\sigma<r/10$. By~\eqref{eq:ad} with $k=2$ at the center $x_1$ and radius $r$, there is $h'\in\mathcal A_2$ with $\norm{h-h'}_{5\sigma,x_1}\leq C(\sigma/r)^3\norm h_{r,x_1}$. The same bound at radius $r/2$ gives $\norm{h'}_{r/2,x_1}\leq C\norm h_{r,x_1}$. By~\eqref{eq:norm-equiv} at radius $r/2$, we have $h'=\widetilde P_{x_1}$ for a harmonic polynomial $P=P_0+P_1+P_2$ with homogeneous parts $P_j$ and $r^j\abs{P_j}\leq C\norm h_{r,x_1}$. The function $(\widetilde{P_0})_{x_1}$ is constant and pairs to zero with $f$. We write $P_1(X)=\nu\cdot X$ with $\nu\in\R^d$, so that $(\widetilde{P_1})_{x_1}=\nu\cdot\Phi^{x_1}$ and $\abs\nu\leq Cr^{-1}\norm h_{r,x_1}$. Since $\Phi^{x_1}-\Phi$ is constant, $\pp{f,\nu\cdot\Phi^{x_1}}=\nu\cdot\sum_ic_i\xi_{e_i}$. By~\eqref{eq:lift} at radius $5\sigma$ we have $\norm{(\widetilde{P_2})_{x_1}}_{5\sigma,x_1}\leq C\sigma^2r^{-2}\norm h_{r,x_1}$. Since $B_{4\sigma}(x_i)\subset B_{5\sigma}(x_1)$, \eqref{eq:geo-drop} with $s=4\sigma$ gives
+\begin{equation*}
+\abs{D_{e_i}(\widetilde{P_2})_{x_1}}+\abs{D_{e_i}(h-h')}\leq C\abs{\xi_{e_i}}\bigl(\sigma r^{-2}+\sigma^{-1}(\sigma/r)^3\bigr)\norm h_{r,x_1}\leq C\abs{\xi_{e_i}}\sigma r^{-2}\norm h_{r,x_1}\,.
+\end{equation*}
+Summing these bounds over $i$ proves~\eqref{eq:geo-pair}.
+\end{proof}
+
+The next lemma expands, to second order around a point, a harmonic function on the cluster that is close to a smooth harmonic function, and it bounds the drops of this function.
+\begin{lemma}\label{lem:geo-grad}
+Let $\omega\in\Omega_0$ and $x\in V$ and $l\geq1$, let $4T(x)\leq r\leq l$ and $X\in\R^d$, and let $H$ be harmonic in a neighborhood of $\overline B_{r/l}(X)$ with $\abs{\nabla H(X)}+\abs{D^2H(X)}+\sup_{B_{r/l}(X)}\abs{D^3H}\leq1$. Let $P(Y)\coloneqq\frac12Y\cdot D^2H(X)Y$, which is a harmonic polynomial since $\Delta H(X)=0$. Let $h$ be harmonic on $V\cap B_r(x)$, and let $\mathfrak e_h\coloneqq\norm{h-H(X+(\cdot-x)/l)}_{r,x}$. Then
+\begin{equation}\label{eq:geo-taylor}
+ \bigl\lVert h-H(X)-l^{-1}\nabla H(X)\cdot\Phi^x-l^{-2}\widetilde P_x\bigr\rVert_{r,x}\leq\mathfrak e_h+C(r/l)^3+Cl^{-\delta_2}\,.
+\end{equation}
+Every pair $e=(x,x')$ satisfies
+\begin{equation}\label{eq:geo-quad}
+ \abs{D_e\widetilde P_x}\leq CT(x)^C
+\end{equation}
+and
+\begin{equation}\label{eq:geo-grad}
+ \abs{lD_eh-\xi_e\cdot\nabla H(X)}\leq C\bigl(\abs{\xi_e}+T(x)^C/r\bigr)\bigl(r/l+(l/r)(\mathfrak e_h+l^{-\delta_2})\bigr)\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\abs Y\leq r/l$ Taylor's formula gives $\abs{H(X+Y)-H(X)-\nabla H(X)\cdot Y-P(Y)}\leq C\abs Y^3$. By~\eqref{eq:lift} at radius $r$, the functions $\Phi^x$ and $\widetilde P_x$ differ from $y\mapsto y-x$ and $y\mapsto P(y-x)$ by at most $Cr^{1-\delta_2}$ and $Cr^{2-\delta_2}$ in $\norm\cdot_{r,x}$. Since $\norm\cdot_{r,x}$ of a function is at most $C$ times its supremum on $B_r(x)$, and since $r\leq l$, these bounds prove~\eqref{eq:geo-taylor}. Lemma~\ref{lem:diff} at radius $2T(x)+2$ and~\eqref{eq:lift} at the same radius prove~\eqref{eq:geo-quad}. Let $u$ be the function inside the norm in~\eqref{eq:geo-taylor}, so that $lD_eu=lD_eh-\xi_e\cdot\nabla H(X)-l^{-1}D_e\widetilde P_x$. Since $r\geq4T(x)\geq2T(x)+2$, Lemma~\ref{lem:diff} at radius $r$ gives
+\begin{equation*}
+\abs{D_eu}\leq C\bigl(\abs{\xi_e}r^{-1}+T(x)^Cr^{-2}\bigr)\bigl(\mathfrak e_h+(r/l)^3+l^{-\delta_2}\bigr)\,.
+\end{equation*}
+We multiply by $l$ and use~\eqref{eq:geo-quad} and $(r/l)^2\leq r/l$ and $T(x)^C/l\leq(T(x)^C/r)(r/l)$.
+\end{proof}
+
+The next lemma describes the limits of the pairings of charges in $\mathcal F_l$ with harmonic functions.
+\begin{lemma}\label{lem:geo-limit}
+Let $C_0\geq1$ and $0<c_0\leq1$. For $l\to\infty$ along a sequence let $\omega_l\in\Omega_0$ and $z_l\in\Z^d$ satisfy $T\leq l^\mu$ on $Q_{4C_0l}(z_l)$. Let $f_l=\sum_ic_{i,l}b_{e_{i,l}}\in\mathcal F_l$ have pairs $e_{i,l}=(x_{i,l},x_{i,l}')$ in $B_{C_0l}(z_l)$ and satisfy $\mathfrak m(f_l)\leq1$. Then along a subsequence $(x_{i,l}-z_l)/l$ converges to a point $X_i$ for each $i$ and $\mathfrak m(f_l)$ converges. Moreover there are vectors $\zeta_1$ and $\zeta_2$ and $\zeta_3$ in $\R^d$ such that one of the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item The charges $f_l$ have two terms and $X_1\neq X_2$ and $\abs{\zeta_1+\zeta_2}+\abs{X_1-X_2}(\abs{\zeta_1}+\abs{\zeta_2})=\lim\mathfrak m(f_l)$. We let $\Pi(H)\coloneqq\zeta_1\cdot\nabla H(X_1)+\zeta_2\cdot\nabla H(X_2)$.
+\item All $X_i$ equal $X_1$ and $\abs{\zeta_3}=1$ and $\abs{\zeta_1}+2\abs{\zeta_2}=\lim\mathfrak m(f_l)$. We let $\Pi(H)\coloneqq\zeta_1\cdot\nabla H(X_1)+\zeta_2\cdot D^2H(X_1)\zeta_3$.
+\end{enumerate}
+Let $H$ be harmonic in a neighborhood of the closed balls $\overline B_{2c_0}(X_i)$, and let $h_l$ be harmonic on $V(\omega_l)\cap B_{c_0l}(x_{i,l})$ with $\norm{h_l-H((\cdot-z_l)/l)}_{c_0l,x_{i,l}}\to0$ for each $i$. Then $\pp{f_l,h_l}\to\Pi(H)$ along the subsequence.
+\end{lemma}
+
+\begin{proof}
+We drop the index $l$ from $x_i$ and $c_i$ and from the number $\sigma$ of $f_l$. Let $v_i\coloneqq c_i\xi_{e_i}/l$, with $v_2\coloneqq0$ for one term, so that $\mathfrak m(f_l)=\abs{v_1+v_2}+(\sigma/l)(\abs{v_1}+\abs{v_2})$. We choose the subsequence so that the number of terms is constant and $\sigma/l$ and $(x_i-z_l)/l$ and $\mathfrak m(f_l)$ converge. After dividing $H$ by a constant we may assume that its derivatives of orders one to three are bounded by one on the balls $\overline B_{2c_0}(X_i)$.
+
+\emph{Step 1.} We show that one of~(a) and~(b) holds. If $\sigma/l$ converges to a positive limit, then $\abs{v_i}\leq l/\sigma$ is bounded, and along a further subsequence $v_i\to\zeta_i$. This gives~(a), since $\abs{X_1-X_2}=\lim\sigma/l$. Otherwise $\sigma/l\to0$ and all $X_i$ equal $X_1$. Then $v_1+v_2$ and $(\sigma/l)v_2$ are bounded, and along a further subsequence they converge to $\zeta_1$ and $\zeta_2$. If there are two terms, then $(x_2-x_1)/\sigma$ converges to a unit vector $\zeta_3$ along a further subsequence. We let $\zeta_3$ be any unit vector if there is one term. Since $(\sigma/l)v_1=(\sigma/l)(v_1+v_2)-(\sigma/l)v_2\to-\zeta_2$, we get $\lim\mathfrak m(f_l)=\abs{\zeta_1}+2\abs{\zeta_2}$, which is~(b).
+
+\emph{Step 2.} We show that the convergence holds in case~(a). Let $0<s\leq c_0$ and $X_{i,l}\coloneqq(x_i-z_l)/l$. Lemma~\ref{lem:geo-grad} at $x_i$ with $r=sl$ and $X=X_{i,l}$ gives
+\begin{equation*}
+\abs{c_iD_{e_i}h_l-v_i\cdot\nabla H(X_{i,l})}\leq C\abs{v_i}\Bigl(1+\frac{T(x_i)^C}{sl\abs{\xi_{e_i}}}\Bigr)\bigl(s+s^{-1}(\mathfrak e_l+l^{-\delta_2})\bigr)\,,
+\end{equation*}
+where
+\begin{equation*}
+\mathfrak e_l\coloneqq\norm{h_l-H((\cdot-z_l)/l)}_{sl,x_i}\leq(c_0/s)^{d/2}\norm{h_l-H((\cdot-z_l)/l)}_{c_0l,x_i}\to0\,.
+\end{equation*}
+Since $T(x_i)^C/(l\abs{\xi_{e_i}})\leq l^{C\mu+\gamma_1/4-1}\to0$, the limit superior of the left side is at most $C\abs{\zeta_i}s$. Letting $s\to0$ and using the continuity of $\nabla H$ proves $\pp{f_l,h_l}\to\Pi(H)$.
+
+\emph{Step 3.} We show that in case~(b), the pairing of $f_l$ with $h_l-l^{-2}\widetilde P_{x_1}$ converges to $\zeta_1\cdot\nabla H(X_1)$, where $P(Y)\coloneqq\frac12Y\cdot D^2H(X)Y$ and $X\coloneqq(x_1-z_l)/l$. Let $0<s\leq c_0$. By~\eqref{eq:geo-taylor} with $r=sl$, the function $h_l$ equals $H(X)+l^{-1}\nabla H(X)\cdot\Phi^{x_1}+l^{-2}\widetilde P_{x_1}$ plus a function $u_l$ that is harmonic on $V\cap B_{sl}(x_1)$. This function satisfies $\norm{u_l}_{sl,x_1}\leq\mathfrak e_l+Cs^3+Cl^{-\delta_2}$, with $\mathfrak e_l$ as in Step~2 for $i=1$. For large $l$ we have $B_{sl/2}(x_2)\subset B_{sl}(x_1)$. Lemma~\ref{lem:geo-pair} at radius $sl/2$ and the bound $\mathfrak m_{sl/2}(f_l)\leq4s^{-2}\mathfrak m(f_l)$ give
+\begin{equation*}
+\abs{\pp{f_l,u_l}}\leq C\mathfrak m_{sl/2}(f_l)\norm{u_l}_{sl,x_1}\leq Cs^{-2}\bigl(\mathfrak e_l+s^3+l^{-\delta_2}\bigr)\,.
+\end{equation*}
+The pairing of $f_l$ with $H(X)+l^{-1}\nabla H(X)\cdot\Phi^{x_1}$ equals $(v_1+v_2)\cdot\nabla H(X)$ and converges to $\zeta_1\cdot\nabla H(X_1)$. We let $l\to\infty$ and then $s\to0$.
+
+\emph{Step 4.} We show that in case~(b), $l^{-2}\pp{f_l,\widetilde P_{x_1}}\to\zeta_2\cdot D^2H(X_1)\zeta_3$, which together with Step~3 proves the convergence. If $f_l$ has one term, then~\eqref{eq:geo-quad} gives
+\begin{equation*}
+l^{-2}\abs{\pp{f_l,\widetilde P_{x_1}}}\leq Cl^{-2}\abs{c_1}T(x_1)^C=\frac{C\abs{v_1}T(x_1)^C}{l\abs{\xi_{e_1}}}\to0=\zeta_2\,.
+\end{equation*}
+Let $f_l$ have two terms, and let $0<s\leq1$. We apply Lemma~\ref{lem:geo-grad} at the scale $\sigma$ in place of $l$ and radius $s\sigma$ around $x_i$, with the point $(x_i-x_1)/\sigma$ in place of $X$. We use $P/2$ in place of $H$ and $\widetilde P_{x_1}/(2\sigma^2)$ in place of $h$. By~\eqref{eq:lift} at the center $x_1$ and radius $2\sigma$, the corresponding number $\mathfrak e_h$ is at most $Cs^{-d/2}\sigma^{-\delta_2}$. We have $\nabla P(Y)=D^2H(X)Y$ and $\sigma\geq l^{\gamma_1}/2$ and $T(x_i)^C/(\sigma\abs{\xi_{e_i}})\leq Cl^{C\mu+\gamma_1/4-\gamma_1}$. Hence~\eqref{eq:geo-grad} gives
+\begin{equation*}
+\limsup_{l\to\infty}\frac{\abs{D_{e_i}\widetilde P_{x_1}-\xi_{e_i}\cdot D^2H(X)(x_i-x_1)}}{\sigma\abs{\xi_{e_i}}}\leq Cs\,.
+\end{equation*}
+Thus $l^{-2}\pp{f_l,\widetilde P_{x_1}}$ equals $l^{-2}c_2\xi_{e_2}\cdot D^2H(X)(x_2-x_1)=(\sigma/l)v_2\cdot D^2H(X)(x_2-x_1)/\sigma$ up to an error whose limit superior is at most $Cs\lim(\sigma/l)(\abs{v_1}+\abs{v_2})\leq Cs$. The main term converges to $\zeta_2\cdot D^2H(X_1)\zeta_3$, and we let $s\to0$.
+\end{proof}
+
+The next lemma shows that charges in $\mathcal F_l$ are detected by the oscillations of their potentials and by their pairings with harmonic polynomials.
+\begin{lemma}\label{lem:geo-see}
+Let $C_0\geq1$ and $0<c_0\leq1$. There is $c>0$ depending on $C_0$ and $c_0$ such that the following holds for $\omega\in\Omega_0$ and $z\in\Z^d$ and $l\geq1/c$ with $T\leq l^\mu$ on $Q_{4C_0l}(z)$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $f\in\mathcal F_l$ have pairs in $B_{C_0l}(z)$, and let $y\in B_{C_0l}(z)$ have distance at least $3c_0l$ from all endpoints of these pairs. Then
+\begin{equation}\label{eq:geo-see}
+ \norm{O_{c_0l,y}Gf}_{c_0l,y}\geq cl^{2-d}\mathfrak m(f)\,.
+\end{equation}
+\item Let $k\geq1$, and suppose in addition that $T_{2k}(z)\leq l$, where $T_{2k}$ is the minimal scale of~\eqref{eq:lift} and~\eqref{eq:ad} for degree $2k$, and where now $c$ may also depend on $k$. Let $f_1,\dots,f_k\in\mathcal F_l$ have pairs in $B_{C_0l}(z)$, such that endpoints of pairs of different $f_j$ have distance at least $c_0l$. Then
+\begin{equation}\label{eq:geo-several}
+ c\max_{j\leq k}\mathfrak m(f_j)\leq\max_Pl^{-\deg P}\abs{\pp{f_1+\dots+f_k,\widetilde P_z}}\,,
+\end{equation}
+where $P$ runs over the fixed basis of the homogeneous harmonic polynomials of degree at most $2k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that if~(a) fails, then the rescaled potentials converge uniformly. Suppose that~(a) fails. Since both sides of~\eqref{eq:geo-see} are homogeneous in $f$, there are data as in~(a), indexed by $l\to\infty$ along a sequence, with $\mathfrak m(f_l)=1$ and $l^{d-2}\norm{O_{c_0l,y_l}Gf_l}_{c_0l,y_l}\to0$. We pass to the subsequence of Lemma~\ref{lem:geo-limit} with $c_0/2$ in place of $c_0$, and to a further subsequence along which $(y_l-z_l)/l\to Y$. Then $\abs{Y-X_i}\geq3c_0$ for each $i$. For $X'\in\R^d$ different from the points $X_i$ let $\Upsilon(X')\coloneqq\Pi(\Gamma(\cdot-X'))$. We show that
+\begin{equation}\label{eq:geo-unif}
+ \sup_{x\in V\cap B_{c_0l}(y_l)}\bigl\lvert l^{d-2}Gf_l(x)-\Upsilon((x-z_l)/l)\bigr\rvert\to0\,.
+\end{equation}
+By the symmetry of $g$ in Lemma~\ref{lem:green} and since $f_l$ is neutral, $l^{d-2}Gf_l(x)=\pp{f_l,h_x}$ with $h_x\coloneqq l^{d-2}g(\cdot,x)+\1_{\{d=2\}}(\log l)/(2\pi a)$. If~\eqref{eq:geo-unif} fails, then along a further subsequence there are $x_l\in V\cap B_{c_0l}(y_l)$ for which the difference stays away from zero and $(x_l-z_l)/l\to X'$. Then $\abs{X'-X_i}\geq2c_0$, so $\Gamma(\cdot-X')$ is harmonic in a neighborhood of $\overline B_{c_0}(X_i)$. Every $u\in B_{c_0l/2}(x_{i,l})$ satisfies $\abs{u-x_l}\geq3c_0l/2\geq T(x_l)$, so $h_{x_l}$ is harmonic on $V\cap B_{c_0l/2}(x_{i,l})$. There~\eqref{eq:green} and~\eqref{eq:Gamma} give
+\begin{equation*}
+\abs{h_{x_l}(u)-\Gamma((u-x_l)/l)}=l^{d-2}\abs{g(u,x_l)-\Gamma(u-x_l)}\leq Cl^{-1/2}\,.
+\end{equation*}
+Since $\Gamma$ is uniformly continuous away from a neighborhood of the origin, also $\Gamma((u-x_l)/l)-\Gamma((u-z_l)/l-X')\to0$ uniformly there. Lemma~\ref{lem:geo-limit} gives $\pp{f_l,h_{x_l}}\to\Upsilon(X')$. Moreover $\Upsilon((x_l-z_l)/l)\to\Upsilon(X')$ since $\Upsilon$ is smooth away from the points $X_i$. This contradiction proves~\eqref{eq:geo-unif}.
+
+\emph{Step 2.} We show that $\Upsilon$ is constant. Let $b_l$ be the average of $l^{d-2}Gf_l$ over $V\cap B_{c_0l}(y_l)$. By~\eqref{eq:geo-unif}, $\norm{\Upsilon((\cdot-z_l)/l)-b_l}_{c_0l,y_l}\to0$. The numbers $b_l$ are bounded since $\Upsilon$ is bounded near $\overline B_{c_0}(Y)$ and $\norm1_{c_0l,y_l}\geq c$ by Lemma~\ref{lem:geometry}(c). Along a further subsequence $b_l\to b$. Let $\varphi$ be a Lipschitz function with $\1_{B_{1/2}}\leq\varphi\leq\1_{B_1}$. We apply Lemma~\ref{lem:geometry}(c) at the center $y_l$ and scale $c_0l$ to the functions $Y''\mapsto\varphi(Y'')(\Upsilon((y_l-z_l)/l+c_0Y'')-b)^2$, whose Lipschitz norms are bounded. This gives $\int\varphi(Y'')(\Upsilon(Y+c_0Y'')-b)^2\dd Y''=0$, so $\Upsilon=b$ on $B_{c_0/2}(Y)$. The function $\Upsilon$ is harmonic on the connected open set $\R^d$ minus the points $X_i$, and real analyticity gives $\Upsilon=b$ on this set.
+
+\emph{Step 3.} We show that $\Upsilon$ is unbounded, which proves~(a). By~\eqref{eq:Gamma}, every $Z\in\R^d\setminus\{0\}$ satisfies
+\begin{equation*}
+\nabla\Gamma(Z)=-\frac{Z}{d\omega_da\abs Z^d}\quad\text{and}\quad D^2\Gamma(Z)=\frac{d\hat Z\hat Z^{\mathsf T}-I}{d\omega_da\abs Z^d}\,,
+\end{equation*}
+where $\hat Z\coloneqq Z/\abs Z$. In case~(a) of Lemma~\ref{lem:geo-limit} some $\zeta_i$ is nonzero. Along $X'=X_i-s\zeta_i$ with $s\downarrow0$ the term $\zeta_i\cdot\nabla\Gamma(X_i-X')=-s^{1-d}\abs{\zeta_i}^{2-d}/(d\omega_da)$ is unbounded while the other term stays bounded. In case~(b) with $\zeta_2=0$ we have $\abs{\zeta_1}=1$, and the same argument applies at $X_1$. In case~(b) with $\zeta_2\neq0$ we have $\zeta_2\cdot D^2\Gamma(Z)\zeta_3=\abs Z^{-d}\Theta_0(\hat Z)/(d\omega_da)$ with $\Theta_0(\hat Z)\coloneqq d(\zeta_2\cdot\hat Z)(\zeta_3\cdot\hat Z)-\zeta_2\cdot\zeta_3$. If $\zeta_2\cdot\zeta_3\neq0$, then $\Theta_0$ is nonzero at unit vectors orthogonal to $\zeta_2$. If $\zeta_2\cdot\zeta_3=0$, then $\Theta_0=d\abs{\zeta_2}/2$ at the unit vector $(\zeta_2/\abs{\zeta_2}+\zeta_3)/\sqrt2$. Along $X'=X_1-s\hat Z$ for such a unit vector $\hat Z$, the function $\Upsilon$ equals $s^{-d}\Theta_0(\hat Z)/(d\omega_da)+O(s^{1-d})$, which is unbounded. This contradicts Step~2.
+
+\emph{Step 4.} We prove~(b). Suppose that~(b) fails. By homogeneity there are data as in~(b), indexed by $l\to\infty$ along a sequence, with $\max_j\mathfrak m(f_{j,l})=1$ and $\max_Pl^{-\deg P}\abs{\pp{f_{1,l}+\dots+f_{k,l},\widetilde P_{z_l}}}\to0$. We apply Lemma~\ref{lem:geo-limit} to each $f_{j,l}$, with $1$ in place of $c_0$. We obtain functionals $\Pi_j$ along a subsequence on which $\mathfrak m(f_{j_0,l})=1$ for a fixed $j_0$. If $P$ is homogeneous of degree $i$, then~\eqref{eq:lift} at the center $z_l$ and radius $(C_0+1)l$ gives $\norm{l^{-i}\widetilde P_{z_l}-P((\cdot-z_l)/l)}_{(C_0+1)l,z_l}\leq Cl^{-\delta_{2k}}$. Hence $l^{-i}\pp{f_{j,l},\widetilde P_{z_l}}\to\Pi_j(P)$ by Lemma~\ref{lem:geo-limit}. Thus $\sum_j\Pi_j(P)=0$ for every harmonic polynomial $P$ of degree at most $2k$, real or complex.
+
+Let $\mathcal Z$ be the set of all limit points $X_i$ of all $f_{j,l}$. We let $o_X\coloneqq1$ if $X\in\mathcal Z$ comes from some $f_{j,l}$ in case~(a), and $o_X\coloneqq2$ otherwise. Limit points of different $f_{j,l}$ have distance at least $c_0$, and the two points in case~(a) are distinct. Hence each $X\in\mathcal Z$ comes from exactly one $j$, and $\sum_{X\in\mathcal Z}o_X\leq2k$. There are vectors with
+\begin{equation*}
+\sum_j\Pi_j(H)=\sum_{X\in\mathcal Z}\bigl(\zeta_{1,X}\cdot\nabla H(X)+\zeta_{2,X}\cdot D^2H(X)\zeta_{3,X}\bigr)\,,
+\end{equation*}
+where $\zeta_{2,X}=0$ if $o_X=1$. Since $\lim\mathfrak m(f_{j_0,l})=1$, there is a point $X_0\in\mathcal Z$ coming from $j_0$ such that $\zeta_{1,X_0}\neq0$, or such that $o_{X_0}=2$ and $\zeta_{2,X_0}\neq0$. We choose a unit vector $\varpi_1$ with $\varpi_1\cdot(X-X'')\neq0$ for distinct $X$ and $X''$ in $\mathcal Z$, and with $\varpi_1\cdot\zeta\neq0$ for each nonzero $\zeta$ among $\zeta_{1,X_0}$ and $\zeta_{2,X_0}$ and $\zeta_{3,X_0}$. This is possible since finitely many hyperplanes do not cover the unit sphere. Let $\varpi_2$ be a unit vector orthogonal to $\varpi_1$ and $\varpi\coloneqq\varpi_1+\mathrm i\varpi_2\in\mathbb C^d$. Then $\varpi\cdot\varpi=0$. Hence for every complex polynomial $p$ of one variable the function $X\mapsto p(\varpi\cdot X)$ is a complex harmonic polynomial of degree at most $\deg p$, with gradient $p'(\varpi\cdot X)\varpi$ and Hessian $p''(\varpi\cdot X)\varpi\varpi^{\mathsf T}$. The numbers $\varpi\cdot X$ with $X\in\mathcal Z$ are distinct since their real parts are. Let $\psi(u)\coloneqq\prod_{X\in\mathcal Z\setminus\{X_0\}}(u-\varpi\cdot X)^{o_X}$ and $u_0\coloneqq\varpi\cdot X_0$. We let
+\begin{equation*}
+p'(u)\coloneqq
+ \begin{cases}
+ \psi(u)&\text{if }o_{X_0}=1,\\
+ \psi(u)\bigl(1-\psi'(u_0)(u-u_0)/\psi(u_0)\bigr)&\text{if }o_{X_0}=2\text{ and }\zeta_{1,X_0}\neq0,\\
+ \psi(u)(u-u_0)&\text{if }o_{X_0}=2\text{ and }\zeta_{1,X_0}=0,
+ \end{cases}
+\end{equation*}
+which has degree at most $\sum_Xo_X-1\leq2k-1$. Then $p'$ vanishes at $\varpi\cdot X$ for $X\neq X_0$, and so does $p''$ if $o_X=2$. Hence $\sum_j\Pi_j(p(\varpi\cdot\,\cdot\,))$ equals $(\zeta_{1,X_0}\cdot\varpi)\psi(u_0)$ in the first two cases and $(\zeta_{2,X_0}\cdot\varpi)(\zeta_{3,X_0}\cdot\varpi)\psi(u_0)$ in the third. It is nonzero since $\psi(u_0)\neq0$ and the scalar products have nonzero real parts. This contradicts the vanishing of $\sum_j\Pi_j$ on harmonic polynomials of degree at most $2k$.
+\end{proof}
+
+\subsection{Deletions of bonds}\label{sec:geo-deletions}
+
+Let $C_3\geq1$ be a constant $C$ of Lemma~\ref{lem:geometry}(a).
+
+\begin{definition}\label{def:geo-reg}
+Let $l\geq1$ and $s\geq1$ and $x\in\Z^d$. For $\omega\in\Omega_0$ let
+\begin{equation*}
+\begin{split}
+ \Omega_{s,x}(\omega)\coloneqq\bigl\{\omega'\in\Omega_0:{}&\omega'=\omega\text{ on the bonds with an endpoint in }B_s(x),\\
+ &\text{and }T\leq l^\mu\text{ on }Q_s(x)\text{ for }\omega'\bigr\}\,.
+ \end{split}
+\end{equation*}
+If $\Omega_{s,x}(\omega)$ is nonempty, we fix an element $\widehat\omega$ of it that depends only on the bonds of $\omega$ with an endpoint in $B_s(x)$. We write $\widehat\Phi^y$ and $\widehat\xi_e$ for the functions $\Phi^y$ and the vectors $\xi_e$ of $\widehat\omega$. Let
+\begin{equation*}
+\begin{split}
+ \mathcal R_s(x)\coloneqq\bigl\{\omega\in\Omega_0:{}&\Omega_{s,x}(\omega)\neq\emptyset\text{, and }\Omega_{s,x}(\omega^e)\neq\emptyset\text{ for every bond $e$}\\
+ &\text{that is open in $\omega$ and has an endpoint in }B_s(x)\bigr\}\,.
+ \end{split}
+\end{equation*}
+\end{definition}
+
+The next lemma shows that the events $\mathcal R_s(x)$ are likely, and that replacing $\omega$ by an element of $\Omega_{s,x}(\omega)$ does not change the cluster near $x$.
+\begin{lemma}\label{lem:geo-reg}
+Let $l\geq2$ and $s\geq1$ and $x\in\Z^d$.
+\begin{enumerate}[label=(\alph*)]
+\item The event $\mathcal R_s(x)$ depends only on the bonds with an endpoint in $B_s(x)$, and $\PP(\mathcal R_s(x)^c)\leq Cs^{2d}\exp(-l^{c\mu}/C)$.
+\item Let $s\geq l^\mu$ and $\omega\in\Omega_0$ and $\omega'\in\Omega_{4C_3s,x}(\omega)$. If $V(\omega)$ meets $B_s(x)$, then $V(\omega)\cap B_s(x)=V(\omega')\cap B_s(x)$.
+\item In the situation of~(b), a function on $V(\omega)\cap B_s(x)$ is harmonic for $\omega$ at a vertex of $V(\omega)\cap B_{s-1}(x)$ if and only if it is harmonic for $\omega'$ at this vertex. The sums in~\eqref{eq:geo-poinc} and the norms $\norm\cdot_{r,y}$ agree for $\omega$ and $\omega'$ if $B_{4\sqrt dr}(y)\subset B_s(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} The first assertion holds since $\Omega_{s,x}(\omega)$ depends only on the bonds of $\omega$ with an endpoint in $B_s(x)$. A configuration $\omega\in\Omega_0$ lies in $\Omega_{s,x}(\omega)$ unless $T(y)>l^\mu$ for some $y\in Q_s(x)$, which has probability at most $Cs^d\exp(-l^{c\mu}/C)$. For a bond $e$ and an event $\mathcal B'$ we have $\PP(\omega^e\in\mathcal B')=\PP(\mathcal B'\cap\{e\text{ closed}\})/(1-p)$. We apply this to the event that $\Omega_{s,x}(\omega)$ is empty and to the at most $Cs^d$ bonds with an endpoint in $B_s(x)$.
+
+\emph{(b)} Every $y\in V(\omega)\cap B_s(x)$ lies in $V(\omega')$. Indeed, an infinite open path of $\omega$ from $y$ leaves $B_{2s}(y)$. Its part up to this exit uses bonds with endpoints in $B_{3s+1}(x)\subset B_{4C_3s}(x)$, which are open in $\omega'$. Since $T(y)\leq l^\mu\leq2s$ for $\omega'$, Lemma~\ref{lem:geometry}(b) for $\omega'$ gives $y\in V(\omega')$. Conversely, every $y\in V(\omega')\cap B_s(x)$ lies in $V(\omega)$. We fix $z_0\in V(\omega)\cap B_s(x)$, so that $z_0\in V(\omega')$. Lemma~\ref{lem:geometry}(a) for $\omega'$ at the center $z_0$ and radius $2s$ joins $y$ and $z_0$ by an open path of $\omega'$ in $B_{2C_3s}(z_0)\subset B_{4C_3s}(x)$. Its bonds are open in $\omega$, so $y\in V(\omega)$.
+
+\emph{(c)} The two configurations have the same open bonds with an endpoint in $B_s(x)$, and by~(b) the same vertices of $V$ in $B_s(x)$.
+\end{proof}
+
+The next lemma finds, along paths on which a harmonic function is monotone, many bonds that can be closed without disconnecting their endpoints.
+\begin{lemma}\label{lem:geo-del}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\omega\in\Omega_0$, let $D\subset V$ be finite and let $h$ be harmonic on $D$. Let $M'$ be the number of open bonds with an endpoint in $D$. Let $e$ be an open bond with an endpoint in $D$ and with $D_eh\neq0$. Then $e$ lies on a simple open path whose two end vertices are in $V\setminus D$ and whose other vertices are in $D$, along which $h$ is strictly monotone with drops of absolute value at least $\abs{D_eh}/M'$.
+\item Let $l\geq C$ and $s\geq l$ and $x\in\Z^d$, and let $\omega\in\mathcal R_s(x)$. Let $\widehat\omega$ be the fixed element of $\Omega_{s,x}(\omega)$, and let $\pi$ be a simple open path of $\omega$ in $V(\omega)\cap B_{s/(8C_3)}(x)$. Let $\pi'$ be a subpath of $\pi$ whose end vertices have distance at least $l$ and whose vertices have distance at least $l^{\gamma_1/2}$ from both end vertices of $\pi$. Then $\pi'$ contains at least $l^{1-\gamma_3}/4$ bonds $e$ with $\abs{\widehat\xi_e}\geq l^{-\gamma_2}$ whose endpoints are joined by an open path of $\omega^e$ in $B_{l^{\gamma_1/2}/10}(x_e)$.
+\item Let $l\geq C$ and $s\geq l$ and $x\in\Z^d$. Let $\omega\in\mathcal R_s(x)$ and $\omega'\in\mathcal R_s(x)$ satisfy $V(\omega)=V(\omega')$. Let $\widehat\omega$ and $\widehat{\omega'}$ be the fixed elements of $\Omega_{s,x}(\omega)$ and $\Omega_{s,x}(\omega')$, with vectors $\widehat\xi_e$ and $\widehat\xi'_e$. Let $e'$ be a bond with endpoints in $V(\omega)\cap B_{s/(8C_3)}(x)$ that is open in $\omega'$ and closed in $\omega$. Suppose that $\omega$ and $\omega'$ agree on all other bonds with an endpoint in $B_{l^{\gamma_1/2}/10}(x_{e'})$. If $\abs{\widehat\xi'_{e'}}\geq l^{-\gamma_2}$, then $\abs{\widehat\xi_{e'}}\geq l^{-\gamma_1/4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} We orient $e=(x_+,x_-)$ with $h(x_+)>h(x_-)$, and we let $\varsigma\coloneqq\abs{D_eh}/M'$. A path from $x_-$ along which $h$ decreases with drops at least $\varsigma$ reaches $V\setminus D$, with all earlier vertices in $D$. Indeed, let $S'$ be the set of vertices $u$ reached from $x_-$ by an open path $x_-=u_0,u_1,\dots,u_j=u$ with $h(u_{i-1})-h(u_i)\geq\varsigma$ for $1\leq i\leq j$ and $u_0,\dots,u_{j-1}\in D$. Suppose that $S'\subset D$. Summing $Lh=0$ over $S'$ gives zero as the sum of $h(u)-h(u'')$ over the open bonds with $u\in S'$ and $u''\notin S'$. The bond $e$ is one of them and contributes $-\abs{D_eh}$, since $h(x_+)>h(x_-)$ and $h\leq h(x_-)$ on $S'$. Each of the at most $M'-1$ other terms is less than $\varsigma$, since otherwise $u''\in S'$. Hence the sum is negative, a contradiction. Thus $S'$ contains a vertex outside $D$, and a path to this vertex has the required properties. The same argument applied to $-h$ from $x_+$ gives a path along which $h$ increases with drops at least $\varsigma$. The two paths together with $e$ form the required path. It is simple since $h$ is strictly monotone along it.
+
+\emph{(b)} The path $\pi'$ contains at least $l^{1-\gamma_3}/4$ bonds $e$ with $\abs{\widehat\xi_e}\geq l^{-\gamma_2}$. By Lemma~\ref{lem:geo-reg}(b) and~(c) with $s/(4C_3)$ in place of $s$, the configurations $\omega$ and $\widehat\omega$ have the same vertices of $V$ and the same open bonds in $B_{s/(4C_3)}(x)$. Let $r\coloneqq\lceil l^{\gamma_3}\rceil$ and let $u_0$ be the first vertex of $\pi'$. As long as possible, we let $u_{j+1}$ be the first vertex of $\pi'$ after $u_j$ with $\abs{u_{j+1}-u_j}\geq r$. The subpath of $\pi'$ from $u_j$ to $u_{j+1}$ has all vertices except the last in $B_r(u_j)$, so it has at most $Cr^d$ bonds. Since $\abs{u_{j+1}-u_j}\leq r+1$, there are at least $l/(r+1)-1\geq l^{1-\gamma_3}/4$ such subpaths for $l\geq C$. Since $T\leq l^\mu\leq(2r)^{\mu_0}$ on $Q_{4r}(u_j)$ for $\widehat\omega$, Lemma~\ref{lem:sup} at the center $u_j$ and radius $2r$ applied to the coordinates of $\widehat\Phi^{u_j}$ gives
+\begin{equation*}
+\abs{\widehat\Phi^{u_j}(u_{j+1})-\widehat\Phi^{u_j}(u_j)}\geq\abs{u_{j+1}-u_j}-Cr^{1-\delta_0}\geq r/2\,.
+\end{equation*}
+Hence the sum of $\abs{\widehat\xi_e}$ over the bonds of the subpath is at least $r/2$. The bonds with $\abs{\widehat\xi_e}<l^{-\gamma_2}$ contribute at most $Cr^dl^{-\gamma_2}\leq Cl^{\gamma_3(d-1)-\gamma_2}r<r/2$ by~\eqref{eq:geo-exp} for large $l$. Hence every such subpath contains a bond with $\abs{\widehat\xi_e}\geq l^{-\gamma_2}$.
+
+The endpoints of every bond $e$ of $\pi'$ are joined by an open path of $\omega^e$ in $B_{l^{\gamma_1/2}/10}(x_e)$. Let $\widehat{\omega^e}$ be the fixed element of $\Omega_{s,x}(\omega^e)$, which exists since $\omega\in\mathcal R_s(x)$. Let $s_1\coloneqq l^{\gamma_1/2}/(10C_3)$, so that $s_1\geq l^\mu$. Each endpoint $z'$ of $e$ is joined to an end vertex of $\pi$ by a subpath of $\pi$ that avoids $e$. This end vertex has distance at least $l^{\gamma_1/2}-1>s_1$ from $z'$. The part of this subpath up to its first exit from $B_{s_1}(z')$ consists of bonds with endpoints in $B_s(x)$ that are open in $\omega^e$ and hence in $\widehat{\omega^e}$. Lemma~\ref{lem:geometry}(b) for $\widehat{\omega^e}$ gives $z'\in V(\widehat{\omega^e})$. Lemma~\ref{lem:geometry}(a) for $\widehat{\omega^e}$ at the center $x_e$ and radius $s_1$ joins the two endpoints by an open path of $\widehat{\omega^e}$ in $B_{C_3s_1}(x_e)=B_{l^{\gamma_1/2}/10}(x_e)$. This path is open in $\omega^e$.
+
+\emph{(c)} Let $r\coloneqq l^{\gamma_1/2}/10$ and $D\coloneqq V(\omega)\cap B_r(x_{e'})$. The open bonds with an endpoint in $D$ are the same for $\omega$ and $\omega'$ except $e'$, whose endpoints both lie in $D$. Hence $\partial D$ is the same for both configurations. Let $\Psi$ and $\Psi'$ be the functions from $D\cup\partial D$ to $\R^d$ that are harmonic on $D$ for $\omega$ and for $\omega'$, with $\Psi(y)=\Psi'(y)=y$ on $\partial D$.
+
+The functions $\Psi$ and $\Psi'$ satisfy $\abs{D_{e'}\Psi}\geq\abs{D_{e'}\Psi'}$. Let $L_D$ be the matrix of $L_\omega$ acting on functions that vanish off $D$, restricted to $D$. It is symmetric and positive definite, and the corresponding matrix for $\omega'$ is $L_D+b_{e'}b_{e'}^{\mathsf T}$. For $u\in D$ let
+\begin{equation*}
+\chi(u)\coloneqq\sum_{u''\in\partial D:\,u''\sim u}u''\,,
+\end{equation*}
+which is the same for $\omega$ and $\omega'$. Then $L_D\Psi=\chi$ and $(L_D+b_{e'}b_{e'}^{\mathsf T})\Psi'=\chi$ on $D$. Hence $L_D(\Psi'-\Psi)=-b_{e'}D_{e'}\Psi'$ on $D$, so $\Psi'-\Psi=-L_D^{-1}b_{e'}\,D_{e'}\Psi'$ there. Applying $b_{e'}^{\mathsf T}$ gives, in each coordinate,
+\begin{equation}\label{eq:geo-sm}
+ D_{e'}\Psi'=\frac{D_{e'}\Psi}{1+b_{e'}^{\mathsf T}L_D^{-1}b_{e'}}\,,
+\end{equation}
+and $b_{e'}^{\mathsf T}L_D^{-1}b_{e'}\geq0$.
+
+The vector $\widehat\xi_{e'}$ satisfies $\abs{\widehat\xi_{e'}-D_{e'}\Psi}\leq Cl^{C\mu}r^{-\delta_0}$. Since $x_{e'}\in B_{s/(8C_3)}(x)$ and $4C_3(r+1)\leq s/2$ for $l\geq C$, the ball $B_{4C_3(r+1)}(x_{e'})$ lies in $B_s(x)$ and the cube $Q_{4C_3(r+1)}(x_{e'})$ lies in $Q_s(x)$. Hence $\widehat\omega\in\Omega_{4C_3(r+1),x_{e'}}(\omega)$. By Lemma~\ref{lem:geo-reg}(b) and~(c) with $r+1$ in place of $s$, the configuration $\widehat\omega$ has the same vertices of $V$ and the same open bonds as $\omega$ in $B_{r+1}(x_{e'})$. Since $T\leq l^\mu\leq(r+1)^{\mu_0}$ on $Q_{2r+2}(x_{e'})$ for $\widehat\omega$, Lemma~\ref{lem:sup} at radius $r+1$ gives $\abs{\widehat\Phi^{x_{e'}}(y)+x_{e'}-y}\leq Cr^{1-\delta_0}$ on $D\cup\partial D$. The function $\widehat\Phi^{x_{e'}}+x_{e'}-\Psi$ is harmonic on $D$, and the maximum principle bounds it by $Cr^{1-\delta_0}$ on $D$. Lemma~\ref{lem:diff} at radius $r/2$ for this function and the bound $\abs{\widehat\xi_{e'}}\leq CT(x_{e'})^C$ give this bound. The same bound holds for $\omega'$ with $\widehat\xi'_{e'}$ and $\Psi'$. Therefore
+\begin{equation*}
+\abs{\widehat\xi_{e'}}\geq\abs{D_{e'}\Psi}-Cl^{C\mu}r^{-\delta_0}\geq\abs{D_{e'}\Psi'}-Cl^{C\mu}r^{-\delta_0}\geq\abs{\widehat\xi'_{e'}}-Cl^{C\mu-\gamma_1\delta_0/2}\geq l^{-\gamma_1/4}
+\end{equation*}
+by~\eqref{eq:geo-exp} for small $\mu$ and large $l$.
+\end{proof}
+
+Let $l\geq1$. We call two bonds $\{x_e,x_e+\mathbf e_j\}$ and $\{x_{e'},x_{e'}+\mathbf e_{j'}\}$ equivalent if $j=j'$ and $x_e-x_{e'}\in\lceil l^{\gamma_1}\rceil\Z^d$. There are $d\lceil l^{\gamma_1}\rceil^d$ equivalence classes, and
+\begin{equation}\label{eq:geo-class}
+ \abs{x_e-x_{e'}}\geq\lceil l^{\gamma_1}\rceil\qquad\text{for distinct equivalent bonds }e\text{ and }e'\,.
+\end{equation}
+
+\subsection{Counting bond configurations}\label{sec:geo-counting}
+
+Throughout this subsection let $l\geq1$ and $U\geq1$ and $J\geq1$, and let $y_1,\dots,y_J\in\Z^d$ satisfy $\abs{y_i-y_j}\geq5Ul$ for $i\neq j$. Let $O_i\coloneqq O_{l/10,y_i}$. For a function $u$ on $V$ let $\mathbf Ou\coloneqq(O_1u,\dots,O_Ju)$ and $\norm{\mathbf Ou}^2\coloneqq\sum_i\norm{O_iu}_{l/10,y_i}^2$. If finitely many linear equations with rational coefficients have a real solution, then their rational solutions are dense in their real solutions. Hence
+\begin{equation}\label{eq:geo-rational}
+ \begin{gathered}
+ \text{if finitely many linear equations with integer coefficients and finitely many}\\
+ \text{conditions $u_j\neq0$ have a real solution, then they have a rational solution}\,.
+ \end{gathered}
+\end{equation}
+
+\begin{lemma}\label{lem:geo-off}
+Let $C_0\geq1$. There is $C_*$ depending on $C_0$ such that the following holds for $U\geq8\sqrt d(C_0+1)$ and $l\geq C_*$. Let $\omega\in\Omega_0$. For each $i$ suppose that $V(\omega)$ meets $B_{2Ul}(y_i)$, and let $\omega_i\in\Omega_{8C_3Ul,y_i}(\omega)$. Let $f_i$ be zero or an element of $\mathcal F_l$ for $\omega_i$ with pairs in $B_{C_0l}(y_i)$. Let $\mathfrak m_i\coloneqq\mathfrak m(f_i)$ for $\omega_i$ if $f_i\neq0$, and $\mathfrak m_i\coloneqq0$ otherwise. Then
+\begin{equation}\label{eq:geo-off}
+ \sum_i\norm{O_iG_\omega(f_1+\dots+f_J)-O_iG_{\omega_i}f_i}_{l/10,y_i}^2\leq C_*U^{-d}l^{4-2d}\sum_i\mathfrak m_i^2\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:geo-reg}(b) and~(c), the configurations $\omega$ and $\omega_i$ have the same vertices of $V$ and the same open bonds in $B_{2Ul}(y_i)$. Hence $f_i$ is a charge on $V(\omega)$. Let $V_i\coloneqq V\cap B_{Ul}(y_i)$, and let $u_i$ solve $Lu_i=f_i$ on $V_i$ with $u_i=0$ off $V_i$. This function and $Lu_i$ are the same for $\omega$ and $\omega_i$. Let $f_i'\coloneqq f_i-Lu_i$ and $f'\coloneqq\sum_if_i'$. These are neutral charges, and $f_i'$ is supported in $\partial V_i$.
+
+\emph{Step 1.} We reduce the lemma to the bound
+\begin{equation*}
+\sum_i\norm{O_iG_\omega f'}_{l/10,y_i}^2\leq CU^{-d}l^{4-2d}\sum_i\mathfrak m_i^2
+\end{equation*}
+for all configurations and charges as in the lemma. Since $G(Lu)=u$ for finitely supported $u$ by Lemma~\ref{lem:green}, we have $G_\omega\sum_jf_j=G_\omega f'+\sum_ju_j$ and $G_{\omega_i}f_i=G_{\omega_i}f_i'+u_i$. As $u_j=0$ on $B_{l/10}(y_i)$ for $j\neq i$, the left side of~\eqref{eq:geo-off} is at most
+\begin{equation*}
+2\sum_i\norm{O_iG_\omega f'}_{l/10,y_i}^2+2\sum_i\norm{O_iG_{\omega_i}f_i'}_{l/10,y_i}^2\,.
+\end{equation*}
+The term with index $i$ of the second sum is the left side of the bound of Step~1 for the single center $y_i$ and the configuration $\omega_i$ in place of $\omega$. Here we use $\omega_i\in\Omega_{8C_3Ul,y_i}(\omega_i)$.
+
+\emph{Step 2.} We show that the pairing of $f'$ with a function $v$ on $V$ is bounded by local energies. Let $v_i$ be the function that equals $v$ off $V_i$ and is harmonic on $V_i$. Let
+\begin{equation*}
+\mathcal E_i(v)\coloneqq\sum_e(D_ev)^2\,,
+\end{equation*}
+where the sum runs over the open bonds $e$ with an endpoint in $V_i$. We show that
+\begin{equation}\label{eq:geo-pairing}
+ \pp{f',v}=\sum_i\pp{f_i,v_i}\quad\text{and}\quad\abs{\pp{f_i,v_i}}\leq CU^{-d/2}l^{1-d/2}\mathfrak m_i\mathcal E_i(v)^{1/2}\,.
+\end{equation}
+Since $u_i$ and $v-v_i$ are finitely supported in $V_i$, where $Lu_i=f_i$ and $Lv_i=0$, we get $\pp{Lu_i,v}=\pp{u_i,L(v-v_i)}=\pp{Lu_i,v-v_i}=\pp{f_i,v-v_i}$. This gives the identity. Let $r'\coloneqq Ul/(4\sqrt d)$. Lemma~\ref{lem:geo-poinc} for $\omega_i$ at radius $r'$ and the minimality of the energy of $v_i$ give $\norm{O_{r',y_i}v_i}_{r',y_i}\leq Cr'^{1-d/2}\mathcal E_i(v)^{1/2}$. Since $(C_0+1)l\leq r'/2$, \eqref{eq:ad} with $k=0$ for $\omega_i$ at the center $y_i$ and radius $r'$ gives $b''\in\R$ with
+\begin{equation*}
+\norm{v_i-b''}_{(C_0+1)l,y_i}\leq C(C_0+1)lr'^{-1}\norm{O_{r',y_i}v_i}_{r',y_i}\,.
+\end{equation*}
+Lemma~\ref{lem:geo-pair} for $\omega_i$ at radius $l$ gives $\abs{\pp{f_i,v_i-b''}}\leq C\mathfrak m_i(C_0+1)^{d/2}\norm{v_i-b''}_{(C_0+1)l,y_i}$, and $\pp{f_i,b''}=0$. These bounds prove~\eqref{eq:geo-pairing}.
+
+\emph{Step 3.} We show that the bound of Step~1 holds. Let $V'\subset V$ be finite and contain the supports of all $f_i'$, and let $v$ solve $Lv=f'$ on $V'$ with $v=0$ off $V'$. Then the sum of $(D_ev)^2$ over all open bonds equals $\pp{v,Lv}=\pp{f',v}$. The sets of bonds in the energies $\mathcal E_i$ are disjoint. Hence~\eqref{eq:geo-pairing} and the Cauchy--Schwarz inequality bound this sum by $CU^{-d/2}l^{1-d/2}(\sum_i\mathfrak m_i^2)^{1/2}$ times its square root. Lemma~\ref{lem:geo-poinc} for $\omega_i$ at radius $l/10$ gives $\norm{O_iv}_{l/10,y_i}^2\leq Cl^{2-d}\mathcal E_i(v)$. Summing over $i$ gives $\sum_i\norm{O_iv}_{l/10,y_i}^2\leq CU^{-d}l^{4-2d}\sum_i\mathfrak m_i^2$. As $V'$ increases to $V$, the function $v-Gf'$ is harmonic on $V'$ and equals $-Gf'$ off $V'$, which tends to zero at infinity by Lemma~\ref{lem:green}. By the maximum principle $v\to Gf'$ pointwise, which completes the proof.
+\end{proof}
+
+The next lemma selects a small set $I$ of indices with $\sum_{i\in I}Y_i\geq\eps\,\mathrm{Id}$.
+\begin{lemma}\label{lem:geo-select}
+Let $0<\eps<1/10$ and $J\geq1$. Let $\mathcal O$ be a real inner product space with $1\leq\dim\mathcal O\leq\eps J$, and let $Y_1,\dots,Y_J$ be symmetric positive semidefinite linear maps on $\mathcal O$ with $\sum_iY_i=\mathrm{Id}$. Then there is a set $I\subset\{1,\dots,J\}$ with $\#I\leq9\eps J$ and $\sum_{i\in I}Y_i\geq\eps\,\mathrm{Id}$.
+\end{lemma}
+
+\begin{proof}
+We follow the lower barrier argument of~\citet[Lemma~3.4]{BSS12} for the potential of~\citet[Definition~3.2]{BSS12}, with blocks of arbitrary rank and without weights. For $I\subset\{1,\dots,J\}$ let $Y(I)\coloneqq\sum_{i\in I}Y_i$, and for $j\geq0$ let $\vartheta_j\coloneqq-\eps+j/(4J)$.
+
+\emph{Step 1.} We reduce the lemma to the construction of sets $\emptyset=I_0\subset I_1\subset\dots\subset I_{\lceil8\eps J\rceil}$ with $\#(I_{j+1}\setminus I_j)\leq1$ and
+\begin{equation}\label{eq:geo-barrier}
+ Y(I_j)-\vartheta_j\mathrm{Id}>0\quad\text{and}\quad\tr(Y(I_j)-\vartheta_j\mathrm{Id})^{-1}\leq\dim\mathcal O/\eps\,.
+\end{equation}
+Indeed $\lceil8\eps J\rceil\leq9\eps J$ since $\eps J\geq1$, and $\vartheta_{\lceil8\eps J\rceil}\geq\eps$. Hence $I\coloneqq I_{\lceil8\eps J\rceil}$ has the required properties. For $j=0$ the trace in~\eqref{eq:geo-barrier} equals $\dim\mathcal O/\eps$.
+
+\emph{Step 2.} We show that if~\eqref{eq:geo-barrier} holds for some $j<\lceil8\eps J\rceil$, then it holds for $j+1$ with $I_{j+1}=I_j$ or $I_{j+1}=I_j\cup\{i\}$ for some $i\notin I_j$. Let $W\coloneqq Y(I_j)-\vartheta_{j+1}\mathrm{Id}$. The trace bound in~\eqref{eq:geo-barrier} shows that every eigenvalue of $Y(I_j)-\vartheta_j\mathrm{Id}$ is at least $\eps/\dim\mathcal O\geq1/J$. Since $W=Y(I_j)-\vartheta_j\mathrm{Id}-\mathrm{Id}/(4J)$, we get $W>0$, and every eigenvalue of $W$ is at least three quarters of the corresponding eigenvalue of $Y(I_j)-\vartheta_j\mathrm{Id}$. Hence $\tr W^{-1}\leq4\dim\mathcal O/(3\eps)\leq4J/3$. If $\tr W^{-1}\leq\dim\mathcal O/\eps$ we let $I_{j+1}\coloneqq I_j$.
+
+Otherwise let $s'\coloneqq\tr W^{-1}-\tr(Y(I_j)-\vartheta_j\mathrm{Id})^{-1}>0$. The identity
+\begin{equation*}
+W^{-1}-\bigl(W+\mathrm{Id}/(4J)\bigr)^{-1}=(4J)^{-1}W^{-1}\bigl(W+\mathrm{Id}/(4J)\bigr)^{-1}
+\end{equation*}
+gives $s'\leq\tr W^{-2}/(4J)$. The Cauchy--Schwarz inequality $(\tr W^{-1})^2\leq\dim\mathcal O\tr W^{-2}$ gives $\tr W^{-1}<\eps\tr W^{-2}$. For every $i$ let $\Xi_i\coloneqq W^{-1/2}Y_iW^{-1/2}$. Its eigenvalues lie in $[0,\tr\Xi_i]$, so $\Xi_i(\mathrm{Id}+\Xi_i)^{-1}\geq\Xi_i/(1+\tr\Xi_i)$ and
+\begin{equation*}
+\tr W^{-1}-\tr(W+Y_i)^{-1}=\tr\bigl(W^{-1/2}\Xi_i(\mathrm{Id}+\Xi_i)^{-1}W^{-1/2}\bigr)\geq\frac{\tr(Y_iW^{-2})}{1+\tr(Y_iW^{-1})}\,.
+\end{equation*}
+Since $\sum_{i\notin I_j}Y_i=\mathrm{Id}-Y(I_j)=(1-\vartheta_{j+1})\mathrm{Id}-W$ and $-\eps\leq\vartheta_{j+1}\leq\eps+1/(4J)$, we get
+\begin{equation*}
+\begin{split}
+ \sum_{i\notin I_j}\tr\Bigl(Y_i\Bigl(\frac{W^{-2}}{s'}-W^{-1}\Bigr)\Bigr)&=(1-\vartheta_{j+1})\Bigl(\frac{\tr W^{-2}}{s'}-\tr W^{-1}\Bigr)-\frac{\tr W^{-1}}{s'}+\dim\mathcal O\\
+ &\geq\frac{\tr W^{-2}}{s'}(1-\vartheta_{j+1}-\eps)-(1+\eps)\tr W^{-1}+1\,.
+ \end{split}
+\end{equation*}
+The right side is at least $4J(1-2\eps)-1-(1+\eps)4J/3+1=J(8-28\eps)/3>J$. Since the sum has at most $J$ terms, some $i\notin I_j$ satisfies $\tr(Y_iW^{-2})>s'(1+\tr(Y_iW^{-1}))$. For this $i$ we get $\tr(W+Y_i)^{-1}<\tr W^{-1}-s'=\tr(Y(I_j)-\vartheta_j\mathrm{Id})^{-1}$, and we let $I_{j+1}\coloneqq I_j\cup\{i\}$. In both cases~\eqref{eq:geo-barrier} holds for $j+1$.
+\end{proof}
+
+The next lemma bounds the probability of an event by counting the configurations obtained from its elements by closing bonds.
+\begin{lemma}\label{lem:geo-switch}
+Let $\Lambda_1,\dots,\Lambda_J$ be disjoint finite sets of bonds, each partitioned into at most $N_1$ classes. Let $\mathcal B$ be an event, and for $\omega\in\mathcal B$ and each $i$ let $\mathcal D_i(\omega)\subset\Lambda_i$ be a set of bonds open in $\omega$ with $\#\mathcal D_i(\omega)\geq N_2$, depending measurably on $\omega$. Let $\omega_1$ be a configuration and let $\mathfrak c_i$ be a class of $\Lambda_i$ for each $i$. Suppose that for all such choices at most $N_3$ configurations $\omega\in\mathcal B$ give $\omega_1$ after closing one bond of $\mathcal D_i(\omega)\cap\mathfrak c_i$ for each $i$. Then
+\begin{equation}\label{eq:geo-switch}
+ \PP(\mathcal B)\leq N_3\Bigl(\frac{N_1^2p}{(1-p)N_2}\Bigr)^J\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The conditional probability of $\mathcal B$ given the bonds outside $\Lambda\coloneqq\bigcup_i\Lambda_i$ is at most the right side of~\eqref{eq:geo-switch}. Given these bonds, $\mathcal B$ is a finite set of configurations $\omega$ of the bonds in $\Lambda$, and such $\omega$ has the conditional probability
+\begin{equation*}
+\PP_\Lambda(\omega)\coloneqq p^{\#\{e\in\Lambda:e\text{ open in }\omega\}}(1-p)^{\#\{e\in\Lambda:e\text{ closed in }\omega\}}\,.
+\end{equation*}
+For each $\omega\in\mathcal B$ we choose classes $\mathfrak c_i(\omega)$ with $\#(\mathcal D_i(\omega)\cap\mathfrak c_i(\omega))\geq N_2/N_1$. Closing $J$ open bonds multiplies $\PP_\Lambda$ by $((1-p)/p)^J$. Hence the conditional probability of $\mathcal B$ is at most
+\begin{equation*}
+\Bigl(\frac{N_1}{N_2}\Bigr)^J\sum_{\omega\in\mathcal B}\ \sum_{(e_i)\in\prod_i\mathcal D_i(\omega)\cap\mathfrak c_i(\omega)}\PP_\Lambda(\omega)=\Bigl(\frac{N_1p}{N_2(1-p)}\Bigr)^J\sum_{\omega\in\mathcal B}\ \sum_{(e_i)}\PP_\Lambda(\omega_1)\,,
+\end{equation*}
+where $\omega_1$ arises from $\omega$ by closing $e_1,\dots,e_J$. For each of the at most $N_1^J$ choices of the classes $\mathfrak c_i(\omega)$, every $\omega_1$ arises from at most $N_3$ terms, since $\omega$ determines the bonds $e_i$ as those where $\omega$ and $\omega_1$ differ. The sum of $\PP_\Lambda(\omega_1)$ over $\omega_1$ is at most one.
+\end{proof}
+
+The next lemma combines Lemmas~\ref{lem:geo-off}, \ref{lem:geo-select} and~\ref{lem:geo-switch}. It bounds the probability that near each of the $J$ centers many bonds with $D_ew\neq0$ can be closed without disconnecting their endpoints, while the potentials of the neutral charges supported in a set $E$ span a space of small dimension.
+\begin{lemma}\label{lem:geo-count}
+Let $C_0\geq1$ and $0<\eps<1/10$. There is $U_0$ depending on $C_0$ and $\eps$, and for $U\geq U_0$ there is $l_0$ depending on $C_0$ and $\eps$ and $U$, such that the following holds for $l\geq l_0$ and every finite set $E\subset\Z^d$. Let $\mathcal B$ be the set of $\omega\in\Omega_0$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item For each $i$ we have $\omega\in\mathcal R_{8C_3Ul}(y_i)$, and $V(\omega)$ meets $B_{2Ul}(y_i)$. We let $\widehat\xi^{(i)}_e$ be the vectors $\xi_e$ of the fixed element of $\Omega_{8C_3Ul,y_i}(\omega)$.
+\item The space $\mathcal O_\omega$ of the vectors $\mathbf OG_\omega h$ for neutral charges $h$ on $V(\omega)$ supported in $E$ has dimension at most $\eps J$.
+\item There is a finitely supported function $w$ on $V(\omega)$ with $L_\omega w$ supported in $E$ and $w=0$ on $V(\omega)\cap B_{l/10}(y_i)$ for each $i$, with the following property. For each $i$ at least $l^{1-\gamma_3}/4$ bonds $e$ satisfy the following three conditions.
+\begin{itemize}
+\item The bond $e$ is open in $\omega$ and has both endpoints in $V(\omega)\cap B_{C_0l}(y_i)\setminus B_{l/2}(y_i)$.
+\item We have $D_ew\neq0$ and $\abs{\widehat\xi^{(i)}_e}\geq l^{-\gamma_2}$.
+\item The endpoints of $e$ are joined by an open path of $\omega^e$ in $B_{l^{\gamma_1/2}/10}(x_e)$.
+\end{itemize}
+\end{enumerate}
+Then
+\begin{equation}\label{eq:geo-count}
+ \PP(\mathcal B)\leq\bigl(Cl^{-1+\gamma_3+2d\gamma_1+9d\eps}\bigr)^J\,,
+\end{equation}
+where $C$ depends on $C_0$.
+\end{lemma}
+
+\begin{proof}
+Let $U_0\coloneqq8\sqrt d(C_0+1)+(8C_*/(\eps c^2))^{1/d}$, where $C_*$ is the constant of Lemma~\ref{lem:geo-off} and $c$ is the constant of Lemma~\ref{lem:geo-see} with $c_0=1/10$, both for the given $C_0$. For $\omega\in\mathcal B$ let $\omega_i$ be the fixed element of $\Omega_{8C_3Ul,y_i}(\omega)$.
+
+\emph{Step 1.} We show that $\mathcal B$ is an event, and the function $w$ in~(iii) has a measurable choice $w(\omega)$. For fixed $\omega$ and a fixed finite support, the conditions on $w$ in~(iii) are linear equations with integer coefficients and finitely many conditions $D_ew\neq0$ and $w(x)\neq0$. By~\eqref{eq:geo-rational} a real solution implies a rational one, so $\mathcal B$ is a countable union of events. We let $w(\omega)$ be the first rational function in a fixed enumeration that satisfies~(iii). We let $\mathcal D_i(\omega)$ be the set of bonds that satisfy the three conditions of~(iii) for $w(\omega)$ and the index $i$. Let $\Lambda_i$ be the set of bonds with both endpoints in $B_{C_0l}(y_i)$, partitioned into the equivalence classes of~\eqref{eq:geo-class}. These sets are disjoint, and $\#\Lambda_i\leq Cl^d$.
+
+We fix a configuration $\omega_1$ and classes $\mathfrak c_i$ of $\Lambda_i$. Let $\omega\in\mathcal B$ and $\omega'\in\mathcal B$, and suppose that for each $i$ the configuration $\omega_1$ arises from $\omega$ by closing $e_i\in\mathcal D_i(\omega)\cap\mathfrak c_i$ and from $\omega'$ by closing $e_i'\in\mathcal D_i(\omega')\cap\mathfrak c_i$. Let $I'$ be the set of $i$ with $e_i\neq e_i'$. Let $w'\coloneqq w(\omega')$. For $i\in I'$ let $f_i\coloneqq D_{e_i}w'\,b_{e_i}-D_{e_i'}w'\,b_{e_i'}$, and for $i\notin I'$ let $f_i\coloneqq0$.
+
+\emph{Step 2.} We show that $V(\omega)=V(\omega')$ and $L_\omega w'=L_{\omega'}w'+\sum_{i\in I'}f_i$. The open paths of $\omega^{e_i}$ in~(iii) avoid all bonds of $\Lambda_j$ for $j\neq i$, so they are open in $\omega_1$. Hence $V(\omega)$ remains connected in $\omega_1$. Since $V(\omega_1)\subset V(\omega)$ is the unique infinite cluster of $\omega_1$, we get $V(\omega_1)=V(\omega)$. In the same way $V(\omega_1)=V(\omega')$. The configurations $\omega$ and $\omega'$ differ exactly at the bonds $e_i$ and $e_i'$ with $i\in I'$, which gives the identity.
+
+\emph{Step 3.} We show that for $i\in I'$ the charge $f_i$ lies in $\mathcal F_l$ for $\omega_i$, with pairs in $B_{C_0l}(y_i)\setminus B_{l/2}(y_i)$ and with $\mathfrak m_i\coloneqq\mathfrak m(f_i)>0$ for $\omega_i$. The bond $e_i'$ is open in $\omega'$ and closed in $\omega$. By~\eqref{eq:geo-class} and the separation of the centers, $\omega$ and $\omega'$ agree on all other bonds with an endpoint in $B_{l^{\gamma_1/2}/10}(x_{e_i'})$ for large $l$. Lemma~\ref{lem:geo-del}(c) with $s=8C_3Ul$ and $x=y_i$ gives $\abs{\widehat\xi^{(i)}_{e_i'}}\geq l^{-\gamma_1/4}$. Moreover $\abs{\widehat\xi^{(i)}_{e_i}}\geq l^{-\gamma_2}\geq l^{-\gamma_1/4}$ and $\abs{x_{e_i}-x_{e_i'}}\geq\lceil l^{\gamma_1}\rceil$. Hence $f_i\in\mathcal F_l$ for $\omega_i$, with one term if $D_{e_i}w'=0$. The number $\mathfrak m_i$ is positive since $D_{e_i'}w'\neq0$.
+
+\emph{Step 4.} We show that the vector $\mathbf o\coloneqq\mathbf OG_\omega\sum_if_i$ with components $\mathbf o_i$ lies in $\mathcal O_\omega$ and satisfies.
+\begin{equation*}
+\norm{\mathbf o}^2\geq\frac{c^2}4l^{4-2d}\sum_i\mathfrak m_i^2\quad\text{and}\quad\sum_{i\notin I'}\norm{\mathbf o_i}_{l/10,y_i}^2\leq\frac{4C_*}{c^2U^d}\norm{\mathbf o}^2\,.
+\end{equation*}
+Since $G_\omega L_\omega w'=w'$ and $w'$ vanishes on the sets $V\cap B_{l/10}(y_i)$, Step~2 gives $\mathbf o=-\mathbf OG_\omega L_{\omega'}w'\in\mathcal O_\omega$. Lemma~\ref{lem:geo-see}(a) for $\omega_i$ with $c_0=1/10$ and $z=y_i$ gives $\norm{O_iG_{\omega_i}f_i}_{l/10,y_i}\geq cl^{2-d}\mathfrak m_i$. Lemma~\ref{lem:geo-off} and $C_*U^{-d}\leq c^2/4$ give
+\begin{equation*}
+\norm{\mathbf o}^2\geq\frac12\sum_i\norm{O_iG_{\omega_i}f_i}_{l/10,y_i}^2-C_*U^{-d}l^{4-2d}\sum_i\mathfrak m_i^2\geq\frac{c^2}4l^{4-2d}\sum_i\mathfrak m_i^2\,.
+\end{equation*}
+Since $f_i=0$ for $i\notin I'$, Lemma~\ref{lem:geo-off} also gives $\sum_{i\notin I'}\norm{\mathbf o_i}^2\leq C_*U^{-d}l^{4-2d}\sum_i\mathfrak m_i^2$, which implies the second bound.
+
+\emph{Step 5.} We show that the hypothesis of Lemma~\ref{lem:geo-switch} holds with $N_3\coloneqq2^J(Cl^d)^{9\eps J}$. For $\omega\in\mathcal B$ with $\mathcal O_\omega\neq\{0\}$ we equip $\mathcal O_\omega$ with the inner product of the norm $\norm\cdot$. We apply Lemma~\ref{lem:geo-select} to the symmetric maps $Y_i$ on $\mathcal O_\omega$ whose quadratic forms are $u\mapsto\norm{u_i}_{l/10,y_i}^2$. We let $I(\omega)$ be the first resulting set in a fixed order. If $\mathcal O_\omega=\{0\}$ we let $I(\omega)\coloneqq\emptyset$. Suppose that $e_i=e_i'$ for all $i\in I(\omega)$ and that $I'$ is nonempty. Then $\mathbf o\neq0$ by Step~4. If $\mathcal O_\omega=\{0\}$, then $\mathbf o=0$, which contradicts $\mathbf o\neq0$. Otherwise Lemma~\ref{lem:geo-select} and Step~4 give
+\begin{equation*}
+\eps\norm{\mathbf o}^2\leq\sum_{i\in I(\omega)}\norm{\mathbf o_i}_{l/10,y_i}^2\leq\sum_{i\notin I'}\norm{\mathbf o_i}_{l/10,y_i}^2\leq\frac{4C_*}{c^2U^d}\norm{\mathbf o}^2<\eps\norm{\mathbf o}^2
+\end{equation*}
+by the choice of $U_0$, a contradiction. Hence $I'$ is empty and $\omega'=\omega$. Therefore $\omega_1$ and the classes and the set $I(\omega)$ and the bonds $e_i$ for $i\in I(\omega)$ determine $\omega$. There are at most $2^J$ sets $I(\omega)$ and at most $(Cl^d)^{9\eps J}$ choices of these bonds.
+
+\emph{Step 6.} We show that the bound~\eqref{eq:geo-count} holds. We apply Lemma~\ref{lem:geo-switch} with $N_1=d\lceil l^{\gamma_1}\rceil^d\leq d2^dl^{d\gamma_1}$ and $N_2=l^{1-\gamma_3}/4$ and $N_3=2^J(Cl^d)^{9\eps J}$.
+\end{proof}
+
+\subsection{Splitting across a row}\label{sec:geo-row}
+
+Let $q\geq10$ and $v\in\Z^d$. For $t\in\Z^d$ let $\square_t\coloneqq v+qt+\{0,\dots,q-1\}^d$ be the \textbf{tile} with index $t$, and let $x_t\coloneqq v+qt+\lfloor q/2\rfloor(1,\dots,1)$ be its center. We identify tiles with their indices and measure distances between tiles by $\abs{t-t'}_\infty$. For $\mathcal C\subset\Z^d$ let $\square(\mathcal C)\coloneqq\bigcup_{t\in\mathcal C}\square_t$. An elementary computation gives
+\begin{equation}\label{eq:geo-tile}
+ \begin{gathered}
+ B_{q/10}(x_t)\subset\square_t\quad\text{and}\quad\{y\in\Z^d:\abs{y-x_t}_\infty<3q/2\}\subset\square(Q_1(t)),\\
+ (k-\tfrac12)q\leq\abs{y-x_t}_\infty\leq(k+\tfrac12)q\quad\text{for }y\in\square_{t'}\text{ with }k\coloneqq\abs{t'-t}_\infty\,.
+ \end{gathered}
+\end{equation}
+
+Let $w$ be a finitely supported function on $V$ and let $\mathcal C\subset\Z^d$ be finite with $Lw$ supported in $\square(\mathcal C)$. Let
+\begin{equation*}
+\mathcal S(w)\coloneqq\{t\in\Z^d:w(x)\neq0\text{ for some }x\in V\cap\square_t\}\quad\text{and}\quad\mathcal Y(w,\mathcal C)\coloneqq\mathcal C\cup\mathcal S(w)\,.
+\end{equation*}
+We call the classes of the equivalence relation on $\mathcal Y(w,\mathcal C)$ generated by $\abs{t-t'}_\infty\leq2$ the \textbf{components} of $\mathcal Y(w,\mathcal C)$. For a component $\mathcal X$ let $w_{\mathcal X}\coloneqq w\1_{\square(\mathcal X)}$.
+
+\begin{lemma}\label{lem:geo-components}
+For every component $\mathcal X$ of $\mathcal Y(w,\mathcal C)$, the function $Lw_{\mathcal X}$ equals $Lw$ on $\square(\mathcal X\cap\mathcal C)$ and vanishes elsewhere. In particular $w_{\mathcal X}=0$ if $\mathcal X\cap\mathcal C$ is empty, and $w$ is the sum of the functions $w_{\mathcal X}$.
+\end{lemma}
+
+\begin{proof}
+The last assertion holds since the components partition $\mathcal Y(w,\mathcal C)$. Let $x\in V\cap\square_t$, and let $\mathcal X'$ be a component with $Lw_{\mathcal X'}(x)\neq0$. Then $w_{\mathcal X'}$ does not vanish at $x$ or at a neighbor of $x$, so $t$ has distance at most one from a tile of $\mathcal S(w)\cap\mathcal X'$. No other component has a tile of $\mathcal S(w)$ at distance at most one from $t$, since two such tiles would have distance at most two. Hence $Lw_{\mathcal X''}(x)=0$ for $\mathcal X''\neq\mathcal X'$, and $Lw(x)=Lw_{\mathcal X'}(x)\neq0$. Thus $t\in\mathcal C$, and $t\in\mathcal X'$ since $t$ lies in $\mathcal Y(w,\mathcal C)$ at distance at most one from an element of $\mathcal X'$. Therefore at every $x$ at most one function $Lw_{\mathcal X'}$ is nonzero, it equals $Lw(x)$, and $x\in\square(\mathcal X'\cap\mathcal C)$. Since the functions $Lw_{\mathcal X'}$ sum to $Lw$, the first assertion follows. If $\mathcal X\cap\mathcal C$ is empty, then $w_{\mathcal X}$ is finitely supported and harmonic on $V$, hence zero by the maximum principle.
+\end{proof}
+
+For a finite nonempty set $\mathcal X\subset\Z^d$ let $\mathcal X^+\coloneqq\{t\in\Z^d:\dist_\infty(t,\mathcal X)\leq1\}$ and
+\begin{equation*}
+F(\mathcal X)\coloneqq\mathcal X^+\cup\{t\in\Z^d\setminus\mathcal X^+:\text{the connected component of $t$ in $\Z^d\setminus\mathcal X^+$ is finite}\}\,,
+\end{equation*}
+where connectedness refers to nearest neighbors. Let
+\begin{equation*}
+N(\mathcal X)\coloneqq\#\bigl\{\{t,t'\}:\abs{t-t'}_1=1\text{ and }t\in F(\mathcal X)\text{ and }t'\notin F(\mathcal X)\bigr\}\,.
+\end{equation*}
+For $F\subset\Z^d$ let $\partial_iF\coloneqq\{t\in F:t\text{ has a nearest neighbor outside }F\}$ be the \textbf{inner boundary} of $F$. A set $A\subset\Z^d$ is \textbf{$*$-connected} if it is connected under the relation $\abs{t-t'}_\infty=1$.
+
+\begin{lemma}\label{lem:geo-fill}
+Let $\mathcal X\subset\Z^d$ be finite and nonempty and connected under the relation $\abs{t-t'}_\infty\leq2$, and let $F\coloneqq F(\mathcal X)$ and $N\coloneqq N(\mathcal X)$.
+\begin{enumerate}[label=(\alph*)]
+\item The sets $F$ and $\Z^d\setminus F$ are connected, $\partial_iF\subset\mathcal X^+$, and every $t\notin F$ has distance at least two from $\mathcal X$.
+\item For each $j$ let $\pi_j$ delete the $j$-th coordinate. Then $N\geq2\#\pi_j(F)$ for each $j$, and $N\geq2(\diam_\infty F+1)$.
+\item $\#F\leq(dN)^{d/(d-1)}$.
+\item Let $t_0\in\Z^d$. As $\mathcal X'$ runs over the sets as above with $N(\mathcal X')=N$ and $\dist_\infty(t_0,F(\mathcal X'))\leq8N$, the set $F(\mathcal X')$ takes at most $C(N+1)^{d+1}e^{CN}$ values.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Since $d\geq2$ and $\mathcal X^+$ is finite, $\Z^d\setminus\mathcal X^+$ has exactly one infinite component, and $\Z^d\setminus F$ is this component. The set $\mathcal X^+$ is connected since the cubes $Q_1(t)$ and $Q_1(t')$ intersect if $\abs{t-t'}_\infty\leq2$. Every finite component of $\Z^d\setminus\mathcal X^+$ is adjacent to $\mathcal X^+$, so $F$ is connected. A tile of $F\setminus\mathcal X^+$ lies in a finite component of $\Z^d\setminus\mathcal X^+$, all of whose neighbors lie in $F$. A tile outside $F$ lies outside $\mathcal X^+$.
+
+\emph{(b)} A line parallel to $\mathbf e_j$ that meets $F$ meets it in a finite set. The edges leaving its largest and its smallest point in the directions $\mathbf e_j$ and $-\mathbf e_j$ are two edges counted in $N$, and distinct lines give distinct edges. Since $F$ is connected, the values of a coordinate $j'$ on $F$ form an interval. If $j'$ realizes $\diam_\infty F$ and $j\neq j'$, then $\pi_j(F)$ has at least $\diam_\infty F+1$ elements.
+
+\emph{(c)} The number $N$ is the number of bonds of $\Z^d$ with one endpoint in $F$ and one outside $F$. The isoperimetric inequality~\citep[(2.1)]{DP96} for this edge boundary, with the constant $d^{-d/(d-1)}$, gives~(c).
+
+\emph{(d)} Let $\mathcal X'$ be as in~(d) and $F'\coloneqq F(\mathcal X')$. By~(a) the set $F'$ is finite and connected, and its complement is connected, so $F'$ has no holes in the sense of~\citet[Section~2]{DP96}. Hence~\citep[Lemma~2.1(i)]{DP96} shows that $\partial_iF'$ is $*$-connected. The set $F'$ is the complement of the infinite component of $\Z^d\setminus\partial_iF'$, so $\partial_iF'$ determines $F'$. By~(b) every tile of $\partial_iF'$ has distance at most $9N$ from $t_0$, and $\#\partial_iF'\leq N$. The graph on $\Z^d$ in which $t$ and $t'$ are adjacent if $\abs{t-t'}_\infty=1$ has degree $3^d-1$. By~\citet[Lemma~5.1]{Kes82} for this graph, at most $\bigl((3^d)^{3^d}(3^d-1)^{1-3^d}\bigr)^r\leq(e3^d)^r$ of its connected sets of size $r$ contain a given tile. Hence there are at most $(18N+1)^dN(e3^d)^N$ choices of $\partial_iF'$.
+\end{proof}
+
+\begin{definition}\label{def:geo-outer}
+Let $q\geq10$ and $v\in\Z^d$, and let $C_5\geq1$ and $N_0\geq1$ and $t_0\in\Z^d$. Let $\mathcal G^v_{N_0}(t_0)$ be the event that the following holds for every finitely supported function $w$ on $V$ and every finite $\mathcal C\subset\Z^d$ with $Lw$ supported in $\square(\mathcal C)$. Every component $\mathcal X$ of $\mathcal Y(w,\mathcal C)$ with $N(\mathcal X)\geq N_0$ and $\dist_\infty(t_0,F(\mathcal X))\leq8N(\mathcal X)$ has the following two properties.
+\begin{enumerate}[label=(\alph*)]
+\item If every element of $\mathcal X\cap\mathcal C$ has distance at most $5$ from $\partial_iF(\mathcal X)$, then $N(\mathcal X)\leq C_5\#(\mathcal X\cap\mathcal C)$.
+\item Suppose that $\mathcal X\cap\mathcal C$ is the union of $j\geq1$ cubes $Q_M(t_i)$ with $M\geq1$. Suppose that the centers $t_i$ lie on a line parallel to $\mathbf e_1$ and satisfy $\abs{t_i-t_{i'}}_\infty\geq2M+4$ for $i\neq i'$. Then $N(\mathcal X)\leq C_5jM^{d-1}$.
+\end{enumerate}
+\end{definition}
+
+The next lemma shows that the events $\mathcal G^v_{N_0}(t_0)$ are likely for large $N_0$.
+\begin{lemma}\label{lem:geo-outer}
+There are integers $q\geq10$ and $C_5\geq1$ such that $\PP(\mathcal G^v_{N_0}(t_0))\to1$ as $N_0\to\infty$, uniformly in $v$ and $t_0$.
+\end{lemma}
+
+\begin{proof}
+Let $C_0\coloneqq4C_3\sqrt d+4$ and $\eps\coloneqq1/(20d)$. Let $U_0$ be as in Lemma~\ref{lem:geo-count} for these $C_0$ and $\eps$. We apply the results of Sections~\ref{sec:geo-deletions} and~\ref{sec:geo-counting} with $l=q$ and $U=U_0$. We choose $q$ large depending on $U_0$, and we let
+\begin{equation*}
+C_5\coloneqq16d^2(2C_0+9)^d+\frac{8d^23^d(10U_0+3)^dq^d}{\eps}\,.
+\end{equation*}
+We write each edge counted in $N(\mathcal X)$ as $\{t,t'\}$ with $t\in F(\mathcal X)$ and $t'\notin F(\mathcal X)$. The number $N(\mathcal X)$ depends only on $F(\mathcal X)$. For $F=F(\mathcal X)$ and $N\coloneqq N(\mathcal X)$ let $\mathcal I(F)$ be the event that more than $N/8$ of these edges satisfy $\omega\notin\mathcal R_{8C_3U_0q}(x_{t'})$. By~\eqref{eq:geo-exp} the exponent $-1+\gamma_3+2d\gamma_1+9d\eps$ in~\eqref{eq:geo-count} is less than $-1/4$.
+
+\emph{Step 1.} We show that the event $\mathcal G^v_{N_0}(t_0)$ is measurable. For fixed $\omega$ and fixed sets $\mathcal C$ and $\{x:w(x)\neq0\}$, the conditions on $w$ in Definition~\ref{def:geo-outer} are linear equations with integer coefficients and finitely many conditions $w(x)\neq0$. By~\eqref{eq:geo-rational} we may therefore restrict $w$ to rational functions. Hence the complement of $\mathcal G^v_{N_0}(t_0)$ is a countable union of events.
+
+\emph{Step 2.} We show that the union of the events $\mathcal I(F)$ over $N\geq N_0$ and over the sets $F$ with $\dist_\infty(t_0,F)\leq8N$ has probability tending to zero as $N_0\to\infty$. A tile lies on at most $2d$ edges. On $\mathcal I(F)$ we select greedily at least $N/(16d(32C_3U_0+1)^d)$ tiles $t'\notin F$ with $\omega\notin\mathcal R_{8C_3U_0q}(x_{t'})$ at mutual distance at least $16C_3U_0+1$. By Lemma~\ref{lem:geo-reg}(a) the corresponding events depend on disjoint sets of bonds, so they are independent. Lemma~\ref{lem:geo-reg}(a) and a union bound over the at most $2^N$ sets of selected tiles give
+\begin{equation*}
+\PP(\mathcal I(F))\leq2^N\bigl(C(U_0q)^{2d}\exp(-q^{c\mu}/C)\bigr)^{N/(16d(32C_3U_0+1)^d)}\leq e^{-(C+3)N}
+\end{equation*}
+for large $q$, where $C$ is the constant of Lemma~\ref{lem:geo-fill}(d). Lemma~\ref{lem:geo-fill}(d) bounds the number of sets $F$ for each $N$, and the sum over $N\geq N_0$ tends to zero.
+
+For $\mathcal X$ and $\mathcal C$ as in Definition~\ref{def:geo-outer} let $\mathcal E(\mathcal X,\mathcal C)$ be the set of edges $\{t,t'\}$ counted in $N(\mathcal X)$ such that $\omega\in\mathcal R_{8C_3U_0q}(x_{t'})$ and $t$ has distance more than $C_0+3$ from $\mathcal X\cap\mathcal C$.
+
+\emph{Step 3.} We show that if $\mathcal G^v_{N_0}(t_0)$ fails for $w$ and $\mathcal C$ and $\mathcal X$, and $\mathcal I(F(\mathcal X))$ does not hold, then $\#\mathcal E(\mathcal X,\mathcal C)\geq N/2$ for $N\coloneqq N(\mathcal X)$. Let $F\coloneqq F(\mathcal X)$. Suppose that property~(a) of Definition~\ref{def:geo-outer} fails, so that $C_5\#(\mathcal X\cap\mathcal C)<N$. Then the edges whose tile in $F$ has distance at most $C_0+3$ from $\mathcal X\cap\mathcal C$ number at most $2d(2C_0+7)^d\#(\mathcal X\cap\mathcal C)<N/4$. Suppose that property~(b) fails, so that $C_5jM^{d-1}<N$. Then such a tile in $F$ lies in $Q_{M+C_0+3}(t_i)\setminus Q_{M-1}(t_i)$ for some $i$, since its neighbor outside $F$ is not in $Q_M(t_i)\subset F$. These edges number at most $4d^2(2C_0+9)^djM^{d-1}<N/4$. At most $N/8$ edges have $\omega\notin\mathcal R_{8C_3U_0q}(x_{t'})$, which completes Step~3.
+
+In the situation of Step~3, the tiles $t'$ of the edges in $\mathcal E(\mathcal X,\mathcal C)$ number at least $N/(4d)$. We select greedily $J\coloneqq\lceil N/(4d(10U_0+3)^d)\rceil$ of them at mutual distance at least $5U_0+1$. We let $y_1,\dots,y_J$ be their centers, so that $\abs{y_i-y_j}\geq5U_0q$ for $i\neq j$. Let $E\coloneqq\square(\mathcal X\cap\mathcal C)$.
+
+\emph{Step 4.} We show that in the situation of Step~3, the configuration $\omega$ satisfies~(i) and~(iii) of Lemma~\ref{lem:geo-count} for $E$ and these centers, with $w_{\mathcal X}$ in~(iii). By Lemma~\ref{lem:geo-components}, $Lw_{\mathcal X}$ is supported in $E$. Let $t'$ be the tile with center $y_i$ and $\{t,t'\}\in\mathcal E(\mathcal X,\mathcal C)$. By Lemma~\ref{lem:geo-fill}(a), $t$ has distance at most one from an element $t''$ of $\mathcal X$. Since $t$ has distance more than $C_0+3$ from $\mathcal X\cap\mathcal C$, the tile $t''$ lies outside $\mathcal C$, so $t''\in\mathcal S(w)$. Hence $w_{\mathcal X}(x_*)\neq0$ for some $x_*\in V\cap\square_{t''}$, and $\abs{x_*-y_i}<3\sqrt dq$ by~\eqref{eq:geo-tile} since $\abs{t''-t'}_\infty\leq2$. In particular $V$ meets $B_{2U_0q}(y_i)$, and~(i) holds by the choice of the tiles. By Lemma~\ref{lem:geo-reg}(b) and~(c), the fixed element $\widehat\omega$ of $\Omega_{8C_3U_0q,y_i}(\omega)$ has the same vertices of $V$ and the same open bonds as $\omega$ in $B_{2U_0q}(y_i)$. By Lemma~\ref{lem:geo-fill}(a), $t'$ has distance at least two from $\mathcal X$. Hence $w_{\mathcal X}=0$ on $\square(Q_1(t'))$, which contains $B_{q/10}(y_i)$. By Lemma~\ref{lem:geometry}(c) for $\widehat\omega$ there is $x_0\in V\cap B_{q/10}(y_i)$. Lemma~\ref{lem:geometry}(a) for $\widehat\omega$ at the center $y_i$ and radius $3\sqrt dq$ joins $x_0$ and $x_*$ by an open path in $B_{(C_0-4)q}(y_i)$. Since $w_{\mathcal X}(x_0)=0\neq w_{\mathcal X}(x_*)$, this path contains an open bond $e_0$ with $D_{e_0}w_{\mathcal X}\neq0$.
+
+Let $D\coloneqq V\cap B_{(C_0-1)q}(y_i)$. The tiles of $\mathcal X\cap\mathcal C$ have distance more than $C_0+2$ from $t'$, so the function $w_{\mathcal X}$ is harmonic on $D$ by~\eqref{eq:geo-tile}. Lemma~\ref{lem:geo-del}(a) gives a simple open path $\pi$ through $e_0$ with end vertices in $V\setminus D$ and other vertices in $D$, along which $w_{\mathcal X}$ is strictly monotone. At most one vertex of $\pi$ lies in $\square(Q_1(t'))$, where $w_{\mathcal X}=0$. Such a vertex is not an end vertex, and both of its neighbors on $\pi$ lie outside $\square(Q_1(t'))$. By~\eqref{eq:geo-tile} all vertices of $\pi$ have distance at least $q$ from $y_i$. Let $u$ be an endpoint of $e_0$, and let $\pi'$ be the subpath of $\pi$ from $u$ to the first vertex $u'$ after $u$ in one direction with $\abs{u'-y_i}\geq(C_0-2)q$. Then $\abs{u-u'}\geq q$, and the vertices of $\pi'$ have distance at least $q-1$ from the end vertices of $\pi$. Moreover $\pi\subset B_{C_0q}(y_i)\subset B_{U_0q}(y_i)$ and $\pi'\subset B_{C_0q}(y_i)\setminus B_{q/2}(y_i)$, and $w_{\mathcal X}$ is strictly monotone along $\pi'$. Lemma~\ref{lem:geo-del}(b) with $s=8C_3U_0q$ and $x=y_i$ shows that $\pi'$ contains at least $q^{1-\gamma_3}/4$ bonds with the properties required in~(iii).
+
+\emph{Step 5.} We show that in the situation of Step~3, the configuration $\omega$ satisfies~(ii) of Lemma~\ref{lem:geo-count}. The space $\mathcal O_\omega$ lies in the span of the vectors $\mathbf Og(\cdot,x)$ with $x\in E\cap V$. If property~(a) fails, then $E$ has at most $q^d\#(\mathcal X\cap\mathcal C)<q^dN/C_5\leq\eps J$ elements. If property~(b) fails, let $D_i$ be the set of vertices of $V\cap\square(Q_M(t_i))$ whose nearest neighbors in $\Z^d$ all lie in $\square(Q_M(t_i))$. For a neutral charge $h$ supported in $E$ let $h_i$ be its restriction to $\square(Q_M(t_i))$, and let $u_i$ solve $Lu_i=h_i$ on $D_i$ with $u_i=0$ off $D_i$. Then $h-\sum_iLu_i$ is supported in the union of the sets $V\cap\square(Q_M(t_i))\setminus D_i$, and $G(h-\sum_iLu_i)=Gh-\sum_iu_i$. The functions $u_i$ vanish on the balls $B_{q/10}(y_j)$, since these lie in tiles outside $F$. Hence $\mathcal O_\omega$ lies in the span of the vectors $\mathbf Og(\cdot,x)$ with $x$ in these sets. They have at most $2dj((2M+1)q)^{d-1}\leq2d3^{d-1}q^{d-1}jM^{d-1}<\eps J$ elements.
+
+\emph{Step 6.} We show that the probability that $\mathcal G^v_{N_0}(t_0)$ fails and no event $\mathcal I(F)$ of Step~2 holds tends to zero as $N_0\to\infty$. By Steps~3 to~5, this event lies in the union of the events $\mathcal B$ of Lemma~\ref{lem:geo-count} over the following data. These are $N\geq N_0$, the sets $F$ of Lemma~\ref{lem:geo-fill}(d), the possible sets $\mathcal X\cap\mathcal C$, and the sets of $J$ tiles outside $F$ adjacent to $F$. If property~(a) fails, then $\mathcal X\cap\mathcal C$ is a set of tiles at distance at most $5$ from $\partial_iF$, which gives at most $2^{11^dN}$ choices. If property~(b) fails, then $\mathcal X\cap\mathcal C$ is determined by $M\leq N$ and a line through a tile of $F$ and a set of centers on this line in $F$, which gives at most $CN^32^N$ choices. There are at most $2^N$ sets of tiles outside $F$ adjacent to $F$. By Lemma~\ref{lem:geo-fill}(d) and~\eqref{eq:geo-count}, the probability of the union is at most
+\begin{equation*}
+\sum_{N\geq N_0}C(N+1)^{d+4}e^{CN}2^{(11^d+2)N}\bigl(Cq^{-1/4}\bigr)^{N/(4d(10U_0+3)^d)}\,,
+\end{equation*}
+which tends to zero as $N_0\to\infty$ for large $q$. Together with Step~2 this proves the lemma, and translation invariance gives the uniformity in $v$ and $t_0$.
+\end{proof}
+
+We fix $q$ and $C_5$ as in Lemma~\ref{lem:geo-outer} for the rest of this section.
+
+\begin{lemma}\label{lem:geo-grow}
+Let $N_0\geq1$ and $r_0\geq\max(2N_0,8)$ be integers and let $t_0\in\Z^d$. On $\mathcal G^v_{N_0}(t_0)$ the following holds for every finitely supported function $w$ on $V$ and every $t_*\in\mathcal S(w)$ with $\abs{t_*-t_0}_\infty\leq3r_0+2$ such that $Lw=0$ on $V\cap\square(Q_{r_0+2}(t_*))$. At least $cr_0^d$ tiles of $\mathcal S(w)\cap Q_{r_0}(t_*)$ are joined to $t_*$ by chains in $\mathcal S(w)\cap Q_{r_0}(t_*)$ with consecutive distances at most two, where $c>0$ depends on $C_5$.
+\end{lemma}
+
+\begin{proof}
+For $r\leq r_0$ let $\mathcal W_r$ be the set of tiles of $\mathcal S(w)\cap Q_r(t_*)$ that are joined to $t_*$ by such chains in $\mathcal S(w)\cap Q_r(t_*)$, so that $\mathcal W_{r-2}\subset\mathcal W_r$. Let $w^{(r)}\coloneqq w\1_{\square(\mathcal W_r)}$.
+
+\emph{Step 1.} We show that the charges of $w^{(r)}$ lie in tiles at distance $r$ or $r+1$ from $t_*$. Let $x\in V\cap\square_t$ with $Lw^{(r)}(x)\neq0$. Then $t$ has distance at most one from a tile $t'\in\mathcal W_r$, so $t\in Q_{r+1}(t_*)$ and $Lw(x)=0$. Hence $w^{(r)}\neq w$ at $x$ or at a neighbor of $x$, which lies in a tile $t''\in\mathcal S(w)\setminus\mathcal W_r$ with $\abs{t''-t}_\infty\leq1$. As $\abs{t'-t''}_\infty\leq2$, the tile $t''$ would belong to $\mathcal W_r$ if it lay in $Q_r(t_*)$. Hence $\abs{t''-t_*}_\infty\geq r+1$, so $\abs{t-t_*}_\infty\in\{r,r+1\}$ and $\abs{t'-t_*}_\infty\in\{r-1,r\}$. Let $\mathcal C^{(r)}$ be the set of tiles containing a vertex $x$ with $Lw^{(r)}(x)\neq0$. Every element of $\mathcal C^{(r)}$ has distance at most one from $\mathcal W_r\setminus\mathcal W_{r-2}$, so $\#\mathcal C^{(r)}\leq3^d\#(\mathcal W_r\setminus\mathcal W_{r-2})$.
+
+\emph{Step 2.} We show that the numbers $\#\mathcal W_r$ satisfy a discrete isoperimetric inequality. Let $r_0/2\leq r\leq r_0$. The set $\mathcal Y(w^{(r)},\mathcal C^{(r)})$ equals $\mathcal W_r\cup\mathcal C^{(r)}$ and forms one component $\mathcal X$, contained in $Q_{r+1}(t_*)$. Hence $F\coloneqq F(\mathcal X)\subset Q_{r+2}(t_*)$. The function $w^{(r)}$ is nonzero and finitely supported, so $\mathcal C^{(r)}$ is nonempty by the maximum principle. Thus $F$ contains $t_*$ and a tile at distance at least $r$ from $t_*$. Lemma~\ref{lem:geo-fill}(b) gives $N\coloneqq N(\mathcal X)\geq2(r+1)\geq\max(r_0,N_0)$. In particular $\dist_\infty(t_0,F)\leq3r_0+2\leq8N$. A tile $t\in\mathcal C^{(r)}$ has distance at least $r$ from $t_*$, so the segment of three steps from $t$ away from $t_*$ along a suitable coordinate leaves $Q_{r+2}(t_*)$. Its last tile in $F$ lies in $\partial_iF$ and has distance at most two from $t$. Hence~(a) of Definition~\ref{def:geo-outer} applies, and together with Lemma~\ref{lem:geo-fill}(c) it gives
+\begin{equation*}
+(\#\mathcal W_r)^{(d-1)/d}\leq(\#F)^{(d-1)/d}\leq CN\leq CC_5\#\mathcal C^{(r)}\leq C\bigl(\#\mathcal W_r-\#\mathcal W_{r-2}\bigr)\,.
+\end{equation*}
+
+\emph{Step 3.} We show that the inequality of Step~2 gives the lower bound. For $0\leq b_1\leq b_2$ we have $b_2-b_1\leq d\,b_2^{(d-1)/d}(b_2^{1/d}-b_1^{1/d})$. Since $\#\mathcal W_r\geq1$, Step~2 gives $(\#\mathcal W_r)^{1/d}-(\#\mathcal W_{r-2})^{1/d}\geq c$ for $r_0/2\leq r\leq r_0$. Summing over $r=r_0,r_0-2,\dots$ down to $r_0/2$ gives $(\#\mathcal W_{r_0})^{1/d}\geq cr_0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:split}]
+Let $c_5$ be the constant $c$ of Lemma~\ref{lem:geo-grow}, and let $M_0\geq4$ be an integer with $c_5M_0^{d-1}>2C_5+2$. Let $A\coloneqq4M_0+1$ and $K\coloneqq20(M_0+1)$. For $m\geq1$ let $M\coloneqq\lceil(m+1)/q\rceil+1$ and $r_0\coloneqq M_0M$. For $v\in\{0,\dots,q-1\}^d$ and $z\in\Z^d$ let $t^v_z\coloneqq\lfloor(z-v)/q\rfloor$, with the floor taken in each coordinate. This is the index of the tile of the shift $v$ that contains $z$. Let
+\begin{equation*}
+E_m(z)\coloneqq\bigcap_{v\in\{0,\dots,q-1\}^d}\mathcal G^v_M(t^v_z)\quad\text{if }m\geq13M_0q,\quad\text{and}\quad E_m(z)\coloneqq\emptyset\quad\text{if }m<13M_0q\,.
+\end{equation*}
+
+\emph{Step 1.} We show that $A\geq3$, that $K>4(A+4)$, that the indicator of $E_m(z)$ is the translate by $z$ of the indicator of $E_m(0)$, and that $\PP(E_m(0))\to1$. We have $A\geq3$ and $K>16M_0+20=4(A+4)$. A translation by $z$ maps the tiles of the shift $v$ to those of a shift congruent to $v+z$ modulo $q\Z^d$, and the definition of $\mathcal G$ is invariant under translations. This gives the second assertion. By Lemma~\ref{lem:geo-outer}, $\PP(E_m(0))\geq1-q^d\max_v\PP(\mathcal G^v_M(t^v_0)^c)\to1$ as $m\to\infty$.
+
+Let $m\geq13M_0q$, let $Z$ be a row with mutual distances at least $Km$ such that $E_m(z)$ holds for every $z\in Z$, and let $f\in\cL(\bigcup_{z\in Z}S_z)$. Then $f=Lw$ for a finitely supported real function $w$. We use the tiles of the shift $v=0$ and write $t_z\coloneqq t^0_z$. For $z\in Z$ let $\mathcal Q_z\coloneqq Q_M(t_z)$, and let $\mathcal C\coloneqq\bigcup_{z\in Z}\mathcal Q_z$.
+
+\emph{Step 2.} We show that $Lw$ is supported in $\square(\mathcal C)$, and the cubes $\mathcal Q_z$ are far apart. Every $y\in Q_{m+1}(z)$ lies in a tile at distance at most $\lceil(m+1)/q\rceil=M-1$ from $t_z$. Hence $S_z\subset\square(\mathcal Q_z)$, and $Lw$ is supported in $\square(\mathcal C)$. The tiles $t_z$ have the same coordinates two to $d$. We have $M\leq m/q+3$ and $r_0\leq M_0(m/q+3)$ and $m\geq13M_0q$. Hence distinct $z$ and $z'$ in $Z$ satisfy
+\begin{equation}\label{eq:geo-sep}
+ \abs{t_{z,1}-t_{z',1}}\geq Km/q-1\geq8r_0+M+5\,.
+\end{equation}
+In particular $\abs{t_z-t_{z'}}_\infty\geq2M+4$, the sets $\square(\mathcal Q_z)$ are disjoint, and $f$ vanishes on $\square(\mathcal Q_z)$ off $S_z$.
+
+\emph{Step 3.} We show that each component of $\mathcal Y(w,\mathcal C)$ that meets $\mathcal Q_z$ contains no other cube $\mathcal Q_{z'}$ and lies in $Q_{4r_0}(t_z)$. Each cube $\mathcal Q_z$ lies in one component. Suppose that a component $\mathcal X$ contains the cubes $\mathcal Q_{z_1},\dots,\mathcal Q_{z_j}$ and no others, with $j\geq1$, and that $j\geq2$ or $\mathcal X\not\subset Q_{4r_0}(t_{z_1})$. Then for each $i\leq j$ the component $\mathcal X$ contains a tile at distance more than $4r_0$ from $t_{z_i}$, by~\eqref{eq:geo-sep} if $j\geq2$. A chain in $\mathcal X$ from $\mathcal Q_{z_i}$ to this tile with steps of length at most two contains an element $t_{*,i}$ with $3r_0\leq\abs{t_{*,i}-t_{z_i}}_\infty\leq3r_0+1$. By~\eqref{eq:geo-sep} and $3r_0-M>r_0+2$, the cube $Q_{r_0+2}(t_{*,i})$ contains no element of $\mathcal C$. Hence $t_{*,i}\in\mathcal S(w)$ and $Lw=0$ on $V\cap\square(Q_{r_0+2}(t_{*,i}))$. Since $r_0\geq\max(2M,8)$, Lemma~\ref{lem:geo-grow} on $\mathcal G^0_M(t_{z_i})$ gives at least $c_5r_0^d$ tiles of $\mathcal S(w)\cap Q_{r_0}(t_{*,i})$ that are chained to $t_{*,i}$. These tiles belong to $\mathcal X$. They lie on at least $c_5r_0^d/(2r_0+1)$ lines parallel to $\mathbf e_2$, and their first coordinates differ from $t_{z_i,1}$ by at most $4r_0+1$. By~\eqref{eq:geo-sep} the sets $\pi_2$ of these tiles are disjoint for distinct $i$. Lemma~\ref{lem:geo-fill}(b) gives
+\begin{equation*}
+N(\mathcal X)\geq2\#\pi_2(F(\mathcal X))\geq\frac{2jc_5r_0^d}{2r_0+1}\geq\frac{c_5M_0^{d-1}}2jM^{d-1}>(C_5+1)jM^{d-1}\,,
+\end{equation*}
+so $N(\mathcal X)\geq M$ and $N(\mathcal X)>C_5jM^{d-1}$. The set $\mathcal X\cap\mathcal C$ is the union of $j$ cubes of radius $M$ with centers on a line parallel to $\mathbf e_1$ and mutual distances at least $2M+4$, and $t_{z_1}\in F(\mathcal X)$. Thus~(b) of Definition~\ref{def:geo-outer} on $\mathcal G^0_M(t_{z_1})$ gives $N(\mathcal X)\leq C_5jM^{d-1}$, a contradiction.
+
+\emph{Step 4.} We show that the restrictions have compact potentials in $Q_{Am}(z)$. Let $z\in Z$ and let $\mathcal X_z$ be the component containing $\mathcal Q_z$. By Step~3 and Lemma~\ref{lem:geo-components}, $Lw_{\mathcal X_z}$ equals $f$ on $\square(\mathcal Q_z)$ and vanishes elsewhere, so it is the extension by zero of $f|_{S_z}$. By Step~3 and~\eqref{eq:geo-tile}, $w_{\mathcal X_z}$ is supported in $Q_{(4r_0+1)q}(z)$. Since $M\leq(m+1)/q+2$ and $m\geq13M_0q$, we have $(4r_0+1)q\leq4M_0(m+1)+8M_0q+q\leq Am$. Hence $f|_{S_z}\in\cL_z$.
+\end{proof}

@@ -1,0 +1,237 @@
+\section{A row of tests}\label{sec:lists}
+
+In this section and in Section~\ref{sec:planes} we prove Propositions~\ref{prop:scalar} and~\ref{prop:exclude}. Section~\ref{sec:lists-majorant} bounds the indicator of a failed test by a function with finitely many Fourier modes. Sections~\ref{sec:lists-exit} to~\ref{sec:lists-count} bound the fluxes of integer charges without compact potential out of cubes, and find many centers on one list at which these fluxes are not small. Sections~\ref{sec:lists-window} and~\ref{sec:lists-start} estimate Green functions in a window and show that the potential of a sum of Fourier modes has a large drop across some bond of the window away from the row.
+
+We recall the setting of Proposition~\ref{prop:exclude}: $\mathfrak B=V\cap B_{Rl}(Ry)$ carries the solutions $H$ and $\Psi$, the tests $r_z(b)\in\cL_z^\perp$ use the torsion functions $\hat\tau_z$, and $B_z(\delta)$ is the set of $r\in\cL_z^\perp$ with $\norm{v_{D_z}(r)-\lambda\tau_z}_{\infty,D_z}>\delta m^2$. We fix the data of Proposition~\ref{prop:exclude}. In Sections~\ref{sec:lists} and~\ref{sec:planes} the constants $C$ and $c$ may depend on these data, and a subscript $m$ indicates dependence on $m$ as well. We use the exponents fixed with~\eqref{eq:geo-exp} and the constant $C_3$ of Section~\ref{sec:geo-deletions}.
+
+\subsection{Parameters}\label{sec:lists-param}
+Let $A_0\geq1$ be an integer that depends only on $d$ and $p$. The conditions on $A_0$ are listed in Section~\ref{sec:planes-constants}. For $R\geq e^e$ let
+\begin{equation*}
+N\coloneqq\lceil\log R\rceil,\quad N'\coloneqq\lceil\log N\rceil,\quad\varrho\coloneqq\lceil N^{A_0+4}\rceil,\quad\ell\coloneqq\lceil N^{1/(4d)}\rceil\quad\text{and}\quad\ell'\coloneqq\lfloor\varrho/4\rfloor\,.
+\end{equation*}
+For $z\in\Z^d$ the \textbf{group} with start $z$ is the set of the $N'$ points $z+iKm\mathbf e_1$ with $0\leq i<N'$. The \textbf{list} with start $z$ is the union of the groups with starts $z+j\varrho\mathbf e_1$ for $0\leq j<\lceil N/N'\rceil$. It is a row with mutual distances at least $Km$. For large $N$ every group with start $z$ lies in $Q_{\ell/2}(z)$, and every list with start $z$ lies in $Q_{N\varrho}(z)$.
+
+Let $z\in\Z^d$ and $r\geq1$, and let $f$ be a real function on $\Z^d$ supported in $V\cap Q_r(z)$. Let $w_r$ be the function on $V$ that vanishes off $Q_r(z)$ and satisfies $Lw_r=f$ on $V\cap Q_r(z)$. Let
+\begin{equation*}
+\chi_r(f,z)\coloneqq\max\bigl\{\abs{Lw_r(x)}:x\in V\setminus Q_r(z)\bigr\}\,,
+\end{equation*}
+which is the largest flux of $w_r$ out of $Q_r(z)$. If $\chi_r(f,z)=0$, then $Lw_r=f$ on $V$, so $f$ has a compact potential.
+
+\subsection{Fourier majorants}\label{sec:lists-majorant}
+The majorant of the next lemma has finitely many Fourier modes, with coefficients bounded uniformly in $\omega$ and $z$.
+\begin{lemma}\label{lem:lists-majorant}
+For every $m$ with $\delta m^2\geq8$ there is $J_m<\infty$ with the following property for every $\omega\in\Omega_0$ and $z\in\Z^d$. There is a function $p_z\colon\cL_z^\perp\to[0,\infty)$ such that:
+\begin{enumerate}[label=(\alph*)]
+\item $p_z(r+\{c\}+h)\geq1$ for every $r\in B_z(\delta)$, every $c\in\R$, which we identify with a constant function on $S_z$, and every $h\in\cL_z^\perp$ of the form $h=\{\tilde h\}$ with $\abs{\tilde h}\leq1/(16d)$;
+\item $\int p_z\dd\mu_z\leq2\mu_z(B_z(\delta/2))$;
+\item there are coefficients $c_z(f)\in\mathbb C$ for the neutral $f\in\Z^{S_z}\setminus\cL_z$ with $\abs f\leq J_m$, such that $\sum_f\abs{c_z(f)}\leq J_m$ and
+\begin{equation*}
+p_z(r)=\int p_z\dd\mu_z+\sum_fc_z(f)\expi{\pp{f,r}}\qquad\text{for }r\in\cL_z^\perp;
+\end{equation*}
+\item the set $V\cap Q_{Am+1}(z)$ and the open bonds with an endpoint in $Q_{Am+1}(z)$ determine $p_z$ and its coefficients.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that a shift by a small harmonic function and a constant changes $v_{D_z}$ by at most three. Let $r\in\cL_z^\perp$, let $c\in[0,1)$ and let $\tilde h$ be a real function on $S_z$ with $\{\tilde h\}\in\cL_z^\perp$ and $\abs{\tilde h}\leq1/(8d)$. By Lemma~\ref{lem:haar}, $L\tilde h$ is an integer on $D_z$, and $\abs{L\tilde h}\leq4d/(8d)<1$, so $\tilde h$ is harmonic on $D_z$. The function $v\coloneqq v_{D_z}(r)+\tilde h+c$ has fractional part $r'\coloneqq r+\{\tilde h\}+\{c\}$ and its Laplacian on $D_z$ is $Lv_{D_z}(r)$, a stable sandpile with no forbidden subconfiguration. On $\partial D_z$ the values of $v$ lie in $[-1/(8d),2+1/(8d))$, and those of $v_{D_z}(r')$ lie in $[0,1)$. Lemma~\ref{lem:mp} gives $-1-1/(8d)\leq v-v_{D_z}(r')\leq2+1/(8d)$ on $D_z$, and hence $\abs{v_{D_z}(r)-v_{D_z}(r')}\leq3$ on $D_z$. Since $\delta m^2\geq8$, we get $r'\in B_z(\delta/2)$ if $r\in B_z(\delta)$.
+
+\emph{Step 2.} We show that a kernel with nonnegative Fourier coefficients puts at least half of its mass near zero. For an integer $j\geq1$ and for $h\in\T^{S_z}$ we let $K_j(h)$ be the product of the numbers $\cos^{2j}(\pi h(x))$ over $x\in S_z$. Since
+\begin{equation*}
+\cos^{2j}(\pi\theta)=4^{-j}\sum_{\abs a\leq j}\binom{2j}{j+a}\expi{a\theta}\qquad\text{for }\theta\in\R\,,
+\end{equation*}
+we have $K_j(h)=\sum_g\kappa(g)\expi{\pp{g,h}}$ with $\kappa(g)\geq0$ and $\sum_g\kappa(g)=1$, where $g$ runs over $\Z^{S_z}$ with $\abs g\leq j$. The Fourier coefficients of $\mu_z$ are $\1_{\cL_z}$ by Section~\ref{sec:haar}, so $Z_j\coloneqq\int K_j\dd\mu_z=\sum_{g\in\cL_z}\kappa(g)\geq\kappa(0)\geq(2j+1)^{-\#S_z}$, since $\binom{2j}j$ is the largest of $2j+1$ binomial coefficients with sum $4^j$. Every $h$ without a representative in $[-1/(16d),1/(16d)]^{S_z}$ has $K_j(h)\leq\cos^{2j}(\pi/(16d))$. As $\#S_z\leq(2m+3)^d$, we fix $j=j_m$ so large that these $h$ carry at most half of the integral $Z_j$. Let
+\begin{equation*}
+p_z(r)\coloneqq\frac2{Z_j}\int_0^1\int\1_{B_z(\delta/2)}\bigl(r+\{c\}+h\bigr)K_j(h)\dd\mu_z(h)\dd c\,.
+\end{equation*}
+
+\emph{Step 3.} We show that the function $p_z$ has properties~(a) to~(d). For~(a), let $r$ and $c$ and $h$ be as there. For every $c'\in[0,1)$ and every $h''$ with a representative in $[-1/(16d),1/(16d)]^{S_z}$, Step~1 with the constant $\{c+c'\}$ and the function $h+h''$ shows that the indicator in the definition of $p_z(r+\{c\}+h)$ equals one. These $h''$ carry at least half of $Z_j$, so $p_z(r+\{c\}+h)\geq1$. For~(b), constants belong to $\cL_z^\perp$ by Lemma~\ref{lem:haar}, and the invariance of $\mu_z$ under translations gives $\int p_z\dd\mu_z=2\mu_z(B_z(\delta/2))$. For~(c), the substitution $h''=r+\{c\}+h$ gives
+\begin{equation*}
+p_z(r)=\frac2{Z_j}\sum_g\kappa(g)\int_0^1\expi{(-c\textstyle\sum_xg(x))}\dd c\;\expi{\pp{-g,r}}\int\1_{B_z(\delta/2)}(h'')\expi{\pp{g,h''}}\dd\mu_z(h'')\,.
+\end{equation*}
+The integral over $c$ vanishes unless $g$ is neutral. The characters with $g\in\cL_z$ are constant on $\cL_z^\perp$, and their total is the mean of $p_z$. The remaining terms have $f=-g$ neutral with $\abs f\leq j_m$ and $f\notin\cL_z$, and their coefficients have total absolute value at most $2/Z_j\leq2(2j_m+1)^{(2m+3)^d}$. We let $J_m$ be the larger of $j_m$ and this number. Assertion~(d) holds since these data determine $D_z$ and $\partial D_z$ and $\tau_z$ and $\cL_z$ and the map $v_{D_z}$.
+\end{proof}
+
+\subsection{Exit fluxes}\label{sec:lists-exit}
+We decrease $\mu$, if necessary, so that $\mu\leq\gamma_2\mu_0/\delta_0$ and $C\mu\leq\gamma_2/2$ for the exponent $C$ of the factor $T(x)^C$ in Lemma~\ref{lem:diff}. This preserves the lemmas of Section~\ref{sec:geometry}, which hold for all small $\mu$. For $\ell_1\geq1$ let $r_1\coloneqq\ell_1^{2\gamma_2/\delta_0}$. By~\eqref{eq:geo-exp}, $r_1+3$ is less than the spacing $\lceil\ell_1^{\gamma_1}\rceil$ of~\eqref{eq:geo-class} at scale $\ell_1$ for $\ell_1\geq C$. For a pair $e$ of $V(\omega)$ let $\Psi_e\colon D_e\cup\partial D_e\to\R^d$ be harmonic for $\omega$ on $D_e\coloneqq V(\omega)\cap B_{r_1}(x_e)$, with $\Psi_e(y)=y$ on $\partial D_e$.
+
+\begin{lemma}\label{lem:lists-own}
+Let $\ell_1\geq C$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\omega\in\Omega_0$ and let $e$ be a pair of $V(\omega)$ such that $T\leq\ell_1^\mu$ on $Q_{3r_1}(x_e)$. Then $\abs{\xi_e-D_e\Psi_e}\leq\ell_1^{-\gamma_2}/8$.
+\item Let $s\geq\ell_1$ and $x\in\Z^d$, and let $\omega\in\mathcal R_s(x)$ at scale $\ell_1$ satisfy $T\leq\ell_1^\mu$ on $Q_{s/(4C_3)}(x)$. Let $\widehat\xi_e$ be the drops of the fixed element of $\Omega_{s,x}(\omega)$. Then every pair $e$ with endpoints in $V(\omega)\cap B_{s/(8C_3)}(x)$ satisfies $\abs{\xi_e-\widehat\xi_e}\leq\ell_1^{-\gamma_2}/4$.
+\item Let $\omega,\omega'\in\Omega_0$ satisfy $V(\omega)=V(\omega')$, and let $e'$ be a pair of $V(\omega)$ that is open in $\omega'$ and closed in $\omega$, such that $\omega$ and $\omega'$ agree on all other bonds with an endpoint in $B_{r_1+1}(x_{e'})$ and such that $T\leq\ell_1^\mu$ on $Q_{3r_1}(x_{e'})$ for $\omega$ and for $\omega'$. Then $\abs{\xi_{e'}}\geq\abs{\xi'_{e'}}-\ell_1^{-\gamma_2}/4$, where $\xi'$ denotes the drops of $\omega'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Since $\mu\leq\gamma_2\mu_0/\delta_0$, we have $T\leq\ell_1^\mu\leq(r_1+1)^{\mu_0}$ on $Q_{2r_1+2}(x_e)$. Lemma~\ref{lem:sup} with $k=2$ at the center $x_e$ and radius $r_1+1$ gives $\abs{\Phi^{x_e}(y)+x_e-y}\leq Cr_1^{1-\delta_0}$ for $y\in D_e\cup\partial D_e$. The function $h\coloneqq\Phi^{x_e}+x_e-\Psi_e$ is harmonic on $D_e$, so the maximum principle bounds it by $Cr_1^{1-\delta_0}$ on $D_e$. Since $\Phi^{x_e}-\Phi$ is constant, $D_eh=\xi_e-D_e\Psi_e$. Lemma~\ref{lem:diff} at radius $r_1/2$ gives $\abs{D_eh}\leq CT(x_e)^Cr_1^{-1}\norm h_{r_1/2,x_e}\leq C\ell_1^{\gamma_2/2}r_1^{-\delta_0}=C\ell_1^{-3\gamma_2/2}$, which is at most $\ell_1^{-\gamma_2}/8$ for $\ell_1\geq C$.
+
+\emph{(b)} Let $\widehat\omega$ be the fixed element of $\Omega_{s,x}(\omega)$, so that $\widehat\omega\in\Omega_{s,x}(\omega)\subset\Omega_{4C_3s',x}(\omega)$ for $s'\coloneqq s/(4C_3)$. Since $V(\omega)$ meets $B_{s'}(x)$, Lemma~\ref{lem:geo-reg}(b) and~(c) with $s'\geq\ell_1^\mu$ in place of $s$ show that $\omega$ and $\widehat\omega$ have the same vertices of $V$ and the same open bonds in $B_{s'}(x)$. This ball contains $Q_{3r_1}(x_e)$ for $\ell_1\geq C$, so $D_e$ and $\Psi_e$ are the same for $\omega$ and $\widehat\omega$, and $T\leq\ell_1^\mu$ on $Q_{3r_1}(x_e)$ for both. Part~(a) for $\omega$ and for $\widehat\omega$ proves~(b).
+
+\emph{(c)} The endpoints of $e'$ lie in $D_{e'}$, and the open bonds with an endpoint in $D_{e'}$ are the same for $\omega$ and $\omega'$ except $e'$. Hence $D_{e'}$ and $\partial D_{e'}$ are the same for both, and the Dirichlet problems for $\Psi_{e'}$ and $\Psi'_{e'}$ have matrices $L_{D}$ and $L_D+b_{e'}b_{e'}^{\mathsf T}$ with the same right side. As in the proof of Lemma~\ref{lem:geo-del}(c), the identity~\eqref{eq:geo-sm} gives $\abs{D_{e'}\Psi_{e'}}\geq\abs{D_{e'}\Psi'_{e'}}$. Part~(a) for $\omega$ and for $\omega'$ proves~(c).
+\end{proof}
+
+The flux of an integer charge without compact potential is bounded from below.
+\begin{lemma}\label{lem:lists-det}
+Let $z\in\Z^d$ and $r\geq1$, and let $f$ be an integer function supported in $V\cap Q_r(z)$ without a compact potential. Then $\chi_r(f,z)\geq(4d)^{-(2r+1)^d}$.
+\end{lemma}
+
+\begin{proof}
+Let $D\coloneqq V\cap Q_r(z)$ and let $M$ be the matrix of $L$ on functions on $D$ that vanish off $D$. Its entries are integers, and each row has absolute sum at most $4d$. Writing each row as a combination of unit rows and using multilinearity, we get $\abs{\det M}\leq(4d)^{\#D}$, since a matrix whose rows are unit vectors has determinant $0$ or $\pm1$. By Cramer's rule, the values of $w_r$ and of $Lw_r$ lie in $(\det M)^{-1}\Z$. Since $f$ has no compact potential, $\chi_r(f,z)>0$, and hence $\chi_r(f,z)\geq\abs{\det M}^{-1}$.
+\end{proof}
+
+The next lemma shows that the flux out of $Q_{2s}(z)$ is rarely much larger than the flux out of a larger cube $Q_{s'}(z)$.
+\begin{lemma}\label{lem:lists-relative}
+Let $k\geq1$ and $A'\geq2$. There are $E_k\geq1$ and $C_k\geq1$ depending on $k$ and $A'$ such that for all integers $s\geq1$ and $s'$ with $12\sqrt ds\leq s'\leq s^{A'}$, every $z\in\Z^d$ and every real function $f$ on $\Z^d$ supported in $Q_s(z)$,
+\begin{equation}\label{eq:lists-relative}
+ \PP\bigl(\supp f\subset V\text{ and }\chi_{2s}(f,z)>s^{E_k}\chi_{s'}(f,z)\bigr)\leq C_ks^{-k/2}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By translation invariance we may take $z=0$, and we write $\chi_r$ for $\chi_r(f,0)$. We may assume that $s\geq C_k$, since~\eqref{eq:lists-relative} is trivial otherwise. Let $\ell_1\coloneqq\lceil s/(32k)\rceil$ and $s_1\coloneqq24\sqrt dC_3s$. Let $\mathcal G$ be the event that $T\leq\ell_1^\mu$ and $T_{2j}\leq\ell_1^\mu$ for $j\leq k$ hold on $Q_{4s'}$, and that $\omega\in\mathcal R_{s_1}(0)$ at scale $\ell_1$. The tails of minimal scales and Lemma~\ref{lem:geo-reg}(a) give $\PP(\mathcal G^c)\leq C_ks^{dA'}\exp(-\ell_1^{c\mu}/C)\leq s^{-k}$. Let $\mathcal B$ be the intersection of $\mathcal G$ with the event in~\eqref{eq:lists-relative}. For $\omega\in\mathcal B$ we write $w\coloneqq w_{s'}$, and we make all choices below by a fixed enumeration, so that they depend measurably on $\omega$.
+
+\emph{Step 1.} We show that some open bond $e_0$ with both endpoints in $\{7s/4<\abs x_\infty<9s/4\}$ satisfies $\abs{D_{e_0}w}\geq s^{-d}\chi_{2s}/(4d)$. Let $Y\coloneqq V\cap Q_{2s+1}\setminus Q_{2s-2}$ and let $\varsigma$ be the oscillation of $w$ on $Y$. The function $w-w_{2s}$ is harmonic on $D\coloneqq V\cap Q_{2s}$, and $\partial D\subset Y$. For $y_0\in Y$ the maximum principle gives $\abs{w-w(y_0)-w_{2s}}\leq\varsigma$ on $D$, so $\abs{w_{2s}}\leq2\varsigma$ at the vertices of $D$ with a neighbor outside $Q_{2s}$. Since $Lw_{2s}(x)$ for $x\notin Q_{2s}$ is minus the sum of $w_{2s}$ over at most $2d$ such vertices, we get $\chi_{2s}\leq4d\varsigma$. Let $y_1,y_2\in Y$ with $\abs{w(y_1)-w(y_2)}=\varsigma$. Lemma~\ref{lem:geometry}(c) and~(a) at scale $s^{1/2}$ give at most $Cs^{1/2}$ vertices of $V$ from $y_1$ to $y_2$ within distance $s^{1/2}$ of $\{\abs x_\infty=2s\}$, consecutive ones at distance at most $3s^{1/2}$, and join consecutive ones by simple open paths in balls of radius $Cs^{1/2}$. The resulting path has at most $s^d$ bonds and lies in $\{7s/4<\abs x_\infty<9s/4\}$, so one of its bonds has the required drop.
+
+\emph{Step 2.} We show that a monotone path through $e_0$ crosses the annulus $\mathcal A\coloneqq\{3s/2<\abs x_\infty<5s/2\}$. The function $w$ is harmonic on $D'\coloneqq V\cap Q_{s'}\setminus Q_s$, and at most $M'\coloneqq s^{2dA'}$ open bonds have an endpoint in $D'$. Lemma~\ref{lem:geo-del}(a) gives a simple open path through $e_0$ with end vertices in $Q_s$ or outside $Q_{s'}$, along which $w$ is strictly monotone with drops of absolute value at least $\abs{D_{e_0}w}/M'\geq s^{-3dA'}\chi_{2s}$. Let $\pi_0$ be the part of the path between the last vertex outside $\mathcal A$ before $e_0$ and the first vertex outside $\mathcal A$ after $e_0$. Then $\pi_0$ lies in $B_{3\sqrt ds}=B_{s_1/(8C_3)}$.
+
+\emph{Step 3.} We show that $\pi_0$ contains $k$ separated sets of removable bonds. Let $u_0$ be an endpoint of $e_0$ and let $z_*$ be a nearest point to $u_0$ of the lattice $\lceil s/(64dk)\rceil\Z^d$, so that $\abs{u_0-z_*}\leq s/(64k)+\sqrt d$. Let $\rho_i\coloneqq is/(16k)$ for $0\leq i\leq2k$. The ball $B_{\rho_{2k}+2}(z_*)$ has distance at least $s/16$ from the complement of $\mathcal A$. We follow $\pi_0$ from $u_0$ away from $e_0$. For $1\leq j\leq k$ let $\pi_j$ be the subpath from the last vertex in $B_{\rho_{2j-1}}(z_*)$ before the first vertex outside $B_{\rho_{2j}}(z_*)$, to this first vertex. Then $\pi_j$ lies in the shell $\mathcal A_j\coloneqq\{\rho_{2j-1}-1\leq\abs{x-z_*}\leq\rho_{2j}+1\}$, its end vertices have distance at least $\rho_{2j}-\rho_{2j-1}-1\geq\ell_1$, and its vertices have distance at least $s/16$ from the end vertices of $\pi_0$. Lemma~\ref{lem:geo-del}(b) with scale $\ell_1$, radius $s_1$ and $x=0$ gives a set $\mathcal D_j(\omega)$ of at least $\ell_1^{1-\gamma_3}/4$ bonds of $\pi_j$ with $\abs{\widehat\xi_e}\geq\ell_1^{-\gamma_2}$ whose endpoints are joined by an open path of $\omega^e$ in $B_{\ell_1^{\gamma_1/2}/10}(x_e)$. Since $T\leq\ell_1^\mu$ on $Q_{4s'}\supset Q_{s_1/(4C_3)}$, Lemma~\ref{lem:lists-own}(b) shows that these bonds satisfy $\abs{\xi_e}\geq3\ell_1^{-\gamma_2}/4$, and by Step~2 they satisfy $\abs{D_ew}\geq s^{-3dA'}\chi_{2s}$. Let $\Lambda_j$ be the set of bonds with both endpoints in $\mathcal A_j$, partitioned into the classes of~\eqref{eq:geo-class} at scale $\ell_1$. The sets $\Lambda_j$ are disjoint, and $B_{\ell_1^{\gamma_1/2}/10}(x_e)$ meets no bond of $\Lambda_i$ for $e\in\Lambda_j$ and $i\neq j$.
+
+\emph{Step 4.} We show that for fixed $z_*$ and classes, closing one bond of $\mathcal D_j$ in each class determines the configuration. Let $\mathcal B_{z_*}$ be the set of $\omega\in\mathcal B$ with this point $z_*$, and fix classes $\mathfrak c_j$ of $\Lambda_j$. Let $\omega,\omega'\in\mathcal B_{z_*}$ be such that $\omega_1$ arises from $\omega$ by closing $e_j\in\mathcal D_j(\omega)\cap\mathfrak c_j$ and from $\omega'$ by closing $e'_j\in\mathcal D_j(\omega')\cap\mathfrak c_j$ for each $j$. The open paths of $\omega^{e_j}$ in Step~3 are open in $\omega_1$, so $V(\omega)$ stays connected in $\omega_1$ and $V(\omega)=V(\omega_1)$ by the uniqueness of the infinite cluster. Likewise $V(\omega')=V(\omega_1)$. Let $J'$ be the set of $j$ with $e_j\neq e'_j$, and suppose that $J'$ is nonempty. Then $\omega$ and $\omega'$ differ exactly at the bonds $e_j$, which are open in $\omega$, and $e'_j$, which are open in $\omega'$, for $j\in J'$. We may assume that $\chi'_{2s}\geq\chi_{2s}$, where primes denote the objects of $\omega'$. Let $f_j\coloneqq D_{e_j}w'\,b_{e_j}-D_{e'_j}w'\,b_{e'_j}$ for $j\in J'$. Since $L_\omega w=L_{\omega'}w'=f$ on $V\cap Q_{s'}$,
+\begin{equation*}
+L_\omega(w'-w)=\phi+\sum_{j\in J'}f_j\,,
+\end{equation*}
+where $\phi$ equals $L_{\omega'}w'-L_\omega w$ off $Q_{s'}$ and zero on $Q_{s'}$. Hence $\phi$ is supported in $Q_{s'+1}$ and $\abs\phi\leq\chi_{s'}+\chi'_{s'}\leq2s^{-E_k}\chi'_{2s}$.
+
+Let $j\in J'$. Step~3 for $\omega'$ gives $\abs{D_{e'_j}w'}\geq s^{-3dA'}\chi'_{2s}>0$ and $\abs{\xi'_{e'_j}}\geq3\ell_1^{-\gamma_2}/4$. By~\eqref{eq:geo-class} and the choice of $r_1$, the configurations $\omega$ and $\omega'$ agree on all bonds other than $e'_j$ with an endpoint in $B_{r_1+1}(x_{e'_j})$, so Lemma~\ref{lem:lists-own}(c) gives $\abs{\xi_{e'_j}}\geq\ell_1^{-\gamma_2}/2$. By~\eqref{eq:geo-exp} and~\eqref{eq:geo-class}, the charge $f_j$ belongs to $\mathcal F_{\ell_1}$ for $\omega$, with one term if $D_{e_j}w'=0$. Its separation is at least one if it has two terms, so $\mathfrak m(f_j)\geq\ell_1^{-2}\abs{D_{e'_j}w'}\abs{\xi_{e'_j}}\geq s^{-3dA'-3}\chi'_{2s}$. Lemma~\ref{lem:geo-see}(b) for $\omega$ applies with $\#J'$ in place of $k$, scale $\ell_1$, center $0$, and $100\sqrt dk$ and $1$ in place of $C_0$ and $c_0$. Indeed $T\leq\ell_1^\mu$ on $Q_{400\sqrt dk\ell_1}\subset Q_{4s'}$ and $T_{2\#J'}(0)\leq\ell_1$, and the shells $\mathcal A_j$ lie in $B_{3\sqrt ds}$ and have mutual distances at least $\ell_1$. It gives a basis element $P$ of degree at most $2k$ with
+\begin{equation*}
+\ell_1^{-\deg P}\Bigl\lvert\Bigl\langle\sum_{j\in J'}f_j,\widetilde P_0\Bigr\rangle\Bigr\rvert\geq c_ks^{-3dA'-3}\chi'_{2s}\,.
+\end{equation*}
+Since $w'-w$ is finitely supported and $\widetilde P_0$ is harmonic on $V(\omega)$, the pairing of $L_\omega(w'-w)$ with $\widetilde P_0$ vanishes, so the left side equals $\ell_1^{-\deg P}\abs{\pp{\phi,\widetilde P_0}}$. Lemma~\ref{lem:diff} at each $x\in V\cap Q_{s'+1}$ with radius $2\sqrt d(s'+1)$ and~\eqref{eq:norm-equiv} at the center $0$ give $\abs{\widetilde P_0(x)}\leq C's^{2kA'+1}$, where $C'$ depends only on $k$ and $A'$. Hence the left side is at most $C's^{(d+2k)A'+1-E_k}\chi'_{2s}$. We let $E_k\coloneqq(4d+2k)A'+5$ and $C_k>C'/c_k$. Then the left side is less than $c_ks^{-3dA'-3}\chi'_{2s}$, which contradicts the lower bound, since $\chi'_{2s}>0$. Thus $J'$ is empty and $\omega=\omega'$.
+
+\emph{Step 5.} We show that $\PP(\mathcal B)\leq C_ks^{-3k/4}$. By Step~4, Lemma~\ref{lem:geo-switch} applies to $\mathcal B_{z_*}$ with $J=k$, with the number $N_1$ of classes of~\eqref{eq:geo-class} at scale $\ell_1$, with $N_2=\ell_1^{1-\gamma_3}/4$ and with $N_3=1$. By~\eqref{eq:geo-exp}, $N_1^2p/((1-p)N_2)\leq C\ell_1^{-3/4}$. There are at most $C_k$ points $z_*$, since $\abs{z_*}_\infty\leq3s$. Hence $\PP(\mathcal B)\leq C_ks^{-3k/4}$, and together with $\PP(\mathcal G^c)\leq s^{-k}$ this proves~\eqref{eq:lists-relative}.
+\end{proof}
+
+\subsection{Marks}\label{sec:lists-marks}
+Let $m$ satisfy $\delta m^2\geq8$, and let $J_m$ be as in Lemma~\ref{lem:lists-majorant}. For an integer $N\geq3$ we define $N'$ and $\varrho$ and $\ell$ and $\ell'$ from $N$ as in Section~\ref{sec:lists-param}. For $z\in\Z^d$ let $\mathcal S_N(z)$ be the set of integer functions $f$ on $\Z^d$ supported in the union of the sets $S_{z'}$ over the points $z'$ of the group with start $z$, such that each restriction $f|_{S_{z'}}$ is neutral and bounded by $J_m$. The group with start $z$ \textbf{fails at scale $N$} if some $f\in\mathcal S_N(z)$ without a compact potential satisfies $\chi_{\ell'}(f,z)<\exp(-\sqrt N)$. For $N_0\geq3$ a point $x\in\Z^d$ is \textbf{marked} if for some $N\geq N_0$ and some $0\leq i<N'$ the group with start $x-iKm\mathbf e_1$ fails at scale $N$.
+
+\begin{lemma}\label{lem:lists-exit}
+The indicator of the event that $x$ is marked is the translate by $x$ of the indicator of the event that $0$ is marked. For every $m$ with $\delta m^2\geq8$ the probability that $0$ is marked tends to zero as $N_0\to\infty$.
+\end{lemma}
+
+\begin{proof}
+The first assertion holds since all definitions commute with translations. Let $k$ be an integer with $k/(8d)>2+(2m+3)^d\log(2J_m+1)$, and let $E_k$ and $C_k$ be given by Lemma~\ref{lem:lists-relative} with $A'\coloneqq4d(A_0+5)$. For $N\geq C_m$ we have $12\sqrt d\ell\leq\ell'\leq\ell^{A'}$, the group with start $z$ lies in $Q_{\ell/2}(z)$, and $\#\mathcal S_N(z)\leq(2J_m+1)^{N'(2m+3)^d}\leq N^{k/(8d)-2}$. Let $f\in\mathcal S_N(z)$, and suppose that $f$ is supported in $V$, has no compact potential and satisfies $\chi_{2\ell}(f,z)\leq\ell^{E_k}\chi_{\ell'}(f,z)$. Lemma~\ref{lem:lists-det} gives
+\begin{equation*}
+\chi_{\ell'}(f,z)\geq\ell^{-E_k}(4d)^{-(4\ell+1)^d}\geq\exp(-\sqrt N)
+\end{equation*}
+for $N\geq C_m$, since $\ell^d\leq2N^{1/4}$. Lemma~\ref{lem:lists-relative} for each $f\in\mathcal S_N(z)$ shows that the group with start $z$ fails at scale $N$ with probability at most $N^{k/(8d)-2}C_k\ell^{-k/2}\leq C_kN^{-2}$. By a union bound over $N\geq N_0$ and $i<N'$, the probability that $0$ is marked is at most $\sum_{N\geq N_0}C_k\lceil\log N\rceil N^{-2}$, which tends to zero.
+\end{proof}
+
+\subsection{Counting lists}\label{sec:lists-count}
+Let $c_2\coloneqq\dist(K_0,\partial B_l(y))>0$.
+
+\begin{lemma}\label{lem:lists-cost}
+Let $c_0\coloneqq\alpha/(2\cdot3^d(\abs y+l+1)^d)$. There is $C_0$ depending only on $d$ and $K$ and $\zeta$ and $C_1$ and $A_0$ such that the following holds. Let $m$ satisfy $\delta m^2\geq8$, let $N_0\geq3$, and suppose that
+\begin{equation*}
+\PP(E_m(0)^c)+\PP(0\text{ is marked})\leq\frac\alpha{2^{d+3}(\abs y+l+1)^d}\,.
+\end{equation*}
+Then almost surely for all large $R$ the following holds. For every set $Z\subset\Z^d\cap RK_0$ with $\#Z\geq\alpha R^d$ there are $z_0\in Q_{2(\abs y+l)R}$ and a set $Y\subset Z$ of $\lceil c_0N\rceil$ points of the list with start $z_0$, such that $E_m(z)$ holds and $z$ is not marked for every $z\in Y$. Moreover, the number of triples $(z_0,Y,(b_z)_{z\in Y})$, where $z_0\in Q_{2(\abs y+l)R}$, where $Y$ is a set of $\lceil c_0N\rceil$ points of the list with start $z_0$, and where $b_z\in\zeta m\Z^d$ satisfy $\abs{b_z}\leq C_1R$ and $\abs{b_z-b_w}\leq C_1(\abs{z-w}+m)$ for $z,w\in Y$, is at most $CR^{2d}e^{C_0N}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that few points are discarded. The indicators of $E_m(z)^c$ and of the event that $z$ is marked are translates of those at $0$, and the bond law is ergodic under translations. The set $RK_0$ is covered by the $2^d$ cubes of side $\lceil(\abs y+l)R\rceil$ with a vertex at the origin. The multiparameter ergodic theorem~\citep[Theorem~(2.4)]{AK81} on these cubes shows that almost surely, for all large $R$, at most $\alpha R^d/2$ points $z\in RK_0$ fail $E_m(z)$ or are marked. Let $Z''$ be the set of the remaining points of $Z$, so that $\#Z''\geq\alpha R^d/2$.
+
+\emph{Step 2.} We show that some list contains $\lceil c_0N\rceil$ points of $Z''$. For large $N$ the numbers $j\varrho+iKm$ with $0\leq j<\lceil N/N'\rceil$ and $0\leq i<N'$ are distinct, so every $z\in\Z^d$ belongs to at least $N$ lists. The lists that meet $RK_0$ have starts in $Q_{(\abs y+l)R+N\varrho}$, and there are at most $(3(\abs y+l+1)R)^d$ of them for large $R$. Summing the number of points of $Z''$ over these lists gives at least $N\alpha R^d/2$, so one of them contains at least $c_0N$ points of $Z''$.
+
+\emph{Step 3.} We show that there are at most $CR^{2d}e^{C_0N}$ triples. There are at most $CR^d$ starts $z_0$ and at most $4^N$ sets $Y$, since a list has at most $2N$ points. We order $Y$ along $\mathbf e_1$. The first vector $b_z$ has at most $(2C_1R/(\zeta m)+1)^d\leq CR^d$ choices. The points of $Y$ in one group lie on a segment of length less than $N'Km$, so the distances between consecutive ones sum to less than $N'Km$. Hence the increments $(b_w-b_z)/(\zeta m)$ between consecutive points $z$ and $w$ of $Y$ in one group are at most $N'$ integer vectors, and the sum of their $\ell^1$ norms is at most $\sqrt dC_1(N'Km+N'm)/(\zeta m)\leq CN'$. There are at most $2^{dN'}2^{CN'+dN'}$ such sequences, and at most $e^{CN}$ for all groups together. Consecutive points of $Y$ in different groups have distance at most $N\varrho\leq2N^{A_0+5}$, so each of the at most $2N/\log N$ increments between groups has at most $(CN^{A_0+5})^d$ choices. Their product is at most $e^{C(A_0+5)dN}$.
+\end{proof}
+
+\subsection{Estimates in a window}\label{sec:lists-window}
+Let $\mathcal G_R$ be the event that $T\leq(\log R)^{C}$ on $Q_{5(\abs y+l+1)R}$, with the exponent $C$ of~\eqref{eq:polylog} for $C_0=2$, so that $\PP(\mathcal G_R^c)\leq\exp(-(\log R)^4)$. On $\mathcal G_R$ the estimates below hold with factors $\cP_R=(\log R)^C$, where $C$ depends only on $d$ and $p$. We fix an exponent $C_6\geq1$, depending only on $d$ and $p$, that bounds the exponents of all these factors in Sections~\ref{sec:lists} and~\ref{sec:planes}, and we write $\cP\coloneqq N^{C_6}$. Let $G_{\mathfrak B}$ be the Green function of $\mathfrak B$ with zero values on $\partial\mathfrak B$, and $G_{\mathfrak B}\varphi\coloneqq\sum_{x'}G_{\mathfrak B}(\cdot,x')\varphi(x')$ for functions $\varphi$ on $\mathfrak B$. It is symmetric. For pairs $i$ and $j$ of $V$ let $K_{ij}\coloneqq D_iG_{\mathfrak B}b_j$. A \textbf{window} is a cube $Q_{R^{0.9}}(z_0)$ with $Q_{2R^{0.9}}(z_0)\subset B_{Rl-c_2R/2}(Ry)$.
+
+\begin{lemma}\label{lem:lists-kernel}
+Let $R$ be large and suppose that $\mathcal G_R$ holds. Let $Q_{R^{0.9}}(z_0)$ be a window, and let all points below lie in it.
+\begin{enumerate}[label=(\alph*)]
+\item Every pair $i$ and every $x\in V$ with $\abs{x-x_i}\geq2\cP$ satisfy $\abs{G_{\mathfrak B}b_i(x)}\leq\cP\abs{x-x_i}^{1-d}$.
+\item Pairs $i$ and $j$ with $r\coloneqq\abs{x_i-x_j}\geq4\cP$ satisfy $\abs{K_{ij}}\leq\cP r^{-d}$.
+\item Let $z\in\Z^d$ and let $\varphi$ be a neutral function on $S_z$ bounded by $J_m$. Every pair $i$ with $\abs{x_i-z}\geq8m\cP$ satisfies $\abs{D_iG_{\mathfrak B}\varphi}\leq C_m\cP\abs{x_i-z}^{-d}$, and every $x\in V$ with $\abs{x-z}\geq8m\cP$ satisfies $\abs{G_{\mathfrak B}\varphi(x)}\leq C_m\cP\abs{x-z}^{1-d}$.
+\end{enumerate}
+The same bounds hold with the Green function $G$ of Lemma~\ref{lem:green} in place of $G_{\mathfrak B}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that parts~(a) and~(b) hold for $G$. Let $i$ be a pair and $x\in V$ with $\rho\coloneqq\abs{x-x_i}/2\geq\cP$. The symmetry of $g$ gives $Gb_i(x)=D_ig(\cdot,x)$, and $g(\cdot,x)$ is harmonic on $V\cap B_\rho(x_i)$. By~\eqref{eq:green} its oscillation there is at most $C\rho^{2-d}$, so Lemma~\ref{lem:diff} at radius $\rho$ gives $\abs{Gb_i(x)}\leq\cP_R\rho^{1-d}$. If $j$ is a pair with $r=\abs{x_j-x_i}\geq4\cP$, then $Gb_i$ is harmonic on $V\cap B_{r/2}(x_j)$ and bounded by $\cP_Rr^{1-d}$ there, and Lemma~\ref{lem:diff} at radius $r/2$ gives $\abs{D_jGb_i}\leq\cP_Rr^{-d}$.
+
+\emph{Step 2.} We show that parts~(a) and~(b) hold for $G_{\mathfrak B}$. The function $G_{\mathfrak B}b_i-Gb_i$ is harmonic on $\mathfrak B$ and equals $-Gb_i$ on $\partial\mathfrak B$, where $\abs{Gb_i}\leq\cP_RR^{1-d}$ by Step~1. By the maximum principle and Lemma~\ref{lem:diff} at radius $c_2R/4$, it is at most $\cP_RR^{1-d}$ on $\mathfrak B$ and its drops in the window are at most $\cP_RR^{-d}$. Together with Step~1 and the symmetry $D_iG_{\mathfrak B}b_j=D_jG_{\mathfrak B}b_i$ this proves~(a) and~(b). For $G$ in place of $G_{\mathfrak B}$, Step~1 alone proves~(a) and~(b).
+
+\emph{Step 3.} We show that part~(c) holds. Let $z'\in V\cap S_z$. Lemma~\ref{lem:paths} joins each $x'\in V\cap S_z$ to $z'$ by an open path of length at most $C_m\cP_R$ within distance $\cP_R$ of the segment between them. Writing $\varphi=\sum_{x'}\varphi(x')(\delta_{x'}-\delta_{z'})$ and each difference as a sum of $\pm b_e$ along the path, we get $\varphi=\sum_kc_kb_{e_k}$ with $\sum_k\abs{c_k}\leq C_m\cP_R$ and $\abs{x_{e_k}-z}\leq2\sqrt dm+\cP_R\leq4m\cP$. Hence these pairs have distance at least $\abs{x-z}/2\geq4\cP$ from every $x$ with $\abs{x-z}\geq8m\cP$, and Steps~1 and~2 give~(c).
+\end{proof}
+
+The next lemma gives the asymptotics of the kernel $D_iGb_j$ for distant pairs.
+\begin{lemma}\label{lem:lists-asym}
+Let $\eps_1\coloneqq\min(1/2,\delta_2)/4$, where $\delta_2$ is the exponent of~\eqref{eq:lift} for $k=2$. Let $i$ and $j$ be pairs of $V$ with $r\coloneqq\abs{x_j-x_i}\geq C$, let $\nu\coloneqq(x_j-x_i)/r$, and suppose that $T\leq\cP_r$ on $Q_{4r}(x_i)$. Then
+\begin{equation}\label{eq:lists-asym}
+ \Bigl\lvert D_iGb_j-\frac{\xi_i^{\mathsf T}(I-d\nu\nu^{\mathsf T})\xi_j}{d\omega_da\,r^d}\Bigr\rvert\leq\cP_rr^{-d-\eps_1}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\eps_1\leq1/8$ and $T\leq\cP_r\leq r^{3/4}/4$ on $Q_{4r}(x_i)$ for $r\geq C$, the condition $4T\leq r^{1-2\eps_1}$ of Lemma~\ref{lem:geo-grad} holds at $x_i$ and $x_j$ for the radii below.
+
+\emph{Step 1.} We show that $Gb_j$ is close to a dipole potential near $x_i$. Let $y\in V\cap B_{r/2}(x_i)$ and $Y\coloneqq(y-x_j)/r$, so that $1/2\leq\abs Y\leq3/2$. The function $h\coloneqq r^{d-2}g_r(y,\cdot)$ is harmonic on $V\cap B_{r/4}(x_j)$, and by~\eqref{eq:green} and the expansion of $g_r$ following Lemma~\ref{lem:green} it is within $Cr^{-1/2}$ of $X\mapsto\Gamma(Y-X)$ at the points $(\cdot-x_j)/r$ there. Lemma~\ref{lem:geo-grad} at $x_j$ with scale $r$, radius $r^{1-2\eps_1}$, the point $0$ and $H(X)\coloneqq\Gamma(Y-X)$, after division by a constant, gives
+\begin{equation*}
+\bigl\lvert Gb_j(y)+\xi_j\cdot\nabla\Gamma(y-x_j)\bigr\rvert\leq\cP_rr^{1-d-2\eps_1}\,,
+\end{equation*}
+since $\nabla\Gamma$ is homogeneous of degree $1-d$ and $Gb_j(y)=D_jg(y,\cdot)$.
+
+\emph{Step 2.} We show that the drop at $i$ satisfies~\eqref{eq:lists-asym}. The function $r^{d-1}Gb_j$ is harmonic on $V\cap B_{r/2}(x_i)$ and, by Step~1, within $\cP_rr^{-2\eps_1}$ of $X\mapsto-\xi_j\cdot\nabla\Gamma(X-\nu)$ at the points $(\cdot-x_i)/r$. Lemma~\ref{lem:geo-grad} at $x_i$ with scale $r$, radius $r^{1-\eps_1}$ and the point $0$ gives $\abs{rD_i(r^{d-1}Gb_j)+\xi_i^{\mathsf T}D^2\Gamma(-\nu)\xi_j}\leq\cP_rr^{-\eps_1}$. Since $D^2\Gamma(-\nu)=(d\nu\nu^{\mathsf T}-I)/(d\omega_da)$ by~\eqref{eq:Gamma}, this is~\eqref{eq:lists-asym}.
+\end{proof}
+
+In a window, the drops of $\Psi$ and of $H+b_0\cdot\Psi$ are close to those of linear functions.
+\begin{lemma}\label{lem:lists-tangent}
+There is $\eps_2\in(0,1/20]$ depending only on $d$ and $p$ such that the following holds for large $R$ on $\mathcal G_R$. Let $Q_{R^{0.9}}(z_0)$ be a window and let $b_0\in\R^d$ with $\abs{b_0}\leq C_1R$. Then every pair $i$ with $x_i\in Q_{R^{0.9}}(z_0)$ satisfies $\abs{D_i\Psi-\xi_i}\leq R^{-\eps_2}$ and
+\begin{equation}\label{eq:lists-tangent}
+ \bigl\lvert D_i(H+b_0\cdot\Psi)-\xi_i\cdot\bigl(R\nabla P_t(z_0/R)+b_0\bigr)\bigr\rvert\leq R^{1-\eps_2}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\delta'$ be the exponent of Lemma~\ref{lem:torsion} and $\eps_3\coloneqq\min(\delta_0,\delta')$. Let $P_j$ be the homogeneous part of degree $j$ of $P$, let $Q\coloneqq\sum_{j\leq2}R^{2-j}(\widetilde{P_j})_0$, and let $\Phi^0$ be as in Section~\ref{sec:geometry}. Lemma~\ref{lem:sup} at the center $0$ and radius $(\abs y+l+1)R$ gives $\abs{Q-R^2P(\cdot/R)}\leq CR^{2-\delta_0}$ and $\abs{\Phi^0(x)-x}\leq CR^{1-\delta_0}$ on $\mathfrak B\cup\partial\mathfrak B$. Let $\tau_{\mathfrak B}$ be the torsion function of $\mathfrak B$. On $\partial\mathfrak B$ we have $\abs{H-R^2P(\cdot/R)}\leq CR$ and $\tau_{\mathfrak B}=0$. The maximum principle applied to the harmonic functions $H-t\tau_{\mathfrak B}-Q$ and $\Psi-\Phi^0$, together with Lemma~\ref{lem:torsion}, gives
+\begin{equation*}
+\abs{H-R^2P_t(\cdot/R)}\leq CR^{2-\eps_3}\quad\text{and}\quad\abs{\Psi(x)-x}\leq CR^{1-\delta_0}\qquad\text{on }\mathfrak B\,.
+\end{equation*}
+The function $\Psi-\Phi^0$ is harmonic on $\mathfrak B$ and bounded by $CR^{1-\delta_0}$ there, and $D_i\Phi^0=\xi_i$. Lemma~\ref{lem:diff} at radius $c_2R/4$ gives $\abs{D_i\Psi-\xi_i}\leq\cP_RR^{-\delta_0}$. Let $v_0\coloneqq R\nabla P_t(z_0/R)+b_0$ and $h\coloneqq H+b_0\cdot\Psi-v_0\cdot\Phi^0$, so that $Lh=t$ on $\mathfrak B$ and $D_ih=D_i(H+b_0\cdot\Psi)-\xi_i\cdot v_0$. Let $s\coloneqq R^{1-\eps_3/2}$. On $B_s(x_i)$ the function $h$ differs by at most $CR^{2-\eps_3}$ from $R^2P_t(x/R)-R\nabla P_t(z_0/R)\cdot x$. By Taylor's formula and $\abs{x_i-z_0}\leq\sqrt dR^{0.9}$, its oscillation on $V\cap B_s(x_i)$ is at most $C(s^2+sR^{0.9}+R^{2-\eps_3})$. Lemma~\ref{lem:poisd} at radius $s$ gives $\abs{D_ih}\leq\cP_R(R^{1-\eps_3/2}+R^{0.9})$. Both assertions follow with $\eps_2\coloneqq\min(\eps_3/4,1/20)$.
+\end{proof}
+
+\subsection{Leaving the row}\label{sec:lists-start}
+Let $s_0\coloneqq N^{A_0}$. We assume that $A_0>2C_6$ and $A_0\mu_0>C_6$, so that $s_0\geq\cP^2$ and $\cP\leq s_0^{\mu_0}$. For a list with start $z_0$ and $s\geq0$ let
+\begin{equation*}
+\mathcal U_s\coloneqq\bigl\{X\in Q_{R^{0.9}/2}(z_0):\abs{X_2-z_{0,2}}\geq s\bigr\}\,.
+\end{equation*}
+All points of the list have second coordinate $z_{0,2}$, so the sets $S_z$ for $z$ in the list lie in $\{\abs{X_2-z_{0,2}}\leq m+1\}$.
+
+\begin{lemma}\label{lem:lists-flux}
+Let $m$ satisfy $\delta m^2\geq8$, let $N_0\geq3$, and let $N\geq N_0$. Let $Y$ be a set of points of a list such that $E_m(z)$ holds and $z$ is not marked for every $z\in Y$. For $z\in Y$ let $f_z$ be a neutral integer function on $S_z$ bounded by $J_m$ that is zero or does not belong to $\cL_z$, and suppose that some $f_z$ is nonzero. Then the list has a group with start $z_g$ such that the sum $f_g$ of the $f_z$ over the points $z\in Y$ of this group satisfies $\chi_{\ell'}(f_g,z_g)\geq\exp(-\sqrt N)$.
+\end{lemma}
+
+\begin{proof}
+Let $f_{z_1}\neq0$ and let $z_g$ be the start of the group of $z_1$. The points of $Y$ in this group form a row with mutual distances at least $Km$ on which the events $E_m(z)$ hold. If $f_g$ had a compact potential, then Proposition~\ref{prop:split} would give $f_{z_1}=f_g|_{S_{z_1}}\in\cL_{z_1}$. Hence $f_g\in\mathcal S_N(z_g)$ has no compact potential. Since $z_1=z_g+iKm\mathbf e_1$ for some $i<N'$ and $z_1$ is not marked, the group with start $z_g$ does not fail at scale $N$, so $\chi_{\ell'}(f_g,z_g)\geq\exp(-\sqrt N)$.
+\end{proof}
+
+The next lemma shows that the potential of the charges has a large drop across some bond of $\mathcal U_{3s_0}$, away from the row.
+\begin{lemma}\label{lem:lists-start}
+Let $m$ satisfy $\delta m^2\geq8$, let $R$ be large and suppose that $\mathcal G_R$ holds. Let $Q_{R^{0.9}}(z_0)$ be a window, let $Y$ be a set of points of the list with start $z_0$, and for $z\in Y$ let $f_z$ be a neutral integer function on $S_z$ bounded by $J_m$. Let $f\coloneqq\sum_{z\in Y}f_z$, and suppose that the list has a group with start $z_g$ such that the sum $f_g$ of the $f_z$ over the points $z\in Y$ of this group satisfies $\chi_{\ell'}(f_g,z_g)\geq\exp(-\sqrt N)$. Let $u\coloneqq G_{\mathfrak B}f$ or $u\coloneqq Gf$. Then some open bond $e$ with both endpoints in $V\cap\mathcal U_{3s_0}$ satisfies
+\begin{equation}\label{eq:lists-start}
+ \abs{D_eu}\geq R^{-1/4}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that if~\eqref{eq:lists-start} fails, then $\abs{u(x)}\leq R^{-1/17}$ for $x\in V\cap Q_{R^{0.8}}(z_0)$ with $\abs{x_2-z_{0,2}}\geq4s_0$. Let $x$ be such a vertex, and let $y\in V$ be a vertex within distance $\cP$ of $x+\sigma R^{1/16}\mathbf e_2$, where $\sigma$ is the sign of $x_2-z_{0,2}$. Lemma~\ref{lem:paths} joins $x$ to $y$ by an open path with at most $R^{1/15}$ bonds within distance $\cP$ of the segment from $x$ to $y$. Since $s_0\geq\cP^2$, its bonds have both endpoints in $\mathcal U_{3s_0}$, so $\abs{u(x)-u(y)}\leq R^{1/15-1/4}$. The distance from $y$ to each set $S_z$ is at least $R^{1/16}/3$, so Lemma~\ref{lem:lists-kernel}(c) gives $\abs{u(y)}\leq C_mN\cP R^{-(d-1)/16}$. Hence $\abs{u(x)}\leq R^{-1/17}$.
+
+\emph{Step 2.} We show that at each exit from a ball of radius $s_2$, the walk moves at least $8s_0$ in a given direction $\pm\mathbf e_2$ with probability at least $1/(32d)$. Let $s_2\coloneqq128ds_0$, let $y\in V\cap Q_{R^{0.8}}(z_0)$, let $\mathbf e\in\{\mathbf e_2,-\mathbf e_2\}$, and let $Y'$ be the exit point of the walk $X_t$ started at $y$ from $V\cap B_{s_2}(y)$. We show that $\PP_y(\mathbf e\cdot(Y'-y)\geq8s_0)\geq1/(32d)$. Since $T\leq\cP\leq s_2^{\mu_0}$ on $Q_{4s_2}(y)$, Lemma~\ref{lem:sup} at radius $2s_2$ applies to the functions $\widetilde{P'}_y$ for $P'(X)\coloneqq\mathbf e\cdot X$ and $P'(X)\coloneqq(\mathbf e\cdot X)^2-\abs X^2/d$. Optional stopping for these bounded martingales and $s_2\leq\abs{Y'-y}\leq s_2+1$ show that $\Lambda\coloneqq\mathbf e\cdot(Y'-y)/s_2$ satisfies $\abs{\EE_y\Lambda}\leq Cs_2^{-\delta_0}$ and $\EE_y\Lambda^2\geq1/d-Cs_2^{-\delta_0}$. Since $\abs\Lambda\leq2$, we get $\EE_y\Lambda_+=(\EE_y\abs\Lambda+\EE_y\Lambda)/2\geq1/(5d)$, and $\EE_y\Lambda_+\leq1/(16d)+2\PP_y(\Lambda\geq1/(16d))$ completes Step~2.
+
+\emph{Step 3.} We show that if~\eqref{eq:lists-start} fails, then $\abs u\leq2R^{-1/17}$ on $V\cap Q_{\ell'+1}(z_g)\setminus Q_{\ell'-1}(z_g)$. By Step~1 it suffices to consider $x$ in this set with $\abs{x_2-z_{0,2}}<4s_0$. The charges of the group with start $z_g$ lie in $Q_{\ell/2}(z_g)$, since $N'Km+m+1\leq\ell/2$ for large $N$, and $\abs{x-z_g}_\infty\geq\ell'-1\geq\ell/2+\varrho/8$. The charges of the other groups lie in cubes $Q_{\ell/2}(z_g+j\varrho\mathbf e_1)$ with $j\neq0$, and $\abs{x_1-z_{g,1}}\leq\ell'+1\leq\varrho/4+1$. Hence all charges have distance at least $\varrho/8$ from $x$, and $u$ is harmonic on $V\cap B_{\varrho/8}(x)$. Let $\tau_0\coloneqq0$, let $\tau_{j+1}$ be the exit time of $X_t$ from $V\cap B_{s_2}(X_{\tau_j})$ after $\tau_j$, and let $j_*$ be the first $j$ with $\abs{(X_{\tau_j})_2-z_{0,2}}\geq4s_0$. Let $k_*\coloneqq\lfloor\varrho/(8s_2+8)\rfloor$, so that $k_*\geq N^4/(2000d)$ and $X_{\tau_j}\in B_{\varrho/8}(x)$ for $j\leq k_*$. Optional stopping gives $u(x)=\EE_xu(X_{\tau_{\min(j_*,k_*)}})$. By Step~2 and the strong Markov property, with $\mathbf e$ pointing away from the line of the list, $\PP_x(j_*>k_*)\leq(1-1/(32d))^{k_*}$. If $u=G_{\mathfrak B}f$, then $\abs u\leq C_mR^2$, since $G_{\mathfrak B}\geq0$ and $\sum_{x'}G_{\mathfrak B}(\cdot,x')=\tau_{\mathfrak B}\leq CR^2$. If $u=Gf$, then~\eqref{eq:green} and~\eqref{eq:green-near} give $\abs u\leq C_mR^2$ on $V\cap Q_{R^{0.8}}(z_0)$. With Step~1 this gives $\abs{u(x)}\leq R^{-1/17}+C_mR^2e^{-N^4/(64000d^2)}\leq2R^{-1/17}$.
+
+\emph{Step 4.} We show that \eqref{eq:lists-start} holds. Suppose that~\eqref{eq:lists-start} fails. On $D'\coloneqq V\cap Q_{\ell'}(z_g)$ we have $Lu=f_g$, so $u-w_{\ell'}$ is harmonic on $D'$, where $w_{\ell'}$ belongs to $f_g$ and the center $z_g$. By Step~3 and the maximum principle, $\abs{u-w_{\ell'}}\leq2R^{-1/17}$ on $D'$, so $\abs{w_{\ell'}}\leq4R^{-1/17}$ at the vertices of $D'$ with a neighbor outside $Q_{\ell'}(z_g)$. Hence $\chi_{\ell'}(f_g,z_g)\leq8dR^{-1/17}<\exp(-\sqrt N)$, a contradiction.
+\end{proof}

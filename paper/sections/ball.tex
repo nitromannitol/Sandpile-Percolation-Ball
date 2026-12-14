@@ -1,0 +1,77 @@
+\section{The ball}\label{sec:ball}
+
+In this section we deduce Theorem~\ref{thm:ball} from Theorem~\ref{thm:local}. Section~\ref{sec:ball-stab} shows that the stabilization exists and expresses the odometer function through the Green function. Section~\ref{sec:ball-growth} shows that the vertices that topple or keep grains lie within distance $CR$ of $o$. Section~\ref{sec:ball-profile} identifies the limit of the rescaled odometer functions, and Section~\ref{sec:ball-proof} deduces Theorem~\ref{thm:ball}. We recall the setting of Theorem~\ref{thm:ball}: the $n$ grains start at $o\in V$, the odometer function is $u_n$, the stabilization is $\eta_n=n\delta_o-Lu_n$, and $R=n^{1/d}$ and $X_x=(x-o)/R$. Let $\lambda$ be given by Theorem~\ref{thm:local} and let $\rho\coloneqq\theta\lambda$.
+
+\subsection{Stabilization}\label{sec:ball-stab}
+We begin with the existence of the stabilization.
+\begin{lemma}\label{lem:stab}
+Every sequence of legal topplings started from $n\delta_o$ is finite. The odometer function $u_n$ and the stabilization $\eta_n$ do not depend on the sequence, and
+\begin{equation}\label{eq:conv}
+ u_n=G(n\delta_o-\eta_n)=ng(\cdot,o)-\sum_yg(\cdot,y)\eta_n(y)\,.
+\end{equation}
+The sandpile $\eta_n$ has no forbidden subconfiguration in the set $F$ of vertices that topple. Every vertex with $u_n>0$ is at distance at most one from a vertex with $\eta_n>0$, and every vertex $x\neq o$ with $\eta_n(x)>0$ has a neighbor with $u_n>0$.
+\end{lemma}
+
+\begin{proof}
+Consider a finite sequence of legal topplings and let $F$ be the set of toppled vertices. The set $F$ is connected, since a vertex receives grains only from toppled neighbors. The current sandpile has no forbidden subconfiguration in $F$, as in~\citet[Proposition~3.4]{BR21}. Indeed, in a nonempty $E\subset F$, the vertex of $E$ whose last toppling is earliest has received a grain from each neighbor in $E$ since then. Hence~\eqref{eq:edges} gives $n\geq\abs F-1$, and all topplings take place in the finite set $F_0\coloneqq V\cap B_{n+1}(o)$. Each toppling decreases $\pp{\cdot,\tau_{F_0}}$ of the current sandpile by one, since $L\tau_{F_0}=1$ on $F_0$. Thus every sequence of legal topplings is finite. By~\citet[Lemma~2.2]{HLM08}, applied to the finite graph obtained from $V$ by identifying the vertices outside $F_0$ into a sink, the odometer function and the stabilization do not depend on the sequence. Since $u_n$ has finite support and $Lu_n=n\delta_o-\eta_n$ is neutral, Lemma~\ref{lem:green} gives~\eqref{eq:conv}.
+
+Let $u_n(x)>0$. If $\eta_n(x)=0$, then no neighbor of $x$ topples after the last toppling of $x$, since $x$ ends with no grains. Hence every neighbor of $x$ keeps the grain it received from $x$ and has $\eta_n\geq1$. A vertex $x\neq o$ with $\eta_n(x)>0$ has received a grain, so a neighbor has toppled.
+\end{proof}
+
+Let $w\coloneqq u_n+\eta_n/(2d+1)$. We show that
+\begin{equation}\label{eq:superharmonic}
+ -Lw\geq\frac1{2d+1}\qquad\text{on }\{w>0\}\setminus\{o\}\,.
+\end{equation}
+Indeed, off $o$ we have $-Lu_n=\eta_n$, and hence $-Lw=\eta_n-L\eta_n/(2d+1)$. If $\eta_n(x)\geq1$, then $L\eta_n(x)\leq\deg(x)\eta_n(x)\leq2d\eta_n(x)$ gives $-Lw(x)\geq\eta_n(x)/(2d+1)$. If $\eta_n(x)=0$ and $u_n(x)>0$, then every neighbor $y$ of $x$ has $\eta_n(y)\geq1$ by the proof of Lemma~\ref{lem:stab}, and $-Lw(x)=\sum_{y\sim x}\eta_n(y)/(2d+1)\geq1/(2d+1)$.
+
+\subsection{Growth and confinement}\label{sec:ball-growth}
+The next lemma shows that $w$ grows quadratically near every point of its support away from $o$.
+\begin{lemma}\label{lem:growth}
+Let $0<e\leq C_0$. There is $c>0$ such that for all large $l$ the following holds whenever all minimal scales in $Q_{8C_0l}(o)$ are at most $\cP_l$. Every $x\in V\cap Q_{C_0l}(o)$ with $w(x)>0$ and $\abs{x-o}\geq el$ satisfies
+\begin{equation}\label{eq:growth}
+ \max_{V\cap B_{el/2}(x)}w\geq c(el)^2\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} We show that one step doubles $w$. Let $x_0\in V\cap Q_{2C_0l}(o)$ with $M\coloneqq w(x_0)>0$, and let $s\coloneqq C_2\sqrt M+\cP_l$ for a large constant $C_2$. We show that if $\abs{x_0-o}>s+1$, then some $x_1\in V\cap B_{s+1}(x_0)$ has $w(x_1)>2M$. Note that $M\geq1/(2d+1)$. Suppose that $w\leq2M$ on $V\cap B_{s+1}(x_0)$, and let $\tau$ be the torsion function of $V\cap B_s(x_0)$, with maximum $\tau_{\max}$. By Lemma~\ref{lem:torsion}, $cs^2\leq\tau_{\max}\leq Cs^2$ and $\tau(x_0)\geq3\tau_{\max}/4$ if the exponent of $\cP_l$ is large. Let $\varphi\coloneqq2M-3M\tau/(2\tau_{\max})$. Then $\varphi\geq M/2$, and $-L\varphi=3M/(2\tau_{\max})\leq1/(2d+1)$ on $V\cap B_s(x_0)$ once $C_2$ is large. The set $\{w>0\}\cap B_s(x_0)$ avoids $o$, and by~\eqref{eq:superharmonic} we have $-L(w-\varphi)\geq0$ on it. At the vertices of its outer boundary, $w\leq\varphi$, since either $w=0<\varphi$ or the vertex lies in $\partial(V\cap B_s(x_0))$, where $w\leq2M=\varphi$. The maximum principle gives $w\leq\varphi$ on this set, but $\varphi(x_0)\leq2M-9M/8<M=w(x_0)$.
+
+\emph{Step 2.} We iterate Step~1 to prove~\eqref{eq:growth}. Starting from $x$, we apply Step~1 repeatedly as long as $w<c(el)^2$ at the current vertex. The values of $w$ at the successive vertices more than double, so there are at most $C\log l$ steps. The step lengths $C_2\sqrt w+\cP_l+1$ add up to at most $4C_2\sqrt c\,el+\cP_l<el/4$ for small $c$ and large $l$. Hence every vertex of the sequence lies in $B_{el/4}(x)$, at distance at least $3el/4$ from $o$. In particular the condition of Step~1 holds at every vertex of the sequence, since there $s+1\leq C_2\sqrt c\,el+\cP_l+1<3el/4$. The last vertex satisfies $w\geq c(el)^2$, which proves~\eqref{eq:growth}.
+\end{proof}
+
+Let $l_n$ be the largest distance from $o$ of a vertex with $w>0$, and let $C_0>0$. We show that there is $C$ such that for all large $n$ and all $o\in V$ with $\abs o\leq C_0R$
+\begin{equation}\label{eq:confine}
+ l_n\leq CR\,.
+\end{equation}
+Suppose that $l_n/R\to\infty$ along a sequence of $n$ and of origins. All minimal scales are at most $\cP_l$ on $Q_{l^2}$ for large $l$. Lemma~\ref{lem:growth} with $l=l_n$ and $e=1/2$ and $C_0=1$, applied at a vertex with $w>0$ at distance $l_n$ from $o$, gives a vertex $x$ with $3l_n/4\leq\abs{x-o}\leq l_n$ and $w(x)\geq cl_n^2/4$. On the other hand, \eqref{eq:conv} gives
+\begin{equation*}
+l_n^{-2}u_n(x)=\frac n{l_n^d}l_n^{d-2}g_{l_n}(x,o)-l_n^{-d}\sum_yl_n^{d-2}g_{l_n}(x,y)\eta_n(y)\,,
+\end{equation*}
+where we replaced $g$ by $g_{l_n}$ since $\sum_y\eta_n(y)=n$. Both terms tend to zero uniformly for $3l_n/4\leq\abs{x-o}\leq l_n$, since $n/l_n^d\to0$. For the first term we use~\eqref{eq:green}, and for the second Lemma~\ref{lem:potential} with $0\leq\eta_n<2d$. Since $w<u_n+1$, this contradicts the lower bound on $w(x)$.
+
+\subsection{The limit profile}\label{sec:ball-profile}
+Let $o\in V$ with $\abs o\leq C_0R$. By~\eqref{eq:confine} and the last assertion of Lemma~\ref{lem:dirichlet}, every subsequence has a further subsequence along which $o/R$ converges to a point $X_o$ and the measures $n^{-1}\sum_x\eta_n(x)\delta_{X_x}$ converge weakly to $\sigma\dd X$. Here $\sigma$ has compact support, $0\leq\sigma\leq2d$ and $\int\sigma=1$. Along such a subsequence, \eqref{eq:conv} with $g$ replaced by $g_R$ and Lemma~\ref{lem:potential} at scale $R$ give
+\begin{equation}\label{eq:pole-limit}
+ R^{-2}u_n(x)-R^{d-2}g_R(x,o)=-\int\Gamma(X_x-Y)\sigma(Y)\dd Y+o(1)
+\end{equation}
+uniformly for $x\in V\cap B_{C'R}(o)$, for every $C'$. If $C'$ is large, then for $\abs{X_x}\geq C'$ the left side is $-R^{d-2}g_R(x,o)=-\Gamma(X_x)+o(1)$ by~\eqref{eq:green}, and the right side is $-\Gamma(X_x)+O(1/C')$. Hence~\eqref{eq:pole-limit} holds uniformly on $V$. Since $R^{d-2}g_R(x,o)=\Gamma(X_x)+o(1)$ uniformly for $\abs{X_x}\geq\eps$, we obtain $R^{-2}u_n(x)\to\bar U(X_x)$ uniformly for $\abs{X_x}\geq\eps$, for every $\eps>0$, where
+\begin{equation*}
+\bar U\coloneqq\Gamma-\Gamma*\sigma\geq0\quad\text{and}\quad-a\Delta\bar U=\delta_0-\sigma\,.
+\end{equation*}
+The function $\bar U$ vanishes outside a bounded set, and it belongs to $W^{2,q}_{\mathrm{loc}}(\R^d\setminus\{0\})$ for every $q<\infty$ by~\citet[Theorem~9.9]{GT01}.
+
+Let $X\neq0$ with $\bar U(X)>0$, and let $B$ be a ball around $X$ with $\overline B\subset\{\bar U>0\}\setminus\{0\}$. For large $n$ all vertices of $V\cap R(B+X_o)$ topple, so $L(-u_n)=\eta_n$ is a stable sandpile there with no forbidden subconfiguration by Lemma~\ref{lem:stab}. Theorem~\ref{thm:local}, applied to $v_R\coloneqq-u_n$ and $W(X)\coloneqq-\bar U(X-X_o)$ on $O\coloneqq B+X_o$, gives $-\kappa\Delta\bar U=-\lambda$ on $B$. Hence $\sigma=\theta\lambda=\rho$ on $\{\bar U>0\}\setminus\{0\}$. On $\{\bar U=0\}$ the weak derivatives of $\bar U$ vanish almost everywhere by~\citet[Lemma~7.7]{GT01}, and then so do those of $\nabla\bar U$. Hence $\sigma=0$ almost everywhere on $\{\bar U=0\}$, and
+\begin{equation}\label{eq:obstacle}
+ -a\Delta\bar U=\delta_0-\rho\1_{\{\bar U>0\}}\,.
+\end{equation}
+
+The function $U$ of~\eqref{eq:profile} also solves~\eqref{eq:obstacle}. Indeed $-a\Delta\Gamma=\delta_0$ and $-a\Delta(\rho r^2/(2da))=-\rho$, and $U$ and its radial derivative $\Gamma'(b)+\rho b/(da)$ vanish at $r=b$, since $\Gamma'(b)=-1/(d\omega_dab^{d-1})$ and $\omega_d\rho b^d=1$. Moreover $U$ is positive for $0<r<b$, because its radial derivative is negative there. Let $U_1$ and $U_2$ be two nonnegative solutions of~\eqref{eq:obstacle} with compact support, and let $Z\coloneqq U_1-U_2$ and $f\coloneqq\rho(\1_{\{U_2>0\}}-\1_{\{U_1>0\}})$. Then $Z$ has compact support and $-a\Delta Z=f$ on $\R^d$. The distribution $Z-\Gamma*f$ is harmonic, hence smooth by Weyl's lemma, so $Z\in W^{2,q}_{\mathrm{loc}}(\R^d)$ by~\citet[Theorem~9.9]{GT01}. Testing the equation with $Z$ gives
+\begin{equation*}
+a\int\abs{\nabla Z}^2=\int Zf\leq0\,,
+\end{equation*}
+since $Z$ is nonnegative where $U_2=0$ and nonpositive where $U_1=0$. Hence $\bar U=U$, and $\sigma=\rho\1_{B_b}$.
+
+\subsection{Proof of Theorem~\ref{thm:ball}}\label{sec:ball-proof}
+The limits above do not depend on the subsequence, so they hold along the full sequence. Let $0<\eps<b$, and let $\eps_0\in(0,\eps]$ satisfy $\Gamma(\eps_0)+\min_{\overline B_b}(U-\Gamma)>1$. Since $U$ is positive and continuous on the annulus $\eps_0\leq\abs X\leq b-\eps$, every $x\in V$ with $\eps_0\leq\abs{X_x}\leq b-\eps$ has $u_n(x)>0$ for large $n$. For $x\in V\cap B_{\eps_0R}(o)$ the minimum principle gives $g_R(x,o)\geq\min\{g_R(y,o):y\in\partial(V\cap B_{\eps_0R}(o))\}=R^{2-d}(\Gamma(\eps_0)+o(1))$. Then~\eqref{eq:pole-limit} gives $R^{-2}u_n(x)\geq1+o(1)$, so every $x$ with $\abs{X_x}<\eps_0$ topples for large $n$. Suppose that $w(x)>0$ for some $x$ with $\abs{X_x}\geq b+\eps$ along a subsequence. Lemma~\ref{lem:growth} with $l=R$ and $e=\eps$ and with the constant of~\eqref{eq:confine} in place of $C_0$ gives $w\geq c(\eps R)^2$ at some vertex with $\abs{X_x}\geq b+\eps/2$. Since $w<u_n+1$, this contradicts the uniform convergence of $R^{-2}u_n$ to $U=0$ there. The vertices of $V$ are $\cP_R$-dense in $Q_{CR}(o)$ by Lemma~\ref{lem:paths}. Together with the last assertion of Lemma~\ref{lem:stab}, this proves the Hausdorff convergence of both sets in~\eqref{eq:limit} to $\overline B_b$. The convergence of the heights is the identity $\sigma=\rho\1_{B_b}$, and~\eqref{eq:pole} is~\eqref{eq:pole-limit} with $\Gamma*\sigma=\Gamma-U$.
+
+All these statements hold uniformly over $\abs o\leq C_0R$, since every sequence of origins has a subsequence along which the argument applies. This proves Theorem~\ref{thm:ball}.

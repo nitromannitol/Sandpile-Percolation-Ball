@@ -35,4 +35,4 @@ references:
     authors:
       - family-names: Bou-Rabee
         given-names: Ahmed
-    notes: "The paper whose Theorem 1.1 this repository formalizes."
+    notes: "The paper whose Theorem 1.1 this repository formalizes, in paper/."

@@ -1,0 +1,135 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Akcoglu and Krengel(1981)]{AK81}
+M.~A. Akcoglu and U.~Krengel.
+\newblock Ergodic theorems for superadditive processes.
+\newblock \emph{J. Reine Angew. Math.}, 323:\penalty0 53--67, 1981.
+\newblock \doi{10.1515/crll.1981.323.53}.
+
+\bibitem[Armstrong and Dario(2018)]{AD18}
+Scott Armstrong and Paul Dario.
+\newblock Elliptic regularity and quantitative homogenization on percolation
+  clusters.
+\newblock \emph{Comm. Pure Appl. Math.}, 71\penalty0 (9):\penalty0 1717--1849,
+  2018.
+\newblock \doi{10.1002/cpa.21726}.
+\newblock arXiv:1609.09431.
+
+\bibitem[Axler et~al.(2001)Axler, Bourdon, and Ramey]{ABR01}
+Sheldon Axler, Paul Bourdon, and Wade Ramey.
+\newblock \emph{Harmonic Function Theory}, volume 137 of \emph{Graduate Texts
+  in Mathematics}.
+\newblock Springer-Verlag, New York, second edition, 2001.
+\newblock \doi{10.1007/978-1-4757-8137-3}.
+
+\bibitem[Barlow(2004)]{Bar04}
+Martin~T. Barlow.
+\newblock Random walks on supercritical percolation clusters.
+\newblock \emph{Ann. Probab.}, 32\penalty0 (4):\penalty0 3024--3084, 2004.
+\newblock \doi{10.1214/009117904000000748}.
+
+\bibitem[Batson et~al.(2012)Batson, Spielman, and Srivastava]{BSS12}
+Joshua Batson, Daniel~A. Spielman, and Nikhil Srivastava.
+\newblock Twice-{R}amanujan sparsifiers.
+\newblock \emph{SIAM J. Comput.}, 41\penalty0 (6):\penalty0 1704--1721, 2012.
+\newblock \doi{10.1137/090772873}.
+\newblock arXiv:0808.0163.
+
+\bibitem[Bou-Rabee(2021)]{BR21}
+Ahmed Bou-Rabee.
+\newblock Convergence of the random {A}belian sandpile.
+\newblock \emph{Ann. Probab.}, 49\penalty0 (6):\penalty0 3168--3196, 2021.
+\newblock \doi{10.1214/21-AOP1528}.
+
+\bibitem[Bou-Rabee et~al.(2025)Bou-Rabee, Cooperman, and Dario]{BCD25}
+Ahmed Bou-Rabee, William Cooperman, and Paul Dario.
+\newblock Rigidity of harmonic functions on the supercritical percolation
+  cluster.
+\newblock \emph{Trans. Amer. Math. Soc.}, 378\penalty0 (6):\penalty0
+  3823--3896, 2025.
+\newblock \doi{10.1090/tran/9264}.
+\newblock arXiv:2303.04736.
+
+\bibitem[Burton and Keane(1989)]{BK89}
+R.~M. Burton and M.~Keane.
+\newblock Density and uniqueness in percolation.
+\newblock \emph{Comm. Math. Phys.}, 121\penalty0 (3):\penalty0 501--505, 1989.
+\newblock \doi{10.1007/BF01217735}.
+
+\bibitem[Dario and Gu(2021)]{DG21}
+Paul Dario and Chenlin Gu.
+\newblock Quantitative homogenization of the parabolic and elliptic {G}reen's
+  functions on percolation clusters.
+\newblock \emph{Ann. Probab.}, 49\penalty0 (2):\penalty0 556--636, 2021.
+\newblock \doi{10.1214/20-AOP1456}.
+
+\bibitem[Deuschel and Pisztora(1996)]{DP96}
+Jean-Dominique Deuschel and Agoston Pisztora.
+\newblock Surface order large deviations for high-density percolation.
+\newblock \emph{Probab. Theory Related Fields}, 104\penalty0 (4):\penalty0
+  467--482, 1996.
+\newblock \doi{10.1007/BF01198162}.
+
+\bibitem[Dhar(1990)]{Dha90}
+Deepak Dhar.
+\newblock Self-organized critical state of sandpile automaton models.
+\newblock \emph{Phys. Rev. Lett.}, 64\penalty0 (14):\penalty0 1613--1616, 1990.
+\newblock \doi{10.1103/PhysRevLett.64.1613}.
+
+\bibitem[Fey et~al.(2010)Fey, Levine, and Peres]{FLP10}
+Anne Fey, Lionel Levine, and Yuval Peres.
+\newblock Growth rates and explosions in sandpiles.
+\newblock \emph{J. Stat. Phys.}, 138\penalty0 (1-3):\penalty0 143--159, 2010.
+\newblock \doi{10.1007/s10955-009-9899-6}.
+
+\bibitem[Gilbarg and Trudinger(2001)]{GT01}
+David Gilbarg and Neil~S. Trudinger.
+\newblock \emph{Elliptic Partial Differential Equations of Second Order}.
+\newblock Classics in Mathematics. Springer-Verlag, Berlin, 2001.
+\newblock ISBN 3-540-41160-7.
+\newblock \doi{10.1007/978-3-642-61798-0}.
+\newblock Reprint of the 1998 edition.
+
+\bibitem[Holroyd et~al.(2008)Holroyd, Levine, M{\'e}sz{\'a}ros, Peres, Propp,
+  and Wilson]{HLM08}
+Alexander~E. Holroyd, Lionel Levine, Karola M{\'e}sz{\'a}ros, Yuval Peres,
+  James Propp, and David~B. Wilson.
+\newblock Chip-firing and rotor-routing on directed graphs.
+\newblock In \emph{In and Out of Equilibrium 2}, volume~60 of \emph{Progr.
+  Probab.}, pages 331--364. Birkh{\"a}user, Basel, 2008.
+\newblock \doi{10.1007/978-3-7643-8786-0_17}.
+\newblock arXiv:0801.3306.
+
+\bibitem[Kesten(1982)]{Kes82}
+Harry Kesten.
+\newblock \emph{Percolation Theory for Mathematicians}, volume~2 of
+  \emph{Progress in Probability and Statistics}.
+\newblock Birkh\"auser, Boston, 1982.
+\newblock \doi{10.1007/978-1-4899-2730-9}.
+
+\bibitem[Levine and Peres(2009)]{LP09}
+Lionel Levine and Yuval Peres.
+\newblock Strong spherical asymptotics for rotor-router aggregation and the
+  divisible sandpile.
+\newblock \emph{Potential Anal.}, 30\penalty0 (1):\penalty0 1--27, 2009.
+\newblock \doi{10.1007/s11118-008-9104-6}.
+
+\bibitem[Levine et~al.(2017)Levine, Pegden, and Smart]{LPS17}
+Lionel Levine, Wesley Pegden, and Charles~K. Smart.
+\newblock The {A}pollonian structure of integer superharmonic matrices.
+\newblock \emph{Ann. of Math. (2)}, 186\penalty0 (1):\penalty0 1--67, 2017.
+\newblock \doi{10.4007/annals.2017.186.1.1}.
+
+\bibitem[Pegden and Smart(2013)]{PS13}
+Wesley Pegden and Charles~K. Smart.
+\newblock Convergence of the {A}belian sandpile.
+\newblock \emph{Duke Math. J.}, 162\penalty0 (4):\penalty0 627--642, 2013.
+\newblock \doi{10.1215/00127094-2079677}.
+\newblock arXiv:1105.0111.
+
+\end{thebibliography}
