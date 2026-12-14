@@ -125,3 +125,4 @@ import SandpilePercolationBall.Green.LocalGradientScale
 import SandpilePercolationBall.Combinatorics.Patterns
 import SandpilePercolationBall.LocalDensity.Assembly
 import SandpilePercolationBall.LocalDensity.AnnealedProduct
+import SandpilePercolationBall.Green.JetsLift
