@@ -77,3 +77,5 @@ import SandpilePercolationBall.Probability.MixedCancellation
 import SandpilePercolationBall.Probability.MixedCancellationCondition
 import SandpilePercolationBall.Continuum.SecondOrder
 import SandpilePercolationBall.Continuum.CriticalSet
+import SandpilePercolationBall.Lifts.ForcingLimit
+import SandpilePercolationBall.Lifts.ForcingLimitClosed
