@@ -115,3 +115,7 @@ import SandpilePercolationBall.LocalDensity.CellChoiceCount
 import SandpilePercolationBall.LocalDensity.CellChoiceExists
 import SandpilePercolationBall.Green.MixedKernel
 import SandpilePercolationBall.LocalDensity.RowProduct
+import SandpilePercolationBall.Green.TorsionRate
+import SandpilePercolationBall.Lifts.TangentRate
+import SandpilePercolationBall.Lifts.TangentRateDifferences
+import SandpilePercolationBall.Percolation.PatternTest
