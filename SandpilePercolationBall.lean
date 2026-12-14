@@ -27,3 +27,6 @@ import SandpilePercolationBall.Continuum.Identification
 import SandpilePercolationBall.Continuum.BallPotential
 import SandpilePercolationBall.Continuum.IdentificationNewton
 import SandpilePercolationBall.Percolation.DensityThreshold
+import SandpilePercolationBall.Continuum.LatticeCompactness
+import SandpilePercolationBall.Shape.Environment
+import SandpilePercolationBall.Shape.Theorem

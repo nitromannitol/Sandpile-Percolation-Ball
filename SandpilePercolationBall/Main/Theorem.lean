@@ -1,4 +1,5 @@
-import SandpilePercolationBall.Main.Statement
+import SandpilePercolationBall.Shape.Theorem
+import SandpilePercolationBall.LocalDensity.Theorem
 
 /-!
 # The single-source sandpile on the supercritical percolation cluster
@@ -23,6 +24,10 @@ Here `ρ = ρ(d, p) > 0` is deterministic, and `U`, `Γ`, `a = θ κ` are as in
 
 The published results of Dario and Gu used by the proof enter as the hypotheses `hgood`,
 `hdensity` and `hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`.
+
+The proof combines the local density theorem (`local_density`, which provides `lam` with
+`ρ = θ lam`), the almost sure good environment (`ae_isGoodEnvironment`) and the deterministic
+shape theorem (`shape_of_isGoodEnvironment`).
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
@@ -77,6 +82,11 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
                     shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
                 poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
-  sorry
+  obtain ⟨lam, hlam, hloc⟩ :=
+    local_density d hd p hpc hp κ hκ hgood hdensity hgreen
+  have hθ : 0 < percolationProbability d p := percolationProbability_pos (by omega) hgood
+  refine ⟨percolationProbability d p * lam, mul_pos hθ hlam, ?_⟩
+  filter_upwards [ae_isGoodEnvironment hd hgood hdensity hgreen hloc] with ω hω
+  exact shape_of_isGoodEnvironment hd hκ.1 hlam hθ rfl hω
 
 end SandpileBall

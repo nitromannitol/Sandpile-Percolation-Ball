@@ -142,9 +142,19 @@ by proofs is part of the project.
 
 ## Status
 
-The definitions and the headline statement are complete. The proof of the headline theorem is in
-progress: it currently depends on `sorryAx`, which the axiom check below reports. The source
-proof is organized as follows, and the formalization follows the same order.
+The definitions and the headline statement are complete. The headline theorem is proved from two
+intermediate theorems whose proofs are in progress, so it currently depends on `sorryAx`, which
+the axiom check below reports:
+
+* `local_density` ([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)),
+  Theorem 2 of the source, proved in its Sections 3–7;
+* `shape_of_isGoodEnvironment` ([`Shape/Theorem.lean`](SandpilePercolationBall/Shape/Theorem.lean)),
+  the deterministic part of Section 1: the conclusions hold, with `ρ = θ lam`, for every
+  configuration satisfying the almost sure properties collected in `IsGoodEnvironment`
+  ([`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)). That almost every
+  configuration has these properties is proved (`ae_isGoodEnvironment`).
+
+The source proof is organized as follows, and the formalization follows the same order.
 
 1. Shape from a local density (sandpile basics, growth, compactness, identification).
 2. Linear estimates on the cluster from the results of Dario and Gu.
