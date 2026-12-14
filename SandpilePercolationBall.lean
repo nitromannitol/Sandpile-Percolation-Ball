@@ -170,3 +170,4 @@ import SandpilePercolationBall.LocalDensity.ProtectBaseProb
 import SandpilePercolationBall.Percolation.CancelLinear
 import SandpilePercolationBall.Percolation.CancelBridge
 import SandpilePercolationBall.LocalDensity.ListCatch
+import SandpilePercolationBall.LocalDensity.TangentEventually
