@@ -63,3 +63,5 @@ import SandpilePercolationBall.Continuum.CellAverages
 import SandpilePercolationBall.LinearAlgebra.DropSystem
 import SandpilePercolationBall.LocalDensity.PhaseShift
 import SandpilePercolationBall.LocalDensity.Heights
+import SandpilePercolationBall.Probability.Median
+import SandpilePercolationBall.LocalDensity.Anchor
