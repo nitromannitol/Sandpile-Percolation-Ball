@@ -31,3 +31,4 @@ import SandpilePercolationBall.Continuum.LatticeCompactness
 import SandpilePercolationBall.Shape.Environment
 import SandpilePercolationBall.Shape.Theorem
 import SandpilePercolationBall.Green.PotentialLimit
+import SandpilePercolationBall.Continuum.HarmonicEstimatesPolynomial

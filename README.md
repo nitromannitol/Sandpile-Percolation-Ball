@@ -202,7 +202,9 @@ Proved so far, without `sorry` and with only the standard axioms:
   the weak equation and the behaviour at infinity of Newtonian potentials of bounded compactly
   supported densities; the explicit potential of a uniform ball and the weak equation
   `aΔU = ρ 1_{B_b} - δ₀` of the profile; a Liouville theorem for continuous weakly harmonic
-  functions vanishing at infinity; quadratic growth of nonnegative solutions of `0 ≤ aΔU ≤ M` away from
+  functions vanishing at infinity; interior derivative estimates, Taylor expansion and harmonic
+  Taylor polynomials of harmonic functions, and the Liouville theorem for harmonic functions of
+  polynomial growth; quadratic growth of nonnegative solutions of `0 ≤ aΔU ≤ M` away from
   their zeros, the vanishing of the density on the zero set under nondegeneracy, and the
   identification of the limiting profile with `U` by comparison with the obstacle problem;
   the normalization `κ = 1` of the diffusivity on the full lattice.
