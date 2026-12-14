@@ -96,3 +96,6 @@ import SandpilePercolationBall.Sandpile.MonotonePath
 import SandpilePercolationBall.LocalDensity.MassMoment
 import SandpilePercolationBall.LocalDensity.MassMomentCut
 import SandpilePercolationBall.Percolation.LaplacianMap
+import SandpilePercolationBall.Lifts.Differences
+import SandpilePercolationBall.Lifts.DifferencesPoisson
+import SandpilePercolationBall.Lifts.DifferencesTangent
