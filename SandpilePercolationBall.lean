@@ -72,3 +72,4 @@ import SandpilePercolationBall.LocalDensity.TestMembership
 import SandpilePercolationBall.Continuum.DipoleHessian
 import SandpilePercolationBall.Continuum.DipoleHessianDeriv
 import SandpilePercolationBall.Green.FlipResistance
+import SandpilePercolationBall.LocalDensity.SlopeVolumeErgodic
