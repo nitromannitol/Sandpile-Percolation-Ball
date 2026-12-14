@@ -127,3 +127,4 @@ import SandpilePercolationBall.LocalDensity.Assembly
 import SandpilePercolationBall.LocalDensity.AnnealedProduct
 import SandpilePercolationBall.Green.JetsLift
 import SandpilePercolationBall.LocalDensity.FluxChoicesScale
+import SandpilePercolationBall.Percolation.RegularTile
