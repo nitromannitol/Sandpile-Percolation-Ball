@@ -79,3 +79,5 @@ import SandpilePercolationBall.Continuum.SecondOrder
 import SandpilePercolationBall.Continuum.CriticalSet
 import SandpilePercolationBall.Lifts.ForcingLimit
 import SandpilePercolationBall.Lifts.ForcingLimitClosed
+import SandpilePercolationBall.LinearAlgebra.DeletionsExp
+import SandpilePercolationBall.Green.DeletionDrop
