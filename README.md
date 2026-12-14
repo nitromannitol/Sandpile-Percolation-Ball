@@ -233,10 +233,14 @@ Proved so far, without `sorry` and with only the standard axioms:
   quadratics; the critical set of a weak solution carries no forcing; averages over cells and
   rounding with a common offset; no nonzero dipole plus trace-free Hessian kernel agrees with a
   harmonic polynomial on an open set (`Continuum/`).
-* **Tests at the actual phases (Section 3.3), in part.** Statements of Propositions `row` and
-  `test` and of the median claim (`LocalDensity/Props.lean`); the bounded forcing density of
-  every scaled limit, and a rational gap point with a harmonic quadratic and a nondegenerate
-  gradient where the density is not constant; stationary thresholds with an integrable `d`-th
+* **Tests at the actual phases (Section 3.3).** The local density theorem follows from
+  Propositions `row` and `test` and the median claim (`local_density_of_props` in
+  `LocalDensity/Assembly.lean`; the statements are in `LocalDensity/Props.lean`). On a row, the
+  Haar law of the phases is the product of the local laws, and annealed probabilities of
+  local events at separated centres are close to products. Ingredients: the bounded forcing
+  density of every scaled limit, and a rational gap point with a harmonic quadratic and a
+  nondegenerate gradient where the density is not constant; stationary thresholds with an
+  integrable `d`-th
   moment for the torsion bound and the lift approximations; phase shifts by harmonic functions;
   lower bounds for heights of burnable configurations; membership in the failed test event from
   a stencil bound; the Lipschitz bound `(lip)` for slopes of supports through harmonic
@@ -248,13 +252,17 @@ Proved so far, without `sorry` and with only the standard axioms:
   bypass; sparse failures of local tests along large connected sets of tiles.
 * **Cancellation (Section 5), in part.** Iterated twin differences and the bound on
   characteristic functions of phases with small mixed interactions across blocks of Bernoulli
-  bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion.
+  bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion; the reveal
+  of retained candidate bonds and expectations as averages over their bits; mixed kernels of
+  the Green function; the local gradient near a signal witness.
 * **First moments (Section 6), in part.** Small-interval bounds from characteristic function
   bounds; cosine kernels on compact groups; the doubling index for families of norms; shells
   bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
-  potentials in failing layers.
+  potentials in failing layers; heavy current paths through failing layers; the signal
+  witness found by a doubling search; local pattern tests.
 * **Simultaneous tests (Section 7), in part.** The majorant of a failed local test by a neutral
-  trigonometric polynomial with controlled coefficients, and measurability of test events.
+  trigonometric polynomial with controlled coefficients, and measurability of test events;
+  recursive sparse patterns, lists of positions and the entropy bound for labelled lists.
 * **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
 
 ## Building
