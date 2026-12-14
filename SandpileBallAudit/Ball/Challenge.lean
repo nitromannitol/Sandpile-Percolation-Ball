@@ -83,7 +83,7 @@ def bondIndicator (ω : Config d) (b : Bond d) : ℕ := if ω b then 1 else 0
 def degree (ω : Config d) (x : Site d) : ℕ :=
   ∑ i : Fin d, (bondIndicator ω (x, i) + bondIndicator ω (x - unitVec i, i))
 
-/-- The graph Laplacian of the open bonds, `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`. -/
+/-- Minus the graph Laplacian of the open bonds, `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`. -/
 def laplacian {G : Type*} [AddCommGroup G] (ω : Config d) (h : Site d → G) (x : Site d) : G :=
   ∑ i : Fin d,
     ((if ω (x, i) then h x - h (x + unitVec i) else 0) +

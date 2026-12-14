@@ -51,7 +51,7 @@ unique. The objects of the paper have these names:
 | --- | --- | --- |
 | sites and bonds of `ℤ^d`, `ℤ^d ⊂ ℝ^d` | `Site`, `Bond`, `toEuclidean` | [`Lattice/Basic.lean`](SandpilePercolationBall/Lattice/Basic.lean) |
 | the law of the bonds, `p_c(d)`, `θ` | `percolation`, `criticalProbability`, `percolationProbability` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
-| open bonds, `deg`, the Laplacian, `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
+| open bonds, `deg`, `−Δ`, `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
 | `κ` | `IsHomogenizedDiffusivity` | [`Walk/Diffusivity.lean`](SandpilePercolationBall/Walk/Diffusivity.lean) |
 | toppling, `u_n`, `η_n` | `fire`, `IsLegalSequence`, `IsOdometer`, `heights` | [`Sandpile/Basic.lean`](SandpilePercolationBall/Sandpile/Basic.lean) |
 | `b` and the limiting functions | `ballRadius`, `odometerProfile`, `poleProfile` | [`Continuum/Profile.lean`](SandpilePercolationBall/Continuum/Profile.lean) |

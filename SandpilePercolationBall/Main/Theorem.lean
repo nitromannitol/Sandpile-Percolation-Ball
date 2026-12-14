@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.Theorem
 
 Fix `d ≥ 2` and `p_c(d) < p < 1`, and let `V` be the infinite cluster of bond percolation with
 parameter `p` on `ℤ^d`. Start with `n` grains at `o ∈ V` and topple until the sandpile is stable.
-Let `u_n` be the odometer function, `η_n = n δ_o - L u_n` the stabilization, `R = n^{1/d}` and
+Let `u_n` be the odometer function, `η_n = n δ_o + Δ u_n` the stabilization, `R = n^{1/d}` and
 `X_x = (x - o) / R`. There is a deterministic `ρ = ρ(d, p) > 0` such that, with
 `b = (ω_d ρ)^{-1/d}`, almost surely, as `n → ∞`:
 
