@@ -4,18 +4,10 @@ import Mathlib.Analysis.MeanInequalities
 /-!
 # Lattice isoperimetry
 
-The edge boundary `edgeBoundary F` of a finite set `F` of sites of `ℤ^d` is the set of
-nearest-neighbour bonds with exactly one endpoint in `F`. As in `SandpileBall.Bond`, the pair
-`(x, i)` stands for the bond joining `x` and `x + eᵢ`, so that each bond has exactly one name.
-
-## Main statements
-
-* `SandpileBall.card_pow_le_edgeBoundary`: the isoperimetric inequality
-  `2d |F|^(1 - 1/d) ≤ |∂F|` for a nonempty finite set `F ⊆ ℤ^d` and `d ≥ 1`. The constant `2d`
-  is sharp: cubes give equality. The power form `(2d)^d |F|^(d-1) ≤ |∂F|^d` is
-  `SandpileBall.card_pow_sub_one_le_edgeBoundary_pow`.
-* `SandpileBall.diam_le_edgeBoundary`: for `d ≥ 2`, a nonempty finite set that is connected for
-  sup-distance adjacency has sup-norm diameter `D` with `2(D + 1) ≤ |∂F|`.
+The edge boundary `∂F` of a finite set `F` of sites of `ℤ^d` is the set of nearest-neighbor bonds
+with exactly one endpoint in `F`. This file proves the isoperimetric inequality
+`2d |F|^(1 - 1/d) ≤ |∂F|`, and the bound `2(D + 1) ≤ |∂F|` on the sup-norm diameter `D` of a set
+connected for sup-distance adjacency when `d ≥ 2`. They give Lemma 4.15(b) and (c).
 
 ## Proof
 
@@ -47,7 +39,7 @@ variable {d : ℕ}
 
 section EdgeBoundary
 
-/-- The edge boundary of a finite set `F` of sites: the nearest-neighbour bonds with exactly one
+/-- The edge boundary of a finite set `F` of sites: the nearest-neighbor bonds with exactly one
 endpoint in `F`. The pair `(x, i)` stands for the bond joining `x` and `x + eᵢ`. -/
 def edgeBoundary (F : Finset (Site d)) : Finset (Bond d) :=
   {b ∈ F ×ˢ univ ∪ (F ×ˢ univ).image (fun b => (b.1 - unitVec b.2, b.2)) |

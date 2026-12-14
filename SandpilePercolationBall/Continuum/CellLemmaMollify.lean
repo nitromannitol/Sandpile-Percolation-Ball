@@ -9,23 +9,12 @@ import SandpilePercolationBall.Lattice.Basic
 # Mollification estimates and elementary linear algebra
 
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`, and
-let `mollify μ δ W = W ⋆ ρ_δ` be the mollification by the radial mollifier `ρ_δ = mollifier μ δ`
-of `Mollifier.lean`, which is supported in `closedBall 0 δ` and bounded by
-`c_δ⁻¹ = (∫ bumpProfile δ (‖z‖²))⁻¹`.
+let `mollify μ δ W = W ⋆ ρ_δ` be the mollification by the radial mollifier `ρ_δ = mollifier μ δ`,
+which is supported in `closedBall 0 δ` and bounded by `c_δ⁻¹ = (∫ bumpProfile δ (‖z‖²))⁻¹`.
 
-* `mollify_sub`: mollification is additive on locally integrable functions.
-* `abs_mollify_le_of_ae_abs_le`, `abs_mollify_le_mul_setIntegral`: the bounds
-  `|W_δ(x)| ≤ sup_{B̄_δ(x)} |W|` and `|W_δ(x)| ≤ c_δ⁻¹ ∫_{B̄_δ(x)} |W|`.
-* `fderiv_mollify_apply`, `fderiv_fderiv_mollify_apply`: for `v` of class `C¹` (resp. `C²`),
-  derivatives commute with mollification, `∂ₚ v_δ = (∂ₚ v)_δ` and `∂ₚ∂_q v_δ = (∂ₚ∂_q v)_δ`.
-* `norm_fderiv_fderiv_mollify_le`, `abs_fderiv_mollify_apply_le`: the resulting bounds on the
-  first and second derivatives of `v_δ`.
-* `mollifierMax`, `inv_integral_bumpProfile_eq`: on `ℝ^d`, `c_δ⁻¹ = mollifierMax d / δ^d`.
-* `norm_le_sqrt_sum_sq_apply`, `norm_sq_le_sum_sum_sq`: the operator norm is bounded by the
-  Hilbert–Schmidt norm computed in an orthonormal basis.
-* `norm_fderiv_sub_fderiv_le`, `abs_sub_sub_fderiv_le`: first-order Taylor estimates on a convex
-  set for a `C²` function with bounded second derivative.
-* `clm_apply_eq_sum_single`: expansion of a linear form on `ℝ^d` in the standard basis.
+This file bounds the mollification and its first and second derivatives, using that derivatives
+commute with mollification. It also bounds operator norms by Hilbert–Schmidt norms and proves a
+first-order Taylor estimate for `C²` functions on convex sets.
 -/
 
 open MeasureTheory Set Filter Topology Metric

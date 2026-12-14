@@ -5,12 +5,12 @@ import SandpilePercolationBall.Continuum.CellLemmaGrid
 # The cell estimates for one function
 
 Let `J = cube b L` be a closed cube of `ℝ^d`, `d ≥ 2`, tiled up to a boundary strip by the
-`⌊L k⌋ᵈ` closed cells of side `1/k`, with centres `X_C = cellCenter b k C`, and let
+`⌊L k⌋ᵈ` closed cells of side `1/k`, with centers `X_C = cellCenter b k C`, and let
 `h = 1/(K k)` with `K ≥ 1`. To a function `v` attach the slopes
 `s_C = D v_h(X_C)` (`cellSlope`), where `v_h` is the mollification of `v` at scale `h`.
 
 `cell_estimates_single`: for every `ε > 0` there are `η > 0` and `k₀` such that every `v` of
-class `C³` with `|a Δ v| ≤ M`, `|v| ≤ η` on the `r₀`-neighbourhood `T` of `J` and
+class `C³` with `|a Δ v| ≤ M`, `|v| ≤ η` on the `r₀`-neighborhood `T` of `J` and
 `∫_T |a Δ v| ≤ η` satisfies, for every `k ≥ k₀`:
 
 1. all but at most `ε kᵈ` cells `C` are accurate: on `B̄_{2h}(X_C)`, `v` is within `ε h²` of an
@@ -23,7 +23,7 @@ The thresholds `η` and `k₀` depend on `d, a, M, b, L, K, r₀, ε` only.
 ## Proof
 
 By `exists_integral_norm_hessian_le`, `‖Dv‖ ≤ ε` near `J` and `∫ ‖D²v‖` is as small as needed on
-a neighbourhood of `J`. Write `Q_C = ∫_{B_{4/k}(X_C)} ‖D²v‖` and
+a neighborhood of `J`. Write `Q_C = ∫_{B_{4/k}(X_C)} ‖D²v‖` and
 `P_C = ∫_{B_{4h}(X_C)} |a Δ v|`. These balls overlap at most `N = 9ᵈ` times
 (`card_filter_dist_cellCenter_lt_le`), so `∑ Q_C ≤ N ∫ ‖D²v‖` and `∑ P_C ≤ N η`. A cell with
 `Q_C ≤ ε hᵈ / (8 C)` and `P_C ≤ τ₂ M |B_{4h}|` is accurate (`isNearAffine_mollifiedSlope`), and by
@@ -39,7 +39,7 @@ namespace SandpileBall
 variable {d : ℕ} {a M : ℝ}
 
 /-- The slope attached to the cell `i` of side `1/k`: the coordinates of the gradient, at the
-centre of the cell, of the mollification of `v` at scale `h = 1/(K k)`. -/
+center of the cell, of the mollification of `v` at scale `h = 1/(K k)`. -/
 noncomputable def cellSlope (v : Space d → ℝ) (b : Fin d → ℝ) (K : ℝ) (k : ℕ) {n : ℕ}
     (i : Fin d → Fin n) : Fin d → ℝ :=
   mollifiedSlope v (1 / (K * k)) (cellCenter b k i)
@@ -122,7 +122,7 @@ private lemma volume_real_ball_eq (X : Space d) {r : ℝ} (hr : 0 < r) :
 
 open Classical in
 /-- **Cell estimates for one function.** For every `ε > 0` there are `η > 0` and `k₀` such that
-every `v` of class `C³` with `|a Δ v| ≤ M`, `|v| ≤ η` on the `r₀`-neighbourhood `T` of the cube
+every `v` of class `C³` with `|a Δ v| ≤ M`, `|v| ≤ η` on the `r₀`-neighborhood `T` of the cube
 `J = cube b L` and `∫_T |a Δ v| ≤ η` satisfies, for every `k ≥ k₀`, with `h = 1/(K k)` and the
 slopes `s_C = cellSlope v b K k C`:
 1. at most `ε kᵈ` cells `C` fail to have `v` within `ε h²` of an affine function with slope `s_C`

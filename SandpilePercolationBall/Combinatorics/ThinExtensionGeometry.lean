@@ -206,7 +206,7 @@ theorem card_thicken_le (C : Finset (Site d)) : #(thicken C) ≤ 3 ^ d * #C := b
       simp only [card_boxFinsetAt_thinExt, sum_const, smul_eq_mul]
       ring
 
-/-- A box contained in `M` lies in the component of its centre in `M` for sup-distance
+/-- A box contained in `M` lies in the component of its center in `M` for sup-distance
 adjacency of range two. -/
 theorem boxFinsetAt_subset_componentFor {M : Finset (Site d)} {y : Site d} {R : ℕ}
     (h : boxFinsetAt y R ⊆ M) : boxFinsetAt y R ⊆ componentFor (supAdj 2) M y := by

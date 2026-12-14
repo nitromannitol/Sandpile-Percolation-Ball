@@ -1,22 +1,15 @@
 import SandpilePercolationBall.Combinatorics.PatternsListEntropy
 
 /-!
-# The entropy bound for labelled lists
+# Counting labeled lists of patterns
 
-A labelled list consists of a translation `o ∈ T`, a set `S` of selected indices among the `N`
-positions of the list at radius `R`, and integer slope labels `k_z ∈ [-M, M]^d` on `S` with the
-increment bound `|k_z l - k_y l| ≤ Λ (|z - y| + m) / m` for selected `z, y` (positions along the
-first axis, `Λ = C / ζ` for slopes `b_z = ζ m k_z`). The spacing of the patterns is `b₀ = K m`.
+A form of the count of triples in Lemma 5.6. A labeled list consists of a translation `o ∈ T`,
+a set `S` of selected indices among the `N` positions of the list at radius `R`, and integer slope
+labels `k_z ∈ [-M, M]^d` on `S` with `|k_z l - k_y l| ≤ Λ (|z - y| + m) / m` for selected `z, y`.
+The spacing of the patterns is `b₀ = K m`.
 
-The number of labelled lists is at most `#T (2M+1)^d exp (C₃ N)` with
-`C₃ = entropyConst d (Λ K) = log (2 ((2 Λ K + 1) 42 e^{43})^d)`, a constant depending only on
-`Λ`, `K` and `d`, and not on `m`, `s₀` or `R` (`card_labelledLists_listPositionsOf_le`). With
-`#T ≤ τ R^d` and `M ≤ μ R` this is `τ (2μ+1)^d R^{2d} exp (C₃ N)`
-(`card_labelledLists_le_rpow`).
-
-Only the increment bound in units of `b₀ = K m` is used: since
-`Λ (g + m) / m ≤ Λ K (g + K m) / (K m)` for `K ≥ 1`, the labels in units of `m` are labels in
-units of `b₀` with constant `Λ K` (`slopeLabels_subset_unit`).
+The number of labeled lists is at most `#T (2M+1)^d exp (C₃ N)`, where `C₃` depends only on `Λ`,
+`K` and `d`. With `#T ≤ τ R^d` and `M ≤ μ R` this is `τ (2μ+1)^d R^{2d} exp (C₃ N)`.
 -/
 
 namespace SandpileBall
@@ -47,10 +40,10 @@ theorem labelledLists_subset_unit {Λ K m : ℝ} (hΛ : 0 ≤ Λ) (hK : 1 ≤ K)
   rw [mem_labelledLists] at hx ⊢
   exact ⟨hx.1, slopeLabels_subset_unit hΛ hK hm S hx.2⟩
 
-/-- The base `2 ((2 Λ + 1) 42 e^{43})^d` of the entropy bound. -/
+/-- The base `2 ((2 Λ + 1) 42 e^{43})^d` of the bound on the number of labeled lists. -/
 noncomputable def entropyBase (d : ℕ) (Λ : ℝ) : ℝ := 2 * ((2 * Λ + 1) * listGapBase) ^ d
 
-/-- The entropy constant `C₃ = log (2 ((2 Λ + 1) 42 e^{43})^d)`. -/
+/-- The constant `C₃ = log (2 ((2 Λ + 1) 42 e^{43})^d)`. -/
 noncomputable def entropyConst (d : ℕ) (Λ : ℝ) : ℝ := Real.log (entropyBase d Λ)
 
 theorem entropyBase_pos (d : ℕ) {Λ : ℝ} (hΛ : 0 ≤ Λ) : 0 < entropyBase d Λ := by
@@ -63,8 +56,8 @@ theorem entropyBase_pow (d : ℕ) {Λ : ℝ} (hΛ : 0 ≤ Λ) (N : ℕ) :
 
 variable {s₀ : ℕ}
 
-/-- **Entropy of labelled lists.** For the list of `n` copies of the pattern of size
-`s = 2^j s₀` at scale `D = ⌈exp (1.5 s ^ 0.9)⌉` with spacing `b₀ = K m`, the number of labelled
+/-- **Counting labeled lists.** For the list of `n` copies of the pattern of size
+`s = 2^j s₀` at scale `D = ⌈exp (1.5 s ^ 0.9)⌉` with spacing `b₀ = K m`, the number of labeled
 lists with increment bound `Λ (|z - y| + m) / m` is at most
 `#T (2M+1)^d (entropyBase d (Λ K)) ^ N`, `N = s n`. -/
 theorem card_labelledLists_listPos_le {K m : ℕ} (hK : 1 ≤ K) (hm : 1 ≤ m)
@@ -100,10 +93,10 @@ theorem card_labelledLists_listPos_le {K m : ℕ} (hK : 1 ≤ K) (hm : 1 ≤ m)
           mul_comm N d]
         ring
 
-/-- **Entropy of labelled lists at radius `R`.** With spacing `b₀ = K m`, the number of labelled
-lists of the list at radius `R` (`N = listLength R s₀` positions, enumerated by `listPos`) with
-increment bound `Λ (|z - y| + m) / m` is at most `#T (2M+1)^d exp (C₃ N)`, where
-`C₃ = entropyConst d (Λ K)` depends only on `Λ`, `K` and `d`. -/
+/-- **Counting labeled lists at radius `R`.** With spacing `b₀ = K m`, the number of labeled
+lists of the list at radius `R`, which has `N = listLength R s₀` positions, with increment bound
+`Λ (|z - y| + m) / m` is at most `#T (2M+1)^d exp (C₃ N)`, where `C₃ = entropyConst d (Λ K)`
+depends only on `Λ`, `K` and `d`. -/
 theorem card_labelledLists_listPositionsOf_le {K m : ℕ} (hK : 1 ≤ K) (hm : 1 ≤ m)
     (h : IsLargeBase s₀ (K * m)) (R : ℝ) {Λ : ℝ} (hΛ : 0 ≤ Λ) (T : Finset (Site d)) (M : ℕ) :
     (#(labelledLists d T (listLength R s₀) M
@@ -112,8 +105,8 @@ theorem card_labelledLists_listPositionsOf_le {K m : ℕ} (hK : 1 ≤ K) (hm : 1
   rw [← entropyBase_pow d (mul_nonneg hΛ (by positivity))]
   exact card_labelledLists_listPos_le hK hm h (listExp R s₀) (listCopies R s₀) hΛ T M
 
-/-- **Entropy of labelled lists, polynomial form.** If moreover `#T ≤ τ R^d`, `M ≤ μ R` and
-`R ≥ 1`, the number of labelled lists is at most
+/-- **Counting labeled lists, polynomial form.** If moreover `#T ≤ τ R^d`, `M ≤ μ R` and
+`R ≥ 1`, the number of labeled lists is at most
 `τ (2μ+1)^d R^{2d} exp (C₃ N)` with `C₃ = entropyConst d (Λ K)`. -/
 theorem card_labelledLists_le_rpow {K m : ℕ} (hK : 1 ≤ K) (hm : 1 ≤ m)
     (h : IsLargeBase s₀ (K * m)) {R : ℝ} (hR : 1 ≤ R) {Λ τ μ : ℝ} (hΛ : 0 ≤ Λ)

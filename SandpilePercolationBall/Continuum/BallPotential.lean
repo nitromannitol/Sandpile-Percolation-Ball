@@ -9,19 +9,11 @@ Let `d ≥ 2`, `a > 0`, `ρ > 0`, and let `b = ballRadius d ρ` be the radius of
 `1 / ρ`. Write `Γ = fundamentalSolution d a`, `U = odometerProfile d a ρ` and
 `P = poleProfile d a ρ = U - Γ`.
 
-* `hasFDerivAt_poleProfile`: `P` is differentiable, with `∇P(X) = X / (d ω_d a max(b, |X|)^d)`.
-  In particular `P` is `C¹` across the sphere `|X| = b`.
-* `integral_poleProfile_mul_laplacian`: `∫ P a Δφ = ρ ∫_{B_b} φ`, that is `a Δ P = ρ 1_{B_b}` in
-  the sense of distributions.
-* `newtonPotential_indicator_closedBall`: the Newtonian potential of the uniform density
-  `ρ 1_{B̄_b}` is `-P`. Consequently `U(X) = Γ(|X|) - (Γ ⋆ ρ 1_{B̄_b})(X)`
-  (`odometerProfile_eq_fundamentalSolution_sub_newtonPotential`).
-* `integral_ball_fundamentalSolution_sub`: for every ball `B_r(z)` and `X ∈ B̄_r(z)`,
-  `∫_{B_r(z)} Γ(|X - Y|) dY = ω_d r^d Γ(r) + (r² - |X - z|²) / (2 d a)`; outside the ball the
-  integral is `ω_d r^d Γ(|X - z|)` (`integral_ball_fundamentalSolution_sub_of_le`, Newton's
-  theorem).
-* `integral_odometerProfile_mul_laplacian`: `∫ U a Δφ = ∫ ρ 1_{B_b} φ - φ(0)`, that is
-  `-a Δ U = δ₀ - ρ 1_{B_b}` in the sense of distributions.
+The function `P` is differentiable with `∇P(X) = X / (d ω_d a max(b, |X|)^d)`, and in the sense of
+distributions `a Δ P = ρ 1_{B_b}` and `-a Δ U = δ₀ - ρ 1_{B_b}`. The Newtonian potential of the
+uniform density `ρ 1_{B̄_b}` is `-P`, so `U(X) = Γ(|X|) - (Γ ⋆ ρ 1_{B̄_b})(X)`. The file also
+proves Newton's theorem for the integral of `Γ(|X - Y|)` over a ball `B_r(z)`, for `X` inside and
+outside the ball.
 
 ## Proof
 
@@ -178,7 +170,7 @@ private lemma integral_indicator_closedBall_mul (hd : 2 ≤ d) (b ρ : ℝ) (φ 
     integral_const_mul]
 
 /-- **The Newtonian potential of a uniform ball.** For `b = ballRadius d ρ`, the potential of the
-uniform density `ρ 1_{B̄_b}` (of total mass one) is `-P`:
+uniform density `ρ 1_{B̄_b}`, which has total mass one, is `-P`:
 `(Γ ⋆ ρ 1_{B̄_b})(X) = Γ(b) + ρ (b² - |X|²) / (2 d a)` for `|X| < b` and `Γ(|X|)` for `|X| ≥ b`. -/
 theorem newtonPotential_indicator_closedBall (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 < ρ)
     (X : Space d) :
@@ -249,7 +241,7 @@ theorem odometerProfile_eq_fundamentalSolution_sub_newtonPotential (hd : 2 ≤ d
   rw [newtonPotential_indicator_closedBall hd ha hρ, poleProfile_eq_sub]
   ring
 
-/-! ### Balls with arbitrary centre and radius -/
+/-! ### Balls with arbitrary center and radius -/
 
 /-- The density `ρ = 1 / (ω_d r^d)` has `ballRadius d ρ = r`. -/
 theorem ballRadius_inv_unitBallVolume_mul_pow (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r) :

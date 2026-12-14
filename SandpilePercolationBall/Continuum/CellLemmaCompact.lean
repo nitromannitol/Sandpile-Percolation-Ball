@@ -1,18 +1,17 @@
 import SandpilePercolationBall.Continuum.CellLemma
 
 /-!
-# The cell lemma for a compact family in `C(B̄₁) × L¹(B₁)`
+# Approximation on cells for a compact family in `C(B̄₁) × L¹(B₁)`
 
-Let `𝒦` be a compact set of pairs `(W, f) ∈ C(B̄₁) × L¹(B₁)` (sup norm times `L¹` norm) with
-`-a Δ W = f` weakly in `B₁`, `|f| ≤ M` a.e., and
+Let `𝒦` be a compact set of pairs `(W, f) ∈ C(B̄₁) × L¹(B₁)`, with the sup norm and the `L¹`
+norm, such that `-a Δ W = f` weakly in `B₁`, `|f| ≤ M` a.e., and
 `|{X ∈ J : σ (f(X)/(2da) - d_*) > 6ν}| ≥ α` for a cube `J ⊆ B₁`. Then `cell_lemma` gives, for every
 `ε > 0`, a finite set `𝒩` of smooth functions and `k₀` such that for `k ≥ k₀`, `log |𝒩| ≤ ε k`
-and every `(W, f) ∈ 𝒦` has `F ∈ 𝒩` and slopes satisfying the conclusions `IsCellApprox` of the
-cell lemma.
+and every `(W, f) ∈ 𝒦` has `F ∈ 𝒩` and slopes with the properties `IsCellApprox`.
 
 The function `W` is extended to `ℝᵈ` by `extendBall W = W ∘ ballRetraction`, where
 `ballRetraction X = X / max 1 |X|` is the radial retraction onto `B̄₁`; the extension agrees with
-`W` on `B̄₁`, which contains the balls `B̄_{2h}(X_C)` of the cell lemma once `k` is large.
+`W` on `B̄₁`, which contains the balls `B̄_{2h}(X_C)` once `k` is large.
 
 The proof applies `cell_lemma_of_totallyBounded` with `O = B₁` to the image of `𝒦` under
 `(W, f) ↦ (extendBall W, 1_{B₁} f)`; total boundedness follows from compactness, since the sup
@@ -64,9 +63,9 @@ theorem abs_extendBall_sub_le (W W' : C(closedBall (0 : Space d) 1, ℝ)) (X : S
   rw [← Real.dist_eq]
   exact ContinuousMap.dist_apply_le_dist _
 
-/-! ### The cell lemma -/
+/-! ### The approximation -/
 
-/-- **Cell lemma** for a compact family `𝒦 ⊆ C(B̄₁) × L¹(B₁)` of weak solutions of
+/-- **Approximation on cells** for a compact family `𝒦 ⊆ C(B̄₁) × L¹(B₁)` of weak solutions of
 `-a Δ W = f` in `B₁` with `|f| ≤ M` and `|{X ∈ J : σ (f/(2da) - d_*) > 6ν}| ≥ α`, where
 `J = cube b L ⊆ B₁`: for every `ε > 0` there are a finite set `𝒩` of smooth functions and `k₀`
 such that for `k ≥ k₀`, `log |𝒩| ≤ ε k`, and every `(W, f) ∈ 𝒦` has `F ∈ 𝒩` and slopes `s`

@@ -4,41 +4,15 @@ import SandpilePercolationBall.Percolation.SparseFailuresCount
 /-!
 # Filled thickenings of sets of tile indices
 
-Let `C` be a finite set of sites of `ℤ^d` (in the application, tile indices) that is connected
-for sup-distance adjacency of range two. Its *thickening* `thicken C` is the set of sites at sup
-distance at most one from `C`. The *filled thickening* `filledThickening C` is obtained by
-filling the finite nearest-neighbour holes of the thickening: it is the complement of the
-unbounded nearest-neighbour component of the complement of `thicken C`.
+The set `F(X)` of Section 4.5 and the parts of Lemma 4.15 about it. Let `C` be a finite set of
+tile indices connected for sup-distance adjacency of range two. Its *thickening* `thicken C` is
+the set of sites at sup distance at most one from `C`, and the *filled thickening*
+`filledThickening C` adds the finite holes of the thickening. For `d ≥ 2` the filled thickening
+and its complement are connected, and the number `N` of boundary bonds bounds its diameter, its
+volume, and the number of possible boundaries.
 
-Concretely, every site of `thicken C` lies in the box `[-R, R]^d` with `R = fillRadius C`. A site
-is *exterior* (`IsExterior C x`) if a nearest-neighbour path avoiding `thicken C` joins it to a
-site outside this box, and `filledThickening C` is the set of sites of the box that are not
-exterior. For `d ≥ 2` the complement of the box is connected, so the exterior sites form the
-unbounded component of the complement of `thicken C`.
-
-## Main statements
-
-* `SandpileBall.thicken_subset_filledThickening`: the filled thickening contains the thickening.
-* `SandpileBall.isConnectedFor_filledThickening`: the filled thickening is connected for
-  nearest-neighbour adjacency.
-* `SandpileBall.isConnectedOn_compl_filledThickening`: for `d ≥ 2`, so is its complement.
-* `SandpileBall.isExterior_iff_of_fillRadius_le`: for `d ≥ 2`, exterior sites are those joined
-  outside the thickening to sites outside any box containing the thickening; so the definition
-  does not depend on the choice of the box.
-* `SandpileBall.innerEnd_mem_thicken`, `SandpileBall.supSeparated_outerEnd`: the endpoint in the
-  filled thickening of a boundary bond lies within sup distance one of `C`, and the other endpoint
-  lies at sup distance at least two from `C`.
-* `SandpileBall.isConnectedFor_plaquetteAdj_edgeBoundary_filledThickening`: the edge boundary of
-  the filled thickening is plaquette connected.
-* `SandpileBall.two_mul_diam_filledThickening_add_one_le`,
-  `SandpileBall.card_pow_filledThickening_le`: the number `N` of boundary bonds controls the
-  diameter and, by lattice isoperimetry, the volume of the filled thickening.
-* `SandpileBall.card_image_edgeBoundary_filledThickening_le`: the boundaries of size `N` of the
-  filled thickenings of connected sets meeting the box `[-C_* N, C_* N]^d` number at most
-  `(2C_* + 3)^d (N + 1)^d plaquetteConst d ^ N`.
-
-Each boundary bond is oriented from its endpoint in the set (`innerEnd`) to its endpoint outside
-the set (`outerEnd`), so `#(edgeBoundary F)` is the number of outgoing oriented edges of `F`.
+Each boundary bond is oriented from its endpoint in the set, `innerEnd`, to its endpoint outside
+the set, `outerEnd`.
 -/
 
 namespace SandpileBall
@@ -47,7 +21,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-! ### Nearest-neighbour paths -/
+/-! ### Nearest-neighbor paths -/
 
 section Paths
 
@@ -66,14 +40,14 @@ theorem LatticeAdj.abs_sub_le_one {x y : Site d} (h : LatticeAdj x y) (k : Fin d
     |x k - y k| ≤ 1 := by
   obtain ⟨i, rfl | rfl⟩ := h <;> rw [add_unitVec_apply] <;> split_ifs <;> simp
 
-/-- Nearest-neighbour adjacency is sup-distance adjacency of range one. -/
+/-- Nearest-neighbor adjacency is sup-distance adjacency of range one. -/
 theorem LatticeAdj.supAdj {x y : Site d} (h : LatticeAdj x y) : supAdj 1 x y := by
   refine ⟨?_, fun k => by exact_mod_cast h.abs_sub_le_one k⟩
   obtain ⟨i, rfl | rfl⟩ := h
   · exact (add_unitVec_ne_self x i).symm
   · exact add_unitVec_ne_self y i
 
-/-- Nearest-neighbour paths inside a set can be reversed. -/
+/-- Nearest-neighbor paths inside a set can be reversed. -/
 theorem reflTransGen_latticeAdj_symm {S : Set (Site d)} {x y : Site d}
     (h : Relation.ReflTransGen (fun a b => a ∈ S ∧ b ∈ S ∧ LatticeAdj a b) x y) :
     Relation.ReflTransGen (fun a b => a ∈ S ∧ b ∈ S ∧ LatticeAdj a b) y x := by
@@ -81,7 +55,7 @@ theorem reflTransGen_latticeAdj_symm {S : Set (Site d)} {x y : Site d}
   | refl => exact .refl
   | tail _ hbc ih => exact Relation.ReflTransGen.head ⟨hbc.2.1, hbc.1, hbc.2.2.symm⟩ ih
 
-/-- A step from `x` towards `y` in one coordinate where they differ. -/
+/-- A step from `x` toward `y` in one coordinate where they differ. -/
 private theorem exists_step_toward {x y : Site d} {k : Fin d} (hk : x k ≠ y k) :
     ∃ x' : Site d, LatticeAdj x x' ∧
       (∀ j, (x j ≤ x' j ∧ x' j ≤ y j ∨ y j ≤ x' j ∧ x' j ≤ x j) ∧
@@ -108,7 +82,7 @@ private theorem exists_step_toward {x y : Site d} {k : Fin d} (hk : x k ≠ y k)
       omega
 
 /-- **Monotone paths.** If `S` contains every site lying coordinatewise between `x` and `y`, then
-`x` and `y` are joined by a nearest-neighbour path inside `S`. -/
+`x` and `y` are joined by a nearest-neighbor path inside `S`. -/
 theorem reflTransGen_of_forall_between {S : Set (Site d)} {x y : Site d}
     (hS : ∀ z : Site d, (∀ k, x k ≤ z k ∧ z k ≤ y k ∨ y k ≤ z k ∧ z k ≤ x k) → z ∈ S) :
     Relation.ReflTransGen (fun a b => a ∈ S ∧ b ∈ S ∧ LatticeAdj a b) x y := by
@@ -142,7 +116,7 @@ theorem reflTransGen_of_forall_between {S : Set (Site d)} {x y : Site d}
     omega
 
 /-- Two sites agreeing in a coordinate in which they lie outside `[-R, R]` are joined by a
-nearest-neighbour path outside the box `[-R, R]^d`. -/
+nearest-neighbor path outside the box `[-R, R]^d`. -/
 private theorem reflTransGen_compl_boxFinset_of_apply_eq {R : ℕ} {x y : Site d} {i : Fin d}
     (hx : (R : ℤ) < |x i|) (hxy : x i = y i) :
     Relation.ReflTransGen (fun a b => a ∈ (↑(boxFinset (d := d) R) : Set (Site d))ᶜ ∧
@@ -208,7 +182,7 @@ theorem supSeparated_of_notMem_thicken (hx : x ∉ thicken C) {c : Site d} (hc :
   exact h ⟨i, by exact_mod_cast not_le.1 hi⟩
 
 /-- **The thickening is connected.** If `C` is connected for sup-distance adjacency of range two,
-its thickening is connected for nearest-neighbour adjacency. -/
+its thickening is connected for nearest-neighbor adjacency. -/
 theorem isConnectedFor_thicken (hC : IsConnectedFor (supAdj 2) C) :
     IsConnectedFor LatticeAdj (thicken C) := by
   -- A site within sup distance one of `c ∈ C` is joined to `c` inside the thickening.
@@ -221,7 +195,7 @@ theorem isConnectedFor_thicken (hC : IsConnectedFor (supAdj 2) C) :
     have h₂ := abs_le.1 (hx i)
     rw [abs_le]
     constructor <;> omega
-  -- Two points of `C` at sup distance at most two are joined through a common neighbour.
+  -- Two points of `C` at sup distance at most two are joined through a common neighbor.
   have hstep : ∀ a b, a ∈ C ∧ b ∈ C ∧ supAdj 2 a b →
       Relation.ReflTransGen (fun a b => a ∈ (↑(thicken C) : Set (Site d)) ∧
         b ∈ (↑(thicken C) : Set (Site d)) ∧ LatticeAdj a b) a b := by
@@ -272,7 +246,7 @@ section Fill
 
 variable {C : Finset (Site d)} {x y : Site d}
 
-/-- A site is exterior to the filled thickening of `C` if a nearest-neighbour path avoiding the
+/-- A site is exterior to the filled thickening of `C` if a nearest-neighbor path avoiding the
 thickening of `C` joins it to a site outside the box `[-R, R]^d`, `R = fillRadius C`, which
 contains the thickening. -/
 def IsExterior (C : Finset (Site d)) (x : Site d) : Prop :=
@@ -289,7 +263,7 @@ theorem IsExterior.notMem_thicken (hx : IsExterior C x) : x ∉ thicken C := by
   · exact fun h => hy (thicken_subset_boxFinset C h)
   · exact hxz.1
 
-/-- A neighbour outside the thickening of an exterior site is exterior. -/
+/-- A neighbor outside the thickening of an exterior site is exterior. -/
 theorem IsExterior.of_latticeAdj (hy : IsExterior C y) (hx : x ∉ thicken C)
     (hxy : LatticeAdj x y) : IsExterior C x := by
   obtain ⟨z, hz, h⟩ := hy
@@ -297,7 +271,7 @@ theorem IsExterior.of_latticeAdj (hy : IsExterior C y) (hx : x ∉ thicken C)
 
 open scoped Classical in
 /-- **The filled thickening** of a finite set `C` of sites: the thickening `thicken C` together
-with the finite nearest-neighbour holes of its complement. It consists of the sites of the box
+with the finite nearest-neighbor holes of its complement. It consists of the sites of the box
 `[-R, R]^d`, `R = fillRadius C`, that are not exterior. -/
 noncomputable def filledThickening (C : Finset (Site d)) : Finset (Site d) :=
   {x ∈ boxFinset (fillRadius C) | ¬IsExterior C x}
@@ -324,7 +298,7 @@ theorem thicken_subset_filledThickening (C : Finset (Site d)) :
 theorem subset_filledThickening (C : Finset (Site d)) : C ⊆ filledThickening C :=
   (subset_thicken C).trans (thicken_subset_filledThickening C)
 
-/-- A site of the filled thickening with a neighbour outside it lies in the thickening. -/
+/-- A site of the filled thickening with a neighbor outside it lies in the thickening. -/
 theorem mem_thicken_of_latticeAdj (hx : x ∈ filledThickening C) (hy : y ∉ filledThickening C)
     (hxy : LatticeAdj x y) : x ∈ thicken C := by
   by_contra hxT
@@ -336,7 +310,7 @@ theorem supSeparated_of_notMem_filledThickening (hy : y ∉ filledThickening C) 
   supSeparated_of_notMem_thicken (fun h => hy (thicken_subset_filledThickening C h)) hc
 
 /-- **The filled thickening is connected.** If `C` is connected for sup-distance adjacency of
-range two, its filled thickening is connected for nearest-neighbour adjacency: from a site of a
+range two, its filled thickening is connected for nearest-neighbor adjacency: from a site of a
 hole, walking in a coordinate direction reaches the thickening before leaving the hole. -/
 theorem isConnectedFor_filledThickening (hd : 0 < d) (hC : IsConnectedFor (supAdj 2) C) :
     IsConnectedFor LatticeAdj (filledThickening C) := by
@@ -383,7 +357,7 @@ theorem isConnectedOn_compl_filledThickening (hd : 2 ≤ d) (C : Finset (Site d)
     IsConnectedOn LatticeAdj (↑(filledThickening C) : Set (Site d))ᶜ := by
   have hmem : ∀ x, x ∈ (↑(filledThickening C) : Set (Site d))ᶜ ↔ IsExterior C x := fun x => by
     rw [Set.mem_compl_iff, mem_coe, notMem_filledThickening]
-  -- A path avoiding the thickening towards a site outside the box runs through exterior sites.
+  -- A path avoiding the thickening toward a site outside the box runs through exterior sites.
   have hpath : ∀ x y, y ∉ boxFinset (fillRadius C) →
       Relation.ReflTransGen (fun a b => a ∈ (↑(thicken C) : Set (Site d))ᶜ ∧
         b ∈ (↑(thicken C) : Set (Site d))ᶜ ∧ LatticeAdj a b) x y →
@@ -406,7 +380,7 @@ theorem isConnectedOn_compl_filledThickening (hd : 2 ≤ d) (C : Finset (Site d)
     (hpath y y' hy' hyy')))
 
 /-- **The exterior does not depend on the box.** For `d ≥ 2` and every `R ≥ fillRadius C`, a site
-is exterior exactly when a nearest-neighbour path avoiding the thickening of `C` joins it to a
+is exterior exactly when a nearest-neighbor path avoiding the thickening of `C` joins it to a
 site outside the box `[-R, R]^d`. Hence the exterior sites are those joined to arbitrarily distant
 sites, that is, the unbounded component of the complement of the thickening, and the filled
 thickening is its complement. -/
@@ -498,8 +472,8 @@ section Boundary
 
 variable {C : Finset (Site d)}
 
-/-- **The boundary is a minimal cut.** For `d ≥ 2` and `C` connected for sup-distance adjacency
-of range two, the edge boundary of the filled thickening of `C` is plaquette connected. -/
+/-- **The boundary is plaquette connected.** For `d ≥ 2` and `C` connected for sup-distance
+adjacency of range two. -/
 theorem isConnectedFor_plaquetteAdj_edgeBoundary_filledThickening (hd : 2 ≤ d)
     (hC : IsConnectedFor (supAdj 2) C) :
     IsConnectedFor PlaquetteAdj (edgeBoundary (filledThickening C)) :=

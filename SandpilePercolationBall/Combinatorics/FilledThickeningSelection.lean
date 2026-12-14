@@ -3,33 +3,11 @@ import SandpilePercolationBall.Combinatorics.FilledThickening
 /-!
 # Selecting separated boundary bonds
 
-Let `F` be a finite set of sites of `ℤ^d` (in the application, the filled thickening of a
-component of marked tiles) with `N` boundary bonds. Each boundary bond is oriented from its inner
-endpoint (`innerEnd F`, in `F`) to its outer endpoint. Given a set of *bad* sites (non-regular
-tiles) that is sparse among the inner endpoints, and a set of *near* sites (sites close to allowed
-tiles) that is the inner endpoint of few boundary bonds, at least half the boundary bonds have a
-good inner endpoint, and a fixed proportion of the boundary bonds can be selected with good and
-pairwise well-separated inner endpoints.
-
-## Main statements
-
-* `SandpileBall.card_filter_innerEnd_eq_le`: each site is the inner endpoint of at most `2d`
-  bonds; hence `N ≤ 2d #(inner endpoints)`
-  (`SandpileBall.card_le_two_mul_card_image_innerEnd`).
-* `SandpileBall.IsConnectedFor.supAdj_image_innerEnd`: the inner endpoints of a
-  plaquette-connected set of bonds are connected for sup-distance adjacency of range one.
-* `SandpileBall.card_filter_innerEnd_near_le`: proximity cost of one site; at most
-  `2d (2K+1)^d` bonds have their inner endpoint within sup distance `K` of a given site.
-* `SandpileBall.exists_subset_good_pairwise_supSeparated`: the abstract selection by packing.
-* `SandpileBall.exists_separated_boundary_bonds`: selection with an abstract proximity budget
-  `P`, when `4P ≤ N`.
-* `SandpileBall.exists_separated_boundary_bonds_far`,
-  `SandpileBall.exists_separated_boundary_bonds_far_of_le_mul`: selection far from a set `A` of
-  allowed tiles, when `8d (2K+1)^d #A ≤ N` and the bad inner endpoints number at most `εN` with
-  `8dε ≤ 1`.
-
-In each case the selected family has exactly `⌊N / (4d (2K₀+1)^d)⌋` bonds whose inner endpoints
-are pairwise at sup distance greater than `K₀`.
+Greedy selection of boundary bonds, as in the proof of Lemma 4.17. Let `F` be a finite set of
+sites of `ℤ^d` with `N` boundary bonds. Suppose that few inner endpoints are *bad* and that few
+boundary bonds have an inner endpoint that is *near* a given set. Then at least half the boundary
+bonds have an inner endpoint that is neither, and `⌊N / (4d (2K₀+1)^d)⌋` of them can be chosen with
+inner endpoints pairwise at sup distance greater than `K₀`.
 -/
 
 namespace SandpileBall
@@ -38,7 +16,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-! ### Fibres of the inner endpoint map -/
+/-! ### Fibers of the inner endpoint map -/
 
 section Fibres
 
@@ -88,7 +66,7 @@ theorem card_le_two_mul_card_image_innerEnd (F : Finset (Site d)) (E : Finset (B
     #E ≤ 2 * d * #(E.image (innerEnd F)) :=
   card_le_mul_card_image _ _ fun x _ => card_filter_innerEnd_eq_le F E x
 
-/-- **Proximity cost of one site.** At most `2d (2K+1)^d` bonds of `E` have their inner endpoint
+/-- **Bonds near one site.** At most `2d (2K+1)^d` bonds of `E` have their inner endpoint
 within sup distance `K` of the site `a`. -/
 theorem card_filter_innerEnd_near_le (F : Finset (Site d)) (E : Finset (Bond d)) (a : Site d)
     (K : ℕ) : #{b ∈ E | ∀ i, |innerEnd F b i - a i| ≤ K} ≤ 2 * d * (2 * K + 1) ^ d := by
@@ -97,7 +75,7 @@ theorem card_filter_innerEnd_near_le (F : Finset (Site d)) (E : Finset (Bond d))
   obtain ⟨hbE, hb⟩ := mem_filter.1 hb
   exact mem_filter.2 ⟨hbE, mem_boxFinsetAt.2 hb⟩
 
-/-- **Proximity cost of a set of sites.** At most `2d (2K+1)^d #A` bonds of `E` have their inner
+/-- **Bonds near a set of sites.** At most `2d (2K+1)^d #A` bonds of `E` have their inner
 endpoint within sup distance `K` of a point of `A`. -/
 theorem card_filter_innerEnd_near_set_le (F : Finset (Site d)) (E : Finset (Bond d))
     (A : Finset (Site d)) (K : ℕ) :
@@ -211,7 +189,7 @@ theorem card_le_two_mul_card_filter_not_and_not {α : Type*} (E : Finset α) (ba
   rw [h₃] at h₂
   omega
 
-/-- **Selection by packing.** Let `ι` map the finite set `E` of bonds to sites, with fibres of
+/-- **Selection by packing.** Let `ι` map the finite set `E` of bonds to sites, with fibers of
 size at most `m`, and suppose that at least half the bonds of `E` are good. Then for every `K₀`
 some `⌊#E / (2m (2K₀+1)^d)⌋` good bonds of `E` have images pairwise at sup distance greater than
 `K₀`. -/
@@ -250,7 +228,7 @@ theorem exists_subset_good_pairwise_supSeparated {ι : Bond d → Site d} {E : F
 
 variable (F : Finset (Site d))
 
-/-- **Selection of boundary bonds, abstract proximity budget.** Let `F` be a finite set of sites
+/-- **Selection of boundary bonds.** Let `F` be a finite set of sites
 with `N` boundary bonds. Suppose that the bad sites among the inner endpoints number at most
 `N / (8d)`, and that at most `P` boundary bonds have a near inner endpoint, where `4P ≤ N`. Then
 at least half the boundary bonds have an inner endpoint that is neither bad nor near, and some

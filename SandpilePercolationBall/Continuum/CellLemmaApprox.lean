@@ -5,17 +5,10 @@ import Mathlib.MeasureTheory.Covering.DensityTheorem
 # Convergence of mollifications
 
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`, and
-let `f_δ = mollify μ δ f` be the mollification of `f` by the radial mollifier `ρ_δ` of
-`Mollifier.lean`. This file proves the three standard convergence statements as `δ → 0⁺`.
-
-* `eventually_abs_mollify_sub_le`: if `f` is continuous on a neighbourhood of a compact set `K`,
-  then `f_δ → f` uniformly on `K`.
-* `abs_mollify_sub_le_mul_setAverage`: the pointwise error `|f_δ(x) - f(x)|` is bounded by a
-  constant independent of `δ` times the mean oscillation `⨍_{B(x, δ)} |f - f(x)|`.
-* `ae_tendsto_mollify`: for locally integrable `f`, `f_δ(x) → f(x)` at almost every `x`; this
-  follows from the previous bound and the Lebesgue differentiation theorem.
-* `tendsto_setIntegral_abs_mollify_sub`: for essentially bounded `f`, `f_δ → f` in `L¹(K)` for
-  every compact `K`, by dominated convergence.
+let `f_δ = mollify μ δ f` be the mollification of `f` by a radial mollifier. This file proves the
+standard convergence statements as `δ → 0⁺`: uniform convergence on compact sets for continuous
+`f`, convergence almost everywhere for locally integrable `f`, and convergence in `L¹` on compact
+sets for essentially bounded `f`.
 -/
 
 open MeasureTheory Set Filter Topology Metric Module
@@ -27,7 +20,7 @@ section Approx
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
-/-- Mollifications of a function continuous on a neighbourhood of a compact set converge to it
+/-- Mollifications of a function continuous on a neighborhood of a compact set converge to it
 uniformly on that set. -/
 theorem eventually_abs_mollify_sub_le {f : E → ℝ} {K U : Set E} (hK : IsCompact K)
     (hU : IsOpen U) (hKU : K ⊆ U) (hf : ContinuousOn f U) (hfl : LocallyIntegrable f μ)

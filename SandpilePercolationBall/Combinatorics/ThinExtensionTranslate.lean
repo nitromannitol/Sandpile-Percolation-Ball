@@ -5,7 +5,7 @@ import SandpilePercolationBall.Combinatorics.Isoperimetry
 /-!
 # Translation covariance of components, thickenings and edge boundaries
 
-The constructions on finite sets of sites of `ℤ^d` used for thin extensions commute with
+The constructions on finite sets of sites of `ℤ^d` used in Section 4.5 commute with
 translations `x ↦ x + k`.
 
 ## Main statements
@@ -24,7 +24,7 @@ translations `x ↦ x + k`.
 ## Proof
 
 For the filled thickening, a site `x` is exterior to `C + k` exactly when `x - k` is exterior to
-`C`: a nearest-neighbour path avoiding the thickening of `C` translates to a path avoiding the
+`C`: a nearest-neighbor path avoiding the thickening of `C` translates to a path avoiding the
 thickening of `C + k`, and a site outside a box `[-R - K, R + K]^d` stays outside `[-R, R]^d`
 after a translation by a vector with coordinates bounded by `K`. Since the exterior does not
 depend on the box containing the thickening (`SandpileBall.isExterior_iff_of_fillRadius_le`),
@@ -146,7 +146,7 @@ private theorem IsExterior.add_translate (hd : 2 ≤ d) {C : Finset (Site d)} {x
     ⟨y + k, add_notMem_boxFinset_translate hk hy, ?_⟩
   exact hxy.lift (· + k) fun a b hab => ⟨hT a hab.1, hT b hab.2.1, hab.2.2.add_translate k⟩
 
-/-- **Filled thickenings are translation covariant** (for `d ≥ 2`): the filled thickening of
+/-- **Filled thickenings are translation covariant.** For `d ≥ 2`, the filled thickening of
 `C + k` is the translate by `k` of the filled thickening of `C`. -/
 theorem filledThickening_image_add (hd : 2 ≤ d) (C : Finset (Site d)) (k : Site d) :
     filledThickening (C.image (· + k)) = (filledThickening C).image (· + k) := by

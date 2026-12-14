@@ -12,41 +12,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Decomposition of an acyclic flow into paths
 
-A flow on a finite vertex type `V` is a function `φ : V → V → ℝ` with nonnegative values; `φ x y`
-is the amount flowing along the arc from `x` to `y`. Its net outflow `netFlow φ x` is positive at
-the sources and negative at the sinks. The flow is acyclic when it admits a potential
-`h : V → ℝ` that strictly decreases along every arc carrying positive flow; this is the situation
-of an electrical current, which flows from higher to lower potential.
+A flow on a finite vertex set is a nonnegative function on arcs. It is acyclic when some
+potential strictly decreases along every arc carrying positive flow, as for an electrical current.
+Such a flow is a positive combination of at most `#(flowSupport φ)` simple paths from vertices of
+positive net outflow to vertices of negative net outflow (`exists_flowDecomposition`). Hence
+through every arc `(x, y)` of positive flow runs such a path on which every arc carries flow at
+least `φ x y / #(flowSupport φ)` (`exists_heavy_flowPath`).
 
-A path is a list of vertices `[x₀, x₁, …, xₙ]`; its arcs `pathArcs p` are the consecutive pairs
-`(xᵢ, xᵢ₊₁)`. The predicate `IsFlowPath φ s t p` says that `p` is a simple path from `s` to `t`
-all of whose arcs carry positive flow.
-
-## Main statements
-
-* `SandpileBall.exists_flowDecomposition`: an acyclic flow is a positive combination
-  `φ x y = ∑ᵢ wᵢ 1[(x, y) ∈ Pᵢ]` of at most `#(flowSupport φ)` simple paths `Pᵢ`, each running
-  along arcs of positive flow from a vertex of positive net outflow to a vertex of negative net
-  outflow.
-* `SandpileBall.exists_heavy_flowPath`: through every arc `(x, y)` of positive flow runs such a
-  path `p` together with a weight `w ≥ φ x y / #(flowSupport φ)` such that every arc of `p`
-  carries flow at least `w`. Being simple, `p` has at most `Fintype.card V` vertices
-  (`SandpileBall.IsFlowPath.length_le_card`). The variant
-  `SandpileBall.exists_heavy_flowPath_of_support_subset` replaces `#(flowSupport φ)` by the size
-  of any finite set of arcs containing the support of `φ`.
-
-## Proof
-
-By well-founded recursion on the number of arcs carrying positive flow. If there is such an arc,
-let `s` be a vertex of maximal potential among those with positive outflow. No positive flow
-enters `s`, since it would come from a vertex of higher potential with positive outflow. Starting
-from `s`, follow arcs of positive flow as long as possible; the potential strictly decreases, so
-this terminates at a vertex `t` without positive outflow and produces a simple path. Subtracting
-the smallest flow `w` along this path (its bottleneck) from every arc of the path leaves a
-nonnegative acyclic flow `φ'` in which the bottleneck arc no longer carries flow. The net outflow
-changes only at the endpoints: `netFlow φ = netFlow φ' + w (1_s - 1_t)`. Since no flow enters `s`
-and none leaves `t`, also under `φ'`, the endpoints of the paths decomposing `φ'` keep the sign
-of their net outflow under `φ`.
+The decomposition is by induction on the number of arcs carrying flow: follow arcs of positive
+flow from a vertex of maximal potential with positive outflow, and subtract the smallest flow on
+this path.
 -/
 
 namespace SandpileBall
@@ -142,7 +117,7 @@ lemma IsFlowPath.length_le_card [Fintype V] {φ : V → V → ℝ} {s t : V} {p 
     (hp : IsFlowPath φ s t p) : p.length ≤ Fintype.card V :=
   hp.nodup.length_le_card
 
-/-! ### Greedy paths -/
+/-! ### Maximal paths -/
 
 /-- In an acyclic flow, following arcs of positive flow from `v` as long as possible gives a path
 ending at a vertex without outgoing positive flow. -/
@@ -217,8 +192,8 @@ section Decomposition
 
 variable [DecidableEq V]
 
-/-- The unit flow along a path from `s` to `t` has net outflow `1` at `s` and `-1` at `t`
-(and `0` everywhere if `s = t`). -/
+/-- The unit flow along a path from `s` to `t` has net outflow `1` at `s` and `-1` at `t`, and `0`
+everywhere if `s = t`. -/
 lemma netFlow_pathFlow {p : List V} {s t : V} (hs : p.head? = some s)
     (ht : p.getLast? = some t) (v : V) :
     netFlow (pathFlow p) v = (if v = s then 1 else 0) - if v = t then 1 else 0 := by
@@ -264,7 +239,7 @@ theorem exists_flowDecomposition_list {φ : V → V → ℝ} (hφ : ∀ x y, 0 �
   have hs_in : ∀ u, φ u s = 0 := fun u ↦ by
     refine le_antisymm (not_lt.1 fun hus ↦ ?_) (hφ u s)
     exact (hh u s hus).not_ge (hsmax u ⟨s, hus⟩)
-  -- The greedy path from `s` to a vertex `t` without outgoing flow.
+  -- A maximal path from `s`, ending at a vertex `t` without outgoing flow.
   obtain ⟨p, t, hps, hpt, hchain, ht_out⟩ := exists_isChain_to_terminal hh s
   have ht_out' : ∀ z, φ t z = 0 := fun z ↦ le_antisymm (not_lt.1 (ht_out z)) (hφ t z)
   have hst : s ≠ t := by
@@ -275,7 +250,7 @@ theorem exists_flowDecomposition_list {φ : V → V → ℝ} (hφ : ∀ x y, 0 �
     have : (p.map h).IsChain (· > ·) := (List.isChain_map h).2 (hchain.imp fun x y ↦ hh x y)
     exact List.Nodup.of_map h (this.pairwise.imp fun hab ↦ hab.ne')
   have hP : IsFlowPath φ s t p := ⟨hps, hpt, hnodup, hchain⟩
-  -- The bottleneck `w` of the path.
+  -- The smallest flow `w` on the path.
   set A := (pathArcs p).toFinset with hA
   have hAne : A.Nonempty := by
     rw [hA, List.toFinset_nonempty_iff]

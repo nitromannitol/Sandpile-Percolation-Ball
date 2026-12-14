@@ -4,19 +4,11 @@ import SandpilePercolationBall.Lattice.Basic
 /-!
 # Pigeonhole over translates of a list
 
-Let `F` be a finite set of sites and `L` a finite set (a list). If every translate `x - ℓ`,
-`x ∈ F`, `ℓ ∈ L`, belongs to a finite set `T` of translations, then summing over `o ∈ T` the
-number of sites of `F` hit by `o + L` counts every site of `F` once per role `ℓ ∈ L`, so the sum
-is `#F · #L`. Some translate therefore hits at least `#F · #L / #T` sites of `F`.
-
-## Main statements
-
-* `SandpileBall.sum_card_filter_sub_mem`: `∑_{o ∈ T} #{x ∈ F : x - o ∈ L} = #F · #L`.
-* `SandpileBall.exists_translate_mul_card_le`: some `o ∈ T` has
-  `#F · #L ≤ #T · #{x ∈ F : x - o ∈ L}`.
-* `SandpileBall.exists_translate_listPositionsOf_hits`: the same for the list at radius `R`
-  placed along the first axis, `L = {p e₁ : p ∈ listPositionsOf R s₀ b₀}`: if `F` has at least
-  `a` sites and `T` at most `τ`, some translate hits at least `a N / τ` sites of `F`.
+The argument of Step 2 in the proof of Lemma 5.6. Let `F` and `L` be finite sets of sites. If
+every `x - ℓ` with `x ∈ F` and `ℓ ∈ L` belongs to a finite set `T` of translations, then
+`∑_{o ∈ T} #{x ∈ F : x - o ∈ L} = #F · #L`. Hence some translate of `L` contains at least
+`#F · #L / #T` sites of `F`. The last statement applies this to the list at radius `R` placed
+along the first axis.
 -/
 
 namespace SandpileBall

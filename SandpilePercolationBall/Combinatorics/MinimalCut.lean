@@ -4,22 +4,10 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Minimal cuts in `ℤ^d` are plaquette connected
 
-A bond of `ℤ^d` is dual to a `(d-1)`-dimensional unit cell, its plaquette. Two plaquettes share
-a `(d-2)`-dimensional face exactly when the two bonds are distinct and lie on a common unit
-square. We call such bonds *plaquette adjacent* (`SandpileBall.PlaquetteAdj`).
-
-## Main statements
-
-* `SandpileBall.isConnectedFor_plaquetteAdj_edgeBoundary`: if a finite set `F ⊆ ℤ^d` and its
-  complement are both connected for nearest-neighbour adjacency, then the edge boundary of `F`
-  is connected for plaquette adjacency.
-* `SandpileBall.card_le_mul_plaquetteConst_pow`: a family of plaquette-connected sets of `N`
-  bonds, each containing a bond whose lower endpoint lies in a finite set `Z` of sites, has at
-  most `#Z * plaquetteConst d ^ N` members, where `plaquetteConst d = d * 5^(2d)`.
-* `SandpileBall.card_plaquetteAnimals_le`: for `Z` the box `[-R, R]^d`, the bound
-  `(2R+1)^d * plaquetteConst d ^ N`.
-* `SandpileBall.card_image_edgeBoundary_le`: the same bound for the number of edge boundaries of
-  size `N` of connected sets with connected complement.
+Two bonds of `ℤ^d` are *plaquette adjacent* if they are distinct and lie on a common unit square
+(`SandpileBall.PlaquetteAdj`). If a finite set `F ⊆ ℤ^d` and its complement are both connected,
+then the edge boundary of `F` is connected for plaquette adjacency. The file also counts the
+plaquette-connected sets of `N` bonds meeting a given set.
 
 ## Proof of the connectivity
 
@@ -70,7 +58,7 @@ private theorem unitVec_apply_nonneg_le_one (i k : Fin d) :
 
 section Adjacency
 
-/-- Nearest-neighbour adjacency on `ℤ^d`: two sites are adjacent if they differ by a unit
+/-- Nearest-neighbor adjacency on `ℤ^d`: two sites are adjacent if they differ by a unit
 vector. -/
 def LatticeAdj (x y : Site d) : Prop := ∃ i : Fin d, y = x + unitVec i ∨ x = y + unitVec i
 
@@ -98,9 +86,9 @@ theorem mem_squareBonds {x : Site d} {i j : Fin d} {b : Bond d} :
   simp [squareBonds]
 
 /-- **Plaquette adjacency.** Two bonds are plaquette adjacent if they are distinct and lie on a
-common unit square. Equivalently, their dual plaquettes (the `(d-1)`-dimensional unit cells
-crossed by the bonds) share a `(d-2)`-dimensional face: two parallel bonds are opposite sides
-of a unit square, and two perpendicular bonds share an endpoint. -/
+common unit square. Equivalently, their dual plaquettes share a `(d-2)`-dimensional face: two
+parallel bonds are opposite sides of a unit square, and two perpendicular bonds share an
+endpoint. -/
 def PlaquetteAdj (b b' : Bond d) : Prop :=
   b ≠ b' ∧ ∃ x : Site d, ∃ i j : Fin d, i ≠ j ∧ b ∈ squareBonds x i j ∧ b' ∈ squareBonds x i j
 
@@ -299,7 +287,7 @@ theorem IsEvenOnSquares.plaquetteComponent {E : Finset (Bond d)} (hE : IsEvenOnS
     decide
 
 /-- A function on sites that takes equal values at adjacent sites satisfying `p` is constant
-along chains of nearest-neighbour steps inside `p`. -/
+along chains of nearest-neighbor steps inside `p`. -/
 private theorem eq_of_reflTransGen {σ : Site d → ZMod 2} {p : Site d → Prop}
     (hσ : ∀ x y, LatticeAdj x y → p x → p y → σ x = σ y) {x y : Site d}
     (h : Relation.ReflTransGen (fun a b => p a ∧ p b ∧ LatticeAdj a b) x y) : σ x = σ y := by
@@ -308,7 +296,7 @@ private theorem eq_of_reflTransGen {σ : Site d → ZMod 2} {p : Site d → Prop
   | tail _ hbc ih => exact ih.trans (hσ _ _ hbc.2.2 hbc.1 hbc.2.1)
 
 /-- **Minimal cuts are plaquette connected.** If a finite set `F ⊆ ℤ^d` and its complement are
-both connected for nearest-neighbour adjacency, then the edge boundary of `F` is connected for
+both connected for nearest-neighbor adjacency, then the edge boundary of `F` is connected for
 plaquette adjacency: any two of its bonds are joined by a chain of bonds of the boundary, each
 consecutive two lying on a common unit square. -/
 theorem isConnectedFor_plaquetteAdj_edgeBoundary (hF : IsConnectedFor LatticeAdj F)
@@ -380,7 +368,7 @@ theorem bondCode_injective : Function.Injective (bondCode (d := d)) := by
   rw [hxy]
 
 /-- The code of a bond of the unit square `(x; i, j)` differs from `2x + eᵢ + eⱼ`, twice the
-centre of the square, by at most `1` in every coordinate. -/
+center of the square, by at most `1` in every coordinate. -/
 private theorem abs_bondCode_sub_le {x : Site d} {i j : Fin d} {b : Bond d}
     (hb : b ∈ squareBonds x i j) (k : Fin d) :
     |bondCode b k - (2 * x k + unitVec i k + unitVec j k)| ≤ 1 := by
@@ -506,7 +494,7 @@ theorem card_plaquetteAnimals_le (N R : ℕ) :
   exact card_le_mul_plaquetteConst_pow fun _ hE => mem_plaquetteAnimals.1 hE
 
 /-- **Counting minimal cuts.** Among finite sets `F ⊆ ℤ^d` such that `F` and its complement are
-connected for nearest-neighbour adjacency, the edge boundaries with `N` bonds that contain a
+connected for nearest-neighbor adjacency, the edge boundaries with `N` bonds that contain a
 bond based in the box `[-R, R]^d` number at most `(2R+1)^d * plaquetteConst d ^ N`. -/
 theorem card_image_edgeBoundary_le {𝓕 : Finset (Finset (Site d))} {N R : ℕ}
     (h𝓕 : ∀ F ∈ 𝓕, IsConnectedFor LatticeAdj F ∧ IsConnectedOn LatticeAdj (↑F : Set (Site d))ᶜ ∧

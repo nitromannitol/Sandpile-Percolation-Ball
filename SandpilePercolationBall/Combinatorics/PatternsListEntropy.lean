@@ -2,7 +2,7 @@ import SandpilePercolationBall.Combinatorics.PatternsList
 import SandpilePercolationBall.Combinatorics.PatternsEntropy
 
 /-!
-# The entropy of labelled lists
+# Gap products of lists of patterns
 
 The gaps of a pattern are designed so that the sum of the logarithms of the gaps, in units of
 the spacing `b₀`, is linear in the number of positions. With
@@ -12,18 +12,10 @@ positions `p_a` of the pattern of size `s = 2^j s₀`:
 * at the initial size the product is `2^{s₀ - 1}`;
 * a merge of size `s' = 2 s` squares the product and multiplies it by the factor of the gap
   between the halves, at most `exp (2 + s' ^ 0.9)`;
-* hence `patternGapProd s₀ b₀ j ≤ exp (41 s - 40 s ^ 0.9)` (`patternGapProd_le`), since
-  `41 · 2 ^ 0.9 + 2 ≤ 80` replaces the summation of `∑_j (2^j s₀) ^ (-0.1)`.
+* hence `patternGapProd s₀ b₀ j ≤ exp (41 s - 40 s ^ 0.9)`, using `41 · 2 ^ 0.9 + 2 ≤ 80`.
 
 A list of `n` copies at scale `D = ⌈exp (1.5 s ^ 0.9)⌉` adds one gap of length at most `20 D` per
-copy, so its gap product is at most `(42 e^{43})^{s n}` (`gapProd_listPos_le`).
-
-Combined with `card_labelledLists_le`, the number of labelled lists (a translation in `T`, a set
-of selected positions, slopes `k_z ∈ [-M, M]^d` with
-`|k_z - k_y| ≤ Λ (|z - y| + m) / m` coordinatewise) is at most
-`#T (2M+1)^d exp (C₃ N)`, `C₃ = log (2 ((2 Λ K + 1) 42 e^{43})^d)` depending only on `Λ`, `K`,
-`d`, where the spacing is `b₀ = K m` (`card_labelledLists_listPositionsOf_le`). With `#T ≤ τ R^d`
-and `M ≤ μ R` this is `τ (2μ+1)^d R^{2d} exp (C₃ N)` (`card_labelledLists_le_rpow`).
+copy, so its gap product is at most `(42 e^{43})^{s n}`.
 -/
 
 namespace SandpileBall

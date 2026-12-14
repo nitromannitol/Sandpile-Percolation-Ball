@@ -9,8 +9,7 @@ Let `v` be a `C²` function on `ℝ^d`, `d ≥ 2`, and `a > 0`. On a ball `B_R(Z
 `τ = (a Δ v) 1_{B_R(Z)}` (`localCharge`) and `N[τ]` for its Newtonian potential, so that
 `-a Δ N[τ] = τ`. Then `v + N[τ]` is harmonic on `B_R(Z)`
 (`harmonicOnNhd_add_newtonPotential_localCharge`): the Laplacian of `v` on the ball is carried by
-the potential, whose size is controlled by the smallness estimates for Newtonian potentials of
-small charges. Two consequences:
+the potential, which is small when `∫ |a Δ v|` is small. Two consequences:
 
 * `abs_mollify_sub_le_of_laplacian`: if `|a Δ v| ≤ M` on `B_R(Z)` and
   `∫_{B_R(Z)} |a Δ v| ≤ ε M |B_R|`, then the mollification at scale `δ` satisfies
@@ -27,7 +26,8 @@ namespace SandpileBall
 
 variable {d : ℕ} {a : ℝ}
 
-/-- A `C²` function satisfies `a Δ v = a Δ v` in the sense of distributions. -/
+/-- For a `C²` function `v`, the classical `a Δ v` is also `a Δ v` in the sense of
+distributions. -/
 theorem isWeakLaplacianEqOn_of_contDiff {v : Space d → ℝ} (hv : ContDiff ℝ 2 v)
     (O : Set (Space d)) : IsWeakLaplacianEqOn a v (fun X => a * Δ v X) O := by
   intro φ hφ hφc _
@@ -47,7 +47,7 @@ theorem isWeakLaplacianEqOn_of_contDiff {v : Space d → ℝ} (hv : ContDiff ℝ
 
 /-! ### The local charge -/
 
-/-- The charge `(a Δ v) 1_{B_R(Z)}` carried by a ball. -/
+/-- The function `(a Δ v) 1_{B_R(Z)}`, the restriction of `a Δ v` to a ball. -/
 noncomputable def localCharge (a : ℝ) (v : Space d → ℝ) (Z : Space d) (R : ℝ) :
     Space d → ℝ :=
   (ball Z R).indicator fun Y => a * Δ v Y

@@ -1,22 +1,16 @@
 import SandpilePercolationBall.Combinatorics.PatternsDef
 
 /-!
-# Diameters of the patterns at the scales of the moment estimates
+# Diameters of the patterns
 
-For an initial size `s₀` large compared with the spacing `b₀` (`IsLargeBase s₀ b₀`):
+For an initial size `s₀` large compared with the spacing `b₀`:
 
-* at the initial size, with `D = ⌈exp (s₀ ^ 0.78)⌉` (`baseScale s₀`), every position `p` of the
-  pattern satisfies `0 ≤ p` and `4 p ≤ D`: the pattern lies in `Q_{D/4}` about its left endpoint
-  (`patternPositions_base_fit`);
-* at a merge of size `s = 2^{j+1} s₀`, with `D = ⌈exp (0.8 s ^ 0.9)⌉` (`mergeScale s`), each
-  child lies in `Q_{D/4}` about its own left endpoint (`patternPositions_child_fit`), and the
-  other child lies outside `Q_{4D}` about that endpoint: for positions `p, q` of the pattern of
-  size `s / 2`, `4 D < patternShift s₀ b₀ j + q - p` (`patternPositions_sibling_far`);
-* with `D = ⌈exp (1.5 s ^ 0.9)⌉` (`copyScale s`) at size `s = 2^j s₀`, the pattern lies in
-  `Q_{D/4}` about its left endpoint and `16 b₀ ≤ D` (`four_mul_patternSpan_le_copyScale`,
-  `sixteen_mul_le_copyScale`).
-
-The last condition `2^{-0.9} < 0.8 < 1` of the merge step appears through `1.8 ≤ 2 ^ 0.9`.
+* with `D = ⌈exp (s₀ ^ 0.78)⌉`, the pattern of size `s₀` lies in `Q_{D/4}` about its left
+  endpoint;
+* at size `s = 2^{j+1} s₀`, with `D = ⌈exp (0.8 s ^ 0.9)⌉`, each of the two halves lies in
+  `Q_{D/4}` about its own left endpoint and the other half lies outside `Q_{4D}` about it;
+* at size `s = 2^j s₀`, with `D = ⌈exp (1.5 s ^ 0.9)⌉`, the pattern lies in `Q_{D/4}` about its
+  left endpoint and `16 b₀ ≤ D`.
 -/
 
 namespace SandpileBall
@@ -25,10 +19,10 @@ open Finset Real
 
 variable {s₀ b₀ : ℕ}
 
-/-- The scale `⌈exp (s₀ ^ 0.78)⌉` of the moment estimate at the initial size. -/
+/-- The scale `⌈exp (s₀ ^ 0.78)⌉` used at the initial size. -/
 noncomputable def baseScale (s₀ : ℕ) : ℕ := ⌈exp ((s₀ : ℝ) ^ (0.78 : ℝ))⌉₊
 
-/-- The scale `⌈exp (0.8 s ^ 0.9)⌉` of the moment estimate at a merge of size `s`. -/
+/-- The scale `⌈exp (0.8 s ^ 0.9)⌉` used for the two halves of a pattern of size `s`. -/
 noncomputable def mergeScale (s : ℕ) : ℕ := ⌈exp (0.8 * (s : ℝ) ^ (0.9 : ℝ))⌉₊
 
 /-- The scale `⌈exp (1.5 s ^ 0.9)⌉` of the lists built from copies of size `s`. -/
@@ -83,9 +77,9 @@ theorem patternPositions_base_fit (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b�
   have hz : (4 * b₀ * s₀ : ℤ) ≤ baseScale s₀ := by exact_mod_cast hr
   linarith
 
-/-! ### Merges -/
+/-! ### The two halves -/
 
-/-- The core inequality of the merge step: for `b ≥ 1`, `x ≥ 16` and `y ≥ 1.8 x`,
+/-- The inequality behind the separation of the two halves: for `b ≥ 1`, `x ≥ 16` and `y ≥ 1.8 x`,
 `4 e^{0.8 y} + 4 + 4 b e^x < b e^y`. -/
 theorem merge_core {b x y : ℝ} (hb : 1 ≤ b) (hx : 16 ≤ x) (hy : 1.8 * x ≤ y) :
     4 * exp (0.8 * y) + 4 + 4 * b * exp x < b * exp y := by
@@ -103,7 +97,7 @@ theorem merge_core {b x y : ℝ} (hb : 1 ≤ b) (hx : 16 ≤ x) (hy : 1.8 * x �
   have h4 : 0 < b * exp x := mul_pos (by linarith) (exp_pos _)
   linarith
 
-/-- **The child at its scale.** At the merge of size `s = 2^{j+1} s₀`, with
+/-- **A half at its scale.** At size `s = 2^{j+1} s₀`, with
 `D = ⌈exp (0.8 s ^ 0.9)⌉`, every position `p` of the pattern of size `s / 2` satisfies `0 ≤ p` and
 `4 p ≤ D`. -/
 theorem patternPositions_child_fit (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b₀) (j : ℕ) :
@@ -132,7 +126,7 @@ theorem patternPositions_child_fit (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b�
   have hz : 4 * patternSpan s₀ b₀ j ≤ mergeScale (2 ^ (j + 1) * s₀) := by exact_mod_cast hr
   linarith
 
-/-- At the merge of size `s = 2^{j+1} s₀`, with `D = ⌈exp (0.8 s ^ 0.9)⌉`,
+/-- At size `s = 2^{j+1} s₀`, with `D = ⌈exp (0.8 s ^ 0.9)⌉`,
 `4 D + patternSpan s₀ b₀ j < patternShift s₀ b₀ j`. -/
 theorem four_mul_mergeScale_add_lt (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b₀) (j : ℕ) :
     4 * (mergeScale (2 ^ (j + 1) * s₀) : ℤ) + patternSpan s₀ b₀ j < patternShift s₀ b₀ j := by
@@ -162,10 +156,10 @@ theorem four_mul_mergeScale_add_lt (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b�
       patternShift s₀ b₀ j := by linarith
   exact_mod_cast hr
 
-/-- **The sibling is far.** At the merge of size `s = 2^{j+1} s₀`, with
+/-- **The other half is far.** At size `s = 2^{j+1} s₀`, with
 `D = ⌈exp (0.8 s ^ 0.9)⌉`, for positions `p, q` of the pattern of size `s / 2`,
-`4 D < patternShift s₀ b₀ j + q - p`. Centred at the left endpoint of either child, every site of
-the other child is therefore outside `Q_{4D}`. -/
+`4 D < patternShift s₀ b₀ j + q - p`. Every position of one half is therefore outside `Q_{4D}`
+about the left endpoint of the other. -/
 theorem patternPositions_sibling_far (hb₀ : 1 ≤ b₀) (h : IsLargeBase s₀ b₀) (j : ℕ) :
     ∀ p ∈ patternPositions s₀ b₀ j, ∀ q ∈ patternPositions s₀ b₀ j,
       4 * (mergeScale (2 ^ (j + 1) * s₀) : ℤ) < patternShift s₀ b₀ j + q - p := by

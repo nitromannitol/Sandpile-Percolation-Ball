@@ -3,22 +3,12 @@ import SandpilePercolationBall.Lattice.Animals
 /-!
 # Integer vectors of small `ℓ¹` norm
 
-The number of vectors `v ∈ ℤ^n` with `∑ i, |v i| ≤ b` is at most `2^b * binom(n + b, b)`. The
-point of this form, compared with the bound `2^n * binom(n + b, n)` of
-`SandpileBall.card_filter_sum_natAbs_le`, is that the exponential factor involves the norm `b`
-and not the dimension `n`: it is used when `b` is much smaller than `n`.
+The number of vectors `v ∈ ℤ^n` with `∑ i, |v i| ≤ b` is at most `2^b * binom(n + b, b)`.
+Compared with the bound `2^n * binom(n + b, n)` of `SandpileBall.card_filter_sum_natAbs_le`, the
+exponential factor involves `b` and not `n`, which is useful when `b` is much smaller than `n`.
 
-The vector `v` is encoded by its absolute values `a i = |v i|`, counted by stars and bars, and by
-the set of signs. Order the coordinates and give the coordinate `i` the position
-`π i = ∑_{j < i} a j`. Distinct coordinates with `a i ≠ 0` have distinct positions, all smaller
-than `b`, so the set of positions of the negative coordinates is a subset of `{0, …, b - 1}`, and
-together with `a` it determines `v`.
-
-## Main statements
-
-* `SandpileBall.card_filter_sum_natAbs_le_two_pow`: the bound for vectors indexed by a finite
-  type.
-* `SandpileBall.card_int_vectors_l1_le`: the bound for vectors of `ℤ^n`.
+The vector `v` is determined by the absolute values `a i = |v i|` and by the set of the positions
+`∑_{j < i} a j` of its negative coordinates, a subset of `{0, …, b - 1}`.
 -/
 
 namespace SandpileBall

@@ -4,14 +4,14 @@ import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 
 /-!
-# Counting labelled lists
+# Counting labeled lists
 
-A list has `N` positions `pos 0 ≤ pos 1 ≤ ⋯` along an axis. A labelled list is a translation
-`o ∈ T`, a set `S` of selected indices, and integer slope labels `k i ∈ [-M, M]^d` on the
-selected indices (zero elsewhere) satisfying the increment bound
+A form of the count of triples in Lemma 5.6. A list has `N` positions `pos 0 ≤ pos 1 ≤ ⋯` along
+an axis. A labeled list is a translation `o ∈ T`, a set `S` of selected indices, and integer
+slope labels `k i ∈ [-M, M]^d`, vanishing off `S`, with
 `|k i l - k j l| ≤ Λ (|pos i - pos j| + u) / u` between selected indices.
 
-Order the selected indices increasingly. A labelling is determined by its first label and the
+Order the selected indices increasingly. A labeling is determined by its first label and the
 increments between consecutive selected indices; the increment between selected `b < a` lies in
 `[-W, W]^d` with `W = ⌊Λ (pos a - pos b + u) / u⌋`, and
 `2 W + 1 ≤ (2Λ + 1) (1 + (pos a - pos b) / u)`. The products of the factors
@@ -19,15 +19,15 @@ increments between consecutive selected indices; the increment between selected 
 `gapProd pos u N` of the factors `1 + (pos (t+1) - pos t) / u` over all consecutive indices,
 since `1 + (x + y) ≤ (1 + x) (1 + y)` for `x, y ≥ 0`.
 
-The encoding is injective at every step: removing the largest selected index `a`, the map
-`k ↦ (k with k a := 0, k a - k b)`, `b` the previous selected index, is injective into the
-product of the labellings of the smaller set and the box `[-W, W]^d`.
+The count is by induction on `S`. Let `a` be its largest index and `b` the previous one. Then the
+map `k ↦ (k with k a := 0, k a - k b)` is injective into the product of the labelings of the
+smaller set and the box `[-W, W]^d`.
 
 ## Main statements
 
 * `SandpileBall.card_slopeLabels_le`: for a set `S` of selected indices,
-  `#labellings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u N)^d`.
-* `SandpileBall.card_labelledLists_le`: the number of labelled lists is at most
+  `#labelings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u N)^d`.
+* `SandpileBall.card_labelledLists_le`: the number of labeled lists is at most
   `#T 2^N (2M+1)^d ((2Λ+1)^N gapProd pos u N)^d`.
 -/
 
@@ -111,7 +111,7 @@ theorem abs_le_floor_of_abs_le {v : ℤ} {X : ℝ} (h : |(v : ℝ)| ≤ X) : |v|
   rw [Int.abs_eq_natAbs]
   exact_mod_cast h2
 
-/-! ### Labellings of a set of selected indices -/
+/-! ### Labelings of a set of selected indices -/
 
 /-- The slope labels on a set `S` of selected indices among `N`: integer vectors
 `k i ∈ [-M, M]^d`, zero off `S`, with `|k i l - k j l| ≤ Λ (|pos i - pos j| + u) / u` for all
@@ -143,8 +143,8 @@ theorem two_mul_floor_add_one_le (hu : 0 < u) (hΛ : 0 ≤ Λ) {g : ℝ} (hg : 0
   have h5 : 2 * (Λ * (g / u)) = 2 * Λ * (g / u) := by ring
   linarith
 
-/-- **Counting labellings.** For selected indices `S` all at most `a`,
-`#labellings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u a)^d`. -/
+/-- **Counting labelings.** For selected indices `S` all at most `a`,
+`#labelings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u a)^d`. -/
 theorem card_slopeLabels_le_aux (hpos : Monotone pos) (hu : 0 < u) (hΛ : 0 ≤ Λ)
     (S : Finset (Fin N)) : ∀ a : ℕ, (∀ x ∈ S, (x : ℕ) ≤ a) →
       (#(slopeLabels d N M pos Λ u S) : ℝ) ≤
@@ -173,7 +173,7 @@ theorem card_slopeLabels_le_aux (hpos : Monotone pos) (hu : 0 < u) (hΛ : 0 ≤ 
     have hcard : #(insert c s) = #s + 1 := card_insert_of_notMem hcmem
     have hG1 := one_le_gapProd hpos hu a
     rcases s.eq_empty_or_nonempty with rfl | hs
-    · -- a single selected index: the label at `c` determines the labelling
+    · -- a single selected index: the label at `c` determines the labeling
       have h1 : #(slopeLabels d N M pos Λ u (insert c ∅)) ≤ #(labelBox d M) := by
         refine card_le_card_of_injOn (fun k => k c) (fun k hk => ?_) fun k hk k' hk' hkk => ?_
         · exact (mem_slopeLabels.1 hk).1 c
@@ -260,17 +260,17 @@ theorem card_slopeLabels_le_aux (hpos : Monotone pos) (hu : 0 < u) (hΛ : 0 ≤ 
         _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hfin d)
             (by positivity)
 
-/-- **Counting labellings.** For a set `S` of selected indices among `N`,
-`#labellings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u N)^d`. -/
+/-- **Counting labelings.** For a set `S` of selected indices among `N`,
+`#labelings ≤ (2M+1)^d ((2Λ+1)^{#S} gapProd pos u N)^d`. -/
 theorem card_slopeLabels_le (hpos : Monotone pos) (hu : 0 < u) (hΛ : 0 ≤ Λ)
     (S : Finset (Fin N)) :
     (#(slopeLabels d N M pos Λ u S) : ℝ) ≤
       (2 * M + 1) ^ d * ((2 * Λ + 1) ^ #S * gapProd pos u N) ^ d :=
   card_slopeLabels_le_aux hpos hu hΛ S N fun x _ => x.2.le
 
-/-! ### Labelled lists -/
+/-! ### Labeled lists -/
 
-/-- The labelled lists: a translation `o ∈ T`, a set `S` of selected indices among the `N`
+/-- The labeled lists: a translation `o ∈ T`, a set `S` of selected indices among the `N`
 positions, and slope labels on `S` in `slopeLabels d N M pos Λ u S`. -/
 noncomputable def labelledLists (d : ℕ) (T : Finset (Site d)) (N M : ℕ) (pos : ℕ → ℤ)
     (Λ u : ℝ) : Finset (Site d × Finset (Fin N) × (Fin N → Fin d → ℤ)) :=
@@ -281,7 +281,7 @@ theorem mem_labelledLists {T : Finset (Site d)} {o : Site d} {S : Finset (Fin N)
     (o, S, k) ∈ labelledLists d T N M pos Λ u ↔ o ∈ T ∧ k ∈ slopeLabels d N M pos Λ u S := by
   simp [labelledLists]
 
-/-- **Counting labelled lists.** The number of labelled lists is at most
+/-- **Counting labeled lists.** The number of labeled lists is at most
 `#T 2^N (2M+1)^d ((2Λ+1)^N gapProd pos u N)^d`. -/
 theorem card_labelledLists_le (hpos : Monotone pos) (hu : 0 < u) (hΛ : 0 ≤ Λ)
     (T : Finset (Site d)) :

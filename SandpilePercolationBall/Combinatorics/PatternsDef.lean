@@ -14,16 +14,8 @@ The positions are listed in increasing order by `patternPos s₀ b₀ j : ℕ �
 `patternSpan s₀ b₀ j = b₀ (patternLength s₀ j - 1)`, where `patternLength s₀ 0 = s₀` and
 `patternLength s₀ (j+1) = patternLength s₀ j + ⌈exp ((2^{j+1} s₀) ^ 0.9)⌉`.
 
-## Main statements
-
-* `SandpileBall.patternSpan_add_le_patternShift`: `patternSpan + b₀ ≤ patternShift`, so the
-  two halves are separated by at least `b₀`.
-* `SandpileBall.patternPos_add_le`, `SandpileBall.le_abs_sub_of_mem_patternPositions`:
-  consecutive positions are at least `b₀` apart.
-* `SandpileBall.card_patternPositions`: the pattern of size `2^j s₀` has `2^j s₀` positions.
-* `SandpileBall.patternPositions_succ`, `SandpileBall.disjoint_patternPositions_shift`: the
-  pattern of size `2^{j+1} s₀` is the disjoint union of two copies of size `2^j s₀`.
-* `SandpileBall.patternSpan_le`: the right endpoint is at most `4 b₀ exp ((2^j s₀) ^ 0.9)`.
+The two copies are disjoint, distinct positions are at least `b₀` apart, and the right endpoint
+is at most `4 b₀ exp ((2^j s₀) ^ 0.9)`.
 -/
 
 namespace SandpileBall
@@ -227,7 +219,7 @@ theorem le_abs_sub_of_mem_patternPositions (hs₀ : 1 ≤ s₀) {j : ℕ} {p q :
     rw [abs_of_nonneg (by linarith)]
     linarith
 
-/-- **Merging.** The pattern of size `2^{j+1} s₀` is the pattern of size `2^j s₀` together with
+/-- **Two halves.** The pattern of size `2^{j+1} s₀` is the pattern of size `2^j s₀` together with
 its translate by `patternShift s₀ b₀ j`. -/
 theorem patternPositions_succ (j : ℕ) :
     patternPositions s₀ b₀ (j + 1) = patternPositions s₀ b₀ j ∪

@@ -5,12 +5,12 @@ import SandpilePercolationBall.Continuum.CellLemmaMollify
 /-!
 # Ingredients of the cell estimates for one function
 
-Let `v` be a `C³` function on `ℝ^d`, `d ≥ 2`, with `|a Δ v| ≤ M` on the `r₀`-neighbourhood `T`
-of a compact set `J`. This file collects the estimates behind the cell lemma for one function.
+Let `v` be a `C³` function on `ℝ^d`, `d ≥ 2`, with `|a Δ v| ≤ M` on the `r₀`-neighborhood `T`
+of a compact set `J`. This file collects the estimates behind `cell_estimates_single`.
 
 * `exists_norm_fderiv_le`, `exists_integral_norm_hessian_le`: if moreover `|v| ≤ η` and
-  `∫_T |a Δ v| ≤ η` with `η` small, then `‖Dv‖` is small on the `r₀ / 2`-neighbourhood of `J`
-  and `∫ ‖D²v‖` is small on the closed `r₀ / 4`-neighbourhood of `J`. The first statement is the
+  `∫_T |a Δ v| ≤ η` with `η` small, then `‖Dv‖` is small on the `r₀ / 2`-neighborhood of `J`
+  and `∫ ‖D²v‖` is small on the closed `r₀ / 4`-neighborhood of `J`. The first statement is the
   interior gradient bound `norm_fderiv_le_of_laplacian` at a small scale; the second one combines
   the `L²` Hessian bound `exists_integral_hessianSq_le` with `‖D²v‖ ≤ (‖D²v‖_F² + t²) / (2t)`.
 * `isNearAffine_mollifiedSlope`: on a ball `B̄_{2h}(X₀)`, `v` is close to the affine function
@@ -28,7 +28,7 @@ namespace SandpileBall
 
 variable {d : ℕ} {a M : ℝ}
 
-/-- `w` is within `t` of an affine function with slope `s` (in coordinates) on `B̄_r(X)`. -/
+/-- `w` is within `t` of an affine function with slope `s`, given in coordinates, on `B̄_r(X)`. -/
 def IsNearAffine (w : Space d → ℝ) (X : Space d) (r t : ℝ) (s : Fin d → ℝ) : Prop :=
   ∃ c : ℝ, ∀ Y ∈ closedBall X r, |w Y - c - ∑ l, s l * (Y l - X l)| ≤ t
 

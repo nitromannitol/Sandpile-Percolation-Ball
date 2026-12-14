@@ -2,21 +2,15 @@ import SandpilePercolationBall.Combinatorics.ThinExtension
 import SandpilePercolationBall.Combinatorics.ThinExtensionReal
 
 /-!
-# Cutting off thin extensions: growth
+# Growth of the support
 
-Let `d ≥ 2`, let `w` vanish outside a finite set `S` of sites of the infinite cluster, and let `x`
-be a nonzero tile of `w` such that `L w` vanishes on the tiles of the index cube `Q_{r₀}(x)`
-(`x` is far from the allowed poles). Write `W_r` for the number of nonzero tiles joined to `x`
-by chains of nonzero tiles with gaps at most two inside `Q_r(x)`.
+A form of Lemma 4.18, proved as in Step 3 of its proof. Let `x` be a tile where `w` does not
+vanish such that `Δ w` vanishes on the tiles of the index cube `Q_{r₀}(x)`, and let `W_r` be the
+number of tiles in the chain component of `x` inside `Q_r(x)`.
 
-Suppose the first line of (perim) holds at a root `ρ`, with constant `C₁ > 0`, threshold
-`n ≤ 2 (r₁ + 1)` and range factor `C_* ≥ 0` such that `x` lies within sup distance
-`2 C_* (r₁ + 1)` of `ρ`. For every radius `r₁ ≤ r ≤ r₀` the one-radius inequality
-`2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})` gives
-`W_r^(1/d) - W_{r-2}^(1/d) ≥ c₀ = 2 / (C₁ 3^d)` (`rpow_card_chainComponent_add_le`).
-Telescoping over the radii `r₁, r₁ + 2, …` gives `W_{r₀} ≥ (k c₀)^d` whenever
-`r₁ - 2 + 2k ≤ r₀` (`pow_le_card_chainComponent`); using the last half of the radii up to `r₀`
-this is `W_{r₀} ≥ c r₀^d`.
+The inequality `2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})` gives
+`W_r^(1/d) - W_{r-2}^(1/d) ≥ c₀ = 2 / (C₁ 3^d)`. Summing over the radii `r₁, r₁ + 2, …` gives
+`W_{r₀} ≥ (k c₀)^d` whenever `r₁ - 2 + 2k ≤ r₀`.
 -/
 
 namespace SandpileBall
@@ -25,8 +19,8 @@ open Finset
 
 variable {d : ℕ} {ω : Config d} {l : ℕ} {w : Site d → ℝ} {S : Finset (Site d)} {x : Site d}
 
-/-- **Thin extensions grow, one step.** Under the hypotheses of the growth argument, for every
-radius `r₁ ≤ r ≤ r₀`, `W_{r-2}^(1/d) + 2 / (C₁ 3^d) ≤ W_r^(1/d)`. -/
+/-- **One step of growth.** For every radius `r₁ ≤ r ≤ r₀`,
+`W_{r-2}^(1/d) + 2 / (C₁ 3^d) ≤ W_r^(1/d)`. -/
 theorem rpow_card_chainComponent_add_le (hd : 2 ≤ d)
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) (hS : ∀ y ∉ S, w y = 0)
     (hx : x ∈ nonzeroTiles l w S) {r₁ r₀ : ℕ} (h2 : 2 ≤ r₁)
@@ -50,13 +44,9 @@ theorem rpow_card_chainComponent_add_le (hd : 2 ≤ d)
   exact rpow_one_div_add_le_of_le_mul_sub (by omega) hW1 (Nat.cast_nonneg _) hmono
     (by positivity) h
 
-/-- **Growth of thin extensions** (G5.1). Let `d ≥ 2`, let `w` vanish outside a finite set `S` of
-sites of the infinite cluster, let `x` be a nonzero tile of `w`, `2 ≤ r₁`, and suppose `L w`
-vanishes on the tiles of `Q_{r₀}(x)`. If the first line of (perim) holds at a root `ρ` with
-constant `C₁ > 0`, threshold `n ≤ 2 (r₁ + 1)` and range factor `C_* ≥ 0` such that `x` lies within
-sup distance `2 C_* (r₁ + 1)` of `ρ`, then for every `k` with `r₁ - 2 + 2k ≤ r₀` the number
-`W_{r₀}` of nonzero tiles joined to `x` by chains with gaps at most two inside `Q_{r₀}(x)` is at
-least `(2k / (C₁ 3^d))^d`. -/
+/-- **A form of Lemma 4.18.** Let `d ≥ 2` and `r₁ ≥ 2`, and suppose that `Δ w` vanishes on the
+tiles of `Q_{r₀}(x)`. If the property `PerimLineOne` holds at a root `ρ` near `x`, with
+`n ≤ 2 (r₁ + 1)`, then `W_{r₀} ≥ (2k / (C₁ 3^d))^d` whenever `r₁ - 2 + 2k ≤ r₀`. -/
 theorem pow_le_card_chainComponent (hd : 2 ≤ d)
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) (hS : ∀ y ∉ S, w y = 0)
     (hx : x ∈ nonzeroTiles l w S) {r₁ r₀ : ℕ} (h2 : 2 ≤ r₁)

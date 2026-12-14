@@ -5,9 +5,9 @@ import SandpilePercolationBall.Lattice.Basic
 # `L²` bounds for the Hessian on a compact set
 
 Let `K ⊆ ℝ^d` be compact and `r > 0`. Covering `K` by finitely many balls `B_r(x_m)`,
-`x_m ∈ K`, and applying the interior estimate `interior_hessian_L2_le` on each of them gives a
+`x_m ∈ K`, and applying `interior_hessian_L2_le` on each of them gives a
 constant `C`, depending only on `K` and `r`, such that for every `v` of class `C³` with
-`|Δ v| ≤ A`, `∫ |Δ v| ≤ B` and `‖Dv‖ ≤ G` on the `2r`-neighbourhood of `K`,
+`|Δ v| ≤ A`, `∫ |Δ v| ≤ B` and `‖Dv‖ ≤ G` on the `2r`-neighborhood of `K`,
 `∫_K ∑ᵢⱼ (∂ᵢ∂ⱼv)² ≤ C (A B + G²)` (`exists_integral_sum_sq_fderiv_fderiv_le`).
 -/
 
@@ -33,7 +33,7 @@ theorem continuous_hessianSq {v : Space d → ℝ} (hv : ContDiff ℝ 2 v) :
 
 /-- **Hessian bound on a compact set.** For `K` compact and `r > 0` there is `C ≥ 0` such that
 for every `v` of class `C³` with `|Δ v| ≤ A`, `∫ |Δ v| ≤ B` and `‖Dv‖ ≤ G` on the open
-`2r`-neighbourhood of `K`, `∫_K ∑ᵢⱼ (∂ᵢ∂ⱼv)² ≤ C (A B + G²)`. -/
+`2r`-neighborhood of `K`, `∫_K ∑ᵢⱼ (∂ᵢ∂ⱼv)² ≤ C (A B + G²)`. -/
 theorem exists_integral_hessianSq_le {K : Set (Space d)} (hK : IsCompact K) {r : ℝ}
     (hr : 0 < r) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : Space d → ℝ) (A B G : ℝ), ContDiff ℝ 3 v →

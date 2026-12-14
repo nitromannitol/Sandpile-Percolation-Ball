@@ -6,8 +6,9 @@ import Mathlib.Data.List.Sort
 /-!
 # Pieces of a path at a fixed displacement
 
-Let `γ` be a simple path in `ℤ^d`, indexed by `[m, n]`, whose steps have Euclidean length at
-most one, and let `t > 0`. Cut the path greedily into consecutive *pieces*: the first piece
+Selection of bonds along a path, as in the proof of Lemma 4.9(b). Let `γ` be a simple path in
+`ℤ^d`, indexed by `[m, n]`, whose steps have Euclidean length at most one, and let `t > 0`. Cut
+the path greedily into consecutive *pieces*: the first piece
 starts at `γ m` and stops at the first site at Euclidean distance at least `t` from `γ m`; each
 further piece starts where the previous one stops. The last, incomplete piece is discarded. This
 is the predicate `IsPathPieces γ t m n k a`: there are `k` complete pieces, and the piece `j`
@@ -26,23 +27,9 @@ runs over the indices `[a j, a (j + 1)]`.
   by the triangle inequality `Φ` moves some step of the piece by at least `t / (2 (2t + 3)^d)`.
 
 Selecting one such step in each complete piece gives at least `⌊S / (t + 1)⌋₊` steps of the
-path, in distinct pieces, each moved by at least `t / (2 (2t + 3)^d)` by `Φ`.
-
-## Main statements
-
-* `exists_isPathPieces`: the greedy decomposition exists.
-* `IsPathPieces.floor_div_le`: the number of complete pieces.
-* `IsPathPieces.norm_sub_lt_add_one`, `IsPathPieces.mem_boxFinsetAt`, `IsPathPieces.card_le`:
-  the size of a piece.
-* `IsPathPieces.half_le_norm_sub`: the displacement of `Φ` across a piece.
-* `IsPathPieces.exists_step`: a step of a piece moved by `Φ`.
-* `exists_pathPieces_steps`: the selection, for a path indexed by `[m, n]`. A list `p` is read
-  as the path `fun i => p.getD i 0`, with the hypotheses supplied by
-  `norm_getD_succ_sub_le_one` and `getD_ne_getD_of_nodup`; restricting `[m, n]` restricts to a
-  sub-path.
-* `exists_sublist_zip_tail_steps`: the selection for a simple path given as a list `p`, as a
-  sublist of its list of steps `p.zip p.tail`. It applies to any sub-path `q <:+: p`, whose
-  steps form a sublist of those of `p` by `zip_tail_infix`.
+path, in distinct pieces, each moved by at least `t / (2 (2t + 3)^d)` by `Φ`. The selection is
+stated for a path indexed by `[m, n]` (`exists_pathPieces_steps`) and for a path given as a list
+(`exists_sublist_zip_tail_steps`).
 -/
 
 namespace SandpileBall
@@ -330,7 +317,7 @@ end IsPathPieces
 /-- **Selection of steps along a path.** Let `γ` be a simple path on the indices `[m, n]` whose
 steps have Euclidean length at most one, and whose endpoints are at Euclidean distance at least
 `S`. Let `Φ` reproduce the displacements along the path up to a relative error `ε ≤ 1/4` and an
-additive error `E ≤ t/8`, where `t > 0`. Then the greedy decomposition into pieces at
+additive error `E ≤ t/8`, where `t > 0`. Then the decomposition into pieces at
 displacement `t` has `k ≥ ⌊S / (t + 1)⌋₊` complete pieces, and each piece `j < k`, which runs
 over the indices `[a j, a (j + 1)]`,
 * has at most `(2t + 3)^d` sites, all within sup distance `⌈t⌉₊ < t + 1` of its start,
@@ -441,15 +428,11 @@ theorem norm_getD_succ_sub_le_one {p : List (Site d)}
   exact List.isChain_iff_getElem.1 hc i hi
 
 /-- **Selection of steps along a simple path given as a list.** Let `p` be a list of pairwise
-distinct sites whose consecutive sites are at Euclidean distance at most one (for instance a
-path of open bonds, `isChain_norm_sub_le_one_of_openAdj`), containing two sites `x, y` at
+distinct sites with consecutive sites at Euclidean distance at most one, containing two sites at
 Euclidean distance at least `S`. Let `Φ` reproduce the displacements between sites of `p` up to
 a relative error `ε ≤ 1/4` and an additive error `E ≤ t/8`, where `t > 0`. Then there are at
 least `⌊S / (t + 1)⌋₊` steps of `p`, pairwise distinct and in the order of `p`, each moved by
-at least `t / (2 (2t + 3)^d)` by `Φ`.
-
-To restrict to a sub-path `q <:+: p`, apply this to `q`: the steps of `q` are steps of `p` in
-the same order, by `zip_tail_infix`. -/
+at least `t / (2 (2t + 3)^d)` by `Φ`. -/
 theorem exists_sublist_zip_tail_steps {p : List (Site d)} (hp : p.Nodup)
     (hc : p.IsChain fun x y => ‖toEuclidean y - toEuclidean x‖ ≤ 1) {Φ : Site d → Space d}
     {ε E t S : ℝ} (ht : 0 < t) (hε : ε ≤ 1 / 4) (hE : E ≤ t / 8)

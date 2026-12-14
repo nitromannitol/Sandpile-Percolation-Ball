@@ -11,18 +11,8 @@ of `N / s` copies of the pattern of size `s` along the first axis, with successi
 endpoints `20 D` apart; its positions are `listPositions`, enumerated in increasing order by
 `listPos`.
 
-## Main statements
-
-* `SandpileBall.listParams_bounds`: for `R` large (`IsLargeRadius R s₀`),
-  `log R ≤ N ≤ 2 log R`, `s ∣ N`, `0.75 (log R) ^ 0.612 ≤ log D ≤ 1.5 (log R) ^ 0.612 + 1` and
-  `s ^ 1.3 ≤ (log R) ^ 0.884`.
-* `SandpileBall.card_listPositions`, `SandpileBall.le_abs_sub_of_mem_listPositions`: the list has
-  `N` positions, at mutual distances at least `b₀`.
-* `SandpileBall.mem_listPositions`: the positions are `q + 20 D t` for `t < N / s` and `q` in
-  the pattern of size `s`; each copy lies in `Q_{D/4}` about its left endpoint `20 D t`
-  (`four_mul_patternSpan_le_copyScale`).
-* `SandpileBall.listPositions_fit`: for `R` large every position `p` satisfies `0 ≤ p` and
-  `4 p ≤ D ^ 2`, so the list lies in `Q_{D^2/4}` about its left endpoint.
+For `R` large, `log R ≤ N ≤ 2 log R`, the list has `N` positions at mutual distances at least
+`b₀`, and it lies in `Q_{D^2/4}` about its left endpoint.
 -/
 
 namespace SandpileBall

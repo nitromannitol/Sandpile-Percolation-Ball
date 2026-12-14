@@ -9,25 +9,15 @@ Let `b ∈ ℝ^d`, `L ≥ 0` and `k ≥ 1`. The closed cube `cube b L = ∏ₗ [
 `i : Fin d → Fin n` with `n = cellCount L k = ⌊L k⌋`. This file collects the elementary geometric
 and measure-theoretic facts about this grid:
 
-* every point of a cell is within distance `d / k` of its centre `cellCenter b k i`, and the
-  centres of two successive cells in a coordinate direction are at distance `1 / k`;
-* a ball of radius `r / k` contains at most `(2 ⌈r⌉ + 1)^d` centres;
+* every point of a cell is within distance `d / k` of its center `cellCenter b k i`, and the
+  centers of two successive cells in a coordinate direction are at distance `1 / k`;
+* a ball of radius `r / k` contains at most `(2 ⌈r⌉ + 1)^d` centers;
 * each cell has volume `k^{-d}`, and the part of the cube not covered by the cells has a volume
   tending to `0` as `k → ∞`.
 
 It also contains two counting inequalities: if every point lies in at most `N` of the sets
 `B i ⊆ S`, then `∑ᵢ ∫_{B i} f ≤ N ∫_S f` for `f ≥ 0`, and the Markov-type bound
 `#{i | t < q i} ≤ t⁻¹ ∑ᵢ q i` for `q ≥ 0`.
-
-## Main statements
-
-* `SandpileBall.dist_cellCenter_le`, `SandpileBall.dist_cellCenter_of_mem_succPairs`:
-  distances to and between centres of cells.
-* `SandpileBall.card_filter_dist_cellCenter_lt_le`: few centres lie in a small ball.
-* `SandpileBall.volume_real_cell`, `SandpileBall.volume_real_le_card_div`,
-  `SandpileBall.tendsto_volume_real_cube_diff_cells`: volumes of cells and of unions of cells.
-* `SandpileBall.sum_setIntegral_le_mul_setIntegral`, `SandpileBall.card_filter_lt_le_sum_div`:
-  the counting inequalities.
 -/
 
 open MeasureTheory Set Filter Topology Metric
@@ -49,7 +39,7 @@ noncomputable def cellCount (L : ℝ) (k : ℕ) : ℕ := ⌊L * k⌋₊
 def cell (b : Fin d → ℝ) (k : ℕ) {n : ℕ} (i : Fin d → Fin n) : Set (Space d) :=
   WithLp.ofLp ⁻¹' (univ.pi fun l => Icc (b l + ((i l : ℕ) : ℝ) / k) (b l + ((i l : ℕ) + 1) / k))
 
-/-- The centre of the cell of index `i`. -/
+/-- The center of the cell of index `i`. -/
 noncomputable def cellCenter (b : Fin d → ℝ) (k : ℕ) {n : ℕ} (i : Fin d → Fin n) : Space d :=
   WithLp.toLp 2 fun l => b l + (((i l : ℕ) : ℝ) + 1 / 2) / k
 
@@ -57,7 +47,7 @@ noncomputable def cellCenter (b : Fin d → ℝ) (k : ℕ) {n : ℕ} (i : Fin d 
 def succPairs (n : ℕ) (j : Fin d) : Finset ((Fin d → Fin n) × (Fin d → Fin n)) :=
   Finset.univ.filter fun p => ((p.2 j : ℕ) = p.1 j + 1) ∧ ∀ l, l ≠ j → p.2 l = p.1 l
 
-/-- The coordinates of the centre of a cell. -/
+/-- The coordinates of the center of a cell. -/
 theorem cellCenter_apply (b : Fin d → ℝ) (k : ℕ) {n : ℕ} (i : Fin d → Fin n) (l : Fin d) :
     cellCenter b k i l = b l + (((i l : ℕ) : ℝ) + 1 / 2) / k := rfl
 
@@ -100,7 +90,7 @@ theorem add_one_div_le_of_lt_cellCount {L : ℝ} (hL : 0 ≤ L) {k : ℕ} (hk : 
   push_cast at h1
   linarith
 
-/-- The centre of a cell belongs to the cell. -/
+/-- The center of a cell belongs to the cell. -/
 theorem cellCenter_mem_cell (b : Fin d → ℝ) {k : ℕ} (hk : 0 < k) {n : ℕ}
     (i : Fin d → Fin n) : cellCenter b k i ∈ cell b k i := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
@@ -122,12 +112,12 @@ theorem cell_subset_cube (b : Fin d → ℝ) {L : ℝ} (hL : 0 ≤ L) {k : ℕ} 
   have h0 : (0 : ℝ) ≤ ((i l : ℕ) : ℝ) / k := by positivity
   constructor <;> linarith [hX l]
 
-/-- The centres of the cells lie in the cube. -/
+/-- The centers of the cells lie in the cube. -/
 theorem cellCenter_mem_cube (b : Fin d → ℝ) {L : ℝ} (hL : 0 ≤ L) {k : ℕ} (hk : 0 < k)
     (i : Fin d → Fin (cellCount L k)) : cellCenter b k i ∈ cube b L :=
   cell_subset_cube b hL hk i (cellCenter_mem_cell b hk i)
 
-/-- Each coordinate of a point of a cell is within `1 / k` of the centre of the cell. -/
+/-- Each coordinate of a point of a cell is within `1 / k` of the center of the cell. -/
 theorem abs_sub_cellCenter_le {b : Fin d → ℝ} {k : ℕ} (hk : 0 < k) {n : ℕ}
     {i : Fin d → Fin n} {X : Space d} (hX : X ∈ cell b k i) (l : Fin d) :
     |X l - cellCenter b k i l| ≤ 1 / k := by
@@ -141,7 +131,7 @@ theorem abs_sub_cellCenter_le {b : Fin d → ℝ} {k : ℕ} (hk : 0 < k) {n : �
   have e3 : 1 / 2 / (k : ℝ) ≤ 1 / k := by gcongr; norm_num
   constructor <;> linarith
 
-/-- Every point of a cell of side `1 / k` is within distance `d / k` of its centre. -/
+/-- Every point of a cell of side `1 / k` is within distance `d / k` of its center. -/
 theorem dist_cellCenter_le (b : Fin d → ℝ) {k : ℕ} (hk : 0 < k) {n : ℕ} {i : Fin d → Fin n}
     {X : Space d} (hX : X ∈ cell b k i) : dist X (cellCenter b k i) ≤ d / k := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
@@ -155,7 +145,7 @@ theorem dist_cellCenter_le (b : Fin d → ℝ) {k : ℕ} (hk : 0 < k) {n : ℕ} 
     _ ≤ (d : ℝ) ^ 2 * (1 / k) ^ 2 := by gcongr
     _ = (d / k) ^ 2 := by ring
 
-/-- The centres of two successive cells are at distance `1 / k`. -/
+/-- The centers of two successive cells are at distance `1 / k`. -/
 theorem dist_cellCenter_of_mem_succPairs (b : Fin d → ℝ) {k : ℕ} (hk : 0 < k) {n : ℕ}
     {j : Fin d} {p : (Fin d → Fin n) × (Fin d → Fin n)} (hp : p ∈ succPairs n j) :
     dist (cellCenter b k p.1) (cellCenter b k p.2) = 1 / k := by
@@ -192,7 +182,7 @@ theorem sum_succPairs_fst_le {n : ℕ} (j : Fin d) (φ : (Fin d → Fin n) → �
   rw [← Finset.sum_image hinj]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ => hφ i
 
-/-- At most `(2 ⌈r⌉ + 1)^d` centres of cells of side `1 / k` lie in an open ball of radius
+/-- At most `(2 ⌈r⌉ + 1)^d` centers of cells of side `1 / k` lie in an open ball of radius
 `r / k`. -/
 theorem card_filter_dist_cellCenter_lt_le (b : Fin d → ℝ) {k : ℕ} (hk : 0 < k) {n : ℕ}
     (Y : Space d) {r : ℝ} (hr : 0 ≤ r) :

@@ -4,22 +4,16 @@ import SandpilePercolationBall.Continuum.HessianL2Mollify
 import SandpilePercolationBall.Continuum.HarmonicEstimatesTaylor
 
 /-!
-# Ingredients of the cell lemma for a family of solutions
+# Approximation on cells for a family of solutions: preliminaries
 
 Let `J` be compact, `R > 0` with `cthickening R J ⊆ O`, and let `(W, f)` solve `-a Δ W = f`
 weakly in `O`, with `W` continuous and `|f| ≤ M`.
 
-* `exists_netMember`: a mollification `F = W_δ` is smooth, satisfies `-a Δ F = g := f_δ` on
-  `thickening (R / 2) J`, `|g| ≤ M`, and `F`, `g` are as close as needed to `W`, `f` (uniformly,
-  respectively in `L¹`) on `cthickening R J`.
-* `exists_smooth_approx`: if `F` is a smooth function with `-a Δ F = g`, `|g| ≤ M`, close to `W`
-  and with `g` close to `f` in `L¹`, then `W - F` is uniformly approximated by smooth functions
-  `v = W_δ - F` with `|a Δ v| ≤ 2M`, `v` and `∫ |a Δ v|` small.
-* `exists_abs_sub_taylorPoly_le`: second order Taylor polynomials of a `C³` function are
-  `o(ρ²)`-accurate on balls of radius `ρ` centred on a compact set.
-* `exists_volume_le_card_div`: for a continuous `φ` and `t < s`, the measure of `{φ > s}` in the
-  cube is at most `β` plus the proportion of cells whose centre satisfies `φ > t`, for `k` large.
-* `volume_real_le_setIntegral_div`: Chebyshev's inequality on a set.
+A mollification `F = W_δ` satisfies `-a Δ F = f_δ` near `J` and is close to `W`. If a smooth `F`
+with `-a Δ F = g` is close to `(W, f)`, then `W - F` is uniformly approximated by smooth functions
+`v` with `|a Δ v| ≤ 2M` for which `v` and `∫ |a Δ v|` are small. The file also proves the
+accuracy of second order Taylor polynomials, and compares the measure of a superlevel set in a
+cube with the number of cells whose center lies in a superlevel set.
 -/
 
 open MeasureTheory Set Filter Topology Metric Laplacian
@@ -192,8 +186,8 @@ theorem exists_smooth_approx {O J : Set (Space d)} (hJ : IsCompact J) {R : ℝ}
 
 /-! ### Taylor polynomials of a fixed smooth function -/
 
-/-- On balls of radius `ρ ≤ ρ₀` centred on a compact set, a `C³` function is within `ε ρ²` of its
-second order Taylor polynomial at the centre. -/
+/-- On balls of radius `ρ ≤ ρ₀` centered on a compact set, a `C³` function is within `ε ρ²` of its
+second order Taylor polynomial at the center. -/
 theorem exists_abs_sub_taylorPoly_le {F : Space d → ℝ} (hF : ContDiff ℝ 3 F)
     {J : Set (Space d)} (hJ : IsCompact J) {ε : ℝ} (hε : 0 < ε) :
     ∃ ρ₀ > 0, ∀ ρ : ℝ, ρ ≤ ρ₀ → ∀ X₀ ∈ J, ∀ Y ∈ closedBall X₀ ρ,
@@ -228,10 +222,10 @@ theorem exists_abs_sub_taylorPoly_le {F : Space d → ℝ} (hF : ContDiff ℝ 3 
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hρC (sq_nonneg ρ)) zero_le_two
     _ = ε * ρ ^ 2 := by ring
 
-/-! ### Designated cells -/
+/-! ### Counting cells -/
 
 /-- For a continuous `φ`, `t < s` and `β > 0`, the measure of `{X ∈ cube b L : φ X > s}` is at
-most `β` plus `k⁻ᵈ` times the number of cells whose centre satisfies `φ > t`, for all large
+most `β` plus `k⁻ᵈ` times the number of cells whose center satisfies `φ > t`, for all large
 `k`. -/
 theorem exists_volume_le_card_div (b : Fin d → ℝ) {L : ℝ} (hL : 0 ≤ L) {φ : Space d → ℝ}
     (hφ : Continuous φ) {s t β : ℝ} (hst : t < s) (hβ : 0 < β) :

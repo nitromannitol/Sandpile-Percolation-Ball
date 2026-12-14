@@ -5,48 +5,14 @@ import SandpilePercolationBall.Lattice.Animals
 /-!
 # Restricting a finitely supported function to a component of its marked tiles
 
-Partition `ℤ^d` into tiles of side `l ≥ 1`: the tile with index `τ ∈ ℤ^d` is the box
-`l • τ + [0, l)^d`, and `tileIndex l x` is the index of the tile containing the site `x`
-(`tileIndex_eq_iff`). The endpoints of an open bond differ by at most one in each coordinate, so
-their tile indices are at sup distance at most one (`abs_tileIndex_sub_le_one_of_openAdj`).
+A form of Lemma 4.14. Partition `ℤ^d` into tiles of side `l`, let `w` be a function on sites
+vanishing outside a finite set `S`, and let `A` be a set of *allowed* tiles containing every tile
+where `Δ w ≠ 0`. The *marked* tiles (`markedTiles`) are the allowed tiles together with the tiles
+where `w ≠ 0`. Let `C` be a component of the marked tiles, where tiles at sup distance at most two
+are joined, and let `w_C` be the restriction of `w` to the tiles of `C`.
 
-Let `w` be a function on sites vanishing outside a finite set `S`, and let `A` be a set of
-*allowed* tiles containing every tile at which `laplacian ω w` does not vanish. The *marked*
-tiles (`markedTiles`) are the tiles containing a site where `w ≠ 0`, together with the allowed
-tiles. Join two marked tiles when their indices are at sup distance at most two, and let `C` be
-a component (`componentFor`).
-
-Restricting `w` to the tiles of `C`, `w_C = w · 1_{tiles of C}` (`tileRestrict`), gives exactly
-the corresponding part of the Laplacian: `L w_C = (L w) · 1_{tiles of C}`. Indeed, no site sees
-nonzero values of `w` in tiles of two different components, since tiles adjacent to a common
-tile are at sup distance at most two. At a site `x` whose tile is not in `C` but which has an
-open neighbour in a tile of `C`, the values of `w` seen from `x` all lie in tiles of `C`, so
-`L w_C x = L w x`; and `L w x = 0`, since otherwise the tile of `x` would be allowed, hence marked
-and joined to `C`.
-
-Consequently every component on which `w_C` does not vanish contains an allowed tile: otherwise
-`L w_C` vanishes identically, and a function vanishing outside a finite set of sites of the
-infinite cluster with vanishing Laplacian there is zero, by the maximum principle.
-
-The hypothesis that the tiles where `L w ≠ 0` are allowed cannot be dropped: for `d = 1`,
-`l = 1`, `A = ∅` and `w` the indicator of a site `y` with an open bond to `y + 1`, the only
-component is `{y}`, while `L w_C (y + 1) = -1`.
-
-## Main definitions
-
-* `tileIndex l x`: the index of the tile of side `l` containing `x`.
-* `tileRestrict l C f`: the restriction of `f` to the tiles with indices in `C`, extended by zero.
-* `componentFor r M a`: the component of `a` in a finite set `M` for a relation `r`.
-* `markedTiles l w S A`: the tiles of the nonzero values of `w` together with the allowed tiles.
-
-## Main statements
-
-* `laplacian_tileRestrict`: `L w_C = (L w) · 1_{tiles of C}` for every set `C` of tile indices
-  that no marked index outside `C` sees within sup distance two.
-* `tileRestrict_eq_zero`: the restriction vanishes if moreover `C` contains no tile where
-  `L w ≠ 0`.
-* `laplacian_tileRestrict_componentFor`, `exists_mem_allowed_of_tileRestrict_ne_zero`: the same
-  statements for a component of the marked tiles.
+Then `Δ w_C` is the restriction of `Δ w` to the tiles of `C`. By the maximum principle, if `S` lies
+in the infinite cluster and `w_C` does not vanish, then `C` contains an allowed tile.
 -/
 
 namespace SandpileBall
@@ -145,8 +111,8 @@ private theorem mem_of_abs_sub_le_two (hC : ∀ a ∈ C, ∀ b ∈ M, supAdj 2 a
 /-- **Restriction to separated tiles.** Let `M` be a set of tile indices containing the tiles of
 the nonzero values of `w` and the tiles where `laplacian ω w` does not vanish, and let `C` be a
 set of tile indices such that no index of `M` outside `C` is at sup distance at most two from an
-index of `C` (for instance a component of `M` for `supAdj 2`). Then the Laplacian of the
-restriction of `w` to the tiles of `C` is the restriction of the Laplacian of `w`. -/
+index of `C`. Then the Laplacian of the restriction of `w` to the tiles of `C` is the restriction
+of the Laplacian of `w`. -/
 theorem laplacian_tileRestrict_apply (hC : ∀ a ∈ C, ∀ b ∈ M, supAdj 2 a b → b ∈ C)
     (hw : ∀ x, w x ≠ 0 → tileIndex l x ∈ M)
     (hL : ∀ x, laplacian ω w x ≠ 0 → tileIndex l x ∈ M) (x : Site d) :
@@ -168,7 +134,7 @@ theorem laplacian_tileRestrict_apply (hC : ∀ a ∈ C, ∀ b ∈ M, supAdj 2 a 
       hagree _ hx y fun i => (hnb y hy i).trans (by norm_num)
   · rw [tileRestrict_of_notMem hx]
     by_cases hy₀ : ∃ y₀, OpenAdj ω x y₀ ∧ tileIndex l y₀ ∈ C
-    · -- `x` sees the tile of `C` of its neighbour `y₀`; every value seen from `x` lies in `C`.
+    · -- `x` sees the tile of `C` of its neighbor `y₀`; every value seen from `x` lies in `C`.
       obtain ⟨y₀, hxy₀, hy₀C⟩ := hy₀
       have hx₀ : ∀ i, |tileIndex l y₀ i - tileIndex l x i| ≤ 1 := fun i => by
         rw [abs_sub_comm]
@@ -185,7 +151,7 @@ theorem laplacian_tileRestrict_apply (hC : ∀ a ∈ C, ∀ b ∈ M, supAdj 2 a 
       rw [laplacian_congr (hagree _ hy₀C x hx₂) fun y hy => hagree _ hy₀C y (hnear y hy)]
       by_contra hne
       exact hx (mem_of_abs_sub_le_two hC hy₀C (hL x hne) hx₂)
-    · -- `x` sees no tile of `C`, so the restriction vanishes at `x` and its neighbours.
+    · -- `x` sees no tile of `C`, so the restriction vanishes at `x` and its neighbors.
       push Not at hy₀
       rw [laplacian_congr (g := fun _ => (0 : G)) (tileRestrict_of_notMem hx)
         fun y hy => tileRestrict_of_notMem (hy₀ y hy), laplacian_const]

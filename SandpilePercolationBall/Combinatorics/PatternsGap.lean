@@ -4,18 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Gaps of the recursive patterns
 
 The recursive patterns place, at size `s`, two copies of the pattern of size `s / 2` with left
-endpoints `b₀ ⌈exp (s ^ 0.9)⌉` apart. This file collects the elementary inequalities about the
-gap factor `patternGap s = ⌈exp (s ^ 0.9)⌉` used for the geometry of the patterns.
-
-## Main statements
-
-* `SandpileBall.two_rpow_nine_tenths_bounds`: `1.8 ≤ 2 ^ 0.9 ≤ 1.9`.
-* `SandpileBall.two_mul_patternGap_le`: `2 ⌈e^{s^{0.9}}⌉ ≤ ⌈e^{(2s)^{0.9}}⌉` for `s ≥ 2`.
-* `SandpileBall.le_two_mul_patternGap`, `SandpileBall.le_patternGap_two_mul`: `s` is at most
-  `2 ⌈e^{s^{0.9}}⌉` and at most `⌈e^{(2s)^{0.9}}⌉`.
-* `SandpileBall.IsLargeBase`: the size condition `24 b₀ ≤ s₀`,
-  `16 + 3 log (16 b₀) ≤ s₀ ^ 0.9` on the initial size, which holds for all large `s₀`
-  (`SandpileBall.eventually_isLargeBase`).
+endpoints `b₀ ⌈exp (s ^ 0.9)⌉` apart. This file collects elementary inequalities about the factor
+`patternGap s = ⌈exp (s ^ 0.9)⌉`, and the condition `IsLargeBase` on the initial size, which holds
+for all large `s₀`.
 -/
 
 namespace SandpileBall

@@ -3,34 +3,19 @@ import SandpilePercolationBall.Combinatorics.ThinExtensionGeometry
 import SandpilePercolationBall.Combinatorics.Isoperimetry
 
 /-!
-# Cutting off thin extensions: one radius
+# Growth of the support: one radius
 
-Tiles of side `l` are indexed by `ℤ^d`. Let `w` be a real function vanishing outside a finite set
-`S` of sites of the infinite cluster, and let `x` be a nonzero tile of `w`. For a radius `r`, the
-*chain component* `K_r = chainComponent l w S x r` is the set of nonzero tiles joined to `x` by
-chains of nonzero tiles with gaps at most two (sup-distance adjacency of range two) inside the
-index cube `Q_r(x)`; write `W_r = #K_r`. These counts are nondecreasing in `r`.
+Steps 1 and 2 in the proof of Lemma 4.18. Tiles of side `l` are indexed by `ℤ^d`. Let `w` vanish
+outside a finite set `S` of sites of the infinite cluster, and let `x` be a tile where `w` does not
+vanish. Let `K_r = chainComponent l w S x r` be the set of such tiles joined to `x` inside the
+index cube `Q_r(x)` by chains of such tiles with consecutive sup distances at most two, and let
+`W_r = #K_r`.
 
-Suppose that `L w` vanishes on the tiles of `Q_r(x)`. Restrict `w` to the tiles of `K_r` and
-extend by zero (`chainRestrict`). At a site whose tile lies in `Q_{r-1}(x)`, the values seen by
-the Laplacian are all included or all excluded, since their tiles are nonzero tiles of `Q_r(x)`
-at mutual sup distance at most two; hence the new poles lie in tiles of the layers `r, r + 1`
-(`poleTiles_chainRestrict`). Each pole is at or next to a tile of `K_r` in the layers `r - 1, r`,
-so the number `b₀` of pole tiles is at most `3^d (W_r - W_{r-2})`
-(`card_poleTiles_chainRestrict_le`).
-
-Mark the nonzero tiles of the restriction and the pole tiles, and let `C` be the component of
-`x`. By the maximum principle `C` contains a pole tile, so the number `N` of boundary bonds of the
-filled thickening `F` of `C` is at least `2 (r + 1)`. Since `F` stays in `Q_{r+2}(x)`, all pole
-tiles of `C` lie within sup distance three of a boundary bond. The first line of (perim) gives
-`N ≤ C₁ b₀`, and lattice isoperimetry gives `2d W_r^(1 - 1/d) ≤ 2d |F|^(1 - 1/d) ≤ N`. Hence
-`2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})` (`two_mul_rpow_card_chainComponent_le`).
-
-## Main definitions
-
-* `chainComponent l w S x r`: the chain component `K_r(x)`.
-* `chainRestrict l w S x r`: the restriction of `w` to the tiles of `K_r(x)`.
-* `poleTiles ω l u S`: the tiles of the sites near `S` where `L u ≠ 0`.
+Suppose that `Δ w` vanishes on the tiles of `Q_r(x)`, and restrict `w` to the tiles of `K_r`
+(`chainRestrict`). The Laplacian of the restriction is supported on tiles of the layers `r` and
+`r + 1`, and there are at most `3^d (W_r - W_{r-2})` such tiles (`poleTiles`). The first property
+of Definition 4.16 and lattice isoperimetry then give
+`2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})`.
 -/
 
 namespace SandpileBall
@@ -45,9 +30,9 @@ section Chain
 
 variable {l : ℕ} {w : Site d → ℝ} {S : Finset (Site d)} {x : Site d} {r r' : ℕ}
 
-/-- The chain component `K_r(x)`: the nonzero tiles joined to `x` by chains of nonzero tiles with
-gaps at most two (sup-distance adjacency of range two) inside the index cube of sup radius `r`
-about `x`. Its cardinality is `W_r`. -/
+/-- The chain component `K_r(x)`: the tiles where `w` does not vanish which are joined to `x`
+inside the index cube of sup radius `r` about `x` by chains of such tiles with consecutive sup
+distances at most two. Its cardinality is `W_r`. -/
 noncomputable def chainComponent (l : ℕ) (w : Site d → ℝ) (S : Finset (Site d)) (x : Site d)
     (r : ℕ) : Finset (Site d) :=
   componentFor (supAdj 2) (nonzeroTiles l w S ∩ boxFinsetAt x r) x
@@ -97,14 +82,14 @@ theorem chainRestrict_eq_zero_of_notMem (hS : ∀ y ∉ S, w y = 0) {y : Site d}
 
 end Chain
 
-/-! ### Poles -/
+/-! ### Tiles where the Laplacian does not vanish -/
 
 section Poles
 
 variable {ω : Config d} {l : ℕ} {S : Finset (Site d)}
 
 open scoped Classical in
-/-- The tiles of the sites within sup distance one of `S` at which `L u` does not vanish. -/
+/-- The tiles of the sites within sup distance one of `S` at which `Δ u` does not vanish. -/
 noncomputable def poleTiles (ω : Config d) (l : ℕ) (u : Site d → ℝ) (S : Finset (Site d)) :
     Finset (Site d) :=
   {y ∈ thicken S | laplacian ω u y ≠ 0}.image (tileIndex l)
@@ -132,7 +117,7 @@ theorem tileIndex_mem_poleTiles {u : Site d → ℝ} (hu : ∀ y ∉ S, u y = 0)
 
 end Poles
 
-/-! ### The poles of the restriction to a chain component -/
+/-! ### The Laplacian of the restriction to a chain component -/
 
 section ChainPoles
 
@@ -145,7 +130,7 @@ private theorem abs_tileIndex_sub_le_one_of_eq_or {y v : Site d} (hv : v = y ∨
   · exact abs_tileIndex_sub_le_one_of_openAdj hv l i
 
 /-- At a site where the Laplacian of the restriction does not vanish, the site or one of its
-open neighbours lies in a tile of the chain component. -/
+open neighbors lies in a tile of the chain component. -/
 theorem exists_tileIndex_mem_chainComponent {y : Site d}
     (hy : laplacian ω (chainRestrict l w S x r) y ≠ 0) :
     ∃ v, (v = y ∨ OpenAdj ω y v) ∧ tileIndex l v ∈ chainComponent l w S x r := by
@@ -156,7 +141,7 @@ theorem exists_tileIndex_mem_chainComponent {y : Site d}
     (tileRestrict_of_notMem (h y (.inl rfl)))
     fun v hv => tileRestrict_of_notMem (h v (.inr hv)), laplacian_const]
 
-/-- The restriction creates no pole more than one tile outside `Q_r(x)`. -/
+/-- The Laplacian of the restriction vanishes more than one tile outside `Q_r(x)`. -/
 theorem laplacian_chainRestrict_eq_zero_of_notMem {y : Site d}
     (hy : tileIndex l y ∉ boxFinsetAt x (r + 1)) :
     laplacian ω (chainRestrict l w S x r) y = 0 := by
@@ -169,8 +154,8 @@ theorem laplacian_chainRestrict_eq_zero_of_notMem {y : Site d}
   push_cast
   linarith
 
-/-- **No new poles inside.** If `L w` vanishes at a site whose tile lies in `Q_{r-1}(x)`, so
-does the Laplacian of the restriction: all values seen there are included or all excluded. -/
+/-- If `Δ w` vanishes at a site whose tile lies in `Q_{r-1}(x)`, so does the Laplacian of the
+restriction: the values of `w` it uses there are all kept or all removed. -/
 theorem laplacian_chainRestrict_eq_zero_of_mem (hS : ∀ v ∉ S, w v = 0) (hr : 1 ≤ r)
     {y : Site d} (hfree : laplacian ω w y = 0) (hy : tileIndex l y ∈ boxFinsetAt x (r - 1)) :
     laplacian ω (chainRestrict l w S x r) y = 0 := by
@@ -201,9 +186,9 @@ theorem laplacian_chainRestrict_eq_zero_of_mem (hS : ∀ v ∉ S, w v = 0) (hr :
   · by_contra h
     exact hex (exists_tileIndex_mem_chainComponent h)
 
-/-- **The new poles lie in the layers `r, r + 1`.** If `L w` vanishes on the tiles of `Q_r(x)`,
-every pole tile of the restriction to `K_r(x)` lies in `Q_{r+1}(x)` at sup distance at least `r`
-from `x`. -/
+/-- **The layers `r` and `r + 1`.** If `Δ w` vanishes on the tiles of `Q_r(x)`, every tile where
+the Laplacian of the restriction to `K_r(x)` does not vanish lies in `Q_{r+1}(x)` at sup distance
+at least `r` from `x`. -/
 theorem poleTiles_chainRestrict (hS : ∀ v ∉ S, w v = 0) (hr : 1 ≤ r)
     (hfree : ∀ y, tileIndex l y ∈ boxFinsetAt x r → laplacian ω w y = 0) {τ : Site d}
     (hτ : τ ∈ poleTiles ω l (chainRestrict l w S x r) S) :
@@ -219,8 +204,8 @@ theorem poleTiles_chainRestrict (hS : ∀ v ∉ S, w v = 0) (hr : 1 ≤ r)
   refine hy (laplacian_chainRestrict_eq_zero_of_mem hS hr (hfree y ?_) hbox)
   exact mem_boxFinsetAt.2 fun i => (mem_boxFinsetAt.1 hbox i).trans (by omega)
 
-/-- **Counting the new poles.** If `L w` vanishes on the tiles of `Q_r(x)` with `r ≥ 2`, the
-restriction to `K_r(x)` has at most `3^d (W_r - W_{r-2})` pole tiles. -/
+/-- **Counting these tiles.** If `Δ w` vanishes on the tiles of `Q_r(x)` with `r ≥ 2`, the
+Laplacian of the restriction to `K_r(x)` is nonzero on at most `3^d (W_r - W_{r-2})` tiles. -/
 theorem card_poleTiles_chainRestrict_le (hS : ∀ v ∉ S, w v = 0) (hr : 2 ≤ r)
     (hfree : ∀ y, tileIndex l y ∈ boxFinsetAt x r → laplacian ω w y = 0) :
     #(poleTiles ω l (chainRestrict l w S x r) S) ≤
@@ -250,15 +235,13 @@ theorem card_poleTiles_chainRestrict_le (hS : ∀ v ∉ S, w v = 0) (hr : 2 ≤ 
 
 end ChainPoles
 
-/-! ### One radius of the growth argument -/
+/-! ### The inequality at one radius -/
 
 variable {ω : Config d} {l : ℕ} {w : Site d → ℝ} {S : Finset (Site d)} {x : Site d} {r : ℕ}
 
-/-- **Thin extensions, one radius.** Let `d ≥ 2`, let `w` vanish outside a finite set `S` of
-sites of the infinite cluster, let `x` be a nonzero tile of `w` and `r ≥ 2`, and suppose that
-`L w` vanishes on the tiles of `Q_r(x)`. If the first line of (perim) holds at a root `ρ` with
-threshold `n ≤ 2 (r + 1)` and range factor `C_* ≥ 0` such that `x` lies within sup distance
-`2 C_* (r + 1)` of `ρ`, then `2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})`. -/
+/-- **The inequality at one radius.** Let `d ≥ 2` and `r ≥ 2`, and suppose that `Δ w` vanishes on
+the tiles of `Q_r(x)`. If the property `PerimLineOne` holds at a root `ρ` near `x`, with
+`n ≤ 2 (r + 1)`, then `2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})`. -/
 theorem two_mul_rpow_card_chainComponent_le (hd : 2 ≤ d)
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) (hS : ∀ y ∉ S, w y = 0)
     (hx : x ∈ nonzeroTiles l w S) (hr : 2 ≤ r)
@@ -306,7 +289,7 @@ theorem two_mul_rpow_card_chainComponent_le (hd : 2 ≤ d)
     filledThickening_subset_boxFinsetAt (thicken_subset_boxFinsetAt hΓbox)
   have hΓconn : IsConnectedFor (supAdj 2) Γ := isConnectedFor_componentFor fun _ _ h => h.symm
   have hFconn := isConnectedFor_supAdj_filledThickening (by omega) hΓconn
-  -- By the maximum principle, the component of `x` contains a pole tile.
+  -- By the maximum principle, the component of `x` contains a tile where the Laplacian is nonzero.
   obtain ⟨σ, hσΓ, hσP⟩ : ∃ σ ∈ Γ, σ ∈ P := by
     obtain ⟨y₀, -, hwy₀, hy₀x⟩ := mem_nonzeroTiles.1 hx
     refine exists_mem_allowed_of_tileRestrict_ne_zero hSV hu0 hpoles fun h0 => hwy₀ ?_
@@ -323,7 +306,7 @@ theorem two_mul_rpow_card_chainComponent_le (hd : 2 ≤ d)
       linarith
     exact_mod_cast h'
   have hNreal : 2 * ((r : ℝ) + 1) ≤ #(edgeBoundary F) := by exact_mod_cast hN
-  -- Every pole tile of the component is within three steps of the boundary.
+  -- Every such tile of the component is within three steps of the boundary.
   have hnear : ∀ a ∈ Γ, a ∈ P → ∃ b ∈ edgeBoundary F, ∀ i, |a i - b.1 i| ≤ 5 := by
     intro a haΓ haP
     obtain ⟨-, i, hi⟩ := hPloc a haP

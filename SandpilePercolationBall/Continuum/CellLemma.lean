@@ -1,10 +1,11 @@
 import SandpilePercolationBall.Continuum.CellLemmaNet
 
 /-!
-# The cell lemma
+# Approximation on cells
 
+This serves the purpose of Steps 3 to 5 in the proof of Proposition 7.4, by a different route.
 Let `J = cube b L` be a closed cube contained in an open set `O` of finite measure, tiled up to a
-boundary strip by the `⌊L k⌋ᵈ` closed cells `C` of side `1/k` with centres `X_C`, and let
+boundary strip by the `⌊L k⌋ᵈ` closed cells `C` of side `1/k` with centers `X_C`, and let
 `h = 1/(K k)`, `K ≥ 1`. Let `𝒦` be a family of pairs `(W, f)` with `W` continuous, `|f| ≤ M`,
 `-a Δ W = f` weakly in `O`, which is totally bounded for the uniform distance of `W` on `O` and
 the `L¹(O)` distance of `f`, and such that for every member
@@ -12,7 +13,7 @@ the `L¹(O)` distance of `f`, and such that for every member
 
 `cell_lemma_of_totallyBounded`: for every `ε > 0` there are a finite set `𝒩` of smooth functions
 and `k₀` such that for `k ≥ k₀`, `log |𝒩| ≤ ε k` and every `(W, f) ∈ 𝒦` has `F ∈ 𝒩` and slopes
-`s_C ∈ ℝᵈ` with (`IsCellApprox`):
+`s_C ∈ ℝᵈ` with the following properties, collected in `IsCellApprox`.
 
 1. on all but at most `ε kᵈ` cells, `W - F` is within `ε h²` of an affine function with slope
    `s_C` on `B̄_{2h}(X_C)`;
@@ -30,9 +31,9 @@ with `-a Δ F_q = g_q` (`exists_netMember`); `𝒩 = {F_q}`. For `(W, f) ∈ �
 `a Δ v` (`exists_smooth_approx`), to which the single-function estimates
 `cell_estimates_single` apply; they give (1), (2), (5). Item (3) holds for `k` large since `𝒩`
 is finite (`exists_abs_sub_taylorPoly_le`). For (4), on `J` we have `-Δ F_q/(2d) = g_q/(2da)`,
-and `|f - g_q| < 2daν` off a set of measure `≤ α/8` (Chebyshev); the remaining part of the
-designated set is covered by the boundary strip and the cells whose centre is designated
-(`exists_volume_le_card_div`).
+and by Chebyshev's inequality `|f - g_q| < 2daν` off a set of measure `≤ α/8`. The remaining part
+of the set where `σ (f/(2da) - d_*) > 6ν` is covered by the boundary strip and the cells at whose
+centers `σ (-Δ F_q/(2d) - d_*) > 4ν`.
 -/
 
 open MeasureTheory Set Filter Topology Metric Laplacian
@@ -42,8 +43,8 @@ namespace SandpileBall
 variable {d : ℕ} {a M : ℝ}
 
 open Classical in
-/-- The conclusions of the cell lemma at scale `k` for the function `W`, the net member `F` and
-the slopes `s`, with `h = 1/(K k)` and cell centres `X_C = cellCenter b k C`. -/
+/-- The properties at scale `k` of the function `W`, the smooth function `F` and the slopes `s`,
+with `h = 1/(K k)` and cell centers `X_C = cellCenter b k C`. -/
 structure IsCellApprox (b : Fin d → ℝ) (L K : ℝ) (k : ℕ) (dstar ν α σ ε : ℝ)
     (W F : Space d → ℝ) (s : (Fin d → Fin (cellCount L k)) → Fin d → ℝ) : Prop where
   /-- (1) Few cells where `W - F` is not near an affine function with slope `s_C`. -/
@@ -52,11 +53,11 @@ structure IsCellApprox (b : Fin d → ℝ) (L K : ℝ) (k : ℕ) (dstar ν α σ
   /-- (2) Small total variation of the slopes along successive cells. -/
   sum_succPairs_le : ∀ j : Fin d,
     ∑ p ∈ succPairs (cellCount L k) j, ∑ l, |s p.1 l - s p.2 l| ≤ ε * k ^ (d - 1)
-  /-- (3) Accuracy of the second order Taylor polynomials of `F` at the centres. -/
+  /-- (3) Accuracy of the second order Taylor polynomials of `F` at the centers. -/
   abs_sub_taylorPoly_le : ∀ i : Fin d → Fin (cellCount L k),
     ∀ Y ∈ closedBall (cellCenter b k i) (2 / (K * k)),
       |F Y - taylorPoly F (cellCenter b k i) 2 Y| ≤ ε / (K * k) ^ 2
-  /-- (4) Many designated cells. -/
+  /-- (4) Many cells on which `σ (-Δ F(X_C)/(2d) - d_*) > 4ν`. -/
   card_designated_ge : α / 2 * k ^ d ≤ ((Finset.univ.filter fun i : Fin d → Fin (cellCount L k) =>
     4 * ν < σ * (-Δ F (cellCenter b k i) / (2 * d) - dstar)).card : ℝ)
   /-- (5) Small slopes. -/
@@ -102,10 +103,10 @@ private lemma two_div_le_of_ceil_lt {K ρ : ℝ} {k : ℕ} (hK : 0 < K) (hρ : 0
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   linarith
 
-/-! ### The cell lemma -/
+/-! ### The approximation -/
 
-/-- **Cell lemma** for a totally bounded family of weak solutions of `-a Δ W = f`, `|f| ≤ M`,
-on an open set `O ⊇ cube b L` of finite measure: see the module documentation. -/
+/-- **Approximation on cells** for a totally bounded family of weak solutions of `-a Δ W = f`,
+`|f| ≤ M`, on an open set `O ⊇ cube b L` of finite measure. -/
 theorem cell_lemma_of_totallyBounded (hd : 2 ≤ d) (ha : 0 < a) (hM : 0 < M)
     {O : Set (Space d)} (hO : IsOpen O) (hOfin : volume O ≠ ⊤) (b : Fin d → ℝ) {L : ℝ}
     (hL : 0 ≤ L) (hJO : cube b L ⊆ O) {K : ℝ} (hK : 1 ≤ K) {dstar ν α σ : ℝ} (hν : 0 < ν)

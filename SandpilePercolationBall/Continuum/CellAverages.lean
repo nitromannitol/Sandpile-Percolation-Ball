@@ -25,15 +25,6 @@ and `S = C ∪ C'` this is the bound `|⨍_C v - ⨍_{C'} v| ≤ k⁻¹ |C|⁻¹
 `∫_0^1 |⌊x + u⌋ - ⌊y + u⌋| du = |x - y|`. Consequently, for finitely many pairs of vectors, one
 common offset `U ∈ [0, 1)^ι` rounds all the vectors coordinatewise so that the total `ℓ¹`
 variation of the rounded vectors over the pairs is at most that of the original vectors.
-
-## Main statements
-
-* `SandpileBall.abs_setAverage_sub_le`: averages over a cell and its translate.
-* `SandpileBall.abs_setAverage_cube_sub_le`: averages over two adjacent closed cubes of
-  `EuclideanSpace ℝ ι`.
-* `SandpileBall.integral_floor_add`, `SandpileBall.integral_floor_add_sub_floor_add`,
-  `SandpileBall.integral_abs_floor_add_sub`: the rounding identities.
-* `SandpileBall.exists_offset_rounding`: a common offset with small rounded variation.
 -/
 
 namespace SandpileBall
