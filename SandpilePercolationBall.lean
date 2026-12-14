@@ -99,3 +99,4 @@ import SandpilePercolationBall.Percolation.LaplacianMap
 import SandpilePercolationBall.Lifts.Differences
 import SandpilePercolationBall.Lifts.DifferencesPoisson
 import SandpilePercolationBall.Lifts.DifferencesTangent
+import SandpilePercolationBall.Percolation.ConnectivityThreshold
