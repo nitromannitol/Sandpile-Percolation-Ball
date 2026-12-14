@@ -20,3 +20,4 @@ import SandpilePercolationBall.Probability.TorusLine
 import SandpilePercolationBall.Green.Asymptotics
 import SandpilePercolationBall.Green.NearSource
 import SandpilePercolationBall.Percolation.DensityAt
+import SandpilePercolationBall.Continuum.NewtonBall

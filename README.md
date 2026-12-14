@@ -182,8 +182,10 @@ Proved so far, without `sorry` and with only the standard axioms:
 * **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
   identification of the homogenized Green function of Dario and Gu with `Γ`; the radial mean
   value identity, Weyl's lemma for continuous weakly harmonic functions (so weak solutions of
-  `-κΔW = λ` are smooth classical solutions), and the maximum principle for continuous weakly
-  subharmonic functions on bounded open sets; the normalization
+  `-κΔW = λ` are smooth classical solutions), the maximum principle for continuous weakly
+  subharmonic functions on bounded open sets; the weak equation `-aΔΓ = δ₀`, and continuity,
+  the weak equation and the behaviour at infinity of Newtonian potentials of bounded compactly
+  supported densities; the normalization
   `κ = 1` of the diffusivity on the full lattice.
 
 ## Building
