@@ -121,3 +121,4 @@ import SandpilePercolationBall.Lifts.TangentRateDifferences
 import SandpilePercolationBall.Percolation.PatternTest
 import SandpilePercolationBall.LocalDensity.SignalWitnessScale
 import SandpilePercolationBall.Percolation.Reveal
+import SandpilePercolationBall.Green.LocalGradientScale
