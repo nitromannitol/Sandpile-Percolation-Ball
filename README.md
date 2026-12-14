@@ -178,7 +178,8 @@ Proved so far, without `sorry` and with only the standard axioms:
   subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
   indicators of `Λ`, their consistency under restriction, Fourier uniqueness and Lévy continuity
   on tori, and the equidistribution of the fractional parts of `c + tφ`.
-* **Linear algebra (Section 4.1).** One-sided spectral sparsification.
+* **Linear algebra (Section 4.1).** One-sided spectral sparsification, and the counting bound
+  `(id)` for words determined by deletion relations.
 * **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
   identification of the homogenized Green function of Dario and Gu with `Γ`; the radial mean
   value identity, Weyl's lemma for continuous weakly harmonic functions (so weak solutions of
