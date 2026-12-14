@@ -84,3 +84,6 @@ import SandpilePercolationBall.Green.DeletionDrop
 import SandpilePercolationBall.Lifts.LiftExistence
 import SandpilePercolationBall.Lifts.LiftLiouville
 import SandpilePercolationBall.Lifts.LiftCoordinate
+import SandpilePercolationBall.LocalDensity.MajorantMeasurable
+import SandpilePercolationBall.LocalDensity.Majorant
+import SandpilePercolationBall.LocalDensity.MajorantFourier
