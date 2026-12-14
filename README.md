@@ -201,12 +201,14 @@ Proved so far, without `sorry` and with only the standard axioms:
   subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
   indicators of `Λ`, their consistency under restriction, Fourier uniqueness and Lévy continuity
   on tori, and the equidistribution of the fractional parts of `c + tφ`.
-* **Choosing one scalar (Section 3.2), in part.** Annealed laws of rescaled phase potentials,
-  their tightness and the weak equations of their limits; medians of anchored values along
+* **Choosing one scalar (Section 3.2).** Annealed laws of rescaled phase potentials, their
+  tightness and the weak equations of their limits; medians of anchored values along
   subsequences; a compact family of limit profiles with many designated points when the limit
   law is not constant; the cell lemma, valid row choices and their count; the comparison of
   child potentials with the Laplacian coefficients of their cells; the forcing of every limit
-  is at least half the density, so `lam ≥ 1/2`.
+  is at least half the density; and the median claim itself: given Proposition `row`, the
+  anchored phase potentials concentrate along a subsequence on `lam` times the torsion
+  function, with `lam ≥ 1/2` (`exists_median_limit` in `LocalDensity/MedianClaim.lean`).
 * **Linear algebra and counting (Sections 4.1 and 4.4).** One-sided spectral sparsification;
   the counting bound `(id)` for words determined by deletion relations; exponential bounds on
   the number of lattice animals and of lattice paths of bounded total length.
@@ -240,7 +242,8 @@ Proved so far, without `sorry` and with only the standard axioms:
   rounding with a common offset; no nonzero dipole plus trace-free Hessian kernel agrees with a
   harmonic polynomial on an open set (`Continuum/`).
 * **Tests at the actual phases (Section 3.3).** The local density theorem follows from
-  Propositions `row` and `test` and the median claim (`local_density_of_props` in
+  Propositions `row` and `test` (`local_density_of_row_test` in
+  `LocalDensity/AssemblyMedian.lean`, through `local_density_of_props` in
   `LocalDensity/Assembly.lean`; the statements are in `LocalDensity/Props.lean`). On a row, the
   Haar law of the phases is the product of the local laws, and annealed probabilities of
   local events at separated centres are close to products. Ingredients: the bounded forcing
@@ -259,8 +262,13 @@ Proved so far, without `sorry` and with only the standard axioms:
   and their failure probabilities; observation and test norms, and the decay of distant
   observations; the jets inequality for one or two dipoles; the continuum visibility bound
   (the field of one or two normalized dipoles stays away from every harmonic polynomial on a
-  ball of fixed radius), the test norm bound by the jets quantity, and the field of well
-  separated dipoles as a multiple of the continuum kernel.
+  ball of fixed radius), the test norm bound by the jets quantity, and the field of one or two
+  dipoles at any separation `s ≥ l^α / 2` as a multiple of the continuum kernel (a second-order
+  expansion for close dipoles); good scales of all large sizes from one regular tile, and the
+  lower bound of the observation norm of such fields; the perimeter bound `(perim)` by
+  switching chosen boundary bonds, given the selection of far regular edges, the pole count
+  and visibility; thin extensions and the splitting of rows (the second assertion of
+  Proposition `row`) from the perimeter bound.
 * **Cancellation (Section 5), in part.** Iterated twin differences and the bound on
   characteristic functions of phases with small mixed interactions across blocks of Bernoulli
   bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion; the reveal
@@ -274,14 +282,17 @@ Proved so far, without `sorry` and with only the standard axioms:
   bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
   potentials in failing layers; heavy current paths through failing layers; flux choices
   along them and the uniqueness of the original after a deletion; the passing layer estimate
-  `(pass)`, given that a deletion never leaves two originals; the determinant lower bound; the
-  signal witness found by a doubling search; the cut identity; exceptional patterns, the
-  stationary marking and the induction proving `(protect)`, given the base and induction
-  failure bounds; local pattern tests.
+  `(pass)`, with a regular event failing with probability at most `exp(-(log D)^2)`; the
+  determinant lower bound; the signal witness found by a doubling search; the cut identity;
+  exceptional patterns, the stationary marking and the induction proving `(protect)`, given
+  the base and induction failure bounds; local pattern tests.
 * **Simultaneous tests (Section 7), in part.** The majorant of a failed local test by a neutral
   trigonometric polynomial with controlled coefficients, and measurability of test events;
   recursive sparse patterns, lists of positions and the entropy bound for labelled lists;
-  nested annuli, simultaneous norms, a doubling-free index and the signal witness it gives.
+  nested annuli, simultaneous norms, a doubling-free index and the signal witness it gives;
+  the lower bound of simultaneous norms by protected first moments; the bound on list events
+  by the finite cancellation estimate, and Proposition `test` from that estimate, the
+  protection failure bounds, regularity and the catching of violations by list events.
 * **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
 
 ## Building
