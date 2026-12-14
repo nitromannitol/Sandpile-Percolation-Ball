@@ -1,4 +1,6 @@
 import SandpilePercolationBall.LocalDensity.Statement
+import SandpilePercolationBall.LocalDensity.ListGoodMeasFinal
+import SandpilePercolationBall.Percolation.CancelFinite
 
 /-!
 # The local density theorem
@@ -9,7 +11,9 @@ cluster sites of every relatively compact ball of `O` at scale `R_k`, for all la
 `v_k / R_k²` converges to a continuous `W` locally uniformly on `O` in the coordinates `x / R_k`,
 then `-κ ΔW = lam` on `O`, for one deterministic `lam > 0`.
 
-The proof occupies Sections 3–7 of the source.
+The proof occupies Sections 3–7 of the source. Here it combines the median claim and
+Propositions `row` and `test` (`local_density_of_cancelFinite`) with the estimate (cancel) for
+the finite phases of Section 7 (`cancelFiniteInput_of_goodCube`).
 -/
 
 open MeasureTheory Filter Topology
@@ -17,9 +21,12 @@ open MeasureTheory Filter Topology
 namespace SandpileBall
 
 /-- **Local density.** Scaled limits of integer potentials whose Laplacians are stable and
-burnable on the infinite cluster solve `-κ ΔW = lam` for a single deterministic `lam > 0`. -/
+burnable on the infinite cluster solve `-κ ΔW = lam` for a single deterministic `lam > 0`.
+
+The supercriticality `p_c < p` enters the proof only through the cited estimates, which are
+stated for this `p`. -/
 theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
-    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
+    (_hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
     (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
     (hgood : GoodCubeEstimate d p) (hdensity : ClusterDensityEstimate d p)
     (hgreen : GreenFunctionEstimate d p κ) :
@@ -39,7 +46,8 @@ theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
           (∀ K : Set (Space d), IsCompact K → K ⊆ O → ∀ ε : ℝ, 0 < ε →
             ∀ᶠ k in atTop, ∀ x ∈ infiniteCluster ω, (scale d (N k))⁻¹ • toEuclidean x ∈ K →
               |(v k x : ℝ) / scale d (N k) ^ 2 - W ((scale d (N k))⁻¹ • toEuclidean x)| < ε) →
-          IsWeakPoissonSolution κ lam W O := by
-  sorry
+          IsWeakPoissonSolution κ lam W O :=
+  local_density_of_cancelFinite hd hp hκ hgood hdensity hgreen
+    (cancelFiniteInput_of_goodCube hd hp hκ hgood)
 
 end SandpileBall
