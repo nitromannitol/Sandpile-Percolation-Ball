@@ -104,3 +104,4 @@ import SandpilePercolationBall.Continuum.CellLemmaCompact
 import SandpilePercolationBall.Combinatorics.FilledThickeningSelection
 import SandpilePercolationBall.Lifts.DirichletCompact
 import SandpilePercolationBall.LocalDensity.TaylorPoint
+import SandpilePercolationBall.LocalDensity.StationaryThreshold
