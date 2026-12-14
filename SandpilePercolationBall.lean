@@ -24,3 +24,4 @@ import SandpilePercolationBall.Continuum.NewtonBall
 import SandpilePercolationBall.LinearAlgebra.Deletions
 import SandpilePercolationBall.Lattice.Animals
 import SandpilePercolationBall.Continuum.Identification
+import SandpilePercolationBall.Continuum.BallPotential

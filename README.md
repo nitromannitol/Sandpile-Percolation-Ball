@@ -187,10 +187,12 @@ Proved so far, without `sorry` and with only the standard axioms:
   `-κΔW = λ` are smooth classical solutions), the maximum principle for continuous weakly
   subharmonic functions on bounded open sets; the weak equation `-aΔΓ = δ₀`, and continuity,
   the weak equation and the behaviour at infinity of Newtonian potentials of bounded compactly
-  supported densities; quadratic growth of nonnegative solutions of `0 ≤ aΔU ≤ M` away from
+  supported densities; the explicit potential of a uniform ball and the weak equation
+  `aΔU = ρ 1_{B_b} - δ₀` of the profile; a Liouville theorem for continuous weakly harmonic
+  functions vanishing at infinity; quadratic growth of nonnegative solutions of `0 ≤ aΔU ≤ M` away from
   their zeros, the vanishing of the density on the zero set under nondegeneracy, and the
-  identification of the limiting profile with `U` by comparison with the obstacle problem; the normalization
-  `κ = 1` of the diffusivity on the full lattice.
+  identification of the limiting profile with `U` by comparison with the obstacle problem;
+  the normalization `κ = 1` of the diffusivity on the full lattice.
 
 ## Building
 
