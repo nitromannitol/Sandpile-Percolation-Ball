@@ -156,3 +156,5 @@ import SandpilePercolationBall.LocalDensity.Protect
 import SandpilePercolationBall.LocalDensity.SplittingRow
 import SandpilePercolationBall.LocalDensity.NoTwoOriginals
 import SandpilePercolationBall.Percolation.PerimBound
+import SandpilePercolationBall.LocalDensity.PropTest
+import SandpilePercolationBall.LocalDensity.PropTestLower
