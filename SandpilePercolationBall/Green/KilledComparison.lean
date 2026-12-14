@@ -2,47 +2,29 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 import SandpilePercolationBall.Continuum.NewtonRadial
 
 /-!
-# Potentials and their killed versions on a large ball
+# The Green function of the cluster and of a large ball
 
-Let `g` be a Green function of the infinite cluster `V` normalized at infinity by `Γ`, with the
-bound `(dg)` beyond the thresholds `T`, and let `D = V ∩ B_R(o)`. For a neutral charge `f`
-carried by a finite set `S ⊆ V` within distance `L` of a center `o'`, with
-`|o' - o| + L + m ≤ R` for a margin `m > 0` and thresholds `T ≤ m` on `S`, compare the potential
-`u = ∑_{y ∈ S} g(·, y) f(y)` with the killed potential `u^D = G_D f` (`killedPotential`).
+Let `g` be the normalized Green function of the infinite cluster `V`, with a form of the estimate
+(2.4) beyond the minimal scales `T`, and let `D = V ∩ B_R(o)`. Let `f` be a neutral charge on a
+finite set `S ⊆ V` within distance `L` of a point `o'`, with `|o' - o| + L + m ≤ R` for some
+`m > 0` and `T ≤ m` on `S`. This file compares `u = ∑_{y ∈ S} g(·, y) f(y)` with `u^D = G_D f`,
+where `G_D` is the Green function of `D` with zero values outside `D` (`killedPotential`).
 
-*Harmonic comparison.* The difference `u - u^D` is harmonic on `D` and equals `u` on the exit
-set of `D`. On the exit set, neutrality gives
-`u(z) = ∑_y f(y) (g(z, y) - Γ(|z - o'|))`, and each term is at most the error
-`|Cg| m^{2 - d - 1/2}` of `(dg)` plus the variation `L / (d ω_d a m^{d-1})` of `Γ` across the
-sources, since the sources are at distance at least `m` from the exit set. By the maximum
-principle `|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))` on `D`
-(`HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_le`).
-
-*Drops.* For a bond `i` whose initial site has good scales from `T₀` and lies at distance at most
-`R - s` from `o`, `s ≥ T₀`, the difference across `i` of the harmonic function `u - u^D` costs a
-further factor `C T₀ / s` (`exists_abs_bondDiff_sum_mul_sub_killedPotential_le`).
-
-*Unit current.* Along each open bond at a site of `V`, `g(·, y)` changes by at most one
-(`IsNormalizedGreenFunction.abs_sub_le_one`). Hence if the endpoints of a bond `i` are joined by
-an open walk of length at most `B`, then `|D_i g(·, y)| ≤ B`, and for charges `f_z`,
-`∑_z |D_i G f_z| ≤ B ∑_z ‖f_z‖₁`; for an open bond `B = 1`.
-
-## Main results
-
-* `exists_abs_bondDiff_le_of_harmonic`: differences across a bond with good scales of functions
-  harmonic and bounded on a ball.
-* `HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet`: neutral potentials on the exit set.
-* `HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_le`: the harmonic comparison.
-* `exists_abs_bondDiff_sum_mul_sub_killedPotential_le`: the comparison of drops.
-* `IsNormalizedGreenFunction.sum_abs_bondDiff_sum_mul_le`,
-  `IsNormalizedGreenFunction.sum_abs_bondDiff_sum_mul_le_of_open`: the unit current bound.
+The difference `u - u^D` is harmonic on `D` and equals `u` on the boundary of `D`, so by the
+maximum principle `|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))` on `D`. At a
+bond with good scales `s ≥ T₀` whose ball of radius `s` lies in `B_R(o)`, the drop of `u - u^D` has
+the further factor `C T₀ / s`.
+Finally, since `g(·, y)` changes by at most one along each open bond (Lemma 2.3), one has
+`∑_z |D_i G f_z| ≤ B ∑_z ‖f_z‖₁` when the endpoints of `i` are joined by an open walk of length
+at most `B`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- A ball of the infinite cluster lies in a ball containing its Euclidean ball. -/
+/-- A ball of the infinite cluster lies in any cluster ball whose Euclidean ball contains its
+Euclidean ball. -/
 theorem clusterBall_subset_clusterBall {ω : Config d} {x o : Site d} {s R : ℝ}
     (h : dist (toEuclidean x) (toEuclidean o) + s ≤ R) : clusterBall ω x s ⊆ clusterBall ω o R := by
   intro w hw
@@ -51,12 +33,9 @@ theorem clusterBall_subset_clusterBall {ω : Config d} {x o : Site d} {s R : ℝ
   have := dist_triangle (toEuclidean w) (toEuclidean x) (toEuclidean o)
   linarith
 
-/-- **Harmonic differences at a bond with good scales.** There are `C` and `T₁ ≥ 2`, depending
-only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized
-Green function with `(dg)` beyond the thresholds `T`, and let `i` be a bond with both endpoints in
-the infinite cluster, such that all scales `s ≥ T₀` are good at its initial site `x`, with
-`T₀ ≥ T₁`. If `h` is harmonic on `V ∩ B_s(x)` and `|h| ≤ N` there, `s ≥ T₀`, then
-`|D_i h| ≤ C (T₀ / s) N`. -/
+/-- **Drops of harmonic functions at a bond with good scales.** Let all scales `s ≥ T₀` be good at
+the first endpoint of the bond `i`, with `T₀` large. If `h` is harmonic on `V ∩ B_s(x)` and
+`|h| ≤ N` there, with `s ≥ T₀`, then `|D_i h| ≤ C (T₀ / s) N`. -/
 theorem exists_abs_bondDiff_le_of_harmonic {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -76,18 +55,14 @@ theorem exists_abs_bondDiff_le_of_harmonic {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 <
     (dist_toEuclidean_add_unitVec i.1 i.2).le
   exact h₁.trans (mul_le_mul_of_nonneg_left (ballSup_le hN hbd) (by positivity))
 
-/-! ### Harmonic comparison -/
+/-! ### Comparison of the two potentials -/
 
 section Comparison
 
 variable {a Cg : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **Neutral potentials on the exit set.** Let `f` be a neutral charge on a finite set `S` of
-sites of the infinite cluster within distance `L ≥ 0` of `o'`, with `|o' - o| + L + m ≤ R`,
-`m > 0`, and thresholds `T(y) ≤ m` on `S`. At every site `z` of the exit set of `V ∩ B_R(o)`,
-`|∑_y g(z, y) f(y)| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`: subtract
-`Γ(|z - o'|) ∑_y f(y) = 0`, and bound `g(z, y) - Γ(|z - y|)` by `(dg)` and
-`Γ(|z - y|) - Γ(|z - o'|)` by the Lipschitz bound of `Γ` beyond `m`. -/
+/-- **Potentials of neutral charges on the boundary.** At every vertex `z` of the boundary of
+`V ∩ B_R(o)`, `|∑_y g(z, y) f(y)| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet (hd : 2 ≤ d) (ha : 0 < a)
     (hG : HasGreenAsymptotics d a Cg ω g T) {o o' : Site d} {R L m : ℝ} {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℝ} (hneutral : ∑ y ∈ S, f y = 0)
@@ -122,7 +97,7 @@ theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet (hd : 2 ≤ d) (ha : 0
   have hp : (2 - (d : ℝ) - 1 / 2) ≤ 0 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
-  -- the error of `(dg)`
+  -- the error of the estimate for `g`
   have h₁ : |g z y - fundamentalSolution d a (dist Z (toEuclidean y))| ≤
       |Cg| * m ^ (2 - (d : ℝ) - 1 / 2) := by
     refine (hG y (hS hy) z hzV hne ((hT y hy).trans hzy)).trans ?_
@@ -142,8 +117,8 @@ theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet (hd : 2 ≤ d) (ha : 0
     exact div_le_div_of_nonneg_right hdist (by positivity)
   exact (abs_sub_le _ _ _).trans (add_le_add h₁ h₂)
 
-/-- The difference `u - G_D f` of the potential `u = ∑_{y ∈ S} g(·, y) f(y)` of a charge `f`
-vanishing off `S` and its killed potential on a finite set `D ⊆ V` is harmonic on `D`. -/
+/-- The difference of `∑_{y ∈ S} g(·, y) f(y)` and `G_D f` is harmonic on `D`, for `f` vanishing
+outside `S`. -/
 theorem IsNormalizedGreenFunction.laplacian_sum_mul_sub_killedPotential
     (hg : IsNormalizedGreenFunction d a ω g) {D S : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
@@ -154,10 +129,10 @@ theorem IsNormalizedGreenFunction.laplacian_sum_mul_sub_killedPotential
   · exact sub_self _
   · rw [hf x h, sub_self]
 
-/-- **Harmonic comparison.** Under the hypotheses of
-`HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet`, and if `f` vanishes off `S`, the potential
-`u = ∑_y g(·, y) f(y)` and the killed potential `u^D = G_D f` on `D = V ∩ B_R(o)` satisfy, on `D`,
-`|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
+/-- **Comparison of the potentials.** If `f` is a neutral charge as in
+`HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet` which vanishes outside `S`, then on
+`D = V ∩ B_R(o)`,
+`|∑_y g(·, y) f(y) - G_D f| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_le (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     {o o' : Site d} {R L m : ℝ} {S : Finset (Site d)}
@@ -180,14 +155,9 @@ end Comparison
 
 /-! ### Drops -/
 
-/-- **Drops of potentials and of their killed versions.** There are `C` and `T₁ ≥ 2`, depending
-only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized
-Green function with `(dg)` beyond the thresholds `T`, and let `i` be a bond with both endpoints in
-the infinite cluster, such that all scales `s ≥ T₀` are good at its initial site `x`, with
-`T₀ ≥ T₁`. Let `f` be a neutral charge vanishing off a finite set `S ⊆ V` within distance
-`L ≥ 0` of `o'`, with `|o' - o| + L + m ≤ R`, `m > 0`, and thresholds `T(y) ≤ m` on `S`, and let
-`T₀ ≤ s` with `|x - o| + s ≤ R`. Then the potential `u = ∑_y g(·, y) f(y)` and the killed
-potential `u^D` on `D = V ∩ B_R(o)` satisfy
+/-- **Comparison of the drops.** In the setting of
+`HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_le`, let all scales `s ≥ T₀` be good at the
+first endpoint `x` of the bond `i`, with `T₀` large, and let `|x - o| + s ≤ R` with `s ≥ T₀`. Then
 `|D_i u - D_i u^D| ≤ C (T₀ / s) ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem exists_abs_bondDiff_sum_mul_sub_killedPotential_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
@@ -223,16 +193,15 @@ theorem exists_abs_bondDiff_sum_mul_sub_killedPotential_le {a θ : ℝ} (hd : 2 
   simp only [bondDiff]
   ring_nf
 
-/-! ### The unit current bound -/
+/-! ### Bounds on the drops by the length of a path -/
 
 section Current
 
 variable {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
 
-/-- **Drops of the Green function across a bond with a bypass.** For `d ≥ 2` and `a > 0`, if the
-endpoints of a bond `i` are joined by an open walk from a site of the infinite cluster, then
-`|D_i g(·, y)|` is at most the length of the walk, for every pole `y ∈ V`: along each open bond
-`g(·, y)` changes by at most one. -/
+/-- **Drops of the Green function.** For `d ≥ 2`, if the endpoints of a bond `i` are joined by an
+open walk from a vertex of the infinite cluster, then `|D_i g(·, y)|` is at most its length, for
+every `y ∈ V`. -/
 theorem IsNormalizedGreenFunction.abs_bondDiff_le_length (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) {i : Bond d}
     (p : (openGraph ω).Walk i.1 (i.1 + unitVec i.2)) (hi : i.1 ∈ infiniteCluster ω) {y : Site d}
@@ -240,10 +209,9 @@ theorem IsNormalizedGreenFunction.abs_bondDiff_le_length (hd : 2 ≤ d) (ha : 0 
   abs_sub_le_length (f := fun x => g x y) (fun _ hu _ huv => hg.abs_sub_le_one hd ha hy hu huv)
     p hi
 
-/-- **The unit current bound.** For `d ≥ 2` and `a > 0`, let the endpoints of a bond `i` be
-joined by an open walk of length at most `B` from a site of the infinite cluster. For charges
-`f_z` vanishing off finite sets `S_z ⊆ V`, `z ∈ Z`, with potentials `G f_z = ∑_y g(·, y) f_z(y)`,
-`∑_z |D_i G f_z| ≤ B ∑_z ‖f_z‖₁`. -/
+/-- If the endpoints of `i` are joined by an open walk of length at most `B` from a vertex of the
+infinite cluster, then `∑_z |D_i G f_z| ≤ B ∑_z ‖f_z‖₁`, where
+`G f_z = ∑_y g(·, y) f_z(y)`. -/
 theorem IsNormalizedGreenFunction.sum_abs_bondDiff_sum_mul_le (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) {i : Bond d}
     (p : (openGraph ω).Walk i.1 (i.1 + unitVec i.2)) (hi : i.1 ∈ infiniteCluster ω) {B : ℝ}
@@ -262,8 +230,7 @@ theorem IsNormalizedGreenFunction.sum_abs_bondDiff_sum_mul_le (hd : 2 ≤ d) (ha
   exact mul_le_mul_of_nonneg_right ((hg.abs_bondDiff_le_length hd ha p hi (hS z hz hy)).trans hB)
     (abs_nonneg _)
 
-/-- **The unit current bound at an open bond.** For `d ≥ 2`, `a > 0` and an open bond `i` at a
-site of the infinite cluster, `∑_z |D_i G f_z| ≤ ∑_z ‖f_z‖₁`. -/
+/-- At an open bond `i` in the infinite cluster, `∑_z |D_i G f_z| ≤ ∑_z ‖f_z‖₁`. -/
 theorem IsNormalizedGreenFunction.sum_abs_bondDiff_sum_mul_le_of_open (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) {i : Bond d} (hω : ω i = true)
     (hi : i.1 ∈ infiniteCluster ω) {ι : Type*} (Z : Finset ι) (S : ι → Finset (Site d))

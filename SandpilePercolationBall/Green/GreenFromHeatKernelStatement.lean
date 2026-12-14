@@ -1,17 +1,12 @@
 import LatticeProb.External.GreenQuantitative
 
 /-!
-# Theorem 2 of Dario and Gu at a named conductivity, in the vendored encoding
+# Theorem 2 of Dario and Gu at a given conductivity
 
-The vendored statement of Theorem 2 of Dario and Gu,
-`LatticeProb.External.SupercriticalBondGreenQuantitative`, hides the conductivity of the
-homogenized Green function behind an existential, and bounds every Green column without asserting
-that one exists. `GreenEstimateLP d hd p κ` is the estimate for the named conductivity `κ`,
-together with the existence of the Green column. Its objects are those of the vendored
-formalizations: the bond law `latticeBondLaw d p`, the unique infinite open component, Green
-columns (`IsGreenColumn`) and the continuum Green function `continuumGreen d hd κ` of conductivity
-`κ`. The planar statement and the statement for `d ≥ 3` are merged: the random constant `K` only
-enters when `d = 2`.
+The statement `LatticeProb.External.SupercriticalBondGreenQuantitative` of Theorem 2 of Dario and
+Gu does not name the conductivity of the homogenized Green function and does not assert that a
+Green column exists. `GreenEstimateLP d hd p κ` is the estimate for the conductivity `κ` together
+with the existence of the Green column. The random constant `K` is only used when `d = 2`.
 -/
 
 namespace SandpileBall
@@ -19,14 +14,12 @@ namespace SandpileBall
 open MeasureTheory
 
 open LatticeProb.Percolation in
-/-- Theorem 2 of Dario and Gu for the conductivity `κ`, in the encoding of the vendored
-formalizations: for every `δ > 0` there are `C, s > 0` such that every pole `y` has a random scale
-`M ≥ 0` and a random constant `K` (used only when `d = 2`), both with tail `C exp(-R^s / C)`, and
-almost surely, if `y` lies in the unique infinite open component, a Green column `g` with pole `y`
-exists, satisfies `|g(x) - ḡ(x - y) - K| → 0` at infinity when `d = 2`, and
-`|g(x) - ḡ(x - y) - K| ≤ C |x - y|^{-(1-δ)}` (`d = 2`), respectively
-`|g(x) - ḡ(x - y)| ≤ C |x - y|^{-(1-δ)} |x - y|^{-(d-2)}` (`d ≥ 3`), for `x ≠ y` with
-`|x - y| ≥ M`. Here `ḡ = continuumGreen d hd κ`. -/
+/-- Theorem 2 of Dario and Gu for the conductivity `κ`, in the setting of `LatticeProb`: for every
+`δ > 0` each source `y` has a random minimal scale `M` and a constant `K`, with stretched
+exponential tails, such that almost surely, if `y` lies in the infinite cluster, there is a Green
+column `g` with source `y` satisfying the following for `|x - y| ≥ M`. When `d = 2`,
+`|g(x) - ḡ(x - y) - K| ≤ C |x - y|^{-(1-δ)}` and the left side tends to `0` at infinity. When
+`d ≥ 3`, `|g(x) - ḡ(x - y)| ≤ C |x - y|^{-(d-2)-(1-δ)}`. Here `ḡ = continuumGreen d hd κ`. -/
 def GreenEstimateLP (d : ℕ) (hd : 2 ≤ d) (p : unitInterval) (κ : {a : ℝ // 0 < a}) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C s : ℝ, 0 < C ∧ 0 < s ∧ ∀ y : Vertex d,
     ∃ M K : Configuration d → ℝ, (∀ ω, 0 ≤ M ω) ∧

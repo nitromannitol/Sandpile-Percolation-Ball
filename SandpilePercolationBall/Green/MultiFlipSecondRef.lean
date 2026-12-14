@@ -2,40 +2,22 @@ import SandpilePercolationBall.Green.MultiFlip
 import SandpilePercolationBall.Green.MultiFlipPacking
 
 /-!
-# The second reference graph
+# How much drops change when separated bonds change
 
-Let `ω` be a reference configuration and let `ω'` (the second reference) be obtained by
-changing the states of some positions: the bonds `e q`, `q ∈ ι`, with endpoints in the infinite
-cluster, which is unchanged. The positions with `σ q = [ω' (e q)] - [ω (e q)] = 0` are the
-unchanged ones; in the application these are the selected positions in the blocks, and the
-changed ones are retained positions outside the blocks. Let the lower endpoints `x q` of the
-positions be at mutual distance at least `d₀ > 0` (positions on the mesh `d₀ ℤ^d`) and at
-distance at most `Diam ≥ d₀`, and let `C q q' = (d₀ ∨ |x q - x q'|)^{-d}` be their mesh kernel,
-with row sums and composition bounded by `ρ = meshBound d d₀ Diam = O(d₀^{-d} log (Diam / d₀))`.
+Let `ω'` be obtained from `ω` by changing the states of some of the bonds `e q`, `q ∈ ι`, without
+changing the infinite cluster, and let `σ q = [ω' (e q)] - [ω (e q)]`. Let the first endpoints of
+the bonds be at mutual distance at least `d₀` and at most `Diam`, let
+`C q q' = (d₀ ∨ |x q - x q'|)^{-d}`, and let `ρ = meshBound d d₀ Diam`, which is
+`O(d₀^{-d} log (Diam / d₀))`. Suppose that `1 + K q q σ q ≥ 1 / (1 + B)`, that
+`|K q q'| ≤ P C q q'` for `q ≠ q'`, and that `2 P ρ ≤ 1 / (1 + B)`, where `K` is the kernel of
+`ω`. Then at the bonds `e p`, `e p'` which did not change:
 
-Assume on the reference the bypass bound `1 + K q q σ q ≥ 1 / (1 + B)` on the diagonal of the
-mixed kernel `K` (see `IsNormalizedGreenFunction.one_div_le_one_add_mixedKernel_mul_flipSign`),
-the bound `|K q q'| ≤ P C q q'` between distinct positions (the display `(mixed)`), and
-`2 P ρ ≤ 1 / (1 + B)`. Then, at the unchanged positions `p`, `p'`:
+* the drop of a potential changes by at most `2 (1 + B)² P ρ M`, where `M` bounds its drops at
+  the changed bonds;
+* the drop of the harmonic coordinates changes by at most `2 (1 + B)² P ρ M_ξ`;
+* the kernel changes by at most `2 (1 + B)² P² ρ C p p'`;
 
-* the drops `U p = D_{e p} u` of a Green potential `u` move by at most `2 (1 + B)² P ρ M`, where
-  `M` bounds the drops at the changed positions;
-* the lift increments `ξ p` move by at most `2 (1 + B)² P ρ M_ξ`;
-* the mixed kernel moves by at most `2 (1 + B)² P² ρ C p p'`;
-
-and the same holds for the killed quantities on a finite set `D`. With `Diam ≤ C D²` and
-`d₀ = ⌈D^{0.04}⌉` this is the statement of the manuscript: `U`, `ξ`, `K` move by
-`O(P_D d₀^{-d} W)`, `O(P_D d₀^{-d})`, `O(P_D d₀^{-d} C)`. Moreover `C p p' ≤ r^{-d}` when
-`|x p - x p'| ≥ r` (`meshKernel_le_of_le_dist`), so the slot bounds persist with adjusted
-constants (`sign_bounds_of_abs_sub_le`).
-
-## Main statements
-
-* `SandpileBall.isDropSystemBound_of_mesh`: the drop system hypotheses on the mesh.
-* `SandpileBall.second_reference_greenFunction`: Green potentials and mixed kernels.
-* `SandpileBall.second_reference_lift`: coordinate lifts.
-* `SandpileBall.second_reference_killed`: killed potentials and killed kernels.
-* `SandpileBall.sign_bounds_of_abs_sub_le`: persistence of constant signs and two-sided bounds.
+and the same holds on a finite set `D`.
 -/
 
 open Finset Function
@@ -44,11 +26,10 @@ namespace SandpileBall
 
 variable {d : ℕ} {ι : Type*} {e : ι → Bond d} {ω ω' : Config d}
 
-/-- **The drop system on the mesh.** Let the lower endpoints `x q` of the positions `e q` be at
-mutual distance at least `d₀ > 0` and at distance at most `Diam ≥ d₀`. If the kernel `K` of the
-reference satisfies `|K p q| ≤ P C p q` for `p ≠ q`, where `C` is the mesh kernel, the bypass
-bound `1 / (1 + B) ≤ 1 + K p p σ p` with `B ≥ 0`, and `2 P ρ ≤ 1 / (1 + B)` for
-`ρ = meshBound d d₀ Diam`, then the hypotheses `IsDropSystemBound` hold. -/
+/-- **The hypotheses of the perturbation bounds for separated bonds.** Let the first endpoints of
+the bonds `e q` be at mutual distance at least `d₀` and at most `Diam`, let `|K p q| ≤ P C p q`
+for `p ≠ q`, let `1 / (1 + B) ≤ 1 + K p p σ p`, and let `2 P ρ ≤ 1 / (1 + B)`, where
+`ρ = meshBound d d₀ Diam`. Then `IsDropSystemBound` holds. -/
 theorem isDropSystemBound_of_mesh [Fintype ι] {K : ι → ι → ℝ} {d₀ Diam P B : ℝ} (hd₀ : 0 < d₀)
     (hsep : ∀ p q, p ≠ q → d₀ ≤ dist (toEuclidean (e p).1) (toEuclidean (e q).1))
     (hdiam : ∀ p q, dist (toEuclidean (e p).1) (toEuclidean (e q).1) ≤ Diam) (hd₀D : d₀ ≤ Diam)
@@ -69,14 +50,10 @@ theorem isDropSystemBound_of_mesh [Fintype ι] {K : ι → ι → ℝ} {d₀ Dia
 private lemma div_one_div_sq (X B : ℝ) : X / (1 / (1 + B)) ^ 2 = (1 + B) ^ 2 * X := by
   rw [one_div, inv_pow, div_inv_eq_mul, mul_comm]
 
-/-- **The second reference, Green potentials and mixed kernels.** In dimension `d ≥ 2`, let `g`,
-`g'` be normalized Green functions of `ω`, `ω'`, which have the same infinite cluster `V` and
-agree off the range of the injective family `e` of positions with endpoints in `V`. Assume the
-hypotheses of `isDropSystemBound_of_mesh` for the mixed kernel `K = mixedKernel g`, and let
-`ρ = meshBound d d₀ Diam`. Let `u = ∑_y g(·, y) f y` and `u' = ∑_y g'(·, y) f y` for a neutral
-charge `f` carried by a finite set `S ⊆ V`, with `|D_{e q} u| ≤ M` at the changed positions.
-Then at the unchanged positions `p`, `p'`:
-`|D_{e p} u' - D_{e p} u| ≤ 2 (1 + B)² P ρ M` and
+/-- **Change of the drops of potentials and of the kernel.** Assume the hypotheses of
+`isDropSystemBound_of_mesh` for `K = mixedKernel g`, and let `u`, `u'` be the potentials of a
+neutral charge for `ω`, `ω'`, with `|D_{e q} u| ≤ M` at the changed bonds. Then at the unchanged
+bonds, `|D_{e p} u' - D_{e p} u| ≤ 2 (1 + B)² P ρ M` and
 `|K' (e p) (e p') - K (e p) (e p')| ≤ 2 (1 + B)² P² ρ C p p'`, where `K' = mixedKernel g'`. -/
 theorem second_reference_greenFunction [Finite ι] (hd : 2 ≤ d) {a : ℝ} {g g' : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hg' : IsNormalizedGreenFunction d a ω' g')
@@ -119,13 +96,10 @@ theorem second_reference_greenFunction [Finite ι] (hd : 2 ≤ d) {a : ℝ} {g g
     rw [div_one_div_sq] at key
     linarith
 
-/-- **The second reference, coordinate lifts.** In dimension `d ≥ 2`, let `g` be a normalized
-Green function of `ω` with the Green asymptotics, and `z` a center all of whose scales `s ≥ T₀`
-are good for `ω`. Let `ω'` have the same infinite cluster `V` and agree with `ω` off the range
-of the injective family `e` of positions with endpoints in `V`, and assume the hypotheses of
-`isDropSystemBound_of_mesh` for `K = mixedKernel g`, with `ρ = meshBound d d₀ Diam`. Let `Φ`,
-`Φ'` be coordinate lifts for `ω`, `ω'`, with `‖ξ q‖ ≤ M` at the changed positions, where
-`ξ = D Φ`. Then at the unchanged positions, `‖ξ' p - ξ p‖ ≤ 2 (1 + B)² P ρ M`, `ξ' = D Φ'`. -/
+/-- **Change of the drops of the harmonic coordinates.** Assume the hypotheses of
+`isDropSystemBound_of_mesh` for `K = mixedKernel g`, with `‖ξ q‖ ≤ M` at the changed bonds,
+where `ξ = D Φ`. Then at the unchanged bonds `‖ξ' p - ξ p‖ ≤ 2 (1 + B)² P ρ M`, where
+`ξ' = D Φ'`. -/
 theorem second_reference_lift [Finite ι] {a θ : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     {z : Site d} {T₀ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
@@ -153,14 +127,11 @@ theorem second_reference_lift [Finite ι] {a θ : ℝ} {g : Site d → Site d �
   rw [div_one_div_sq] at key
   linarith
 
-/-- **The second reference, killed quantities.** Let `D` be a finite set of sites of the
-infinite clusters of `ω` and `ω'`, which agree off the range of the injective family `e` of
-positions, and assume the hypotheses of `isDropSystemBound_of_mesh` for the killed kernel
-`K^D = killedKernel ω D`, with `ρ = meshBound d d₀ Diam`. Let `f` be a charge with
-`|D_{e q} G_D f| ≤ M` at the changed positions. Then at the unchanged positions `p`, `p'`:
-`|D_{e p} G'_D f - D_{e p} G_D f| ≤ 2 (1 + B)² P ρ M` and
-`|K'^D (e p) (e p') - K^D (e p) (e p')| ≤ 2 (1 + B)² P² ρ C p p'`, where `K'^D = killedKernel ω' D`.
--/
+/-- **Changes on a finite set.** Assume the hypotheses of `isDropSystemBound_of_mesh` for
+`K^D = killedKernel ω D`, and let `|D_{e q} G_D f| ≤ M` at the changed bonds. Then at the
+unchanged bonds, `|D_{e p} G'_D f - D_{e p} G_D f| ≤ 2 (1 + B)² P ρ M` and
+`|K'^D (e p) (e p') - K^D (e p) (e p')| ≤ 2 (1 + B)² P² ρ C p p'`, where
+`K'^D = killedKernel ω' D`. -/
 theorem second_reference_killed [Finite ι] {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (hD' : (D : Set (Site d)) ⊆ infiniteCluster ω')
     (he : Injective e) (hJ : ∀ j ∉ Set.range e, ω' j = ω j) {d₀ Diam P B : ℝ} (hd₀ : 0 < d₀)
@@ -192,8 +163,8 @@ theorem second_reference_killed [Finite ι] {D : Finset (Site d)}
     rw [div_one_div_sq] at key
     linarith
 
-/-- **Persistence of the slot bounds.** Let `U` have a constant sign on each block `b`, with
-`m ≤ |U i| ≤ M`. If `|U' i - U i| ≤ δ` with `δ ≤ m`, then `U'` has the same constant signs and
+/-- **Signs and two-sided bounds persist.** Let `U (b, ·)` have a constant sign for each `b`, with
+`m ≤ |U i| ≤ M`. If `|U' i - U i| ≤ δ ≤ m`, then `U'` has the same signs and
 `m - δ ≤ |U' i| ≤ M + δ`. -/
 theorem sign_bounds_of_abs_sub_le {β γ : Type*} {U U' : β × γ → ℝ} {m M δ : ℝ}
     (hU : ∀ b, (∀ c, 0 ≤ U (b, c)) ∨ ∀ c, U (b, c) ≤ 0) (hlo : ∀ i, m ≤ |U i|)

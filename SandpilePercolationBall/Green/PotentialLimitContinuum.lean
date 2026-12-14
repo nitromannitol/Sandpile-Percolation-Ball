@@ -4,17 +4,11 @@ import SandpilePercolationBall.Continuum.NewtonPotential
 /-!
 # Truncated Newtonian potentials
 
-For a bounded measurable density `σ` with compact support on `ℝ^d` (`d ≥ 2`), and the kernel
-`Γ_ε = truncatedFundamentalSolution d a ε` obtained from the fundamental solution `Γ` by freezing
-its radial profile at radius `ε`, this file proves:
-
-* `integrable_truncatedFundamentalSolution_mul`, `integrable_fundamentalSolution_mul`: the
-  integrands `Γ_ε(X - Y) σ(Y)` and `Γ(|X - Y|) σ(Y)` are integrable in `Y`;
-* `abs_integral_truncatedFundamentalSolution_sub_le`: the truncated potential is Lipschitz in the
-  observation point `X`, with constant `‖σ‖₁ / (d ω_d a ε^{d-1})`;
-* `tendsto_setIntegral_abs_fundamentalSolution`: `∫_{B_ρ} |Γ| → 0` as `ρ = 1 / (n + 1) → 0`;
-* `abs_newtonPotential_sub_integral_truncated_le`: for `ε ≤ 1`, truncating the kernel at radius
-  `ε` changes the Newtonian potential by at most `‖σ‖_∞ ∫_{B_ε} |Γ|`.
+Let `σ` be a bounded measurable density with compact support on `ℝ^d`, `d ≥ 2`, and let
+`Γ_ε = truncatedFundamentalSolution d a ε` be the fundamental solution `Γ` made constant in the
+radius inside radius `ε`. The integrals of `Γ_ε(X - Y) σ(Y)` and `Γ(|X - Y|) σ(Y)` converge, the
+truncated potential is Lipschitz in `X`, and for `ε ≤ 1` the truncation changes the Newtonian
+potential by at most `‖σ‖_∞ ∫_{B_ε} |Γ|`, which tends to zero with `ε`.
 -/
 
 open MeasureTheory Real Set Filter Topology Metric
@@ -69,7 +63,7 @@ theorem integrable_fundamentalSolution_mul (hd : 2 ≤ d) (hσ : Measurable σ)
   integrable_radial_mul_of_locallyIntegrable (k := fundamentalSolution d a)
     (locallyIntegrable_fundamentalSolution hd) hσ hσb hσc X
 
-/-- The truncated potential is Lipschitz in the observation point. -/
+/-- The truncated potential is Lipschitz in the point `X`. -/
 theorem abs_integral_truncatedFundamentalSolution_sub_le (hd : 2 ≤ d) (ha : 0 < a)
     (hσ : Measurable σ) (hσb : ∃ C, ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) {ε : ℝ}
     (hε : 0 < ε) (X X' : Space d) :

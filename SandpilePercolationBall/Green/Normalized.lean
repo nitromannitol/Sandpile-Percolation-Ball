@@ -5,21 +5,12 @@ import SandpilePercolationBall.Percolation.Laplacian
 /-!
 # The Green function normalized at infinity
 
-The headline theorem compares the odometer with the Green function `g` of the infinite cluster
-normalized at infinity by `Γ` (`IsNormalizedGreenFunction`). This file shows that this object is
-well defined:
-
-* `nonpos_of_laplacian_nonpos_of_tendsto_zero`, `nonneg_of_laplacian_nonneg_of_tendsto_zero`:
-  the maximum principle on the infinite cluster. A subharmonic function (`laplacian ω h ≤ 0`)
-  tending to zero at infinity is nonpositive, and a superharmonic one (`laplacian ω h ≥ 0`) is
-  nonnegative. At a maximum, every term `h x - h y` of the Laplacian is nonnegative, so a
-  subharmonic function is constant on the open neighbours of a maximum.
-* `IsNormalizedGreenFunction.eq`: two normalized Green functions agree on the infinite cluster.
-  The difference is harmonic on the infinite cluster and tends to zero at infinity, so it
-  vanishes by the maximum principle (`eq_zero_of_harmonic_of_tendsto_zero`).
-* `ae_exists_isNormalizedGreenFunction`: given the Green function estimate of Dario and Gu, almost
-  surely a normalized Green function exists. In dimension two it is Dario and Gu's Green function
-  minus the constant `K(y)`; in higher dimensions it is their Green function.
+Theorem 1.1 compares the odometer function with the Green function `g` of the infinite cluster
+normalized at infinity by `Γ` (`IsNormalizedGreenFunction`). This file shows that `g` is well
+defined: the maximum principle on the infinite cluster gives uniqueness
+(`IsNormalizedGreenFunction.eq`), and the Green function estimate of Dario and Gu gives almost
+sure existence (`ae_exists_isNormalizedGreenFunction`). In dimension two `g` is the Green function
+of Dario and Gu minus the constant `K(y)`, and in higher dimensions it is their Green function.
 -/
 
 open MeasureTheory Filter Topology
@@ -28,7 +19,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Open neighbours and clusters -/
+/-! ### Open neighbors and clusters -/
 
 lemma cluster_eq_of_openAdj {ω : Config d} {x y : Site d} (hxy : OpenAdj ω x y) :
     cluster ω y = cluster ω x := by
@@ -36,16 +27,15 @@ lemma cluster_eq_of_openAdj {ω : Config d} {x y : Site d} (hxy : OpenAdj ω x y
   ext z
   exact ⟨fun hz => hr.trans hz, fun hz => hr.symm.trans hz⟩
 
-/-- An open neighbour of a site of the infinite cluster lies in the infinite cluster. -/
+/-- An open neighbor of a vertex of the infinite cluster lies in the infinite cluster. -/
 lemma mem_infiniteCluster_of_openAdj {ω : Config d} {x y : Site d}
     (hx : x ∈ infiniteCluster ω) (hxy : OpenAdj ω x y) : y ∈ infiniteCluster ω := by
   change (cluster ω y).Infinite
   rw [cluster_eq_of_openAdj hxy]
   exact hx
 
-/-- If `h` is subharmonic at `x` (`laplacian ω h x ≤ 0`) and no open neighbour of `x` exceeds
-`h x`, then every open neighbour has the value `h x`: each term `h x - h y` of the Laplacian is
-nonnegative, and their sum is nonpositive. -/
+/-- If `Δ h x ≥ 0` and no open neighbor of `x` exceeds `h x`, then every open neighbor has the
+value `h x`. -/
 lemma eq_of_openAdj_of_laplacian_nonpos {ω : Config d} {h : Site d → ℝ} {x : Site d}
     (hlap : laplacian ω h x ≤ 0) (hmax : ∀ y, OpenAdj ω x y → h y ≤ h x) :
     ∀ y, OpenAdj ω x y → h y = h x := by
@@ -84,14 +74,14 @@ lemma eq_of_openAdj_of_laplacian_nonpos {ω : Config d} {h : Site d → ℝ} {x 
     simp only [hb, ↓reduceIte] at this
     linarith
 
-/-- If `h` is harmonic at `x` and no open neighbour of `x` exceeds `h x`, then every open
-neighbour has the value `h x`. -/
+/-- If `h` is harmonic at `x` and no open neighbor of `x` exceeds `h x`, then every open
+neighbor has the value `h x`. -/
 lemma eq_of_openAdj_of_laplacian_eq_zero {ω : Config d} {h : Site d → ℝ} {x : Site d}
     (hlap : laplacian ω h x = 0) (hmax : ∀ y, OpenAdj ω x y → h y ≤ h x) :
     ∀ y, OpenAdj ω x y → h y = h x :=
   eq_of_openAdj_of_laplacian_nonpos hlap.le hmax
 
-/-- The sites reachable by open paths from a point of a set closed under open neighbours stay
+/-- The vertices reachable by open paths from a point of a set closed under open neighbors stay
 in the set. -/
 lemma mem_of_reachable_of_closed {ω : Config d} {A : Set (Site d)}
     (hA : ∀ x ∈ A, ∀ y, OpenAdj ω x y → y ∈ A) {x y : Site d} (hx : x ∈ A)
@@ -101,9 +91,8 @@ lemma mem_of_reachable_of_closed {ω : Config d} {A : Set (Site d)}
   | nil => exact hx
   | cons hadj _ ih => exact ih (hA _ hx _ hadj)
 
-/-- **Maximum principle.** A function subharmonic on the infinite cluster
-(`laplacian ω h ≤ 0`) that tends to zero at infinity along the infinite cluster is bounded above
-by zero there. -/
+/-- **Maximum principle.** A function subharmonic on the infinite cluster that tends to zero at
+infinity is at most zero there. -/
 lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     (hsub : ∀ x ∈ infiniteCluster ω, laplacian ω h x ≤ 0)
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
@@ -113,7 +102,7 @@ lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d →
   obtain ⟨x₀, hx₀, hpos⟩ := hcon
   set ε := h x₀ / 2 with hε
   have hεpos : 0 < ε := by positivity
-  -- The sites of the infinite cluster where `h ≥ ε` form a finite set.
+  -- the vertices of the infinite cluster where `h ≥ ε` form a finite set
   have hfin : {x : infiniteCluster ω | ε ≤ h x}.Finite := by
     have hev : ∀ᶠ x : infiniteCluster ω in cofinite, h x < ε :=
       hlim.eventually (gt_mem_nhds hεpos)
@@ -124,7 +113,7 @@ lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d →
     linarith
   obtain ⟨xs, hxs, hxsmax⟩ := hfin.exists_maximalFor (fun x : infiniteCluster ω => h x) _
     ⟨_, hne⟩
-  -- `xs` maximizes `h` over the whole infinite cluster.
+  -- `xs` maximizes `h` over the infinite cluster
   have hglob : ∀ y ∈ infiniteCluster ω, h y ≤ h xs := by
     intro y hy
     by_cases hyS : ε ≤ h y
@@ -135,7 +124,7 @@ lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d →
     · push Not at hyS
       have : ε ≤ h xs := hxs
       linarith
-  -- The level set of the maximum is closed under open neighbours.
+  -- the level set of the maximum is closed under open neighbors
   set A : Set (Site d) := {y | y ∈ infiniteCluster ω ∧ h y = h xs} with hAdef
   have hA : ∀ x ∈ A, ∀ y, OpenAdj ω x y → y ∈ A := by
     rintro x ⟨hxV, hxval⟩ y hxy
@@ -144,7 +133,7 @@ lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d →
     have := eq_of_openAdj_of_laplacian_nonpos (hsub x hxV)
       (fun z hz => hxval ▸ hglob z (mem_infiniteCluster_of_openAdj hxV hz)) y hxy
     rw [this, hxval]
-  -- The cluster of `xs` lies in `A`, which is finite: a contradiction.
+  -- the cluster of `xs` lies in `A`, which is finite: a contradiction
   have hsub : cluster ω xs ⊆ A := fun y hy =>
     mem_of_reachable_of_closed hA ⟨xs.2, rfl⟩ hy
   have hAfin : A.Finite := by
@@ -157,9 +146,8 @@ lemma nonpos_of_laplacian_nonpos_of_tendsto_zero {ω : Config d} {h : Site d →
     exact (hfin.image _).subset this
   exact xs.2 (hAfin.subset hsub)
 
-/-- **Minimum principle.** A function superharmonic on the infinite cluster
-(`laplacian ω h ≥ 0`) that tends to zero at infinity along the infinite cluster is bounded below
-by zero there. -/
+/-- **Minimum principle.** A function superharmonic on the infinite cluster that tends to zero at
+infinity is at least zero there. -/
 lemma nonneg_of_laplacian_nonneg_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     (hsup : ∀ x ∈ infiniteCluster ω, 0 ≤ laplacian ω h x)
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
@@ -170,8 +158,8 @@ lemma nonneg_of_laplacian_nonneg_of_tendsto_zero {ω : Config d} {h : Site d →
     (by simpa using hlim.neg) x hx
   exact neg_nonpos.1 this
 
-/-- **Maximum principle.** A function harmonic on the infinite cluster that tends to zero at
-infinity along the infinite cluster is bounded above by zero there. -/
+/-- A function harmonic on the infinite cluster that tends to zero at infinity is at most zero
+there. -/
 lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     (hharm : ∀ x ∈ infiniteCluster ω, laplacian ω h x = 0)
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
@@ -179,7 +167,7 @@ lemma nonpos_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
   nonpos_of_laplacian_nonpos_of_tendsto_zero (fun x hx => (hharm x hx).le) hlim
 
 /-- **Maximum principle.** A function harmonic on the infinite cluster that tends to zero at
-infinity along the infinite cluster vanishes there. -/
+infinity vanishes there. -/
 theorem eq_zero_of_harmonic_of_tendsto_zero {ω : Config d} {h : Site d → ℝ}
     (hharm : ∀ x ∈ infiniteCluster ω, laplacian ω h x = 0)
     (hlim : Tendsto (fun x : infiniteCluster ω => h x) cofinite (𝓝 0)) :
@@ -202,7 +190,7 @@ theorem IsNormalizedGreenFunction.eq {a : ℝ} {ω : Config d} {g g' : Site d �
 
 /-! ### Existence -/
 
-/-- Only finitely many sites lie within a given distance of a site. -/
+/-- Only finitely many points of `ℤ^d` lie within a given distance of a point. -/
 lemma finite_setOf_dist_le (y : Site d) (r : ℝ) :
     {x : Site d | dist (toEuclidean x) (toEuclidean y) ≤ r}.Finite := by
   obtain ⟨N, hN⟩ := exists_nat_ge r
@@ -220,7 +208,7 @@ lemma finite_setOf_dist_le (y : Site d) (r : ℝ) :
   have h4 : |x i - y i| ≤ (N : ℤ) := by exact_mod_cast h3
   constructor <;> linarith [abs_le.1 h4]
 
-/-- Along the infinite cluster, the distance to a fixed site tends to infinity. -/
+/-- Along the infinite cluster, the distance to a fixed vertex tends to infinity. -/
 lemma tendsto_dist_cofinite (ω : Config d) (y : Site d) :
     Tendsto (fun x : infiniteCluster ω => dist (toEuclidean (x : Site d)) (toEuclidean y))
       cofinite atTop := by

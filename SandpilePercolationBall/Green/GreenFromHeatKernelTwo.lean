@@ -7,21 +7,13 @@ import Rigidity.Proofs.Green.LazyCarneVaropoulos
 
 If Theorem 1 of Dario and Gu holds in dimension two with the variance `σ`
 (`HeatKernelBodyD 2 p σ`), then Theorem 2 holds for the conductivity `σθ/2` of the homogenized
-Green function, and the Green column exists: it is the renormalized time integral
+Green function, and the Green column is the renormalized time integral
 `G(x) = ∫_0^∞ (p(t, x, y) - p(t, y, y)) dt` of the heat kernel
 (`greenEstimateLP_two_of_heatKernelBody`).
 
-The `d`-dimensional objects of `HeatKernelBodyD` are the planar ones at `d = 2`: the heat kernels
-`openHeatD` and `openHeat` agree by definition, the Gaussian kernels agree since
-`(2πσt)^{-2/2} = (2πσt)^{-1}` (`gaussianHeatD_two`), and the exponent `-2/2 - (1/2 - δ)` is
-`-1 - (1/2 - δ)`.
-
-The proof is that of `Rigidity.Green.supercriticalBondGreenQuantitativeTwo_of_smallTime`, with the
-variance fixed instead of obtained from an existential, and with the time integral itself as the
-witness, so that the Liouville theorem, which there identifies every Green column with it, is not
-needed. The random constant is `K(y) = -∫_0^∞ (p(t, y, y) - θ^{-1} p̄(t, e)) dt` on
-`{y ∈ 𝒞_∞}` (`greenConstant`), and the minimal scale is `max(T(y), 1)`. The small-time input is
-the Carne–Varopoulos bound `heatSmallTimeTwo`.
+The random constant is `K(y) = -∫_0^∞ (p(t, y, y) - θ^{-1} p̄(t, e)) dt` on `{y ∈ 𝒞_∞}`
+(`greenConstant`), and the minimal scale is `max(T(y), 1)`. Small times are controlled by the
+Carne–Varopoulos bound `heatSmallTimeTwo`.
 -/
 
 namespace SandpileBall

@@ -3,25 +3,22 @@ import Rigidity.Proofs.Green.GreenQuantitativeThree
 /-!
 # Theorem 1 of Dario and Gu with a fixed variance
 
-The vendored statement of Theorem 1 of Dario and Gu (the quantitative local limit theorem for the
-heat kernel of the walk on the infinite cluster), `Rigidity.Green.DarioGuHeatKernelD`, asserts that
-*some* variance `σ > 0` works. Identifying the homogenized diffusivity needs the estimate for a
-named `σ`, so `HeatKernelBodyD d p σ` is the body of that statement for a fixed `σ`, and
-`DarioGuHeatKernelD` is equivalent to the existence of such a `σ` for every supercritical `p`
-(`darioGuHeatKernelD_iff`).
+The statement `Rigidity.Green.DarioGuHeatKernelD` of Theorem 1 of Dario and Gu, the quantitative
+local limit theorem for the heat kernel of the walk on the infinite cluster, asserts that some
+variance `σ > 0` works. Identifying the homogenized diffusivity needs the estimate for a given `σ`,
+so `HeatKernelBodyD d p σ` is that statement for a fixed `σ` (`darioGuHeatKernelD_iff`).
 
-The objects are those of the vendored formalizations: `openHeatD ω t x y` is the heat kernel of the
-walk that jumps at rate one along each open bond, `gaussianHeatD d σ t z` is the Gaussian kernel
-`(2πσt)^{-d/2} exp(-|z|²/(2σt))`, and `theta d p` is the probability that the origin lies in an
-infinite cluster.
+Here `openHeatD ω t x y` is the heat kernel of the walk that jumps at rate one along each open
+bond, `gaussianHeatD d σ t z` is the Gaussian kernel `(2πσt)^{-d/2} exp(-|z|²/(2σt))`, and
+`theta d p` is the probability that the origin lies in an infinite cluster.
 -/
 
 namespace SandpileBall
 
 open MeasureTheory
 
-/-- The estimate of Theorem 1 of Dario and Gu for the variance `σ`: for every `δ > 0` there are
-`C, s > 0` such that every pole `y` has a random scale `T` with tail `C exp(-R^s / C)`, beyond which
+/-- The estimate of Theorem 1 of Dario and Gu for the variance `σ`: for every `δ > 0` each vertex
+`y` has a random minimal scale `T`, with a stretched exponential tail, beyond which
 `|p_t(x, y) - θ⁻¹ p̄_σ(t, x - y)| ≤ C t^{-d/2 - (1/2 - δ)} exp(-|x - y|² / (C t))` for `x, y` in
 the infinite cluster, `t ≥ 1` and `|x - y| ≤ t`. -/
 def HeatKernelBodyD (d : ℕ) (p : unitInterval) (σ : ℝ) : Prop :=

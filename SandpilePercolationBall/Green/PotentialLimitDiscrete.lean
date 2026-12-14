@@ -2,32 +2,20 @@ import SandpilePercolationBall.Green.PotentialLimitKernel
 import SandpilePercolationBall.Green.PotentialLimitLattice
 
 /-!
-# Green sums of bounded charges at one scale
+# Potentials of bounded charges at one scale
 
-Let `g` be the normalized Green function of the infinite cluster `V` with the bound `(dg)` beyond
-the thresholds `T`, and let `g_l = shiftedGreen d a l g` be the Green function at scale `l`. For
-a charge `f` bounded by `M`, carried by sites `y ∈ V` with `|y - z| ≤ K₀ l` and `T(y) ≤ t`, and an
-observation site `x ∈ V`, we compare the scaled Green sum `l^{-2} ∑_y g_l(x, y) f(y)` with the
-Riemann sum `l^{-d} ∑_y f(y) Γ_ε((x - y) / l)` of the kernel `Γ_ε(Z) = Γ(max(|Z|, ε))` truncated
-at scaled radius `ε` (`truncatedFundamentalSolution`).
-
-By the scaling identity `l^{-2} (Γ(r) + 1_{d=2} log l / (2π a)) = l^{-d} Γ(r / l)`, the
-difference at a site `y` at distance `r = |x - y|` is bounded as follows.
-
-* `r ≥ ε l` (far): `l^{-2} |g(x, y) - Γ(r)| ≤ l^{-2} |C| (ε l)^{3/2-d}` by `(dg)`. Summed over the
-  `O(l^d)` sites of the charge this is `O(l^{-1/2})`.
-* `t < r < ε l` (middle): `l^{-d} |Γ(r/l)| + l^{-2} |C| r^{3/2-d} ≤ (A + |C|) l^{-3/2} r^{3/2-d}`,
-  plus `l^{-d} |Γ(ε)|`. By the dyadic shell bound the sum is `O(ε^{3/2})`.
-* `r ≤ t` (near the pole): `l^{-2} (|g(x, y)| + |log l| / (2π a)) ≤ l^{-2} (C' (1 + t)^d + ...)`
-  by the bound on `g` in the threshold ball (`exists_abs_le_of_hasGreenAsymptotics`), at no more
-  than `(2t + 3)^d` sites.
+Let `g` be the normalized Green function of the infinite cluster `V`, with a form of (2.4) beyond
+the minimal scales `T`, and let `g_l = shiftedGreen d a l g`. For a charge `f` bounded by `M` on
+vertices `y ∈ V` with `|y - z| ≤ K₀ l` and `T(y) ≤ t`, and `x ∈ V`, this file compares
+`l^{-2} ∑_y g_l(x, y) f(y)` with `l^{-d} ∑_y f(y) Γ_ε((x - y) / l)`, where
+`Γ_ε(Z) = Γ(max(|Z|, ε))`. With `r = |x - y|`, the terms with `r ≥ ε l` are controlled by (2.4),
+those with `t < r < ε l` by summing powers of `r`, and those with `r ≤ t` by the bound on `g`
+near the source (`exists_abs_le_of_hasGreenAsymptotics`).
 
 ## Main statements
 
-* `exists_abs_sum_shiftedGreen_sub_le`: the resulting estimate, with constants depending only on
-  `d`, `a` and the constant `C` of `(dg)`.
-* `abs_inv_pow_mul_finsum_sub_le`: the total variation bound `l^{-d} ∑ |f| ≤ M (2K₀ + 3)^d`, in
-  the form used to compare two Riemann sums of the same charge.
+* `exists_abs_sum_shiftedGreen_sub_le`: the resulting estimate.
+* `abs_inv_pow_mul_finsum_sub_le`: a bound for comparing two Riemann sums of the same charge.
 -/
 
 open Filter Topology Real
@@ -36,7 +24,7 @@ namespace SandpileBall
 
 variable {d : ℕ} {a : ℝ}
 
-/-! ### Scalar estimates -/
+/-! ### Inequalities for powers -/
 
 /-- `l^{-d} (r / l)^{3/2-d} = l^{-3/2} r^{3/2-d}`. -/
 private lemma inv_pow_mul_rpow_eq {L r : ℝ} (hL : 0 < L) (hr : 0 ≤ r) :
@@ -50,8 +38,8 @@ private lemma inv_pow_two_le_rpow {L : ℝ} (hL : 1 ≤ L) : L⁻¹ ^ 2 ≤ L⁻
     (inv_le_one_of_one_le₀ hL) (by norm_num : (3 / 2 : ℝ) ≤ 2)
   rwa [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, rpow_natCast] at h
 
-/-- The error at one site, split into the far, middle and near ranges. Here `G = g(x, y)`,
-`r = |x - y|`, and `sh` is the shift `1_{d=2} log l / (2π a)`. -/
+/-- The error at one vertex in the three ranges of `r = |x - y|`. Here `G = g(x, y)` and `sh` is
+the shift `1_{d=2} log l / (2π a)`. -/
 private lemma abs_sub_le_of_ranges {L t ε r G C A B₀ : ℝ} (hL : 1 ≤ L) (hε : 0 < ε)
     (hε₁ : ε ≤ 1) (ht : 1 ≤ t) (htε : t ≤ ε * L) (hr : 0 ≤ r) (hA₀ : 0 ≤ A)
     (hA : ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1 → |fundamentalSolution d a ρ| ≤ A * ρ ^ ((3 / 2 : ℝ) - d))
@@ -82,7 +70,7 @@ private lemma abs_sub_le_of_ranges {L t ε r G C A B₀ : ℝ} (hL : 1 ≤ L) (h
       L⁻¹ ^ d * fundamentalSolution d a (L⁻¹ * r) := fun hr₀ =>
     (inv_pow_mul_fundamentalSolution_inv_mul hL₀ hr₀).symm
   rcases le_or_gt r t with hrt | hrt
-  · -- near the pole
+  · -- near the source
     have hB₀ : 0 ≤ B₀ := (abs_nonneg _).trans (hnear hrt)
     have hmax : max (L⁻¹ * r) ε = ε := max_eq_right ((inv_mul_le_iff₀ hL₀).2 (by linarith))
     simp only [hmax, hrt.trans htε, hrt, ↓reduceIte] at hb₂ ⊢
@@ -174,7 +162,7 @@ private lemma inv_rpow_mul_rpow_eq {L ε : ℝ} (hL : 0 < L) (hε : 0 ≤ ε) :
 
 /-! ### Finite sums over the charge -/
 
-/-- The number of sites within distance `K₀ l` of a site, divided by `l^d`, is at most
+/-- The number of points of `ℤ^d` within distance `K₀ l` of a point, divided by `l^d`, is at most
 `(2K₀ + 3)^d` for `l ≥ 1`. -/
 lemma inv_pow_mul_card_le {L K₀ : ℝ} (hL : 1 ≤ L) (hK₀ : 0 ≤ K₀) (z : Site d)
     {s : Finset (Site d)} (hs : ∀ y ∈ s, dist (toEuclidean y) (toEuclidean z) ≤ K₀ * L) :
@@ -193,9 +181,8 @@ lemma inv_pow_mul_card_le {L K₀ : ℝ} (hL : 1 ≤ L) (hK₀ : 0 ≤ K₀) (z 
         have := inv_le_one_of_one_le₀ hL
         linarith
 
-/-- **Total variation of a scaled charge.** If `|f| ≤ M` and `f` is carried by sites within
-distance `K₀ l` of `z`, with `l ≥ 1`, and `|u₁ - u₂| ≤ δ` on the support of `f`, then
-`|l^{-d} ∑ f u₁ - l^{-d} ∑ f u₂| ≤ M (2K₀ + 3)^d δ`. -/
+/-- If `|f| ≤ M`, `f` vanishes beyond distance `K₀ l` of `z` with `l ≥ 1`, and `|u₁ - u₂| ≤ δ` on
+the support of `f`, then `|l^{-d} ∑ f u₁ - l^{-d} ∑ f u₂| ≤ M (2K₀ + 3)^d δ`. -/
 theorem abs_inv_pow_mul_finsum_sub_le {L K₀ M δ : ℝ} (hL : 1 ≤ L) (hK₀ : 0 ≤ K₀) (hδ : 0 ≤ δ)
     {z : Site d} {f u₁ u₂ : Site d → ℝ} (hfM : ∀ y, |f y| ≤ M)
     (hf : ∀ y, f y ≠ 0 → dist (toEuclidean y) (toEuclidean z) ≤ K₀ * L)
@@ -227,17 +214,15 @@ theorem abs_inv_pow_mul_finsum_sub_le {L K₀ M δ : ℝ} (hL : 1 ≤ L) (hK₀ 
     _ ≤ (2 * K₀ + 3) ^ d * (M * δ) := mul_le_mul_of_nonneg_right hcard (by positivity)
     _ = M * (2 * K₀ + 3) ^ d * δ := by ring
 
-/-! ### The single-scale estimate -/
+/-! ### The estimate at one scale -/
 
-/-- **Green sums of bounded charges at one scale.** In dimension `d ≥ 2` with `a > 0`, there are
-constants `C', B ≥ 0` depending only on `d`, `a` and `C` such that the following holds. Let `g` be
-the normalized Green function of the infinite cluster `V` satisfying `(dg)` with constant `C`
-beyond the thresholds `T`. Let `l ≥ 1`, `0 < ε ≤ 1` and `1 ≤ t ≤ ε l` with `3 ≤ ε l`, and let
-`f` be bounded by `M` and carried by sites `y ∈ V` with `|y - z| ≤ K₀ l` and `T(y) ≤ t`. Then
-for every `x ∈ V`, with `Γ_ε` the kernel truncated at radius `ε`,
+/-- **Potentials of bounded charges at one scale.** Let `l ≥ 1`, `0 < ε ≤ 1` and `1 ≤ t ≤ ε l`
+with `3 ≤ ε l`, and let `f` be bounded by `M` on vertices `y ∈ V` with `|y - z| ≤ K₀ l` and
+`T(y) ≤ t`. Then for every `x ∈ V`,
 `|l^{-2} ∑_y g_l(x, y) f(y) - l^{-d} ∑_y f(y) Γ_ε((x - y) / l)|` is at most
 `M ((2K₀ l + 3)^d l^{-2} |C| (ε l)^{3/2-d} + B ε^{3/2} +
-(2t + 3)^d l^{-2} (C' (1 + t)^d + 1_{d=2} |log l| / (2π a)))`. -/
+(2t + 3)^d l^{-2} (C' (1 + t)^d + 1_{d=2} |log l| / (2π a)))`,
+where `C'` and `B` depend only on `d`, `a` and `C`. -/
 theorem exists_abs_sum_shiftedGreen_sub_le (hd : 2 ≤ d) (ha : 0 < a) (C : ℝ) :
     ∃ C' B : ℝ, 0 ≤ C' ∧ 0 ≤ B ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a C ω g T →
@@ -287,7 +272,7 @@ theorem exists_abs_sum_shiftedGreen_sub_le (hd : 2 ≤ d) (ha : 0 < a) (C : ℝ)
       split_ifs <;> positivity
     have h₁ : 0 ≤ b₁ := by positivity
     linarith
-  -- the bound at one site
+  -- the bound at one vertex
   have hsite : ∀ y, |f y * (L⁻¹ ^ 2 * shiftedGreen d a L g x y - L⁻¹ ^ d *
       truncatedFundamentalSolution d a ε (L⁻¹ • (toEuclidean x - toEuclidean y)))| ≤
       M * (b₁ + b₂ y + b₃ y + b₄ y) := by

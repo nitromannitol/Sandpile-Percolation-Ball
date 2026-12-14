@@ -1,38 +1,26 @@
 import SandpilePercolationBall.Green.ObservationDistant
 
 /-!
-# Distant observations and condition (a) of the counting lemma
+# Decay of the potential of a charge at distant balls
 
-End of Section 4.3 of the proof ("Seeing one or two changes"). In the setting of
-`obsNorm_le_distantObsConst`, the observation of the potential `G f` of a neutral charge `f`
-carried by `V ∩ B_R(c)`, at an observation ball `V ∩ B_{l/10}(o)` at distance `D = |o - c|`, has
-output norm at most `C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`.
-
-Given a lower bound `c₁ l^{2-d} M_R(f) ≤ own` for the own observation of `G f` (the statement
-`(visible)`), the distant observation is at most `(C'/c₁) (l/D)^{2d+3/2} own`, since
-`D^{2-d} / l^{2-d} · (l/D)^{d+3+1/2} = (l/D)^{2d+3/2}`.
-
-Measure positions in units `K₀ l`, the source and the observation being at distance `δ ≥ 1` in
-these units with `K₀ l δ ≤ 2D`. Then `l/D ≤ 2/(K₀ δ) ≤ 4/(K₀ (1 + δ))`, so
-`(l/D)^{a₀} ≤ (4/K₀)^{a₀} (1 + δ)^{-a₀}` with `a₀ = 2d + 3/2 ≥ 1`. For
-`K₀ ≥ 4 max(1, C'/(c₁ ε₀))` the distant observation is at most `ε₀ (1 + δ)^{-a₀} own`: this is
-condition (a) of the counting lemma, with `a₀ = 2d + 3/2 > 3d/2`.
+Let `f` be a neutral charge on `V ∩ B_R(c)` and let `D = |o - c|`. In the setting of
+`obsNorm_le_distantObsConst`, `obsNorm` of `G f` on `V ∩ B_{l/10}(o)` is at most
+`C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`. So if `obsNorm` of `G f` near the charge is at least
+`c₁ l^{2-d} M_R(f)`, a form of Lemma 4.6(a), then at distance `D` it is at most
+`(C'/c₁) (l/D)^{2d+3/2}` times its value there. With positions measured in units `K₀ l` for `K₀`
+large, this gives the decay `ε₀ (1 + δ)^{-(2d+3/2)}` at distance `δ`, which is the decay condition
+used to count deletions. The exponent `2d + 3/2` exceeds `3d/2`.
 
 ## Main definitions
 
 * `decaySpacing d a Cg CL c₁ ε₀`: the spacing factor `4 max(1, C'/(c₁ ε₀))`.
-
-## Main statements
-
-* `obsNorm_le_div_mul_rpow`: the distant observation relative to the own observation.
-* `obsNorm_le_decay`: condition (a) of the counting lemma with `a₀ = 2d + 3/2`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Numerical facts -/
+/-! ### Inequalities for powers -/
 
 /-- `D^p / l^p · (l/D)^q = (l/D)^{q - p}` for `D, l > 0`. -/
 lemma rpow_div_rpow_mul_div_rpow {D l : ℝ} (hD : 0 < D) (hl : 0 < l) (p q : ℝ) :
@@ -64,11 +52,11 @@ lemma rpow_le_inv_mul_one_add_rpow {x m δ a₀ : ℝ} (hx : 0 ≤ x) (hm : 1 �
 
 variable {a Cg : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-! ### Condition (a) of the counting lemma -/
+/-! ### The decay condition -/
 
-/-- **The distant observation relative to the own observation.** Under the hypotheses of
-`obsNorm_le_distantObsConst`, if `c₁ l^{2-d} M_R(f) ≤ own` (the own observation is visible), the
-distant observation is at most `(C'/c₁) (l/D)^{2d+3/2} own`. -/
+/-- **Decay relative to the value near the charge.** In the setting of
+`obsNorm_le_distantObsConst`, if `c₁ l^{2-d} M_R(f) ≤ own`, then `obsNorm` of `G f` on the
+distant ball is at most `(C'/c₁) (l/D)^{2d+3/2} own`. -/
 theorem obsNorm_le_div_mul_rpow (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hsymm : ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω, g x y = g y x)
@@ -111,8 +99,7 @@ theorem obsNorm_le_div_mul_rpow (hd : 2 ≤ d) (ha : 0 < a)
         field_simp
     _ = C' / c₁ * (l / D) ^ (2 * (d : ℝ) + 3 / 2) * own := by rw [hkey]
 
-/-- The spacing factor `K₀ = 4 max(1, C'/(c₁ ε₀))`, `C' = distantObsConst d a Cg CL`, beyond
-which distant observations satisfy condition (a) of the counting lemma with constant `ε₀`. -/
+/-- The spacing factor `K₀ = 4 max(1, C'/(c₁ ε₀))`, with `C' = distantObsConst d a Cg CL`. -/
 noncomputable def decaySpacing (d : ℕ) (a Cg CL c₁ ε₀ : ℝ) : ℝ :=
   4 * max 1 (distantObsConst d a Cg CL / (c₁ * ε₀))
 
@@ -120,13 +107,10 @@ theorem four_le_decaySpacing (a Cg CL c₁ ε₀ : ℝ) : 4 ≤ decaySpacing d a
   unfold decaySpacing
   linarith [le_max_left (1 : ℝ) (distantObsConst d a Cg CL / (c₁ * ε₀))]
 
-/-- **Condition (a) of the counting lemma, with `a₀ = 2d + 3/2`.** Under the hypotheses of
-`obsNorm_le_distantObsConst` (except `l ≤ 2D`, which now follows), let positions be measured in
-units `K₀ l` with `K₀ ≥ decaySpacing d a Cg CL c₁ ε₀`, the source and the observation at
-distance `δ ≥ 1` with `K₀ l δ ≤ 2D`. If `c₁ l^{2-d} M_R(f) ≤ own`, the distant observation is
-at most `ε₀ (1 + δ)^{-(2d+3/2)} own`. The spacing depends only on `d`, `a`, `Cg`, the lift
-constant `CL`, the visibility constant `c₁` and `ε₀`; the hypothesis `4R ≤ D` holds as soon as
-moreover `K₀ ≥ 8 R / l`. -/
+/-- **The decay condition with exponent `2d + 3/2`.** Let positions be measured in units `K₀ l`
+with `K₀ ≥ decaySpacing d a Cg CL c₁ ε₀`, and let the charge and the ball be at distance `δ ≥ 1`
+in these units, with `K₀ l δ ≤ 2D`. If `c₁ l^{2-d} M_R(f) ≤ own`, then `obsNorm` of `G f` on the
+ball is at most `ε₀ (1 + δ)^{-(2d+3/2)} own`. -/
 theorem obsNorm_le_decay (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hsymm : ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω, g x y = g y x)

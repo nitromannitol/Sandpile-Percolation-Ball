@@ -3,30 +3,27 @@ import SandpilePercolationBall.Lifts.Differences
 import SandpilePercolationBall.LocalDensity.TaylorPointQuadratic
 
 /-!
-# The jets of quadratic lifts seen by a pair of dipoles
+# Quadratic harmonic polynomials and two pairs
 
-Section 4.3 of the proof, display `(jets)`, with the second-order jets given by lifts. For a
-matrix `H`, `quadraticPoly H` is the harmonic part of `X ↦ Xᵀ H X / 2`; for trace-free `H` it is
-`X ↦ ⟪X, H X⟫ / 2`. Let `Q_H = L₂ (quadraticPoly H)` be its lift centered at `x₁`
-(`IsHomLift ω x₁ T₀ C (1/8) 2 L₂`), and write `D_i h = h x_i - h y_i` for sites `y_i` at distance at
-most one from `x_i`. For trace-free symmetric `H` of operator norm at most one:
+For a matrix `H`, `quadraticPoly H` is the harmonic part of `X ↦ Xᵀ H X / 2`. For trace-free `H` it
+is `X ↦ ⟪X, H X⟫ / 2`. Let `Q_H = L₂ (quadraticPoly H)` be the corresponding function on the
+cluster centered at `x₁`, as in (2.6), and write `D_i h = h x_i - h y_i` for vertices `y_i` at
+distance at most one from `x_i`. For trace-free symmetric `H` of operator norm at most one:
 
 * near the center, `|D₁ Q_H| ≤ (1 + C) T₀²` (`IsHomLift.abs_sub_quadraticPoly_le`);
-* at distance at most `s ≥ T₀` from the center, with lifts of degree one at `x₂`, a coordinate
-  lift `Φ` at `x₂` and `ξ₂ = Φ x₂ - Φ y₂`,
+* at distance at most `s ≥ T₀` from the center, with `Φ` harmonic coordinates at `x₂` and
+  `ξ₂ = Φ x₂ - Φ y₂`,
   `|D₂ Q_H - ⟪ξ₂, H (x₂ - x₁)⟫| ≤ K (|ξ₂| s^{1 - 1/8} + T₀²)` with `K = 4 C³ + 8 C² + C + 1`
   (`abs_sub_sub_inner_quadraticPoly_le`).
 
-These are the expansions `D₁ Q_H = o(s |ξ₁|)` and `D₂ Q_H = ⟪ξ₂, H (x₂ - x₁)⟫ + o(s |ξ₂|)` of the
-proof, uniformly in `H`, as soon as `T₀² = o(s |ξ_i|)`; `jets_equiv_of_isLift` combines them with
-`jets_equiv`.
+With `jets_equiv`, this shows in `jets_equiv_of_isLift` that the quantity `𝔪(f)` of Definition 4.2
+is comparable to the size of the pairings of a charge on two pairs with linear and quadratic
+harmonic functions, when `T₀²` is small compared with `s |ξ_i|`.
 
-For the second expansion put `G = H (x₂ - x₁)`. Since `H` is symmetric,
-`P(X - x₁) = P(x₂ - x₁) + ⟪G, X - x₂⟫ + P(X - x₂)` for `P = quadraticPoly H`. Hence
-`h = Q_H - ⟪G, Φ'⟫ - Q'_H - P(x₂ - x₁)`, with the coordinate lift `Φ'` and the quadratic lift
-`Q'_H` at `x₂`, is harmonic and `N_s(h) ≤ 4 C s^{2 - 1/8}` around `x₂`, by the three lift errors.
-The gradient estimate `(dif)` at `x₂` gives `|D₂ h| ≤ |ξ₂| C² N_s(h) / s + 2 C (T₀ / s)^{2 - 1/16}
-N_s(h)`, and `D₂ Q'_H` is bounded as `D₁ Q_H`.
+For the second estimate put `G = H (x₂ - x₁)` and `P = quadraticPoly H`. Since `H` is symmetric,
+`P(X - x₁) = P(x₂ - x₁) + ⟪G, X - x₂⟫ + P(X - x₂)`. Hence `h = Q_H - ⟪G, Φ⟫ - Q'_H - P(x₂ - x₁)`,
+with `Q'_H` the function of `P` centered at `x₂`, is harmonic and at most `4 C s^{2 - 1/8}` around
+`x₂`. A form of (2.9) at `x₂` bounds `D₂ h`, and `D₂ Q'_H` is bounded as `D₁ Q_H`.
 -/
 
 open InnerProductSpace Matrix WithLp
@@ -83,16 +80,15 @@ theorem polyNorm_quadraticPoly_le {H : Matrix (Fin d) (Fin d) ℝ} (hH : H ∈ t
   polyNorm_le fun X hX => (abs_quadraticPoly_le hH X).trans
     (div_le_div_of_nonneg_right (pow_le_one₀ (norm_nonneg X) hX) zero_le_two)
 
-/-! ### Differences of quadratic lifts -/
+/-! ### Drops of the functions `Q_H` -/
 
 private theorem rpow_le_sq {T : ℝ} (hT : 1 ≤ T) : T ^ (((2 : ℕ) : ℝ) - 1 / 8) ≤ T ^ 2 := by
   rw [← Real.rpow_two]
   exact Real.rpow_le_rpow_of_exponent_le hT (by norm_num)
 
-/-- **Differences of a quadratic lift near its center.** Let `IsHomLift ω x T₀ C (1/8) 2 L₂` with
-`T₀ > 1` and `C ≥ 0`, and let `x, y` be sites of the infinite cluster at distance at most one.
-For trace-free symmetric `H` of operator norm at most one, `|D Q_H| ≤ (1 + C) T₀²`, where
-`Q_H = L₂ (quadraticPoly H)`. -/
+/-- **Drops near the center.** Let `x, y` be vertices of the infinite cluster at distance at most
+one. For trace-free symmetric `H` of operator norm at most one, `|D Q_H| ≤ (1 + C) T₀²`, where
+`Q_H = L₂ (quadraticPoly H)` is centered at `x`. -/
 theorem IsHomLift.abs_sub_quadraticPoly_le {ω : Config d} {x y : Site d} {T₀ C : ℝ}
     {L₂ : homHarmonicPolys d 2 →ₗ[ℝ] (Site d → ℝ)} (hQ : IsHomLift ω x T₀ C (1 / 8) 2 L₂)
     (hC : 0 ≤ C) (hT₀ : 1 < T₀) (hx : x ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω)
@@ -124,11 +120,10 @@ theorem IsHomLift.abs_sub_quadraticPoly_le {ω : Config d} {x y : Site d} {T₀ 
   calc |L₂ P x - L₂ P y| ≤ |L₂ P x| + |L₂ P y| := abs_sub _ _
     _ ≤ (1 + C) * T₀ ^ 2 := by nlinarith
 
-/-- **Differences of a quadratic lift away from its center.** Let `IsHomLift ω z T₀ C (1/8) 2 L₂`
-(quadratic lifts at `z`), and at `x` let `IsHomLift ω x T₀ C (1/8) 2 L₂'` and
-`IsLift ω x T₀ C 1 L`, with `1 < T₀ ≤ s` and `|x - z| ≤ s`. Let `Φ` be a coordinate lift at `x`
-and `y` a site of the infinite cluster at distance at most one from `x`. For trace-free symmetric
-`H` of operator norm at most one, `Q_H = L₂ (quadraticPoly H)` satisfies
+/-- **Drops away from the center.** Let `Q_H = L₂ (quadraticPoly H)` be centered at `z`, let
+`|x - z| ≤ s` with `s ≥ T₀`, let `Φ` be harmonic coordinates at `x`, and let `y` be a vertex of the
+infinite cluster at distance at most one from `x`. For trace-free symmetric `H` of operator norm
+at most one,
 `|D Q_H - ⟪ξ, H (x - z)⟫| ≤ (4 C³ + 8 C² + C + 1) (|ξ| s^{1 - 1/8} + T₀²)`, where
 `D Q_H = Q_H x - Q_H y` and `ξ = Φ x - Φ y`. -/
 theorem abs_sub_sub_inner_quadraticPoly_le {ω : Config d} {z x y : Site d} {T₀ C s : ℝ}
@@ -206,7 +201,7 @@ theorem abs_sub_sub_inner_quadraticPoly_le {ω : Config d} {z x y : Site d} {T�
       (⟪G, coordinateLift (L 1) w⟫_ℝ - ⟪G, U⟫_ℝ)
     have : 0 ≤ C * (s * σ) := by positivity
     linarith
-  -- `(dif)` for `h` at `x`
+  -- a form of (2.9) for `h` at `x`
   obtain ⟨A, hA, hdif⟩ := hL.exists_abs_sub_sub_inner_le hT₀ (hΦ := hΦ) (coe_clusterBall_subset x s
     (mem_clusterBall.2 ⟨hx, by rw [dist_self]; exact hs0⟩)) hs hharm
   have h₁ := hdif y hy hxy
@@ -256,17 +251,13 @@ theorem abs_sub_sub_inner_quadraticPoly_le {ω : Config d} {z x y : Site d} {T�
   have hC3 : 0 ≤ C ^ 3 := by positivity
   nlinarith
 
-/-! ### `(jets)` for quadratic lifts -/
+/-! ### Comparison with `𝔪(f)` for quadratic harmonic functions -/
 
-/-- **`(jets)` for the quadratic lifts.** Let `d ≥ 2`, and let `Q_H = L₂ (quadraticPoly H)` be the
-lifts of `X ↦ ⟪X, H X⟫ / 2` centered at `x₁` (`IsHomLift ω x₁ T₀ C (1/8) 2 L₂`). At `x₂` let
-`IsHomLift ω x₂ T₀ C (1/8) 2 L₂'` and `IsLift ω x₂ T₀ C 1 L`, let `Φ₂` be a coordinate lift at
-`x₂` and `ξ₂ = Φ₂ x₂ - Φ₂ y₂`; let `ξ₁ ∈ ℝ^d`. Let `y_i` be sites of the infinite cluster at
-distance at most one from `x_i`, `D_i(H) = Q_H x_i - Q_H y_i`, `s = |x₂ - x₁|` with
-`1 < T₀ ≤ s ≤ K l`, `0 < l`, and with `K₀ = 4 C³ + 8 C² + C + 1` suppose
-`12 K₀ T₀² ≤ s |ξ₁|` and `12 K₀ (|ξ₂| s^{1 - 1/8} + T₀²) ≤ s |ξ₂|`. Then, with
-`B₁ = a₁ ξ₁ + a₂ ξ₂`, `B₂(H) = a₁ D₁(H) + a₂ D₂(H)` and `R = |B₁| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²`,
-`R / (13 + 2 K) ≤ |B₁| / l + ‖B₂‖ / l² ≤ 2 R`. -/
+/-- **The size of a charge on two pairs.** Let `s = |x₂ - x₁|` with `T₀ ≤ s ≤ K l`, let
+`D_i(H) = Q_H x_i - Q_H y_i` with `Q_H` centered at `x₁`, and suppose that `T₀²` is small compared
+with `s |ξ₁|` and `s |ξ₂|`. With `B₁ = a₁ ξ₁ + a₂ ξ₂`, `B₂(H) = a₁ D₁(H) + a₂ D₂(H)` and
+`R = |B₁| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²`, we have `R / (13 + 2 K) ≤ |B₁| / l + ‖B₂‖ / l² ≤ 2 R`.
+-/
 theorem jets_equiv_of_isLift (hd : 2 ≤ d) {ω : Config d} {x₁ y₁ x₂ y₂ : Site d}
     {T₀ C s l K a₁ a₂ : ℝ} {L₂ L₂' : homHarmonicPolys d 2 →ₗ[ℝ] (Site d → ℝ)}
     {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}

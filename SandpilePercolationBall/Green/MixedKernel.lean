@@ -1,42 +1,20 @@
 import SandpilePercolationBall.Green.MixedKernelGradient
 
 /-!
-# The mixed kernel
+# The drops of the Green function across two bonds
 
-Let `g` be a symmetric Green function of the infinite cluster `V` normalized at infinity by `Γ`,
-with the bound `(dg)` beyond the thresholds `T`. For bonds `i = (x_i, k)` and `j = (x_j, l)` with
-all four endpoints in `V` (open or closed), write `b_i = δ_{x_i} - δ_{y_i}`, `y_i = x_i + e_k`,
-`ξ_i = Φ x_i - Φ y_i` for a coordinate lift `Φ`, and
-`K_ij = b_iᵀ G b_j = D_j D_i g = g(x_i, x_j) - g(y_i, x_j) - g(x_i, y_j) + g(y_i, y_j)`.
-This file proves the display `(mixed)` of the manuscript: if all scales `s ≥ T₀` are good at
-`x_i` and at `x_j`, and `r = |x_i - x_j| ≥ T₀²`, then with `n = (x_i - x_j) / r`,
-
+A form of Lemma 5.8. Let `g` be a symmetric normalized Green function of the infinite cluster `V`,
+with a form of (2.4) beyond the minimal scales `T`. For bonds `i = (x_i, k)` and `j = (x_j, l)`
+with endpoints in `V`, open or closed, write `b_i = δ_{x_i} - δ_{y_i}` with `y_i = x_i + e_k`,
+`ξ_i = Φ x_i - Φ y_i` for harmonic coordinates `Φ`, and `K_ij = D_j D_i g`. If all scales
+`s ≥ T₀` are good at `x_i` and at `x_j`, and `r = |x_i - x_j| ≥ T₀²`, then with
+`n = (x_i - x_j) / r`,
   `|K_ij - ξ_iᵀ (I - d n nᵀ) ξ_j / (d ω_d a r^d)| ≤ C T₀² r^{-d - 1/128}`
+(`exists_abs_bondDiff_bondDiff_green_sub_le`). The leading term is `-ξ_iᵀ D²Γ(x_i - x_j) ξ_j`.
 
-(`exists_abs_bondDiff_bondDiff_green_sub_le`). The leading term is `-ξ_iᵀ D²Γ(x_i - x_j) ξ_j`
-for the Hessian `D²Γ` of `X ↦ Γ(|X|)`, in every dimension `d ≥ 2`
-(`exists_abs_bondDiff_bondDiff_green_add_fderiv_fderiv_le`). The factor `T₀²` collects the
-polylogarithmic thresholds: one `T₀` from `|ξ_i|` and from `(dif)` at `x_i`, one from `(dif)` at
-`x_j`.
-
-## Proof
-
-By symmetry, `F(y) = D_i g(·, y)` agrees on `V` with `y ↦ g(y, x_i) - g(y, y_i)`, which is
-harmonic on `V` away from `x_i` and `y_i`. By the one-sided estimate
-(`exists_abs_bondDiff_green_sub_le`), `F` is within `C T₀ r^{1 - d - 1/32}` of the dipole
-potential `Ψ(y) = ξ_i · ∇Γ(x_i - y)` on `V ∩ B_s(x_j)`, `s = r^{63/64}`. Subtracting the constant
-and the linear Taylor term of `Ψ` at `x_j`, corrected by the coordinate lift, leaves a harmonic
-function of size `C T₀ (r^{1 - d - 1/32} + s² r^{-1-d} + r^{-d} s^{1 - 1/8})` on `V ∩ B_s(x_j)`,
-whose difference across `j` costs a further `C T₀ / s` by `(dif)`
-(`abs_green_sub_sub_green_sub_sub_le_of_scale`). Relative to `T₀² r^{-d}` the three terms give
-`r^{-1/64}`, `r^{-1/64}` and `r^{-63/512}`.
-
-## Main results
-
-* `abs_green_sub_sub_green_sub_sub_le_of_scale`: the mixed kernel at a fixed scale.
-* `exists_abs_bondDiff_bondDiff_green_sub_le`: the estimate `(mixed)`.
-* `exists_abs_bondDiff_bondDiff_green_add_fderiv_fderiv_le`: the same, with the leading term
-  written as `-ξ_iᵀ D²Γ(x_i - x_j) ξ_j`.
+As in the proof of Lemma 5.8, `y ↦ D_i g(·, y)` is first compared with the dipole potential
+`ξ_i · ∇Γ(x_i - y)` near `x_j`, and the drop across `j` is then estimated at the scale
+`s = r^{63/64}` by a form of (2.9).
 -/
 
 open InnerProductSpace
@@ -45,15 +23,14 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The mixed kernel at a fixed scale.** Let `(x, x')` and `(z, z')` be pairs of neighbouring
-sites of the infinite cluster at distance `r = |x - z| ≥ 2`, let `g` be a symmetric normalized
-Green function, and let `0 < s ≤ r / 4`. Suppose that `D g(·, w) = g(x, w) - g(x', w)` is within
-`A` of the dipole potential `κ ⟪ξ, w - x⟫ / |w - x|^d` on `V ∩ B_s(z)`, where `ξ = Φ x - Φ x'` and
-`κ = 1 / (d ω_d a)`, that the differences across `(z, z')` of functions harmonic on `V ∩ B_s(z)`
-are bounded by `M N_s`, and that `Φ` satisfies the lift bound `Λ` on `V ∩ B_s(z)`. Then the
-difference of `D g(·, z) - D g(·, z')` and the derivative of the dipole potential at `z` in the
-direction `ξ' = Φ z - Φ z'` is bounded by `M` times the sum of `A`, the Taylor error
-`K |ξ| s² / r^{d+1}` and the lift error `κ (d + 1) |ξ| r^{-d} Λ`. -/
+/-- **The estimate at a fixed scale.** Let `(x, x')` and `(z, z')` be pairs of neighbors in the
+infinite cluster at distance `r = |x - z|`, and let `0 < s ≤ r / 4`. Suppose that
+`g(x, ·) - g(x', ·)` is within `A` of the dipole potential of `ξ = Φ x - Φ x'` on `V ∩ B_s(z)`,
+that drops across `(z, z')` of harmonic functions on this ball are at most `M` times their
+supremum, and that `Φ` is within `Λ` of the identity there, up to a constant. Then
+`(g(x, z) - g(x', z)) - (g(x, z') - g(x', z'))` differs from the derivative of the dipole
+potential at `z` in the direction `Φ z - Φ z'` by at most `M` times the sum of `A`, the Taylor
+error `K |ξ| s² / r^{d+1}` and the error `κ (d + 1) |ξ| r^{-d} Λ` from `Φ`. -/
 theorem abs_green_sub_sub_green_sub_sub_le_of_scale {a K M Λ A s : ℝ} {ω : Config d}
     {g : Site d → Site d → ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hK0 : 0 ≤ K)
     (hK : ∀ X W₀ W ξ : Space d, W₀ ≠ X → ‖W - W₀‖ ≤ ‖X - W₀‖ / 4 →
@@ -149,7 +126,7 @@ theorem abs_green_sub_sub_green_sub_sub_le_of_scale {a K M Λ A s : ℝ} {ω : C
   set W := toEuclidean w
   obtain ⟨hwV, hwz⟩ := mem_clusterBall.1 hw
   have hWZ : ‖W - Z‖ ≤ s := by rw [← dist_eq_norm]; exact hwz.le
-  -- the one-sided estimate
+  -- the estimate for the drop in the first variable
   have h₁ := hstep w hw
   -- the Taylor error of the dipole potential
   have h₂ : |κ * (⟪ξ, W - X⟫_ℝ / ‖W - X‖ ^ d) - κ * (⟪ξ, Z - X⟫_ℝ / ‖Z - X‖ ^ d) -
@@ -160,7 +137,7 @@ theorem abs_green_sub_sub_green_sub_sub_le_of_scale {a K M Λ A s : ℝ} {ω : C
     rw [hvinner]
     refine this.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (norm_nonneg _) hWZ 2) (by positivity)) (by positivity))
-  -- the lift error
+  -- the error from `Φ`
   have h₃ : |⟪v, (W - Z) - (Φ w - Φ z)⟫_ℝ| ≤ κ * (d + 1) * ‖ξ‖ / r ^ d * Λ := by
     refine (abs_real_inner_le_norm _ _).trans ?_
     rw [norm_sub_rev]
@@ -173,7 +150,7 @@ theorem abs_green_sub_sub_green_sub_sub_le_of_scale {a K M Λ A s : ℝ} {ω : C
     ring
   rw [hid]
   exact (abs_add_three _ _ _).trans (by linarith)
-/-- The scalar bound behind the mixed kernel, at the scale `s = u^126`, `u = r^{1/128}`. -/
+/-- The arithmetic of the error terms at the scale `s = u^126`, `u = r^{1/128}`. -/
 private theorem step_two_bound {u T₀ Cp C₁ K κ ξn : ℝ} (hu : 2 ≤ u) (hCp : 0 ≤ Cp)
     (hC₁ : 0 ≤ C₁) (hK : 0 ≤ K) (hκ : 0 ≤ κ) (hT₀ : 0 ≤ T₀)
     (hξ : ξn ≤ Cp * T₀) :
@@ -239,19 +216,11 @@ private theorem step_two_bound {u T₀ Cp C₁ K κ ξn : ℝ} (hu : 2 ≤ u) (h
   rw [hsplit]
   linarith
 
-/-- **The mixed kernel `(mixed)`.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`,
-`C₀` and `Cg`, with the following property. Let `g` be a symmetric normalized Green function
-with `(dg)` beyond the thresholds `T`, and let `i = (x_i, k)` and `j = (x_j, l)` be bonds with all
-four endpoints in the infinite cluster (open or closed), such that all scales `s ≥ T₀` are good at
-`x_i` and at `x_j`, with `T₀ ≥ T₁`. Let `Φ` be a coordinate lift, `ξ_i = Φ x_i - Φ y_i`,
-`ξ_j = Φ x_j - Φ y_j`, `r = |x_i - x_j|` and `n = (x_i - x_j) / r`. If `r ≥ T₀²`, then
-`K_ij = b_iᵀ G b_j = D_j D_i g` satisfies
-`|K_ij - ξ_iᵀ (I - d n nᵀ) ξ_j / (d ω_d a r^d)| ≤ C T₀² r^{-d - 1/128}`.
-
-By symmetry, `y ↦ D_i g(·, y)` is harmonic away from `x_i, y_i`; it is close to the dipole
-potential `ξ_i · ∇Γ(x_i - y)` near `x_j` (`exists_abs_bondDiff_green_sub_le`), and the
-corrected linear Taylor term of the dipole potential at `x_j` and `(dif)` at the scale
-`s = r^{63/64}` give the result. -/
+/-- **A form of Lemma 5.8.** For bonds `i`, `j` with endpoints in the infinite cluster, open or
+closed, such that all scales `s ≥ T₀` are good at `x_i` and at `x_j` with `T₀` large, and
+`r = |x_i - x_j| ≥ T₀²`,
+`|D_j D_i g - ξ_i^T (I - d n n^T) ξ_j / (d ω_d a r^d)| ≤ C T₀² r^{-d - 1/128}`,
+where `ξ_i` is the drop of the harmonic coordinates across `i` and `n = (x_i - x_j) / r`. -/
 theorem exists_abs_bondDiff_bondDiff_green_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -349,10 +318,8 @@ theorem exists_abs_bondDiff_bondDiff_green_sub_le {a θ : ℝ} (hd : 2 ≤ d) (h
   exact step_two_bound (d := d) hu2 hCp hC₁ hK0 hκ0 hT₀0
     (hξ _ hx' (dist_toEuclidean_add_unitVec i.1 i.2).le)
 
-/-- **The mixed kernel as a Hessian of `Γ`.** With the constants of
-`exists_abs_bondDiff_bondDiff_green_sub_le`, `|K_ij - (-ξ_iᵀ D²Γ(x_i - x_j) ξ_j)| ≤
-C T₀² r^{-d - 1/128}`, where `D²Γ` is the Hessian of `X ↦ Γ(|X|)`
-(`neg_fderiv_fderiv_fundamentalSolution_norm_apply`). -/
+/-- The estimate of `exists_abs_bondDiff_bondDiff_green_sub_le` with the leading term written as
+`-ξ_i^T D²Γ(x_i - x_j) ξ_j`. -/
 theorem exists_abs_bondDiff_bondDiff_green_add_fderiv_fderiv_le {a θ : ℝ} (hd : 2 ≤ d)
     (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

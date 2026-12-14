@@ -2,31 +2,15 @@ import SandpilePercolationBall.Green.NearSource
 import SandpilePercolationBall.Percolation.ConnectivityThreshold
 
 /-!
-# Oscillation near a site from bounded drops and local connectivity
+# Oscillation from bounded drops and local connectivity
 
-Section 5 of the proof, paragraph "Choice of positions and conditioning": on a ball where every
-open bond carries a drop at most `M` of a function `u` and the connectivity thresholds are at most
-`P ≥ 1`, the oscillation of `u` over the infinite cluster is at most `C_d P^{d - 1} ρ M` on balls
-of radius `ρ ≥ P` well inside.
+Let `u` change by at most `M` across each open bond of a ball, and let `connThreshold` be at most
+`P ≥ 1` there. Then the oscillation of `u` over the vertices of the infinite cluster in a smaller
+ball of radius `ρ ≥ P` is at most `C_d P^{d - 1} ρ M` (`abs_sub_le_of_forall_connThreshold_le`).
 
-The proof chains occupied sites along a segment. Let `x, y` be sites of the infinite cluster
-with `|x - x₀|, |y - x₀| ≤ ρ`. Cut the segment from `x` to `y` into `n ≤ |x - y| / P + 2` pieces
-of length at most `P`. Near each point `Z_k` of the subdivision there is a site of the infinite
-cluster within distance `3 √d P`: round `Z_k` to a lattice site `z`, whose cube of size `⌈P⌉`
-is pre-good, and take a crossing witness of that cube (`exists_mem_infiniteCluster_dist_le`).
-Consecutive sites `w_k`, `w_{k+1}` are within distance `7 √d P`, so they are joined by an open
-path in the ball of radius `21 d P` about `w_k` (local connectivity above the threshold). A simple
-path there visits at most `(42 d P + 3)^d` sites, so `u` changes by at most `(45 d P)^d M` along
-it (`abs_sub_le_of_reachable_openGraphIn`). Summing over the `n ≤ 4 ρ / P` links gives
-`|u x - u y| ≤ 4 (45 d P)^d (ρ / P) M` (`abs_sub_le_of_forall_connThreshold_le`).
-
-## Main results
-
-* `abs_sub_le_length_mul_of_walk`: drops along an open walk.
-* `abs_sub_le_of_reachable_openGraphIn`: drops along open paths inside a ball.
-* `exists_mem_infiniteCluster_dist_le`: a site of the infinite cluster near every site with a
-  small connectivity threshold.
-* `abs_sub_le_of_forall_connThreshold_le`: the oscillation bound.
+The proof cuts the segment from `x` to `y` into pieces of length at most `P`, takes a vertex of
+the infinite cluster near each point of the subdivision, and joins consecutive ones by an open
+path in a ball of radius of order `P`.
 -/
 
 open Filter
@@ -78,11 +62,10 @@ theorem abs_sub_le_of_reachable_openGraphIn {ω : Config d} {Q : Set (Site d)} {
     linarith
   exact (abs_sub_le_length_mul_of_walk hu q.bypass).trans (mul_le_mul_of_nonneg_right hlen' hM)
 
-/-- **Drops between nearby sites of the infinite cluster.** In dimension `d ≥ 1`, let `w` be a
-site with connectivity threshold `T(w) ≤ s` (only finitely many cubes of center `w` failing to be
-pre-good), and let `u` change by at most `M ≥ 0` across each open bond with both endpoints within
-distance `3 √d s` of `w`. Then `|u x - u y| ≤ (6 √d s + 3)^d M` for all sites `x, y` of the
-infinite cluster within distance `s` of `w`. -/
+/-- **Drops between nearby vertices of the infinite cluster.** Let `connThreshold ω w ≤ s`, and let
+`u` change by at most `M` across each open bond within distance `3 √d s` of `w`. Then
+`|u x - u y| ≤ (6 √d s + 3)^d M` for all `x, y` of the infinite cluster within distance `s` of
+`w`. -/
 theorem abs_sub_le_of_connThreshold_le (hd : 1 ≤ d) {ω : Config d} {w : Site d}
     (hfin : ∀ᶠ N in atTop, IsPreGoodCube ω w N) {s M : ℝ} (hs : (connThreshold ω w : ℝ) ≤ s)
     (hM : 0 ≤ M) {u : Site d → ℝ}
@@ -100,12 +83,10 @@ theorem abs_sub_le_of_connThreshold_le (hd : 1 ≤ d) {ω : Config d} {w : Site 
     (reachable_of_dist_le_of_connThreshold_le hfin hs hx hy hxs hys)
   rwa [show 2 * (3 * Real.sqrt d * s) + 3 = 6 * Real.sqrt d * s + 3 by ring] at h
 
-/-! ### Sites of the infinite cluster near every point -/
+/-! ### Vertices of the infinite cluster near every point -/
 
-/-- **Density from connectivity.** In dimension `d ≥ 1`, if only finitely many cubes of center
-`z` fail to be pre-good and the connectivity threshold at `z` is at most `P`, there is a site of
-the infinite cluster within distance `√d (P + 1)` of `z`: a crossing witness of the cube of
-center `z` and size `⌈P⌉`. -/
+/-- **The infinite cluster is dense.** If `connThreshold ω z ≤ P`, there is a vertex of the
+infinite cluster within distance `√d (P + 1)` of `z`. -/
 theorem exists_mem_infiniteCluster_dist_le (hd : 1 ≤ d) {ω : Config d} {z : Site d}
     (hfin : ∀ᶠ N in atTop, IsPreGoodCube ω z N) {P : ℝ} (hP : (connThreshold ω z : ℝ) ≤ P) :
     ∃ c ∈ infiniteCluster ω, dist (toEuclidean c) (toEuclidean z) ≤ Real.sqrt d * (P + 1) := by
@@ -120,7 +101,7 @@ theorem exists_mem_infiniteCluster_dist_le (hd : 1 ≤ d) {ω : Config d} {z : S
     (dist_toEuclidean_le_of_mem_latticeCube hc.1).trans ?_⟩
   exact mul_le_mul_of_nonneg_left (Nat.ceil_lt_add_one hP₀).le (Real.sqrt_nonneg _)
 
-/-- Every point of `ℝ^d` is within distance `√d` of a lattice site. -/
+/-- Every point of `ℝ^d` is within distance `√d` of a point of `ℤ^d`. -/
 private theorem exists_dist_toEuclidean_le_sqrt (X : Space d) :
     ∃ z : Site d, dist (toEuclidean z) X ≤ Real.sqrt d := by
   refine ⟨fun i => round (X i), ?_⟩
@@ -147,8 +128,8 @@ private theorem dist_add_smul_sub_le {X Y X₀ : Space d} {ρ t : ℝ} (ht₀ : 
     _ ≤ (1 - t) * ρ + t * ρ := by gcongr
     _ = ρ := by ring
 
-/-- The scalar bookkeeping of the chain: `n ≤ ℓ / P + 2`, `ℓ ≤ 2ρ` and `P ≤ ρ` give
-`n L ≤ 4 (ρ / P) L`. -/
+/-- The arithmetic of the chain: `n ≤ ℓ / P + 2`, `ℓ ≤ 2ρ` and `P ≤ ρ` give
+`n K ≤ 4 (ρ / P) K`. -/
 private theorem nat_mul_le_of_le_add_two {n ℓ ρ P L : ℝ} (hP : 0 < P) (hρ : P ≤ ρ) (hL : 0 ≤ L)
     (hn : n ≤ ℓ / P + 2) (hℓ : ℓ ≤ 2 * ρ) : n * L ≤ 4 * (ρ / P) * L := by
   have h₁ : 1 ≤ ρ / P := (one_le_div hP).2 hρ
@@ -157,14 +138,10 @@ private theorem nat_mul_le_of_le_add_two {n ℓ ρ P L : ℝ} (hP : 0 < P) (hρ 
     exact div_le_div_of_nonneg_right hℓ hP.le
   exact mul_le_mul_of_nonneg_right (by linarith) hL
 
-/-- **The oscillation bound.** In dimension `d ≥ 1`, let `1 ≤ P ≤ ρ` and `ρ + 24 d P < R`, and
-suppose that on the ball `|z - x₀| < R`:
-* only finitely many cubes of each center `z` fail to be pre-good, and the connectivity
-  thresholds are at most `P`;
-* the function `u` changes by at most `M ≥ 0` across every open bond with both endpoints in the
-  ball.
-Then `|u x - u y| ≤ 4 (45 d P)^d (ρ / P) M` for all sites `x, y` of the infinite cluster with
-`|x - x₀|, |y - x₀| ≤ ρ`. -/
+/-- **The oscillation bound.** Let `1 ≤ P ≤ ρ` and `ρ + 24 d P < R`, let `connThreshold` be at most
+`P` on the ball `|z - x₀| < R`, and let `u` change by at most `M` across every open bond of this
+ball. Then `|u x - u y| ≤ 4 (45 d P)^d (ρ / P) M` for all vertices `x, y` of the infinite cluster
+with `|x - x₀|, |y - x₀| ≤ ρ`. -/
 theorem abs_sub_le_of_forall_connThreshold_le (hd : 1 ≤ d) {ω : Config d} {u : Site d → ℝ}
     {x₀ : Site d} {ρ R P M : ℝ} (hP : 1 ≤ P) (hρ : P ≤ ρ) (hM : 0 ≤ M)
     (hR : ρ + 24 * d * P < R)
@@ -207,7 +184,7 @@ theorem abs_sub_le_of_forall_connThreshold_le (hd : 1 ≤ d) {ω : Config d} {u 
     have h₃ : (n : ℝ) = ⌈ℓ / P⌉₊ + 1 := by rw [hn]; push_cast; ring
     rw [h₃]
     linarith
-  -- sites of the infinite cluster near the points of the subdivision
+  -- vertices of the infinite cluster near the points of the subdivision
   have hden : ∀ V : Space d, ∃ c : Site d, dist V X₀ ≤ ρ →
       c ∈ infiniteCluster ω ∧ dist (toEuclidean c) V ≤ 3 * q * P := by
     intro V
@@ -273,7 +250,7 @@ theorem abs_sub_le_of_forall_connThreshold_le (hd : 1 ≤ d) {ω : Config d} {u 
     refine h₁.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) ?_ d) hM)
     have : 6 * q * (7 * q * P) = 42 * d * P := by rw [← hqq]; ring
     nlinarith
-  -- telescoping along the chain
+  -- summing along the chain
   have hL₀ : 0 ≤ L := by positivity
   have htel : ∀ m ≤ n, |u x - u (w m)| ≤ m * L := by
     intro m hm

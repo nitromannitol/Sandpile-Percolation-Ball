@@ -2,37 +2,18 @@ import SandpilePercolationBall.Green.Flip
 import SandpilePercolationBall.Lifts.LiftCoordinate
 
 /-!
-# The flip formula for coordinate lifts
+# Changing bonds: harmonic coordinates
 
-Let `ω'` be a bond configuration that agrees with `ω` off a finite set `J` of bonds and has the
-same infinite cluster `V`. For a bond `j = (x, i)` write `b_j = δ_x - δ_{x + eᵢ}` for its dipole,
-`D_j h = h x - h (x + eᵢ)` for the increment of `h` across it and `σ_j = [ω' j] - [ω j]` for the
-change of its conductance, and let `U j = G b_j` be potentials with `L_ω (U j) = b_j` on `V` that
-tend to zero at infinity along `V`. If `Φ` and `Φ'` are coordinate lifts for `ω` and `ω'`, then
-there is a constant vector `c` with
+Let `ω'` agree with `ω` outside a finite set `J` of bonds and have the same infinite cluster `V`,
+and let `-Δ_ω (U j) = b_j` on `V` with `U j` tending to zero at infinity. If `Φ` and `Φ'` are
+harmonic coordinates for `ω` and `ω'`, then on `V`, for a constant vector `c`,
+  `Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') U j + c`.
+This is the statement of Lemma 6.7(b) for coordinates: in each coordinate the remainder is
+`ω`-harmonic and sublinear, hence constant by the Liouville theorem
+`exists_eq_const_of_isLittleO`.
 
-  `Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') G b_j + c`   on `V`.
-
-This is the flip formula for linear coordinates, which holds up to constants. Indeed, in each
-coordinate the remainder `Φ' - Φ + ∑_j σ_j (D_j Φ') U j` is `ω`-harmonic on `V`
-(`laplacian_flip_remainder_eq_zero`). It is also sublinear: `Φ' - Φ` is sublinear since both are
-the coordinates up to `o(s)`, and the potentials `U j` are bounded on `V` since they tend to zero
-at infinity. By the Liouville theorem for sublinear harmonic functions on the infinite cluster
-(`exists_eq_const_of_isLittleO`), the remainder is constant on `V`.
-
-## Main results
-
-* `isLittleO_ballSup_of_abs_le`, `isLittleO_ballSup_of_tendsto`: functions bounded on the infinite
-  cluster, in particular those with a limit at infinity along it, are sublinear:
-  `N_s(u) = o(s)`.
-* `flip_formula_sublinear`: the flip formula up to a constant for solutions `F` and `F'` of the
-  same equation for `ω` and `ω'` whose difference is sublinear, given sublinear potentials `U j`.
-* `flip_formula_lift`: the flip formula up to a constant vector for coordinate lifts.
-* `flip_formula_lift_greenFunction`: the same, with the potentials `G b_j` given by the normalized
-  Green function of `ω`.
-
-The Liouville theorem is applied at a center `z` all of whose large scales are good for `ω`; the
-coordinate lifts may have arbitrary centers.
+Here `D_j`, `b_j` and `σ_j` are as in `SandpilePercolationBall.Green.Flip`. The Liouville theorem
+is applied at a center `z` all of whose large scales are good for `ω`.
 -/
 
 open Asymptotics Filter Topology
@@ -47,8 +28,7 @@ section Sublinear
 
 variable {ω : Config d} {z : Site d} {u : Site d → ℝ}
 
-/-- A function bounded on the infinite cluster has `N_s(u) = O(1)`, hence `N_s(u) = o(s)`, as
-`s → ∞`. -/
+/-- A function bounded on the infinite cluster has `ballSup` of order `o(s)`. -/
 theorem isLittleO_ballSup_of_abs_le {M : ℝ} (hu : ∀ x ∈ infiniteCluster ω, |u x| ≤ M) :
     (fun s => ballSup ω z s u) =o[atTop] fun s => s := by
   have hb : (fun s => ballSup ω z s u) =O[atTop] fun _ => (1 : ℝ) := by
@@ -65,8 +45,8 @@ theorem exists_abs_le_of_tendsto {l : ℝ}
   obtain ⟨M, hM⟩ := (Metric.isBounded_range_of_tendsto_cofinite hu).exists_norm_le
   exact ⟨M, fun x hx => hM _ ⟨⟨x, hx⟩, rfl⟩⟩
 
-/-- A function with a limit at infinity along the infinite cluster, such as a potential `G b`
-tending to zero at infinity, has `N_s(u) = o(s)` as `s → ∞`. -/
+/-- A function with a limit at infinity along the infinite cluster has `ballSup` of order
+`o(s)`. -/
 theorem isLittleO_ballSup_of_tendsto {l : ℝ}
     (hu : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 l)) :
     (fun s => ballSup ω z s u) =o[atTop] fun s => s := by
@@ -75,29 +55,24 @@ theorem isLittleO_ballSup_of_tendsto {l : ℝ}
 
 end Sublinear
 
-/-! ### The flip formula up to constants -/
+/-! ### The identity up to constants -/
 
 section Lift
 
 variable {a θ : ℝ} {ω ω' : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ} {z : Site d}
   {T₀ : ℝ} {J : Finset (Bond d)} {U : Bond d → Site d → ℝ}
 
-/-- `N_s` only depends on the infinite cluster. -/
+/-- `ballSup` only depends on the infinite cluster. -/
 theorem ballSup_eq_of_infiniteCluster_eq (hV : infiniteCluster ω' = infiniteCluster ω)
     (s : ℝ) (h : Site d → ℝ) : ballSup ω' z s h = ballSup ω z s h := by
   have hB : clusterBall ω' z s = clusterBall ω z s :=
     Finset.ext fun x => by rw [mem_clusterBall, mem_clusterBall, hV]
   simp only [ballSup, hB]
 
-/-- **Flip formula for sublinear solutions, up to a constant.** Let `ω'` agree with `ω` off a
-finite set `J` of bonds, and let `z` be a center all of whose scales `s ≥ T₀` are good for `ω`.
-Let `F` and `F'` satisfy `L_{ω'} F' = L_ω F` on the infinite cluster `V` of `ω`, with
-`N_s(F' - F) = o(s)`, and for `j ∈ J` let `U j` satisfy `L_ω (U j) = b_j` on `V` with
-`N_s(U j) = o(s)`, all suprema being taken at the center `z`. Then for some constant `c`, on `V`,
-`F' = F - ∑_{j ∈ J} σ_j (D_j F') U j + c`.
-
-The remainder `F' - F + ∑_j σ_j (D_j F') U j` is `ω`-harmonic on `V` and sublinear, hence
-constant on `V` by the Liouville theorem. -/
+/-- **Changing bonds, for sublinear differences.** Let `ω'` agree with `ω` outside a finite set `J`
+of bonds, and let `z` be a center all of whose scales `s ≥ T₀` are good for `ω`. If
+`Δ_{ω'} F' = Δ_ω F` and `-Δ_ω (U j) = b_j` on the infinite cluster `V`, and `F' - F` and the
+`U j` are sublinear, then `F' = F - ∑_{j ∈ J} σ_j (D_j F') U j + c` on `V` for a constant `c`. -/
 theorem flip_formula_sublinear (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hgood : ∀ s ≥ T₀, IsGoodScale ω θ C₀ T z s) (hJ : ∀ j ∉ J, ω' j = ω j)
@@ -132,13 +107,11 @@ theorem flip_formula_sublinear (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ 
   simp only [hR, hk] at this
   linarith
 
-/-- **Flip formula for coordinate lifts.** Let `ω'` agree with `ω` off a finite set `J` of bonds
-and have the same infinite cluster `V`, and let `z` be a center all of whose scales `s ≥ T₀` are
-good for `ω`. Let `Φ` be a coordinate lift for `ω` and `Φ'` one for `ω'`, at arbitrary centers,
-and for `j ∈ J` let `U j = G b_j` satisfy `L_ω (U j) = b_j` on `V` and tend to zero at infinity
-along `V`. Then for some constant vector `c`, on `V`,
-`Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') G b_j + c`, where `D_j Φ' = Φ' x - Φ' (x + eᵢ)` for
-`j = (x, i)`. -/
+/-- **Changing bonds, for harmonic coordinates.** Let `ω'` agree with `ω` outside a finite set `J`
+of bonds, with the same infinite cluster `V`, let `z` be a center with good scales, and let
+`-Δ_ω (U j) = b_j` on `V` with `U j` tending to zero at infinity. For harmonic coordinates `Φ`,
+`Φ'` of `ω`, `ω'` there is a constant vector `c` with
+`Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') U j + c` on `V`. -/
 theorem flip_formula_lift (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hgood : ∀ s ≥ T₀, IsGoodScale ω θ C₀ T z s) (hJ : ∀ j ∉ J, ω' j = ω j)
@@ -181,11 +154,9 @@ theorem flip_formula_lift (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : 
   congr 2
   exact Finset.sum_congr rfl fun j _ => by ring
 
-/-- **Flip formula for coordinate lifts, with the Green function.** Under the hypotheses of
-`flip_formula_lift`, if moreover the changed bonds have their endpoints in the infinite cluster
-`V`, then for some constant vector `c`, on `V`,
-`Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') G b_j + c`, where `G b_j = g(·, x) - g(·, x + eᵢ)` for
-`j = (x, i)` and `g` is the normalized Green function of `ω`. -/
+/-- The identity of `flip_formula_lift` with `U j = g(·, x) - g(·, x + eᵢ)` for `j = (x, i)`,
+where `g` is the normalized Green function of `ω` and the changed bonds have their endpoints in
+the infinite cluster. -/
 theorem flip_formula_lift_greenFunction (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hgood : ∀ s ≥ T₀, IsGoodScale ω θ C₀ T z s) (hJ : ∀ j ∉ J, ω' j = ω j)

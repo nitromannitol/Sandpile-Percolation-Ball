@@ -1,47 +1,32 @@
 import SandpilePercolationBall.Green.FlipResistance
 
 /-!
-# Closing one bond: the rank-one identity
+# Closing one bond
 
-Let `D` be a finite set of sites of the infinite cluster of `ω`, and let `ω'` be obtained from `ω`
-by closing one open bond `e`. Let `H` and `H'` agree off `D` with `L_{ω'} H' = L_ω H` on `D`; for
-instance, `H` and `H'` are the harmonic extensions to `D` of the same exterior values, for `ω`
-and for `ω'`. The flip formula with the single bond `e` and `σ_e = -1` reads
-`H' = H + (D_e H') G_D b_e`, and applying `D_e` gives the rank-one identity
+Let `D` be a finite set of vertices of the infinite cluster of `ω`, and let `ω'` be obtained from
+`ω` by closing one open bond `e`. Let `H` and `H'` agree outside `D` with `Δ_{ω'} H' = Δ_ω H` on
+`D`, and let `G_D` be the Green function of `D` with zero values outside `D`. As in Lemma 6.7(b)
+with a single bond, `D_e H' (1 - K) = D_e H` with `K = D_e G_D b_e`.
 
-  `D_e H' (1 - K) = D_e H`,   `K = D_e G_D b_e = b_eᵀ G_D b_e`.
-
-The coefficient `K` is the effective resistance of `D` between the endpoints of `e`. It is the
-energy of `G_D b_e`, hence nonnegative, and it is at most `1` since `e` itself is open. If the
-endpoints of `e` are also joined by an open walk of length at most `B` inside `D` not using `e`,
-then `K ≤ B / (1 + B)`, so `1 - K ≥ 1 / (1 + B) > 0` and `D_e H' = D_e H / (1 - K)`: closing `e`
-multiplies the increment across `e` by a factor between `1` and `1 + B`.
-
-## Main results
-
-* `effResistance_nonneg`, `effResistance_le_one`: `0 ≤ K ≤ 1` for an open bond with endpoints
-  in `D`.
-* `bondDiff_mul_one_sub_effResistance`: the rank-one identity `D_e H' (1 - K) = D_e H`.
-* `bondDiff_eq_div_of_open_bypass`: `D_e H' = D_e H / (1 - K)` when `e` has a bypass in `D`.
-* `deletion_drop_ge`: `|D_e H| ≤ |D_e H'|`.
-* `deletion_drop_le`: `|D_e H'| ≤ (1 + B) |D_e H|` when `e` has a bypass of length at most `B`.
+The coefficient `K` satisfies `0 ≤ K ≤ 1`. If the endpoints of `e` are also joined by an open path
+of at most `B` bonds in `D` avoiding `e`, then `K ≤ B / (1 + B)`, as in Lemma 6.1(a). So closing
+`e` multiplies the drop across `e` by a factor between `1` and `1 + B`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω ω' : Config d} {D : Finset (Site d)} {e : Bond d}
 
-/-! ### The effective resistance across a bond -/
+/-! ### The coefficient `D_e G_D b_e` -/
 
-/-- The coefficient `K = D_e G_D b_e` is nonnegative when both endpoints of `e` lie in `D`: it is
-the energy of `G_D b_e`. -/
+/-- The coefficient `K = D_e G_D b_e` is nonnegative when both endpoints of `e` lie in `D`. -/
 theorem effResistance_nonneg (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he₁ : e.1 ∈ D)
     (he₂ : e.1 + unitVec e.2 ∈ D) :
     0 ≤ bondDiff (killedPotential ω D (bondDipole e)) e :=
   killedPotential_dipole_sub_nonneg hD he₁ he₂
 
 /-- The coefficient `K = D_e G_D b_e` of an open bond `e` with both endpoints in `D` is at most
-`1`, the resistance of `e` itself. -/
+`1`. -/
 theorem effResistance_le_one (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he : ω e = true)
     (he₁ : e.1 ∈ D) (he₂ : e.1 + unitVec e.2 ∈ D) :
     bondDiff (killedPotential ω D (bondDipole e)) e ≤ 1 := by
@@ -55,12 +40,11 @@ theorem effResistance_le_one (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (h
     · exact he₂
   exact effResistance_le_of_bypass hD hadj.toWalk hp (by simp)
 
-/-! ### The rank-one identity -/
+/-! ### The identity for closing a bond -/
 
-/-- **Rank-one identity for closing a bond.** Let `D` be a finite set of sites of the infinite
-cluster of `ω`, and let `ω'` agree with `ω` except at the bond `e`, open in `ω` and closed in `ω'`.
-If `H` and `H'` agree off `D` and `L_{ω'} H' = L_ω H` on `D`, then `D_e H' (1 - K) = D_e H`,
-where `K = D_e G_D b_e`. -/
+/-- **Closing a bond.** Let `ω'` differ from `ω` only in that the open bond `e` is closed. If `H`
+and `H'` agree outside `D` and `Δ_{ω'} H' = Δ_ω H` on `D`, then `D_e H' (1 - K) = D_e H`, where
+`K = D_e G_D b_e`. -/
 theorem bondDiff_mul_one_sub_effResistance (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (he : ω e = true) (he' : ω' e = false) (hω' : ∀ j, j ≠ e → ω' j = ω j)
     {H H' : Site d → ℝ} (hext : ∀ x, x ∉ D → H' x = H x)
@@ -80,7 +64,8 @@ theorem bondDiff_mul_one_sub_effResistance (hD : (D : Set (Site d)) ⊆ infinite
   rw [hK, hH]
   linear_combination hX + h₁ - h₂
 
-/-- With a bypass of length at most `B`, the denominator `1 - K` is at least `1 / (1 + B)`. -/
+/-- If the endpoints of `e` are joined by another open path of at most `B` bonds, then
+`1 - K ≥ 1 / (1 + B)`. -/
 private theorem one_div_one_add_le_one_sub_effResistance
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he : ω e = true)
     (p : (openGraph ω).Walk e.1 (e.1 + unitVec e.2)) (hpe : s(e.1, e.1 + unitVec e.2) ∉ p.edges)
@@ -93,11 +78,9 @@ private theorem one_div_one_add_le_one_sub_effResistance
   rw [h]
   linarith
 
-/-- **Closing a bond with a bypass.** Let `D` be a finite set of sites of the infinite cluster of
-`ω`, and let `ω'` agree with `ω` except at the bond `e`, open in `ω` and closed in `ω'`. Assume
-that the endpoints of `e` are joined by an open walk inside `D` not using `e`. If `H` and `H'`
-agree off `D` and `L_{ω'} H' = L_ω H` on `D`, then `D_e H' = D_e H / (1 - K)`, where
-`K = D_e G_D b_e ∈ [0, B / (1 + B)]` for every bound `B` on the length of the walk. -/
+/-- **Closing a bond whose endpoints stay joined.** If the endpoints of `e` are joined by an open
+walk in `D` not using `e`, then in the setting of `bondDiff_mul_one_sub_effResistance` we have
+`D_e H' = D_e H / (1 - K)` with `K = D_e G_D b_e`. -/
 theorem bondDiff_eq_div_of_open_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (he : ω e = true) (he' : ω' e = false) (hω' : ∀ j, j ≠ e → ω' j = ω j)
     (p : (openGraph ω).Walk e.1 (e.1 + unitVec e.2)) (hpe : s(e.1, e.1 + unitVec e.2) ∉ p.edges)
@@ -110,12 +93,10 @@ theorem bondDiff_eq_div_of_open_bypass (hD : (D : Set (Site d)) ⊆ infiniteClus
   rw [eq_div_iff hpos.ne']
   exact bondDiff_mul_one_sub_effResistance hD he he' hω' hext hL
 
-/-! ### The increment across the closed bond -/
+/-! ### The drop across the closed bond -/
 
-/-- **Closing a bond does not decrease the increment across it.** Let `D` be a finite set of
-sites of the infinite cluster of `ω` containing both endpoints of `e`, and let `ω'` agree with `ω`
-except at the bond `e`, open in `ω` and closed in `ω'`. If `H` and `H'` agree off `D` and
-`L_{ω'} H' = L_ω H` on `D`, then `|D_e H| ≤ |D_e H'|`. -/
+/-- **Closing a bond does not decrease the drop across it.** In the setting of
+`bondDiff_mul_one_sub_effResistance`, `|D_e H| ≤ |D_e H'|`. -/
 theorem deletion_drop_ge (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he₁ : e.1 ∈ D)
     (he₂ : e.1 + unitVec e.2 ∈ D) (he : ω e = true) (he' : ω' e = false)
     (hω' : ∀ j, j ≠ e → ω' j = ω j) {H H' : Site d → ℝ} (hext : ∀ x, x ∉ D → H' x = H x)
@@ -127,11 +108,9 @@ theorem deletion_drop_ge (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he₁
     abs_of_nonneg (by linarith : (0 : ℝ) ≤ 1 - bondDiff (killedPotential ω D (bondDipole e)) e)]
   exact mul_le_of_le_one_right (abs_nonneg _) (by linarith)
 
-/-- **Closing a bond with a short bypass increases the increment across it by a bounded
-factor.** Let `D` be a finite set of sites of the infinite cluster of `ω`, and let `ω'` agree
-with `ω` except at the bond `e`, open in `ω` and closed in `ω'`. Assume that the endpoints of `e`
-are joined by an open walk of length at most `B` inside `D` not using `e`. If `H` and `H'` agree
-off `D` and `L_{ω'} H' = L_ω H` on `D`, then `|D_e H'| ≤ (1 + B) |D_e H|`. -/
+/-- **Closing a bond increases the drop across it by a bounded factor.** If moreover the endpoints
+of `e` are joined by an open walk of at most `B` bonds in `D` not using `e`, then
+`|D_e H'| ≤ (1 + B) |D_e H|`. -/
 theorem deletion_drop_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (he : ω e = true) (he' : ω' e = false) (hω' : ∀ j, j ≠ e → ω' j = ω j)
     (p : (openGraph ω).Walk e.1 (e.1 + unitVec e.2)) (hpe : s(e.1, e.1 + unitVec e.2) ∉ p.edges)

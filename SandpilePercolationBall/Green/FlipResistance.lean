@@ -1,41 +1,18 @@
 import SandpilePercolationBall.Green.Flip
 
 /-!
-# Effective resistances across bonds with a short bypass
+# The coefficient `D_j G b_j`
 
-For two sites `x` and `y` and an inverse `G` of the Laplacian of the open bonds, the quantity
-`(δ_x - δ_y)ᵀ G (δ_x - δ_y) = u x - u y`, with `u = G (δ_x - δ_y)`, is the effective resistance
-between `x` and `y` (unit conductances on the open bonds). For a bond `j`, this is the diagonal
-coefficient `K_jj = b_jᵀ G b_j = D_j G b_j` of the flip formula. We bound it by the length of an
-open path joining `x` and `y`, and by `B / (1 + B)` for an open bond with an open bypass of length
-at most `B` (resistances in parallel).
+For a bond `j` with endpoints `x`, `y`, let `b_j = δ_x - δ_y` and let `G` be a Green function of the
+open bonds. The diagonal coefficient `K_jj = D_j G b_j` of the identity for changing bonds is the
+effective resistance between `x` and `y`. This file proves the bounds of Lemma 6.1(a) and (b):
+`K_jj ≤ B` if `x` and `y` are joined by an open path of at most `B` bonds, and `K_jj ≤ B / (1 + B)`
+if the bond `j` is open and the path does not use it.
 
-*Killed inverse.* Let `D` be a finite set of sites of the infinite cluster containing `x` and `y`,
-and `u = G_D (δ_x - δ_y)`. Summation by parts gives `u x - u y = E(u)`, the energy of `u`. For a
-simple open path from `x` to `y` in `D` with `L` steps, the Cauchy–Schwarz inequality gives
-`(u x - u y)^2 ≤ L ∑_e |∇_e u|^2 ≤ L E(u)`, the sum running over the steps of the path. Hence
-`u x - u y ≤ L`. If `y = x + eᵢ` and the bond `(x, i)` is open but not used by the path, its term
-`(u x - u y)^2` adds to the energy, so `(u x - u y)^2 (1 + 1 / L) ≤ u x - u y`, which gives
-`u x - u y ≤ L / (1 + L)`.
-
-*Potentials tending to zero at infinity.* If `L u = δ_x - δ_y` on the infinite cluster and `u`
-tends to zero at infinity, then `u` is the limit of the killed potentials on large balls, which
-eventually contain the path; the bounds pass to the limit.
-
-## Main results
-
-* `killedPotential_dipole_sub_eq_energy`: `u x - u y = E(u)` for `u = G_D (δ_x - δ_y)`.
-* `killedPotential_dipole_sub_le_of_walk`: `u x - u y` is at most the length of any open walk
-  from `x` to `y` in `D`.
-* `effResistance_le_of_bypass`, `effResistance_le_of_open_bypass`: for the killed inverse,
-  `D_j G_D b_j ≤ B` if the endpoints of `j` are joined by an open walk in `D` of length at most
-  `B`, and `D_j G_D b_j ≤ B / (1 + B)` if moreover `j` is open and the walk does not use `j`.
-* `effResistance_le_of_bypass_of_tendsto_zero`, `effResistance_le_of_open_bypass_of_tendsto_zero`:
-  the same bounds for the potential `G b_j` tending to zero at infinity.
-* `IsNormalizedGreenFunction.effResistance_le_of_bypass`,
-  `IsNormalizedGreenFunction.effResistance_le_of_open_bypass`: the same bounds for
-  `b_jᵀ G b_j = g(x, x) - g(x, y) - g(y, x) + g(y, y)`, `g` a normalized Green function, in
-  dimension `d ≥ 2`.
+For a finite set `D` of vertices of the infinite cluster and `u = G_D (δ_x - δ_y)`, summation by
+parts gives `u x - u y = E(u)`, the energy of `u`, and the Cauchy–Schwarz inequality along the
+path gives the bounds. For a solution of `-Δ u = δ_x - δ_y` vanishing at infinity, the bounds are
+obtained as the limit over large finite sets.
 -/
 
 open Filter Topology Finset
@@ -63,11 +40,11 @@ private theorem bondEdge_injective : Function.Injective (bondEdge (d := d)) := b
     simp only [Pi.add_apply, unitVec, Pi.single_apply] at this
     split_ifs at this <;> omega
 
-/-- The absolute increment `|u a - u b|` of `u` along the edge `{a, b}`. -/
+/-- The absolute drop `|u a - u b|` of `u` along the edge `{a, b}`. -/
 private noncomputable def edgeIncr (u : Site d → ℝ) : Sym2 (Site d) → ℝ :=
   Sym2.lift ⟨fun a b => |u a - u b|, fun _ _ => abs_sub_comm _ _⟩
 
-/-- The drop of `u` along a walk is at most the sum of the absolute increments along its steps. -/
+/-- The drop of `u` along a walk is at most the sum of the absolute drops along its steps. -/
 private theorem abs_sub_le_sum_edgeIncr (u : Site d → ℝ) {x y : Site d}
     (p : (openGraph ω).Walk x y) : |u x - u y| ≤ (p.edges.map (edgeIncr u)).sum := by
   induction p with
@@ -79,7 +56,7 @@ private theorem abs_sub_le_sum_edgeIncr (u : Site d → ℝ) {x y : Site d}
     exact (abs_sub_le _ _ _).trans (add_le_add_right ih _)
 
 /-- **Cauchy–Schwarz along a path.** The square of the drop of `u` along a simple path is at
-most its length times the sum of the squared increments along its steps. -/
+most its length times the sum of the squared drops along its steps. -/
 private theorem sq_sub_le_length_mul_sum {x y : Site d} {p : (openGraph ω).Walk x y}
     (hp : p.IsPath) (u : Site d → ℝ) :
     (u x - u y) ^ 2 ≤ p.length * ∑ e ∈ p.edges.toFinset, edgeIncr u e ^ 2 := by
@@ -94,8 +71,8 @@ private theorem sq_sub_le_length_mul_sum {x y : Site d} {p : (openGraph ω).Walk
     _ ≤ (∑ e ∈ p.edges.toFinset, edgeIncr u e) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h₁ 2
     _ ≤ _ := by linarith
 
-/-- The squared increments of `u` along a finite set of edges of the open graph whose endpoints
-lie in `A` sum to at most the energy of `u` over the open bonds with lower endpoint in `A`. -/
+/-- The squared drops of `u` along a finite set of edges of the open graph whose endpoints lie in
+`A` sum to at most the energy of `u` over the open bonds with first endpoint in `A`. -/
 private theorem sum_edgeIncr_sq_le_energy {A : Finset (Site d)} {E : Finset (Sym2 (Site d))}
     (hE : ∀ a b, s(a, b) ∈ E → OpenAdj ω a b ∧ a ∈ A) (u : Site d → ℝ) :
     ∑ e ∈ E, edgeIncr u e ^ 2 ≤ energy ω A u := by
@@ -121,7 +98,7 @@ private theorem sum_edgeIncr_sq_le_energy {A : Finset (Site d)} {E : Finset (Sym
         refine sum_congr rfl fun x _ => sum_congr rfl fun i _ => ?_
         split_ifs <;> simp [sq]
 
-/-- Every site of an open walk starting in the infinite cluster lies in the infinite cluster. -/
+/-- Every vertex of an open walk starting in the infinite cluster lies in the infinite cluster. -/
 theorem mem_infiniteCluster_of_mem_support {x y : Site d} (p : (openGraph ω).Walk x y)
     (hx : x ∈ infiniteCluster ω) : ∀ z ∈ p.support, z ∈ infiniteCluster ω := by
   induction p with
@@ -133,14 +110,14 @@ theorem mem_infiniteCluster_of_mem_support {x y : Site d} (p : (openGraph ω).Wa
     · exact hx
     · exact ih (mem_infiniteCluster_of_openAdj hx h) z hz
 
-/-! ### The killed inverse -/
+/-! ### The Green function of a finite set -/
 
 section Killed
 
 variable {D : Finset (Site d)}
 
-/-- **Energy identity.** For sites `x, y` of a finite set `D` of sites of the infinite cluster,
-the drop of `u = G_D (δ_x - δ_y)` from `x` to `y` is the energy of `u`. -/
+/-- **Energy identity.** For vertices `x, y` of a finite set `D` of the infinite cluster, the drop
+of `u = G_D (δ_x - δ_y)` from `x` to `y` is the energy of `u`. -/
 theorem killedPotential_dipole_sub_eq_energy (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {x y : Site d} (hx : x ∈ D) (hy : y ∈ D) :
     killedPotential ω D (dipole x y) x - killedPotential ω D (dipole x y) y =
@@ -161,17 +138,17 @@ theorem killedPotential_dipole_sub_eq_energy (hD : (D : Set (Site d)) ⊆ infini
   refine sum_congr rfl fun z hz => ?_
   rw [hudef, laplacian_killedPotential hD _ hz]
 
-/-- The effective resistance between two sites of `D` for the killed inverse is nonnegative. -/
+/-- The drop of `G_D (δ_x - δ_y)` from `x` to `y` is nonnegative. -/
 theorem killedPotential_dipole_sub_nonneg (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {x y : Site d} (hx : x ∈ D) (hy : y ∈ D) :
     0 ≤ killedPotential ω D (dipole x y) x - killedPotential ω D (dipole x y) y := by
   rw [killedPotential_dipole_sub_eq_energy hD hx hy]
   exact energy_nonneg _ _
 
-/-- The two bounds for the killed inverse. With `u = G_D (δ_x - δ_y)`, if `x` and `y` are joined
-by an open walk `p` in `D`, then `(u x - u y)^2 ≤ p.length * S` and `S ≤ u x - u y`, where `S`
-is the sum of the squared increments of `u` along the steps of a simple path extracted from `p`;
-moreover `(u x - u y)^2 + S ≤ u x - u y` if `y = x + eᵢ` with `(x, i)` open and unused by `p`. -/
+/-- Let `u = G_D (δ_x - δ_y)` and let `x`, `y` be joined by an open walk `p` in `D`. There is a sum
+`S` of squared drops of `u` along a simple path with `(u x - u y)^2 ≤ p.length * S` and
+`S ≤ u x - u y`. If `y = x + eᵢ` with the bond `(x, i)` open and unused by `p`, then also
+`(u x - u y)^2 + S ≤ u x - u y`. -/
 private theorem exists_sum_le_of_walk (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {x y : Site d} (p : (openGraph ω).Walk x y) (hp : ∀ z ∈ p.support, z ∈ D) :
     ∃ S : ℝ, 0 ≤ S ∧
@@ -217,9 +194,8 @@ private theorem exists_sum_le_of_walk (hD : (D : Set (Site d)) ⊆ infiniteClust
       rw [show edgeIncr u s(x, y) = |u x - u y| from Sym2.lift_mk _ _ _, sq_abs]
     linarith
 
-/-- **Effective resistance and chemical distance.** For sites `x` and `y` joined by an open walk
-`p` inside a finite set `D` of sites of the infinite cluster, the effective resistance
-`u x - u y`, `u = G_D (δ_x - δ_y)`, is at most the length of `p`. -/
+/-- If `x` and `y` are joined by an open walk `p` inside `D`, then `u x - u y ≤ p.length` for
+`u = G_D (δ_x - δ_y)`. -/
 theorem killedPotential_dipole_sub_le_of_walk (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {x y : Site d} (p : (openGraph ω).Walk x y) (hp : ∀ z ∈ p.support, z ∈ D) :
     killedPotential ω D (dipole x y) x - killedPotential ω D (dipole x y) y ≤ p.length := by
@@ -232,9 +208,9 @@ theorem killedPotential_dipole_sub_le_of_walk (hD : (D : Set (Site d)) ⊆ infin
   · have : a * a ≤ p.length * a := by nlinarith
     exact le_of_mul_le_mul_right this ha
 
-/-- The bound for an open bond `(x, i)` whose endpoints are also joined by an open walk `p`
-inside `D` not using it: the effective resistance is at most `B / (1 + B)` for every `B` at
-least the length of `p`. -/
+/-- If the open bond `(x, i)` has its endpoints also joined by an open walk inside `D` of length at
+most `B` not using it, then the drop of `G_D (δ_x - δ_{x + eᵢ})` across the bond is at most
+`B / (1 + B)`. -/
 theorem killedPotential_dipole_sub_le_of_walk_of_open
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {x : Site d} {i : Fin d}
     (hω : ω (x, i) = true) (p : (openGraph ω).Walk x (x + unitVec i))
@@ -260,19 +236,16 @@ theorem killedPotential_dipole_sub_le_of_walk_of_open
     have h₅ : a ≤ 1 := by nlinarith
     nlinarith
 
-/-- **Effective resistance across a bond with a bypass, killed inverse.** If the endpoints of the
-bond `j` are joined by an open walk of length at most `B` inside a finite set `D` of sites of the
-infinite cluster, then `K_jj = D_j G_D b_j ≤ B`. -/
+/-- **Lemma 6.1(b) for a finite set.** If the endpoints of the bond `j` are joined by an open walk
+of length at most `B` inside `D`, then `D_j G_D b_j ≤ B`. -/
 theorem effResistance_le_of_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {j : Bond d}
     (p : (openGraph ω).Walk j.1 (j.1 + unitVec j.2)) (hp : ∀ z ∈ p.support, z ∈ D) {B : ℝ}
     (hB : (p.length : ℝ) ≤ B) :
     bondDiff (killedPotential ω D (bondDipole j)) j ≤ B :=
   (killedPotential_dipole_sub_le_of_walk hD p hp).trans hB
 
-/-- **Effective resistance across an open bond with a bypass, killed inverse.** If the bond `j`
-is open and its endpoints are also joined by an open walk of length at most `B` inside a finite
-set `D` of sites of the infinite cluster, not using `j`, then `K_jj = D_j G_D b_j ≤ B / (1 + B)`:
-the bond and the bypass act as resistances `1` and at most `B` in parallel. -/
+/-- **Lemma 6.1(a) for a finite set.** If the bond `j` is open and its endpoints are also joined by
+an open walk of length at most `B` inside `D` not using `j`, then `D_j G_D b_j ≤ B / (1 + B)`. -/
 theorem effResistance_le_of_open_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {j : Bond d} (hj : ω j = true) (p : (openGraph ω).Walk j.1 (j.1 + unitVec j.2))
     (hpj : s(j.1, j.1 + unitVec j.2) ∉ p.edges) (hp : ∀ z ∈ p.support, z ∈ D) {B : ℝ}
@@ -282,13 +255,12 @@ theorem effResistance_le_of_open_bypass (hD : (D : Set (Site d)) ⊆ infiniteClu
 
 end Killed
 
-/-! ### Potentials tending to zero at infinity -/
+/-! ### Solutions vanishing at infinity -/
 
 section Decaying
 
-/-- A bound on the effective resistances `G_D (δ_x - δ_y) x - G_D (δ_x - δ_y) y` of all finite
-sets `D` of sites of the infinite cluster containing a given finite set `T` passes to the
-potential of `δ_x - δ_y` tending to zero at infinity. -/
+/-- A bound on the drops `G_D (δ_x - δ_y) x - G_D (δ_x - δ_y) y`, for all finite sets `D` of the
+infinite cluster containing a given set, holds for the solution vanishing at infinity. -/
 private theorem sub_le_of_killed_le {u : Site d → ℝ} {x y : Site d}
     (hu : ∀ z ∈ infiniteCluster ω, laplacian ω u z = dipole x y z)
     (hu0 : Tendsto (fun z : infiniteCluster ω => u z) cofinite (𝓝 0))
@@ -306,16 +278,15 @@ private theorem sub_le_of_killed_le {u : Site d → ℝ} {x y : Site d}
     exact ((eventually_all_finset T).2 this).mono fun R hR z hz => hR z hz
   exact le_of_tendsto hlim (hball.mono fun R hR => hbound _ (coe_clusterBall_subset 0 R) hR)
 
-/-- The sites of an open walk from a site of the infinite cluster form a finite set of sites of
-the infinite cluster. -/
+/-- The vertices of an open walk from a vertex of the infinite cluster lie in the infinite
+cluster. -/
 private theorem coe_support_toFinset_subset {x y : Site d} (p : (openGraph ω).Walk x y)
     (hx : x ∈ infiniteCluster ω) :
     ((p.support.toFinset : Finset (Site d)) : Set (Site d)) ⊆ infiniteCluster ω := fun z hz =>
   mem_infiniteCluster_of_mem_support p hx z (List.mem_toFinset.1 hz)
 
-/-- **Effective resistance and chemical distance, decaying potentials.** Let `L u = δ_x - δ_y`
-on the infinite cluster, with `u` tending to zero at infinity along it. If `x` lies in the
-infinite cluster and is joined to `y` by an open walk `p`, then `u x - u y ≤ p.length`. -/
+/-- Let `-Δ u = δ_x - δ_y` on the infinite cluster, with `u` vanishing at infinity. If `x` lies in
+the cluster and is joined to `y` by an open walk `p`, then `u x - u y ≤ p.length`. -/
 theorem sub_le_of_walk_of_tendsto_zero {u : Site d → ℝ} {x y : Site d}
     (hu : ∀ z ∈ infiniteCluster ω, laplacian ω u z = dipole x y z)
     (hu0 : Tendsto (fun z : infiniteCluster ω => u z) cofinite (𝓝 0))
@@ -326,10 +297,9 @@ theorem sub_le_of_walk_of_tendsto_zero {u : Site d → ℝ} {x y : Site d}
     (coe_support_toFinset_subset p hx) fun D hD hTD => ?_
   exact killedPotential_dipole_sub_le_of_walk hD p fun z hz => hTD (List.mem_toFinset.2 hz)
 
-/-- **Effective resistance across a bond with a bypass, decaying potentials.** Let
-`L (G b_j) = b_j` on the infinite cluster, with `G b_j` tending to zero at infinity along it. If
-the lower endpoint of `j` lies in the infinite cluster and the endpoints of `j` are joined by an
-open walk of length at most `B`, then `K_jj = D_j G b_j ≤ B`. -/
+/-- **Lemma 6.1(b).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
+the endpoints of `j` lie in the cluster and are joined by an open walk of length at most `B`, then
+`D_j U ≤ B`. -/
 theorem effResistance_le_of_bypass_of_tendsto_zero {j : Bond d} {U : Site d → ℝ}
     (hU : ∀ z ∈ infiniteCluster ω, laplacian ω U z = bondDipole j z)
     (hU0 : Tendsto (fun z : infiniteCluster ω => U z) cofinite (𝓝 0))
@@ -337,11 +307,9 @@ theorem effResistance_le_of_bypass_of_tendsto_zero {j : Bond d} {U : Site d → 
     (hB : (p.length : ℝ) ≤ B) : bondDiff U j ≤ B :=
   (sub_le_of_walk_of_tendsto_zero hU hU0 hj p).trans hB
 
-/-- **Effective resistance across an open bond with a bypass, decaying potentials.** Let
-`L (G b_j) = b_j` on the infinite cluster, with `G b_j` tending to zero at infinity along it. If
-the bond `j` is open, its lower endpoint lies in the infinite cluster, and its endpoints are
-joined by an open walk of length at most `B` not using `j`, then `K_jj = D_j G b_j ≤ B / (1 + B)`.
--/
+/-- **Lemma 6.1(a).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
+the bond `j` is open and its endpoints in the cluster are also joined by an open walk of length
+at most `B` not using `j`, then `D_j U ≤ B / (1 + B)`. -/
 theorem effResistance_le_of_open_bypass_of_tendsto_zero {j : Bond d} {U : Site d → ℝ}
     (hU : ∀ z ∈ infiniteCluster ω, laplacian ω U z = bondDipole j z)
     (hU0 : Tendsto (fun z : infiniteCluster ω => U z) cofinite (𝓝 0))
@@ -355,10 +323,9 @@ theorem effResistance_le_of_open_bypass_of_tendsto_zero {j : Bond d} {U : Site d
   exact killedPotential_dipole_sub_le_of_walk_of_open hD hjω p hpj
     (fun z hz => hTD (List.mem_toFinset.2 hz)) hB
 
-/-- **Effective resistance across a bond with a bypass, normalized Green function.** In dimension
-`d ≥ 2`, let `g` be a normalized Green function. If the lower endpoint `x` of the bond `j`, with
-upper endpoint `y`, lies in the infinite cluster, and `x` and `y` are joined by an open walk of
-length at most `B`, then `K_jj = g(x, x) - g(x, y) - (g(y, x) - g(y, y)) ≤ B`. -/
+/-- **Lemma 6.1(b) for the normalized Green function** `g`, with `d ≥ 2`: if the endpoints of `j`
+in the infinite cluster are joined by an open walk of length at most `B`, then
+`D_j G b_j ≤ B`. -/
 theorem IsNormalizedGreenFunction.effResistance_le_of_bypass (hd : 2 ≤ d) {a : ℝ}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {j : Bond d}
     (hj : j.1 ∈ infiniteCluster ω) (p : (openGraph ω).Walk j.1 (j.1 + unitVec j.2)) {B : ℝ}
@@ -370,10 +337,9 @@ theorem IsNormalizedGreenFunction.effResistance_le_of_bypass (hd : 2 ≤ d) {a :
   rw [laplacian_sub_apply, (hg _ hj).1 z hz, (hg _ hj').1 z hz]
   rfl
 
-/-- **Effective resistance across an open bond with a bypass, normalized Green function.** In
-dimension `d ≥ 2`, let `g` be a normalized Green function. If the bond `j`, from `x` to `y`, is
-open, `x` lies in the infinite cluster, and `x` and `y` are joined by an open walk of length at
-most `B` not using `j`, then `K_jj = g(x, x) - g(x, y) - (g(y, x) - g(y, y)) ≤ B / (1 + B)`. -/
+/-- **Lemma 6.1(a) for the normalized Green function** `g`, with `d ≥ 2`: if the bond `j` is open
+and its endpoints in the infinite cluster are also joined by an open walk of length at most `B`
+not using `j`, then `D_j G b_j ≤ B / (1 + B)`. -/
 theorem IsNormalizedGreenFunction.effResistance_le_of_open_bypass (hd : 2 ≤ d) {a : ℝ}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {j : Bond d}
     (hj : j.1 ∈ infiniteCluster ω) (hjω : ω j = true)

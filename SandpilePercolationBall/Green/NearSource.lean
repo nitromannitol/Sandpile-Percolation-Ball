@@ -3,29 +3,16 @@ import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Percolation.Uniqueness
 
 /-!
-# The Green function near its pole
+# The Green function near its source
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`, and
-suppose that it satisfies `(dg)` beyond the thresholds `T` (`HasGreenAsymptotics`). Then
-`|g(x, y)| ≤ C' (1 + T(y))^d` for all sites `x` of `V` in the threshold ball `|x - y| ≤ T(y)`,
-with `C'` depending only on `d`, `a` and the constant `C` of `(dg)`. In particular the value
-`g(y, y)` at the pole is bounded by a polynomial in the threshold.
+Let `g` be the normalized Green function of the infinite cluster `V`, and suppose that it
+satisfies a form of the estimate (2.4) beyond the minimal scales `T` (`HasGreenAsymptotics`).
+This file proves a form of (2.5): `|g(x, y)| ≤ C' (1 + T(y))^d` for all `x ∈ V` with
+`|x - y| ≤ T(y)`.
 
-The proof follows a simple open path from `x` until it first leaves the ball
-`B = {z : |z - y| ≤ T(y)}`. The part of the path inside the ball visits distinct sites of `B`, so
-the first exit happens after at most `|B| ≤ (2 T(y) + 3)^d` steps. Along each open bond `g(·, y)`
-changes by at most one (`IsNormalizedGreenFunction.abs_sub_le_one`), so `g(x, y)` differs from
-the value at the exit site `z` by at most `(2 T(y) + 3)^d`. The exit site satisfies
-`T(y) < |z - y| ≤ T(y) + 1`, so `(dg)` applies at `z` and bounds `|g(z, y)|` by
-`|Γ(|z - y|)| + |C|`, which is bounded for `d ≥ 3` and of order `log (1 + T(y))` for `d = 2`.
-Following a path from every `x` of the ball avoids the maximum and minimum principles.
-
-## Main statements
-
-* `IsNormalizedGreenFunction.exists_abs_sub_le_pow`: for `x ∈ V` with `|x - y| ≤ R` there is
-  `z ∈ V` with `R < |z - y| ≤ R + 1` and `|g(x, y) - g(z, y)| ≤ (2R + 3)^d`.
-* `exists_abs_le_of_hasGreenAsymptotics`: the bound `|g(x, y)| ≤ C' (1 + T(y))^d` in the threshold
-  ball.
+One follows a simple open path from `x` until it first leaves the ball of radius `T(y)` about `y`.
+Along each open bond `g(·, y)` changes by at most one, and at the exit point the estimate (2.4)
+applies.
 -/
 
 open Filter Topology Real
@@ -36,7 +23,7 @@ variable {d : ℕ}
 
 /-! ### Lattice geometry -/
 
-/-- Distinct sites are at Euclidean distance at least one. -/
+/-- Distinct points of `ℤ^d` are at Euclidean distance at least one. -/
 lemma one_le_dist_toEuclidean {x y : Site d} (h : x ≠ y) :
     1 ≤ dist (toEuclidean x) (toEuclidean y) := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h
@@ -44,7 +31,7 @@ lemma one_le_dist_toEuclidean {x y : Site d} (h : x ≠ y) :
   have h₂ : (1 : ℝ) ≤ |(x i : ℝ) - y i| := by exact_mod_cast h₁
   exact h₂.trans (abs_sub_apply_le_dist x y i)
 
-/-- The point of `ℝ^d` of the unit vector `eᵢ` has norm one. -/
+/-- The unit vector `eᵢ` has norm one in `ℝ^d`. -/
 lemma norm_toEuclidean_unitVec (i : Fin d) : ‖toEuclidean (unitVec i)‖ = 1 := by
   have h : toEuclidean (unitVec i) = EuclideanSpace.single i (1 : ℝ) := by
     ext j
@@ -53,7 +40,7 @@ lemma norm_toEuclidean_unitVec (i : Fin d) : ‖toEuclidean (unitVec i)‖ = 1 :
   rw [h]
   simp
 
-/-- Sites joined by an open bond are at Euclidean distance one. -/
+/-- Vertices joined by an open bond are at Euclidean distance one. -/
 lemma dist_toEuclidean_eq_one_of_openAdj {ω : Config d} {x z : Site d} (h : OpenAdj ω x z) :
     dist (toEuclidean x) (toEuclidean z) = 1 := by
   obtain ⟨i, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ := h
@@ -61,7 +48,7 @@ lemma dist_toEuclidean_eq_one_of_openAdj {ω : Config d} {x z : Site d} (h : Ope
       norm_toEuclidean_unitVec]
   · rw [dist_eq_norm, ← toEuclidean_sub, add_sub_cancel_left, norm_toEuclidean_unitVec]
 
-/-- The ball of radius `R ≥ 0` about a site contains at most `(2R + 3)^d` sites. -/
+/-- The ball of radius `R ≥ 0` about a point contains at most `(2R + 3)^d` points of `ℤ^d`. -/
 lemma ncard_setOf_dist_le_le (y : Site d) {R : ℝ} (hR : 0 ≤ R) :
     (({x : Site d | dist (toEuclidean x) (toEuclidean y) ≤ R}.ncard : ℕ) : ℝ) ≤
       (2 * R + 3) ^ d := by
@@ -90,7 +77,7 @@ lemma ncard_setOf_dist_le_le (y : Site d) {R : ℝ} (hR : 0 ≤ R) :
 
 /-! ### Open paths leaving a finite set -/
 
-/-- Every site of a walk in the open graph of `Q` starting in `Q` lies in `Q`. -/
+/-- Every vertex of a walk in the open graph of `Q` starting in `Q` lies in `Q`. -/
 lemma mem_of_mem_support_openGraphIn {ω : Config d} {Q : Set (Site d)} {u v : Site d}
     (p : (openGraphIn ω Q).Walk u v) (hu : u ∈ Q) : ∀ z ∈ p.support, z ∈ Q := by
   induction p with
@@ -102,9 +89,8 @@ lemma mem_of_mem_support_openGraphIn {ω : Config d} {Q : Set (Site d)} {u v : S
     · exact hu
     · exact ih h.2.2 z hz
 
-/-- A site of the infinite cluster in a finite set `Q` is joined to a site `z ∉ Q` by an open
-walk with at most `|Q|` steps, whose last bond `w ∼ z` starts at a site `w ∈ Q`. The walk is a
-simple path inside `Q` followed by one bond. -/
+/-- A vertex of the infinite cluster in a finite set `Q` is joined to a vertex `z ∉ Q` by an open
+walk with at most `|Q|` steps, whose last bond `w ∼ z` starts at `w ∈ Q`. -/
 lemma exists_walk_length_le_ncard {ω : Config d} {Q : Set (Site d)} (hQ : Q.Finite)
     {x : Site d} (hx : x ∈ infiniteCluster ω) (hxQ : x ∈ Q) :
     ∃ w ∈ Q, ∃ z ∉ Q, OpenAdj ω w z ∧
@@ -138,11 +124,10 @@ lemma abs_sub_le_length {ω : Config d} {f : Site d → ℝ}
     calc |f u - f v| ≤ |f u - f w| + |f w - f v| := abs_sub_le _ _ _
       _ ≤ _ := by linarith
 
-/-! ### The bound near the pole -/
+/-! ### The bound near the source -/
 
-/-- For a site `x` of the infinite cluster within distance `R` of the pole `y`, there is a site
-`z` of the infinite cluster with `R < |z - y| ≤ R + 1` and `|g(x, y) - g(z, y)| ≤ (2R + 3)^d`:
-follow a simple open path from `x` until it first leaves the ball of radius `R`. -/
+/-- For `x` in the infinite cluster within distance `R` of the source `y`, there is `z` in the
+cluster with `R < |z - y| ≤ R + 1` and `|g(x, y) - g(z, y)| ≤ (2R + 3)^d`. -/
 theorem IsNormalizedGreenFunction.exists_abs_sub_le_pow (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a)
     {ω : Config d} {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g)
     {x y : Site d} (hy : y ∈ infiniteCluster ω) (hx : x ∈ infiniteCluster ω) {R : ℝ}
@@ -204,8 +189,8 @@ lemma abs_fundamentalSolution_le (hd : 2 ≤ d) (a : ℝ) {r : ℝ} (hr : 1 ≤ 
     have h₃ := mul_nonneg hK₁ hr₀
     linarith
 
-/-- Scalar core of `exists_abs_le_of_hasGreenAsymptotics`: with `t ≥ 0`, `1 ≤ d`, `K ≥ 0`,
-`r ≤ t + 1` and `|G| ≤ (2t + 3)^d + |C| + K r`, we have `|G| ≤ (3^d + K + |C|) (1 + t)^d`. -/
+/-- The arithmetic of `exists_abs_le_of_hasGreenAsymptotics`: if `t ≥ 0`, `1 ≤ d`, `K ≥ 0`,
+`r ≤ t + 1` and `|G| ≤ (2t + 3)^d + |C| + K r`, then `|G| ≤ (3^d + K + |C|) (1 + t)^d`. -/
 private lemma near_source_aux {G C K r t : ℝ} (hd : 1 ≤ d) (ht : 0 ≤ t) (hK : 0 ≤ K)
     (hr : r ≤ t + 1) (hG : |G| ≤ (2 * t + 3) ^ d + |C| + K * r) :
     |G| ≤ (3 ^ d + K + |C|) * (1 + t) ^ d := by
@@ -219,11 +204,10 @@ private lemma near_source_aux {G C K r t : ℝ} (hd : 1 ≤ d) (ht : 0 ≤ t) (h
   have h₅ : |C| ≤ |C| * (1 + t) ^ d := le_mul_of_one_le_right (abs_nonneg C) (one_le_pow₀ h₁)
   linarith
 
-/-- **The Green function near its pole.** In dimension `d ≥ 2` with `a > 0`, there is `C'`
-depending only on `d`, `a` and `C` such that the following holds. If `g` is the normalized Green
-function of the infinite cluster and satisfies `(dg)` with constant `C` beyond the thresholds
-`T`, then `|g(x, y)| ≤ C' (1 + T(y))^d` for all `x, y` in the infinite cluster with
-`|x - y| ≤ T(y)`. In particular `|g(y, y)| ≤ C' (1 + T(y))^d` when `T(y) ≥ 0`. -/
+/-- **The Green function near its source.** If `g` is the normalized Green function and satisfies
+the estimate of `HasGreenAsymptotics` with constant `C` beyond the minimal scales `T`, then
+`|g(x, y)| ≤ C' (1 + T(y))^d` for all `x, y` in the infinite cluster with `|x - y| ≤ T(y)`,
+where `C'` depends only on `d`, `a` and `C`. -/
 theorem exists_abs_le_of_hasGreenAsymptotics (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (C : ℝ) :
     ∃ C' : ℝ, 0 < C' ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a C ω g T →

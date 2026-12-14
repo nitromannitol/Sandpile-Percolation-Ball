@@ -1,51 +1,20 @@
 import SandpilePercolationBall.Green.Symmetry
 
 /-!
-# Changing the conductances of finitely many bonds
+# Changing the states of finitely many bonds
 
-Let `ω'` be a bond configuration that differs from `ω` only on a finite set `J` of bonds. For a
-bond `j = (x, i)`, joining `x` to `y = x + eᵢ`, write `b_j = δ_x - δ_y` for its dipole,
-`D_j h = h x - h y` for the increment of `h` across it, and `σ_j = [ω' j] - [ω j]` for the change
-of its conductance: `σ_j = 1` if `j` is opened, `σ_j = -1` if it is closed and `σ_j = 0` if it is
-unchanged. The bond `j` contributes `[ω j] (D_j h) b_j` to the Laplacian, so
-
-  `L_{ω'} h = L_ω h + ∑_{j ∈ J} σ_j (D_j h) b_j`.
-
-Consequently, if `h` and `h'` solve the same equation for `ω` and for `ω'`, then
-`L_ω (h' - h) = -∑_j σ_j (D_j h') b_j`, and inverting `L_ω` gives the *flip formula*
-
+Let `ω'` differ from `ω` only on a finite set `J` of bonds. For a bond `j` joining `x` to
+`y = x + eᵢ` write `b_j = δ_x - δ_y`, `D_j h = h x - h y` for the drop of `h` across it, and
+`σ_j = [ω' j] - [ω j]`. Then `Δ_{ω'} h = Δ_ω h - ∑_{j ∈ J} σ_j (D_j h) b_j`. Hence if `h` and
+`h'` solve the same equation for `ω` and for `ω'`, then, as in Lemma 6.7(b),
   `h' = h - ∑_{j ∈ J} σ_j (D_j h') G b_j`,
+where `G` is the Green function of a finite set with zero values outside it, or the Green function
+on the infinite cluster. The coefficients `D_j h'` are unknowns: applying `D_k` to the identity
+gives a linear system for them with matrix `I + (σ_j D_k G b_j)_{k, j}`.
 
-where `G` is an inverse of `L_ω` chosen consistently with `h` and `h'`:
-
-* for solutions on a finite set `D` of sites of the infinite cluster with the same exterior
-  values and the same forcing, `G = G_D` is the killed inverse, by uniqueness for the Dirichlet
-  problem;
-* for potentials of the same charge tending to zero at infinity along the infinite cluster, `G`
-  is the inverse whose potentials tend to zero at infinity, by uniqueness for harmonic functions
-  tending to zero at infinity.
-
-The coefficients `D_j h'` are unknowns; applying `D_k` to the formula gives a finite linear
-system for them, with matrix `I + (σ_j D_k G b_j)_{k, j}`.
-
-## Main definitions
-
-* `dipole x y`: the dipole `δ_x - δ_y`.
-* `bondDipole j`: the dipole `b_j` of the bond `j`.
-* `bondDiff h j`: the increment `D_j h` of `h` across the bond `j`.
-* `flipSign ω ω' j`: the change `σ_j = [ω' j] - [ω j]` of the conductance of `j`.
-
-## Main results
-
-* `laplacian_eq_add_sum_flipSign`: `L_{ω'} h = L_ω h + ∑_j σ_j (D_j h) b_j`.
-* `laplacian_flip_remainder_eq_zero`: the remainder `h' - h + ∑_j σ_j (D_j h') G b_j` of the flip
-  formula is `ω`-harmonic wherever `h` and `h'` solve the same equation.
-* `flip_formula_dirichlet`, `flip_formula_killedPotential`: the flip formula with the killed
-  inverse on a finite set.
-* `flip_formula_decaying`: the flip formula for potentials tending to zero at infinity.
-* `flip_formula_greenFunction`: the flip formula for the potentials `∑_y g(·, y) f y` of a neutral
-  finitely supported charge, for normalized Green functions `g` and `g'` of `ω` and `ω'` with the
-  same infinite cluster, in dimension `d ≥ 2`.
+The file proves the identity on a finite set (`flip_formula_dirichlet`), for functions vanishing
+at infinity (`flip_formula_decaying`), and for the potentials of a neutral charge
+(`flip_formula_greenFunction`).
 -/
 
 open Filter Topology
@@ -54,17 +23,17 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Dipoles, increments and conductance changes -/
+/-! ### Charges of bonds, drops and changes of conductance -/
 
 /-- The dipole `δ_x - δ_y`. -/
 noncomputable def dipole (x y : Site d) (z : Site d) : ℝ :=
   (if z = x then 1 else 0) - (if z = y then 1 else 0)
 
-/-- The dipole `b_j = δ_x - δ_{x + eᵢ}` of the bond `j = (x, i)`. -/
+/-- The charge `b_j = δ_x - δ_{x + eᵢ}` of the bond `j = (x, i)`. -/
 noncomputable def bondDipole (j : Bond d) : Site d → ℝ :=
   dipole j.1 (j.1 + unitVec j.2)
 
-/-- The increment `D_j h = h x - h (x + eᵢ)` of a function `h` across the bond `j = (x, i)`. -/
+/-- The drop `D_j h = h x - h (x + eᵢ)` of a function `h` across the bond `j = (x, i)`. -/
 noncomputable def bondDiff (h : Site d → ℝ) (j : Bond d) : ℝ :=
   h j.1 - h (j.1 + unitVec j.2)
 
@@ -80,7 +49,7 @@ theorem sum_mul_dipole {S : Finset (Site d)} {x y : Site d} (hx : x ∈ S) (hy :
   simp only [dipole, mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
     Finset.sum_ite_eq', hx, hy, ↓reduceIte]
 
-/-- A dipole vanishes away from its two poles. -/
+/-- A dipole vanishes away from its two points. -/
 theorem dipole_eq_zero {x y z : Site d} (hx : z ≠ x) (hy : z ≠ y) : dipole x y z = 0 := by
   simp [dipole, hx, hy]
 
@@ -95,7 +64,7 @@ section Laplacian
 
 variable {ω ω' : Config d} {J : Finset (Bond d)}
 
-/-- The sum over the bonds `j ∈ J` with lower endpoint `z` of a function `F` vanishing off `J`
+/-- The sum over the bonds `j ∈ J` with first endpoint `z` of a function `F` vanishing outside `J`
 is the sum over the directions `i` of `F (z, i)`. -/
 private theorem sum_ite_fst_eq {F : Bond d → ℝ} (hF : ∀ j ∉ J, F j = 0) (z : Site d) :
     ∑ j ∈ J, (if z = j.1 then F j else 0) = ∑ i : Fin d, F (z, i) := by
@@ -111,7 +80,7 @@ private theorem sum_ite_fst_eq {F : Bond d → ℝ} (hF : ∀ j ∉ J, F j = 0) 
     · simpa [hz] using hne
     · rw [hz]
 
-/-- The sum over the bonds `j ∈ J` with upper endpoint `z` of a function `F` vanishing off `J`
+/-- The sum over the bonds `j ∈ J` with second endpoint `z` of a function `F` vanishing outside `J`
 is the sum over the directions `i` of `F (z - eᵢ, i)`. -/
 private theorem sum_ite_snd_eq {F : Bond d → ℝ} (hF : ∀ j ∉ J, F j = 0) (z : Site d) :
     ∑ j ∈ J, (if z = j.1 + unitVec j.2 then F j else 0) =
@@ -128,8 +97,8 @@ private theorem sum_ite_snd_eq {F : Bond d → ℝ} (hF : ∀ j ∉ J, F j = 0) 
     · simpa [hz] using hne
     · rw [hz, add_sub_cancel_right]
 
-/-- **Change of the Laplacian.** If `ω'` agrees with `ω` off a finite set `J` of bonds, then
-`L_{ω'} h = L_ω h + ∑_{j ∈ J} σ_j (D_j h) b_j`. -/
+/-- **Change of the Laplacian.** If `ω'` agrees with `ω` outside a finite set `J` of bonds, then
+`Δ_{ω'} h = Δ_ω h - ∑_{j ∈ J} σ_j (D_j h) b_j`. -/
 theorem laplacian_eq_add_sum_flipSign (hJ : ∀ j ∉ J, ω' j = ω j) (h : Site d → ℝ)
     (z : Site d) :
     laplacian ω' h z =
@@ -152,19 +121,15 @@ theorem laplacian_eq_add_sum_flipSign (hJ : ∀ j ∉ J, ω' j = ω j) (h : Site
 
 end Laplacian
 
-/-! ### The flip formula with the killed inverse -/
+/-! ### The identity on a finite set -/
 
 section Dirichlet
 
 variable {ω ω' : Config d} {J : Finset (Bond d)} {D : Finset (Site d)}
 
-/-- **Flip formula, Dirichlet version.** Let `ω'` agree with `ω` off a finite set `J` of bonds,
-and let `D` be a finite set of sites of the infinite cluster of `ω`. If `H` and `H'` agree off
-`D` and `L_{ω'} H' = L_ω H` on `D`, then
-`H' = H - ∑_{j ∈ J} σ_j (D_j H') G_D b_j`, where `G_D b = killedPotential ω D b` is the killed
-inverse of `L_ω` on `D`.
-
-The difference of the two sides vanishes off `D`, and its `ω`-Laplacian vanishes on `D`. -/
+/-- **Changing bonds, on a finite set.** Let `ω'` agree with `ω` outside a finite set `J` of bonds.
+If `H` and `H'` agree outside `D` and `Δ_{ω'} H' = Δ_ω H` on `D`, then
+`H' = H - ∑_{j ∈ J} σ_j (D_j H') G_D b_j`, where `G_D b = killedPotential ω D b`. -/
 theorem flip_formula_dirichlet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hJ : ∀ j ∉ J, ω' j = ω j) {H H' : Site d → ℝ} (hext : ∀ x, x ∉ D → H' x = H x)
     (hL : ∀ x ∈ D, laplacian ω' H' x = laplacian ω H x) (x : Site d) :
@@ -186,9 +151,7 @@ theorem flip_formula_dirichlet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
   simp only [hc] at this
   linarith
 
-/-- **Flip formula for killed potentials.** Let `ω'` agree with `ω` off a finite set `J` of bonds,
-and let `D` be a finite set of sites of the infinite clusters of both `ω` and `ω'`. Then the
-killed potentials of a charge `f` on `D` for `ω` and `ω'` satisfy
+/-- The potentials of a charge `f` in `D` for `ω` and `ω'`, with zero values outside `D`, satisfy
 `G'_D f = G_D f - ∑_{j ∈ J} σ_j (D_j G'_D f) G_D b_j`. -/
 theorem flip_formula_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hD' : (D : Set (Site d)) ⊆ infiniteCluster ω') (hJ : ∀ j ∉ J, ω' j = ω j)
@@ -203,20 +166,15 @@ theorem flip_formula_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluste
 
 end Dirichlet
 
-/-! ### The flip formula for potentials tending to zero at infinity -/
+/-! ### The identity for functions vanishing at infinity -/
 
 section Decaying
 
 variable {ω ω' : Config d} {J : Finset (Bond d)}
 
-/-- **The flip remainder is harmonic.** Let `ω'` agree with `ω` off a finite set `J` of bonds.
-At a site `z` where `L_{ω'} F' z = L_ω F z` and `L_ω (U j) z = b_j z` for every `j ∈ J`, the
-remainder `F' - F + ∑_{j ∈ J} σ_j (D_j F') U j` of the flip formula is `ω`-harmonic.
-
-The flip formula follows from this and a uniqueness theorem for `ω`-harmonic functions in the
-relevant class: uniqueness for the Dirichlet problem, uniqueness for harmonic functions tending
-to zero at infinity, or the Liouville theorem for sublinear harmonic functions (for coordinate
-lifts, where the remainder is then a constant). -/
+/-- **The remainder is harmonic.** Let `ω'` agree with `ω` outside a finite set `J` of bonds. At a
+vertex where `Δ_{ω'} F' = Δ_ω F` and `-Δ_ω (U j) = b_j` for every `j ∈ J`, the remainder
+`F' - F + ∑_{j ∈ J} σ_j (D_j F') U j` is `ω`-harmonic. -/
 theorem laplacian_flip_remainder_eq_zero (hJ : ∀ j ∉ J, ω' j = ω j) {F F' : Site d → ℝ}
     {U : Bond d → Site d → ℝ} {z : Site d} (hFz : laplacian ω' F' z = laplacian ω F z)
     (hUz : ∀ j ∈ J, laplacian ω (U j) z = bondDipole j z) :
@@ -230,16 +188,10 @@ theorem laplacian_flip_remainder_eq_zero (hJ : ∀ j ∉ J, ω' j = ω j) {F F' 
   rw [laplacian_add_apply, laplacian_sub_apply, hsum]
   linarith
 
-/-- **Flip formula for potentials tending to zero at infinity.** Let `ω'` agree with `ω` off a
-finite set `J` of bonds. Let `F` and `F'` satisfy `L_ω F = f` and `L_{ω'} F' = f` on the
-infinite cluster `V` of `ω`, and for `j ∈ J` let `U j = G b_j` satisfy `L_ω (U j) = b_j` on `V`,
-all of them tending to zero at infinity along `V`. Then on `V`,
-`F' = F - ∑_{j ∈ J} σ_j (D_j F') G b_j`.
-
-The difference of the two sides is `ω`-harmonic on `V` and tends to zero at infinity, so it
-vanishes by the maximum principle. When `ω` and `ω'` have the same infinite cluster, which holds
-when the endpoints of every changed bond are joined by an open path avoiding the changed bonds,
-the hypotheses on `F'` say that `F' = G_{ω'} f`. -/
+/-- **Changing bonds, for functions vanishing at infinity.** Let `ω'` agree with `ω` outside a
+finite set `J` of bonds. Let `-Δ_ω F = f`, `-Δ_{ω'} F' = f` and `-Δ_ω (U j) = b_j` on the
+infinite cluster `V` of `ω`, all three tending to zero at infinity along `V`. Then on `V`,
+`F' = F - ∑_{j ∈ J} σ_j (D_j F') U j`. -/
 theorem flip_formula_decaying (hJ : ∀ j ∉ J, ω' j = ω j) {f F F' : Site d → ℝ}
     {U : Bond d → Site d → ℝ}
     (hF : ∀ z ∈ infiniteCluster ω, laplacian ω F z = f z)
@@ -264,12 +216,11 @@ theorem flip_formula_decaying (hJ : ∀ j ∉ J, ω' j = ω j) {f F F' : Site d 
   simp only [hc] at this
   linarith
 
-/-- **Flip formula for the normalized Green function.** In dimension `d ≥ 2`, let `ω'` agree with
-`ω` off a finite set `J` of bonds with endpoints in the infinite cluster `V` of `ω`, and let `ω'`
-have the same infinite cluster. Let `g` and `g'` be normalized Green functions of `ω` and `ω'`,
-and `f` a neutral charge carried by a finite set `S ⊆ V`. Then the potentials
-`h = ∑_y g(·, y) f y` and `h' = ∑_y g'(·, y) f y` satisfy on `V`
-`h' = h - ∑_{j ∈ J} σ_j (D_j h') G b_j`, where `G b_j = g(·, x) - g(·, x + eᵢ)` for
+/-- **Changing bonds, for the normalized Green function.** Let `d ≥ 2`, let `ω'` agree with `ω`
+outside a finite set `J` of bonds with endpoints in the infinite cluster `V`, with the same
+infinite cluster, and let `f` be a neutral charge on a finite set `S ⊆ V`. The potentials
+`h = ∑_y g(·, y) f y` and `h' = ∑_y g'(·, y) f y` satisfy
+`h' = h - ∑_{j ∈ J} σ_j (D_j h') G b_j` on `V`, where `G b_j = g(·, x) - g(·, x + eᵢ)` for
 `j = (x, i)`. -/
 theorem flip_formula_greenFunction (hd : 2 ≤ d) {a : ℝ} {g g' : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hg' : IsNormalizedGreenFunction d a ω' g')

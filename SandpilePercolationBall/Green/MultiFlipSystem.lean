@@ -2,44 +2,22 @@ import SandpilePercolationBall.LinearAlgebra.DropSystem
 import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
-# Perturbation bounds for the drop system
+# Perturbation bounds for the linear system for the drops
 
-Let `ι` be a finite set of positions (bonds), `K` the matrix of mutual responses of the
-positions in a reference graph and `σ i ∈ [-1, 1]` the conductance changes, `σ i = 0` at the
-unchanged positions. The drops `z` after the change and the drops `w` before it satisfy, at
-every position, the drop system
-
+Let `K` be a matrix indexed by a finite set of bonds and `σ i ∈ [-1, 1]` the changes of
+conductance, possibly zero. The drops `z` after the change and `w` before it satisfy
   `z i + ∑ⱼ K i j σ j z j = w i`,
+with matrix `A = I + K diag σ` (`dropMatrix K σ`). The same system holds for the drops of the
+harmonic coordinates and, column by column, for the kernel `K'` after the change.
 
-whose matrix is `A = I + K diag σ` (`dropMatrix K σ`). The same system holds for vector-valued
-drops (the increments of a coordinate lift) and, column by column, for the mixed kernel `K'` of
-the changed graph, with right-hand side the corresponding column of `K`.
+Assume that `1 + K i i σ i ≥ a > 0`, that `|K i j| ≤ P C i j` off the diagonal, where `C ≥ 0` has
+row sums at most `ρ` and `C² ≤ ρ C` entrywise, and that `2 P ρ ≤ a`. By
+`drop_system_inverse_bound`, `A` is invertible with
+`|A⁻¹ i j - δ i j / A i i| ≤ 2 P / a² · C i j`, and the column `j` of `A` is a unit vector when
+`σ j = 0`. Hence at a bond `i` with `σ i = 0`:
 
-Assume the bypass bound `1 + K i i σ i ≥ a > 0` on the diagonal and `|K i j| ≤ P C i j` off the
-diagonal, where the kernel `C ≥ 0` has row sums at most `ρ`, satisfies `C² ≤ ρ C` entrywise, and
-`2 P ρ ≤ a`. By `drop_system_inverse_bound`, `A` is invertible with
-`|A⁻¹ i j - δ i j / A i i| ≤ 2 P / a² · C i j`. Moreover the column `j` of `A` is the unit vector
-when `σ j = 0`, so the error vanishes on unchanged columns. Hence, at an unchanged position `i`,
-
-* `‖z i - w i‖ ≤ 2 P / a² ∑_{σ j ≠ 0} C i j ‖w j‖ ≤ 2 P ρ / a² · max_{σ j ≠ 0} ‖w j‖`;
-* `|K' i j - K i j| ≤ 2 P² ρ / a² · C i j` if also `σ j = 0`: the intermediate positions are
-  changed, hence differ from `j`, and `|K l j| ≤ P C l j` for them.
-
-## Main definitions
-
-* `SandpileBall.dropMatrix K σ`: the matrix `I + K diag σ`.
-* `SandpileBall.IsDropSystemBound K σ C a P ρ`: the hypotheses of the perturbation bounds.
-
-## Main statements
-
-* `SandpileBall.eq_sum_inv_smul_of_sum_smul_eq`: solutions of an invertible system.
-* `SandpileBall.inv_dropMatrix_apply_of_eq_zero`: unchanged columns of the inverse.
-* `SandpileBall.IsDropSystemBound.norm_sub_inv_smul_le`: the solution is the rescaled
-  right-hand side up to a kernel error carried by the changed positions.
-* `SandpileBall.IsDropSystemBound.norm_drop_sub_le`: the drops at an unchanged position move
-  by at most `2 P ρ / a² · M`.
-* `SandpileBall.IsDropSystemBound.abs_kernel_sub_le`: the kernel between unchanged positions
-  moves by at most `2 P² ρ / a² · C i j`.
+* `‖z i - w i‖ ≤ 2 P ρ / a² · max_{σ j ≠ 0} ‖w j‖`;
+* `|K' i j - K i j| ≤ 2 P² ρ / a² · C i j` if also `σ j = 0`.
 -/
 
 open Finset
@@ -48,7 +26,7 @@ namespace SandpileBall
 
 variable {ι : Type*}
 
-/-- The matrix `I + K diag σ` of the drop system. -/
+/-- The matrix `I + K diag σ` of the system for the drops. -/
 def dropMatrix [DecidableEq ι] (K : ι → ι → ℝ) (σ : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j => (1 : Matrix ι ι ℝ) i j + K i j * σ j
 
@@ -67,7 +45,7 @@ lemma dropMatrix_apply_of_ne {i j : ι} (hij : i ≠ j) : dropMatrix K σ i j = 
 
 variable [Fintype ι] {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Row `i` of the drop system: `∑ⱼ A i j z j = z i + ∑ⱼ K i j σ j z j`. -/
+/-- Row `i` of the system: `∑ⱼ A i j z j = z i + ∑ⱼ K i j σ j z j`. -/
 lemma sum_dropMatrix_smul (z : ι → E) (i : ι) :
     ∑ j, dropMatrix K σ i j • z j = z i + ∑ j, (K i j * σ j) • z j := by
   simp only [dropMatrix_apply, add_smul, sum_add_distrib, Matrix.one_apply, ite_smul, one_smul,
@@ -83,8 +61,8 @@ theorem eq_sum_inv_smul_of_sum_smul_eq {A : Matrix ι ι ℝ} (hA : IsUnit A.det
   simp_rw [← sum_smul, ← Matrix.mul_apply, hinv]
   simp only [Matrix.one_apply, ite_smul, one_smul, zero_smul, sum_ite_eq, mem_univ, ↓reduceIte]
 
-/-- **Unchanged columns.** If `σ j = 0`, the column `j` of `I + K diag σ` is the unit vector, and
-so is the column `j` of its inverse. -/
+/-- **Columns of unchanged bonds.** If `σ j = 0`, the column `j` of `I + K diag σ` is a unit vector,
+and so is the column `j` of its inverse. -/
 theorem inv_dropMatrix_apply_of_eq_zero (hA : IsUnit (dropMatrix K σ).det) {j : ι} (hj : σ j = 0)
     (i : ι) : (dropMatrix K σ)⁻¹ i j = (1 : Matrix ι ι ℝ) i j := by
   have hcol : ∀ l, dropMatrix K σ l j = (1 : Matrix ι ι ℝ) l j := fun l => by
@@ -96,10 +74,9 @@ theorem inv_dropMatrix_apply_of_eq_zero (hA : IsUnit (dropMatrix K σ).det) {j :
 
 end Basic
 
-/-- **Hypotheses of the perturbation bounds.** For the drop system `I + K diag σ`: conductance
-changes `|σ i| ≤ 1`, the bypass bound `a ≤ 1 + K i i σ i` on the diagonal with `a > 0`, the
-off-diagonal bound `|K i j| ≤ P C i j` with `P ≥ 0`, a kernel `C ≥ 0` with row sums at most `ρ`
-and `∑ₗ C i l C l j ≤ ρ C i j`, and the smallness condition `2 P ρ ≤ a`. -/
+/-- **Hypotheses of the perturbation bounds** for the system `I + K diag σ`: `|σ i| ≤ 1`,
+`a ≤ 1 + K i i σ i` with `a > 0`, `|K i j| ≤ P C i j` off the diagonal with `P ≥ 0`, a kernel
+`C ≥ 0` with row sums at most `ρ` and `∑ₗ C i l C l j ≤ ρ C i j`, and `2 P ρ ≤ a`. -/
 structure IsDropSystemBound [Fintype ι] (K : ι → ι → ℝ) (σ : ι → ℝ) (C : ι → ι → ℝ)
     (a P ρ : ℝ) : Prop where
   pos : 0 < a
@@ -134,7 +111,7 @@ lemma abs_dropMatrix_le {i j : ι} (hij : i ≠ j) : |dropMatrix K σ i j| ≤ P
         rw [mul_one]
         exact h.abs_off_le i j hij
 
-/-- The drop system is invertible, and its inverse is the inverse of its diagonal up to
+/-- The matrix of the system is invertible, and its inverse is the inverse of its diagonal up to
 `2 P / a² · C`. -/
 theorem inverse_bound :
     IsUnit (dropMatrix K σ).det ∧ ∀ i j,
@@ -146,7 +123,7 @@ theorem inverse_bound :
 lemma isUnit_det : IsUnit (dropMatrix K σ).det :=
   h.inverse_bound.1
 
-/-- The error `A⁻¹ i j - δ i j / A i i` vanishes on unchanged columns. -/
+/-- The error `A⁻¹ i j - δ i j / A i i` vanishes when `σ j = 0`. -/
 lemma inv_sub_eq_zero {j : ι} (hj : σ j = 0) (i : ι) :
     (dropMatrix K σ)⁻¹ i j - (1 : Matrix ι ι ℝ) i j / dropMatrix K σ i i = 0 := by
   rw [inv_dropMatrix_apply_of_eq_zero h.isUnit_det hj]
@@ -185,8 +162,8 @@ theorem norm_sub_inv_smul_le {z w : ι → E} (hzw : ∀ i, z i + ∑ j, (K i j 
   rw [norm_smul, Real.norm_eq_abs, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (h.inverse_bound.2 i j) (norm_nonneg _)
 
-/-- **Drops at an unchanged position.** If `z i + ∑ⱼ K i j σ j z j = w i` for all `i`,
-`‖w j‖ ≤ M` at the changed positions and `σ i = 0`, then `‖z i - w i‖ ≤ 2 P ρ / a² · M`. -/
+/-- **Drops at an unchanged bond.** If `z i + ∑ⱼ K i j σ j z j = w i` for all `i`, `‖w j‖ ≤ M` at
+the changed bonds and `σ i = 0`, then `‖z i - w i‖ ≤ 2 P ρ / a² · M`. -/
 theorem norm_drop_sub_le {z w : ι → E} (hzw : ∀ i, z i + ∑ j, (K i j * σ j) • z j = w i)
     {M : ℝ} (hM₀ : 0 ≤ M) (hM : ∀ j, σ j ≠ 0 → ‖w j‖ ≤ M) {i : ι} (hi : σ i = 0) :
     ‖z i - w i‖ ≤ 2 * P * ρ / a ^ 2 * M := by
@@ -206,13 +183,13 @@ theorem norm_drop_sub_le {z w : ι → E} (hzw : ∀ i, z i + ∑ j, (K i j * σ
           _ ≤ ρ * M := mul_le_mul_of_nonneg_right (h.row_le i) hM₀
     _ = 2 * P * ρ / a ^ 2 * M := by ring
 
-/-- **Drops at an unchanged position, scalar version.** -/
+/-- The scalar form of `norm_drop_sub_le`. -/
 theorem abs_drop_sub_le {z w : ι → ℝ} (hzw : ∀ i, z i + ∑ j, K i j * σ j * z j = w i) {M : ℝ}
     (hM₀ : 0 ≤ M) (hM : ∀ j, σ j ≠ 0 → |w j| ≤ M) {i : ι} (hi : σ i = 0) :
     |z i - w i| ≤ 2 * P * ρ / a ^ 2 * M :=
   h.norm_drop_sub_le (E := ℝ) (fun l => by simpa only [smul_eq_mul] using hzw l) hM₀ hM hi
 
-/-- **The kernel between unchanged positions.** If the kernel `K'` of the changed graph satisfies
+/-- **The kernel between unchanged bonds.** If `K'` satisfies
 `K' i j + ∑ₗ K i l σ l K' l j = K i j` for all `i, j`, then for `σ i = σ j = 0`,
 `|K' i j - K i j| ≤ 2 P² ρ / a² · C i j`. -/
 theorem abs_kernel_sub_le {K' : ι → ι → ℝ}

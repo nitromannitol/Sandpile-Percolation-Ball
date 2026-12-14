@@ -4,36 +4,13 @@ import SandpilePercolationBall.Continuum.HarmonicEstimatesTaylor
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
-# Taylor expansions of the fundamental solution away from its pole
+# Taylor expansions of the fundamental solution away from its singularity
 
-Write `Γ(r) = fundamentalSolution d a r` for the radial fundamental solution of `-a Δ` in `ℝ^d`,
-`d ≥ 2`, and `κ = 1 / (d ω_d a)`. This file collects the first two derivatives of `Γ(|·|)` and
-first-order Taylor expansions, with a quantitative remainder, of `w ↦ Γ(|X - w|)` and of the dipole
-potential `W ↦ κ ⟪ξ, W - X⟫ / |W - X|^d` around a point `W₀ ≠ X`.
-
-## Main statements
-
-* `harmonicOnNhd_fundamentalSolution_norm_sub`: `w ↦ Γ(|X - w|)` is harmonic on `ℝ^d ∖ {X}`.
-* `fderiv_fundamentalSolution_norm_apply`, `neg_fderiv_fderiv_fundamentalSolution_norm_apply`:
-  for `X ≠ 0`, `∇Γ(X) · u = -κ ⟪X, u⟫ / |X|^d` and
-  `-D²Γ(X)[u, v] = κ (⟪u, v⟫ - d ⟪u, n⟫ ⟪v, n⟫) / |X|^d` with `n = X / |X|`.
-* `exists_abs_fundamentalSolution_norm_sub_sub_le`: for `|W - W₀| ≤ |X - W₀| / 4`,
-  `|Γ(|X - W|) - Γ(|X - W₀|) - κ ⟪X - W₀, W - W₀⟫ / |X - W₀|^d| ≤ K |W - W₀|² / |X - W₀|^d`.
-* `exists_abs_dipole_sub_sub_le`: the corresponding expansion of the dipole potential, with
-  remainder `K |ξ| |W - W₀|² / |X - W₀|^{d+1}`.
-
-In both expansions the constant `K` only depends on `d` and `a`.
-
-## Proof
-
-Harmonicity follows from the explicit second derivative of `w ↦ Γ(|X - w|)`
-(`fderiv_fderiv_fundamentalSolution_norm_sub_apply`), whose trace vanishes. Let `R = |X - W₀|`.
-On the ball of radius `R / 2` around `W₀`, the oscillation of `w ↦ Γ(|X - w|)` is at most
-`2^{d-2} R^{2-d} / (d ω_d a)` by the Lipschitz bound for `Γ` on `[R / 2, ∞)`. The first expansion
-is then the Taylor estimate for harmonic functions (`HarmonicOnNhd.abs_sub_taylorPoly_le`). The
-dipole potential is `-∂_ξ` of `w ↦ Γ(|X - w|)`; its expansion is Taylor's theorem, the third
-derivatives of `w ↦ Γ(|X - w|)` being bounded on the segment `[W₀, W]` by the interior derivative
-estimates (`HarmonicOnNhd.norm_iteratedFDeriv_le`) on balls of radius `R / 4`.
+Let `Γ(r) = fundamentalSolution d a r` be the radial fundamental solution of `-a Δ` in `ℝ^d`,
+`d ≥ 2`, and `κ = 1 / (d ω_d a)`. This file computes the first two derivatives of `Γ(|·|)` and
+proves first-order Taylor expansions, with remainder, of `w ↦ Γ(|X - w|)` and of the dipole
+potential `W ↦ κ ⟪ξ, W - X⟫ / |W - X|^d` around a point `W₀ ≠ X`. The constant in the remainder
+depends only on `d` and `a`.
 -/
 
 open Metric InnerProductSpace
@@ -71,7 +48,7 @@ theorem harmonicOnNhd_fundamentalSolution_norm_sub (hd : 2 ≤ d) (X : Space d) 
 
 /-! ### Derivatives of `Γ(|·|)` -/
 
-/-- `Γ(|·|)` read as `w ↦ Γ(|0 - w|)`, a function of the pole with `X = 0`. -/
+/-- `Γ(|·|)` written as `w ↦ Γ(|0 - w|)`. -/
 private theorem fundamentalSolution_norm_eq_zero_sub :
     (fun Y : Space d => fundamentalSolution d a ‖Y‖) =
       fun w => fundamentalSolution d a ‖(0 : Space d) - w‖ := by
@@ -104,7 +81,7 @@ theorem neg_fderiv_fderiv_fundamentalSolution_norm_apply (hd : 2 ≤ d) {X : Spa
   field_simp
   ring
 
-/-! ### The oscillation of `Γ(|X - ·|)` near a point away from the pole -/
+/-! ### The oscillation of `Γ(|X - ·|)` away from `X` -/
 
 /-- On the ball of radius `|X - W₀| / 2` around `W₀ ≠ X`, the function `w ↦ Γ(|X - w|)` differs
 from its value at `W₀` by at most `2^{d-2} |X - W₀|^{2-d} / (d ω_d a)`. -/
@@ -151,7 +128,7 @@ private theorem harmonicOnNhd_fundamentalSolution_norm_sub_sub (hd : 2 ≤ d) {X
 
 /-! ### First-order Taylor expansions -/
 
-/-- First-order Taylor expansion of `w ↦ Γ(|X - w|)` at `W₀`, away from the pole. -/
+/-- First-order Taylor expansion of `w ↦ Γ(|X - w|)` at `W₀ ≠ X`. -/
 theorem exists_abs_fundamentalSolution_norm_sub_sub_le (hd : 2 ≤ d) (ha : 0 < a) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ X W₀ W : Space d, W₀ ≠ X → ‖W - W₀‖ ≤ ‖X - W₀‖ / 4 →
       |fundamentalSolution d a ‖X - W‖ - fundamentalSolution d a ‖X - W₀‖ -

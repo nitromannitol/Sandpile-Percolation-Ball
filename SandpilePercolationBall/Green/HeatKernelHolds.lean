@@ -14,12 +14,12 @@ import PercolationClusterHomogenization.Proofs.Regularity.GeneralCorrectorInput
 /-!
 # Theorem 1 of Dario and Gu
 
-The vendored formalizations prove the quantitative local limit theorem of Dario and Gu (Theorem 1)
-in every dimension `d ≥ 2` from three proved inputs: the quantitative corrector estimate
-(Proposition 2.12, `correctorQuantitativeInput_holds`), the weak norm estimate of the flux at
-every supercritical `p < 1`, and the whole-cluster estimate (4.40) that combines them. This file
-assembles them (`darioGuHeatKernelD_holds`) and extracts a variance `σ > 0` for which the estimate
-holds at a given `p` (`exists_heatKernelBodyD`).
+`LatticeProb` and `Rigidity` contain proofs of the quantitative local limit theorem of Dario and Gu
+(Theorem 1) in every dimension `d ≥ 2`, from the quantitative corrector estimate (Proposition 2.12,
+`correctorQuantitativeInput_holds`), the weak norm estimate of the flux at every supercritical
+`p < 1`, and the whole-cluster estimate (4.40). This file combines them
+(`darioGuHeatKernelD_holds`) and gives a variance `σ > 0` for which the estimate holds at a given
+`p` (`exists_heatKernelBodyD`).
 -/
 
 namespace SandpileBall

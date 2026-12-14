@@ -6,16 +6,13 @@ import Rigidity.Proofs.Green.BondCarneVaropoulos
 # Theorem 2 of Dario and Gu for `d ≥ 3` at the variance of Theorem 1
 
 If Theorem 1 of Dario and Gu holds with the variance `σ` (`HeatKernelBodyD d p σ`), then Theorem 2
-holds for the conductivity `σθ/2` of the homogenized Green function, and the Green column exists:
-it is the time integral `G = ∫_0^∞ p(t, ·, y) dt` of the heat kernel
+holds for the conductivity `σθ/2` of the homogenized Green function, and the Green column is the
+time integral `G = ∫_0^∞ p(t, ·, y) dt` of the heat kernel
 (`greenEstimateLP_three_of_heatKernelBody`).
 
-The proof is that of `Rigidity.Green.supercriticalBondGreenQuantitativeThree_of_heatKernel`, with
-the variance fixed instead of obtained from an existential, and with the time integral itself as
-the witness, so that no uniqueness theorem for Green columns is needed. With `κ = σθ/2`,
-`ḡ = continuumGreen d κ` is `θ^{-1} ∫_0^∞ p̄(t, ·) dt`, `G` is a Green column, and
-`|G(x) - ḡ(x - y)| ≤ C |x - y|^{2 - 2β}` with `β = d/2 + 1/2 - δ₁/2`, `δ₁ = min(δ, 1/2)`. The
-small-time input is the Carne–Varopoulos bound `heatSmallTimeD_holds`.
+The homogenized Green function is `ḡ = θ^{-1} ∫_0^∞ p̄(t, ·) dt`, and
+`|G(x) - ḡ(x - y)| ≤ C |x - y|^{2 - 2β}` with `β = d/2 + 1/2 - δ₁/2`, `δ₁ = min(δ, 1/2)`. Small
+times are controlled by the Carne–Varopoulos bound `heatSmallTimeD_holds`.
 -/
 
 namespace SandpileBall

@@ -4,36 +4,28 @@ import SandpilePercolationBall.LinearAlgebra.BlockWalksCancel
 import SandpilePercolationBall.Probability.MixedCancellationCondition
 
 /-!
-# The walk system of the selected bits
+# The expansion over walks on selected bonds
 
-Section 5 of the proof, paragraph "Mixed differences", display `(walk)`. Fix a reveal with
-reference `ω₀`, a splitting `τ` of the unrevealed bits into *selected* bits, indexed by blocks and
-slots `(b, c) ∈ Fin J × Fin k`, and the remaining bits, indexed by `κ`, and a value `y` of the
-remaining bits. For flips `X` of the selected bits let `ω_X` be the completion whose selected bits
-are the reference bits flipped by `X` and whose remaining bits are `y`. The *second reference* is
-`ω₂ = ω_0`, with all selected bits at their reference values.
+The setting of Lemma 6.7. Let `ω₀` be a configuration, split the bonds that may change into
+*selected* bonds, indexed by `(b, c) ∈ Fin J × Fin k`, and the remaining bonds, and fix the states
+`y` of the remaining bonds. For `X ∈ {0, 1}^{Fin J × Fin k}` let `ω_X` change the states of the
+selected bonds of `ω₀` with `X = 1` and take the states `y` on the remaining ones, and let `ω₂`
+be `ω_X` with `X = 0`.
 
-All quantities are computed from the first reference. With the mixed kernel `K` of `ω₀` on the
-unrevealed positions, the changes `s₂` of `ω₂` from `ω₀` and the drops `U⁰ = D u` of the
-potential on `ω₀`, the second reference carries the kernel `K₂ = (I + K diag s₂)⁻¹ K` and the
-drops `U₂ = (I + K diag s₂)⁻¹ U⁰` (`dropSolve`); the drops `z₂ = ⟪v, D Φ₂⟫` of its coordinate
-lift solve the same system. If `I + K diag s₂` is invertible and the denominators
-`1 + σ_b K₂ (b, b)` do not vanish, where `σ_b = ±1` is the change of the bit `b` if flipped, then
-(`RevealData.walk_phase`) the signed changed drops `Z X b = σ_b [X b] ⟪v, D_b Φ_X⟫` solve
-
-  `Z X b = t b [X b] (z₂ b - ∑_{b' ≠ b} K₂ b b' Z X b')`,   `t b = σ_b / (1 + σ_b K₂ b b)`,
-
-and the phase is `2π F(ω_X) = 2π F(ω₂) - 2π T ∑_b U₂ b Z X b` for `F = T ⟨f, v · Φ⟩`. This is the
-shape consumed by `norm_blockExpect_exp_walk_phase_le`.
+With `K_{ee'} = D_e G b_{e'}` for the Green function of `ω₀`, the changes `s₂` of `ω₂` from `ω₀`
+and the drops `U⁰ = D u` of the potential on `ω₀`, the configuration `ω₂` has the kernel
+`K₂ = (I + K diag s₂)⁻¹ K` and the drops `U₂ = (I + K diag s₂)⁻¹ U⁰` (`dropSolve`), and the
+drops `z₂` of `v · Φ` solve the same system, `Φ` being the harmonic coordinates. If
+`I + K diag s₂` is invertible and `1 + σ_b K₂ (b, b) ≠ 0`, where `σ_b = ±1` is the change of the
+bond `b` when its state is changed, then by `RevealData.walk_phase` the variables
+`Z X b = σ_b [X b] D_b (v · Φ_X)` solve
+`Z X b = t_b [X b] (z₂ b - ∑_{b' ≠ b} K₂ (b, b') Z X b')` with `t_b = σ_b / (1 + σ_b K₂ (b, b))`,
+and `2π F(ω_X) = 2π F(ω₂) - 2π T ∑_b U₂ b Z X b` for `F = T ⟨f, v · Φ⟩`. This is the form used
+in `norm_blockExpect_exp_walk_phase_le`.
 
 ## Main definitions
 
-* `SandpileBall.dropSolve K s w`: the solution `(I + K diag s)⁻¹ w` of the drop system.
-
-## Main statements
-
-* `SandpileBall.dropSolve_spec`: `dropSolve` solves the drop system.
-* `SandpileBall.RevealData.walk_phase`: the walk system of the selected bits.
+* `SandpileBall.dropSolve K s w`: the solution `(I + K diag s)⁻¹ w`.
 -/
 
 open Finset Function
@@ -47,12 +39,11 @@ section DropSolve
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The solution `(I + K diag s)⁻¹ w` of the drop system. -/
+/-- The solution `(I + K diag s)⁻¹ w` of the system for the drops. -/
 noncomputable def dropSolve (K : ι → ι → ℝ) (s w : ι → ℝ) : ι → ℝ :=
   fun i => ∑ j, (dropMatrix K s)⁻¹ i j * w j
 
-/-- If `I + K diag s` is invertible, `dropSolve K s w` solves the drop system with right-hand side
-`w`. -/
+/-- If `I + K diag s` is invertible, `dropSolve K s w` solves `(I + K diag s) z = w`. -/
 theorem dropSolve_spec {K : ι → ι → ℝ} {s : ι → ℝ} (hA : IsUnit (dropMatrix K s).det)
     (w : ι → ℝ) (i : ι) :
     dropSolve K s w i + ∑ j, K i j * s j * dropSolve K s w j = w i := by
@@ -67,7 +58,7 @@ theorem dropSolve_spec {K : ι → ι → ℝ} {s : ι → ℝ} (hA : IsUnit (dr
 
 end DropSolve
 
-/-- A flipped bit changes the conductance by `σ = ±1` according to the reference bit. -/
+/-- Changing the state `r` of a bond changes its conductance by `σ = ±1`. -/
 lemma flipSign_xor (r X : Bool) :
     ((if xor r X then 1 else 0) - (if r then 1 else 0) : ℝ) =
       (if r then -1 else 1) * (if X then 1 else 0) := by
@@ -81,12 +72,12 @@ section Walk
 
 variable {J k : ℕ} {κ : Type*} (τ : rd.unrevealed ≃ (Fin J × Fin k) ⊕ κ) (y : κ → Bool)
 
-/-- The completion whose selected bits are the reference bits flipped by `X` and whose remaining
-bits are `y`. -/
+/-- The configuration whose selected bonds are those of `ω₀`, changed where `X = 1`, and whose
+remaining bonds have the states `y`. -/
 noncomputable def flipCompletion (X : Fin J → Fin k → Bool) : Config d :=
   rd.completion (flipConfig τ (fun q => rd.ω₀ q) X y)
 
-/-- The selected position of the slot `(b, c)`. -/
+/-- The position of the selected bond with index `(b, c)`. -/
 def selected (i : Fin J × Fin k) : rd.unrevealed := τ.symm (.inl i)
 
 lemma selected_injective : Injective (rd.selected τ) :=
@@ -107,15 +98,11 @@ lemma flipCompletion_of_notMem_range (X X' : Fin J → Fin k → Bool) {q : rd.u
 
 variable {a θ C₀ Cg T₀ : ℝ} {g : Site d → Site d → ℝ} {Tg : Site d → ℝ} {z : Site d}
 
-/-- **The walk system of the selected bits.** Let `g` be a symmetric normalized Green function of
-the reference with the asymptotics `(dg)` and a centre `z` with good scales, let `Φ ω` be a
-coordinate lift of every completion `ω`, and let `f` be a neutral pole carried by `S ⊆ V`, with
-drops `U⁰ = D u` on the reference. Let `K` be the mixed kernel of the reference on the unrevealed
-positions, `s₂` the changes of the second reference, and suppose `I + K diag s₂` invertible. With
-`K₂ = dropSolve K s₂ K`, `U₂ = dropSolve K s₂ U⁰`, the drops `z₂ = ⟪v, D Φ(ω₂)⟫` and
-`σ_b = ±1` the change of the selected bit `b` if flipped, suppose `1 + σ_b K₂ b b ≠ 0`. Then the
-signed changed drops `Z X b = σ_b [X b] ⟪v, D_b Φ(ω_X)⟫` satisfy
-`Z X b = t b [X b] (z₂ b - ∑_{b' ≠ b} K₂ b b' Z X b')` with `t b = σ_b / (1 + σ_b K₂ b b)`, and
+/-- **The system solved by the drops on the selected bonds.** Let `g` be a symmetric normalized
+Green function of `ω₀` with `HasGreenAsymptotics` and `z` a center with good scales, let `Φ ω` be
+harmonic coordinates for each `ω`, and let `f` be a neutral charge supported on `S ⊆ V`. Under the
+invertibility conditions `hA` and `ht`, the variables `Z X b = σ_b [X b] D_b (v · Φ(ω_X))` solve
+`Z X b = t_b [X b] (z₂ b - ∑_{b' ≠ b} K₂ (b, b') Z X b')`, `t_b = σ_b / (1 + σ_b K₂ (b, b))`, and
 `2π F(ω_X) = 2π F(ω₂) + ∑_b (-2π T U₂ b) Z X b` for `F = T ⟨f, v · Φ⟩`. -/
 theorem walk_phase (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) (hG : HasGreenAsymptotics d a Cg rd.ω₀ g Tg)
@@ -148,7 +135,7 @@ theorem walk_phase (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
         ∑ i, -(2 * Real.pi * T * U₂ (rd.selected τ i)) * Z X i := by
   intro K s₂ K₂ U₂ σ Z
   classical
-  -- the reference is a completion
+  -- the configuration with the states of `ω₀` is `ω₀`
   have hω₀ : rd.completion (fun q => rd.ω₀ q) = rd.ω₀ := overwrite_restrict _ _
   have hΦ₀ : IsCoordinateLift rd.ω₀ 0 (Φ rd.ω₀) := by
     have := hΦ fun q => rd.ω₀ q
@@ -158,13 +145,13 @@ theorem walk_phase (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
       (rd.mem_infiniteCluster_of_mem_unrevealed q')
   set w : rd.unrevealed → ℝ := fun q => ⟪v, bondIncr (Φ rd.ω₀) q⟫ with hw
   set U0 : rd.unrevealed → ℝ := fun q => bondDiff (fun x => ∑ y ∈ S, g x y * f y) q with hU0
-  -- the drop systems of the completions
+  -- the linear systems for the drops
   have hsys : ∀ (X : Fin J → Fin k → Bool) (q' : rd.unrevealed),
       ⟪v, bondIncr (Φ (rd.flipCompletion τ y X)) q'⟫ +
       ∑ q : rd.unrevealed, K q' q * flipSign rd.ω₀ (rd.flipCompletion τ y X) q *
         ⟪v, bondIncr (Φ (rd.flipCompletion τ y X)) q⟫ = w q' := fun X q' =>
     rd.inner_dropSystem_completion hd ha hθ hg hG hgood _ hΦ₀ (hΦ _) v q'
-  -- the phases of the completions
+  -- the values of `F`
   have hphase : ∀ X : Fin J → Fin k → Bool, linearPhase T v S f (Φ (rd.flipCompletion τ y X)) -
       linearPhase T v S f (Φ rd.ω₀) =
         -T * ∑ q : rd.unrevealed, flipSign rd.ω₀ (rd.flipCompletion τ y X) q *
@@ -173,7 +160,7 @@ theorem walk_phase (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
   have hK₂ : ∀ i l, K₂ i l + ∑ j, K i j * s₂ j * K₂ j l = K i l := fun i l =>
     dropSolve_spec hA (fun j => K j l) i
   have hU₂ : ∀ i, U₂ i + ∑ j, K i j * s₂ j * U₂ j = U0 i := fun i => dropSolve_spec hA U0 i
-  -- the changes of the selected and remaining bits
+  -- the changes of the selected and remaining bonds
   have hs₂ : ∀ i, s₂ (rd.selected τ i) = 0 := fun i => by
     simp only [s₂, flipSign, rd.flipCompletion_selected, Bool.xor_false, sub_self]
   have hs : ∀ X q, q ∉ Set.range (rd.selected τ) →

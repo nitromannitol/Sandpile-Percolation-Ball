@@ -3,40 +3,20 @@ import SandpilePercolationBall.Percolation.DarioGu
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
-# The observation operator
+# The norm orthogonal to the harmonic functions of polynomial growth
 
-Section 4.3 of the proof ("Seeing one or two changes") observes functions on an observation ball
-`B_{l/10}(o)` of the infinite cluster `V`. Write `S = V ∩ B_{l/10}(o)` for its occupied sites and
-`A` for a space of functions on the sites (the space `A_{d+3}` of functions harmonic on `V` with
-growth `O(s^{d+3})`). The observation `O h` of a function `h` restricts `h` to `S` and projects
-it, in `ℓ²(S)`, off the restrictions to `S` of the functions of `A`:
-`O h = h|_S - π (h|_S)`, with `π` the orthogonal projection onto `{a|_S : a ∈ A}`.
+For the detection of charges, a function `h` is measured on `S = V ∩ B_{l/10}(o)`, where `V` is the
+infinite cluster, modulo a space `A` of functions, in the application `A_{d+3}`. Let `O h` be
+`h|_S` minus its orthogonal projection in `ℓ²(S)` onto `{a|_S : a ∈ A}`, and let `obsNorm` be
+`((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}`. Then `O` vanishes on `A`, and `obsNorm` is at most
+`5^d sup_S |h - a|` for every `a ∈ A`.
 
-It is linear and vanishes on `A`. Since `O h = O (h - a)` for `a ∈ A` and orthogonal projections
-do not increase norms, `‖O h‖ ≤ ‖(h - a)|_S‖` for every `a ∈ A`. The output norm is
-`((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}`; as `S` has at most `(2 l/10 + 3)^d ≤ (5 l/10)^d`
-sites for `l ≥ 10`, it is at most `5^d sup_S |h - a|` for every `a ∈ A`.
+In the paper the oscillation `O_{r,z}` of Section 4 subtracts only the mean; here `O` also removes
+the functions of `A`.
 
-For the counting lemma of Section 4.2 the observation is also written as a vector with a fixed
-number of coordinates: the cube `latticeCube o N ⊇ S`, `N = ⌈l/10⌉`, has `(2N+1)^d` sites, and the
-vector carries the residual at the sites of `S` and zero at the other sites of the cube. Its
-Euclidean norm is `‖O h‖`.
-
-## Main definitions
-
-* `obsRestrict S`: the restriction `h ↦ h|_S` to `ℓ²(S)`.
-* `observe S A`: the observation residual `O`, a linear map to `ℓ²(S)`.
-* `obsNorm l S A h`: the output norm `((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}`.
-* `boxSite o N`, `boxSiteFin o N`: the sites of `latticeCube o N`, indexed by `{0, …, 2N}^d` and
-  by `Fin ((2N+1)^d)`.
-* `obsVec o N S A`: the observation as a vector indexed by `Fin ((2N+1)^d)`.
-
-## Main statements
-
-* `observe_eq_zero_of_mem`, `norm_observe_le`, `norm_observe_le_sub`: `O` vanishes on `A`, does
-  not increase norms, and `‖O h‖ ≤ ‖(h - a)|_S‖` for `a ∈ A`.
-* `obsNorm_clusterBall_le`: on an observation ball, `obsNorm ≤ 5^d N_{l/10}(h - a)` for `a ∈ A`.
-* `sum_obsVec_sq`, `obsNorm_eq_sqrt_sum_obsVec`: the norm of the fixed-size vector.
+For the count of deletions, `O h` is also written as a vector `obsVec` with `(2N+1)^d`
+coordinates, indexed by the points of a cube of `ℤ^d` containing `S`; its Euclidean norm is
+`‖O h‖`.
 -/
 
 open Finset
@@ -45,13 +25,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The observation residual -/
+/-! ### The residual -/
 
 section Observe
 
 variable (S : Finset (Site d)) (A : Submodule ℝ (Site d → ℝ))
 
-/-- The restriction `h ↦ h|_S` of functions on the sites to `ℓ²(S)`. -/
+/-- The restriction `h ↦ h|_S` of functions on `ℤ^d` to `ℓ²(S)`. -/
 noncomputable def obsRestrict : (Site d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ S where
   toFun h := WithLp.toLp 2 fun x : S => h x
   map_add' _ _ := rfl
@@ -61,8 +41,8 @@ noncomputable def obsRestrict : (Site d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ 
 noncomputable def obsRange : Submodule ℝ (EuclideanSpace ℝ S) :=
   A.map (obsRestrict S)
 
-/-- **The observation residual.** The orthogonal projection, in `ℓ²(S)`, of the restriction
-`h|_S` off the restrictions to `S` of the functions of `A`. -/
+/-- The restriction `h|_S` minus its orthogonal projection, in `ℓ²(S)`, onto the restrictions of
+the functions of `A`. -/
 noncomputable def observe : (Site d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ S :=
   (obsRange S A)ᗮ.starProjection.toLinearMap ∘ₗ obsRestrict S
 
@@ -82,7 +62,7 @@ theorem observe_eq_sub (h : Site d → ℝ) :
     observe S A h = obsRestrict S h - (obsRange S A).starProjection (obsRestrict S h) :=
   Submodule.starProjection_orthogonal_val _
 
-/-- The observation vanishes on `A`. -/
+/-- The residual of a function of `A` vanishes. -/
 theorem observe_eq_zero_of_mem {a : Site d → ℝ} (ha : a ∈ A) : observe S A a = 0 :=
   Submodule.starProjection_orthogonal_apply_eq_zero (Submodule.mem_map_of_mem ha)
 
@@ -90,7 +70,7 @@ theorem observe_sub_of_mem {a : Site d → ℝ} (ha : a ∈ A) (h : Site d → �
     observe S A (h - a) = observe S A h := by
   rw [map_sub, observe_eq_zero_of_mem ha, sub_zero]
 
-/-- The observation does not increase the norm of `ℓ²(S)`. -/
+/-- The residual has norm at most the norm of `h|_S`. -/
 theorem norm_observe_le (h : Site d → ℝ) : ‖observe S A h‖ ≤ ‖obsRestrict S h‖ :=
   Submodule.norm_starProjection_apply_le _ _
 
@@ -114,12 +94,12 @@ theorem norm_obsRestrict_le {h : Site d → ℝ} {M : ℝ} (hM : 0 ≤ M)
 
 end Observe
 
-/-! ### The output norm -/
+/-! ### The norm of the residual -/
 
 section ObsNorm
 
-/-- **The output norm** `((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}` of the observation on the
-occupied sites `S` of an observation ball of radius `l/10`. -/
+/-- The norm `((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}` of the residual on a set `S` of vertices of
+a ball of radius `l/10`. -/
 noncomputable def obsNorm (l : ℝ) (S : Finset (Site d)) (A : Submodule ℝ (Site d → ℝ))
     (h : Site d → ℝ) : ℝ :=
   √((l / 10) ^ (-(d : ℝ)) * ∑ x : S, observe S A h x ^ 2)
@@ -152,8 +132,8 @@ theorem obsNorm_smul (c : ℝ) (h : Site d → ℝ) :
   rw [obsNorm_eq, obsNorm_eq, map_smul, norm_smul, Real.norm_eq_abs]
   ring
 
-/-- **The output norm is at most the distance to `A`.** If `|h - a| ≤ M` on `S` for some
-`a ∈ A`, then the output norm is at most `((l/10)^{-d} #S)^{1/2} M`. -/
+/-- If `|h - a| ≤ M` on `S` for some `a ∈ A`, then `obsNorm` of `h` is at most
+`((l/10)^{-d} #S)^{1/2} M`. -/
 theorem obsNorm_le_of_forall_abs_le {a h : Site d → ℝ} (ha : a ∈ A) {M : ℝ} (hM : 0 ≤ M)
     (hh : ∀ x ∈ S, |h x - a x| ≤ M) :
     obsNorm l S A h ≤ √((l / 10) ^ (-(d : ℝ)) * S.card) * M := by
@@ -161,8 +141,8 @@ theorem obsNorm_le_of_forall_abs_le {a h : Site d → ℝ} (ha : a ∈ A) {M : �
   exact mul_le_mul_of_nonneg_left ((norm_observe_le_sub ha h).trans (norm_obsRestrict_le hM hh))
     (Real.sqrt_nonneg _)
 
-/-- **The output norm on an observation ball.** On the occupied sites `V ∩ B_{l/10}(o)`,
-`l ≥ 10`, the output norm is at most `5^d N_{l/10}(h - a)` for every `a ∈ A`. -/
+/-- On `S = V ∩ B_{l/10}(o)` with `l ≥ 10`, `obsNorm` of `h` is at most `5^d` times the supremum of
+`|h - a|` on `S`, for every `a ∈ A`. -/
 theorem obsNorm_clusterBall_le {ω : Config d} {o : Site d} (hl : 10 ≤ l) {a : Site d → ℝ}
     (ha : a ∈ A) (h : Site d → ℝ) :
     obsNorm l (clusterBall ω o (l / 10)) A h ≤ 5 ^ d * ballSup ω o (l / 10) (h - a) := by
@@ -184,11 +164,11 @@ theorem obsNorm_clusterBall_le {ω : Config d} {o : Site d} (hl : 10 ≤ l) {a :
 
 end ObsNorm
 
-/-! ### The observation as a vector of fixed size -/
+/-! ### The residual as a vector of fixed size -/
 
 section Box
 
-/-- The site `o + k - N` of the cube `latticeCube o N`, for an index `k ∈ {0, …, 2N}^d`. -/
+/-- The point `o + k - N` of the cube `latticeCube o N`, for an index `k ∈ {0, …, 2N}^d`. -/
 def boxSite (o : Site d) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) : Site d :=
   fun i => o i + (k i : ℤ) - N
 
@@ -218,7 +198,7 @@ theorem exists_boxSite_eq {o x : Site d} {N : ℕ} (hx : x ∈ latticeCube o N) 
     simp only [boxSite]
     omega
 
-/-- The sites of the cube `latticeCube o N` in a fixed order, indexed by `Fin ((2N+1)^d)`. -/
+/-- The points of the cube `latticeCube o N` in a fixed order, indexed by `Fin ((2N+1)^d)`. -/
 def boxSiteFin (o : Site d) (N : ℕ) (k : Fin ((2 * N + 1) ^ d)) : Site d :=
   boxSite o N (finFunctionFinEquiv.symm k)
 
@@ -230,7 +210,7 @@ theorem exists_boxSiteFin_eq {o x : Site d} {N : ℕ} (hx : x ∈ latticeCube o 
   obtain ⟨k, hk⟩ := exists_boxSite_eq hx
   exact ⟨finFunctionFinEquiv k, by rw [boxSiteFin, Equiv.symm_apply_apply, hk]⟩
 
-/-- The sites at distance less than `r` from `o` lie in the cube `latticeCube o ⌈r⌉`. -/
+/-- The vertices at distance less than `r` from `o` lie in the cube `latticeCube o ⌈r⌉`. -/
 theorem coe_clusterBall_subset_latticeCube (ω : Config d) (o : Site d) (r : ℝ) :
     (clusterBall ω o r : Set (Site d)) ⊆ latticeCube o ⌈r⌉₊ := by
   intro x hx i
@@ -245,9 +225,8 @@ theorem coe_clusterBall_subset_latticeCube (ω : Config d) (o : Site d) (r : ℝ
 
 variable {S : Finset (Site d)} {A : Submodule ℝ (Site d → ℝ)}
 
-/-- **The observation as a vector of fixed size.** Indexed by the `(2N+1)^d` sites of
-`latticeCube o N` in a fixed order: the residual `O h` at the sites of `S`, zero at the other
-sites. -/
+/-- The residual as a vector indexed by the `(2N+1)^d` points of `latticeCube o N`: `O h` at the
+points of `S` and zero elsewhere. -/
 noncomputable def obsVec (o : Site d) (N : ℕ) (S : Finset (Site d))
     (A : Submodule ℝ (Site d → ℝ)) : (Site d → ℝ) →ₗ[ℝ] (Fin ((2 * N + 1) ^ d) → ℝ) where
   toFun h k := if hk : boxSiteFin o N k ∈ S then observe S A h ⟨_, hk⟩ else 0
@@ -287,14 +266,14 @@ theorem sum_obsVec_sq {o : Site d} {N : ℕ} (hS : (S : Set (Site d)) ⊆ lattic
   · intro k _ hk
     simp only [obsVec_apply, hmem k hk, ↓reduceDIte]
 
-/-- The output norm in terms of the vector of fixed size, when `S ⊆ latticeCube o N`. -/
+/-- `obsNorm` in terms of the vector `obsVec`, when `S ⊆ latticeCube o N`. -/
 theorem obsNorm_eq_sqrt_sum_obsVec {l : ℝ} {o : Site d} {N : ℕ}
     (hS : (S : Set (Site d)) ⊆ latticeCube o N) (h : Site d → ℝ) :
     obsNorm l S A h = √((l / 10) ^ (-(d : ℝ))) * √(∑ k, obsVec o N S A h k ^ 2) := by
   rw [obsNorm_eq, sum_obsVec_sq hS, Real.sqrt_sq (norm_nonneg _)]
 
-/-- A comparison of output norms at the same `l > 0` is a comparison of the Euclidean norms of
-the vectors of fixed size. -/
+/-- A comparison of the values of `obsNorm` at the same `l > 0` is a comparison of the Euclidean
+norms of the vectors `obsVec`. -/
 theorem sqrt_sum_obsVec_sq_le {l K : ℝ} (hl : 0 < l) {o o' : Site d} {N : ℕ}
     {S' : Finset (Site d)} {A' : Submodule ℝ (Site d → ℝ)}
     (hS : (S : Set (Site d)) ⊆ latticeCube o N) (hS' : (S' : Set (Site d)) ⊆ latticeCube o' N)

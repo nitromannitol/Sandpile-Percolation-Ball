@@ -2,37 +2,26 @@ import SandpilePercolationBall.Green.PotentialLimitDiscrete
 import SandpilePercolationBall.Green.PotentialLimitContinuum
 
 /-!
-# Scaled Green potentials of weakly convergent bounded charges
+# Scaling limits of the potentials of bounded charges
 
-Let `g` be the normalized Green function of the infinite cluster `V` with the bound `(dg)`
-beyond the thresholds `T`, and `g_l = shiftedGreen d a l g` the Green function at scale `l`.
-Let `l_k → ∞` be scales, `z_k` centers and `f_k` charges bounded by `M`, carried by sites of `V`
-in the balls `|y - z_k| ≤ K l_k`, with thresholds `T(y) ≤ τ_k` at the charged sites, where
-`τ_k^d / l_k → 0`. If the scaled charges converge weakly to a bounded measurable density `σ`
-with compact support, then the scaled potentials converge to the Newtonian potential `Γ ⋆ σ`,
-uniformly over observation sites `x ∈ V` in bounded scaled sets:
-`l_k^{-2} ∑_y g_{l_k}(x, y) f_k(y) - (Γ ⋆ σ)((x - z_k) / l_k) → 0`.
+A form of Lemma 2.6. Let `g` be the normalized Green function of the infinite cluster `V`, with a
+form of (2.4) beyond the minimal scales `T`, and let `g_l = shiftedGreen d a l g`. Let
+`l_k → ∞` and let `f_k` be charges bounded by `M` on vertices of `V` in the balls
+`|y - z_k| ≤ K l_k`, with `T(y) ≤ τ_k` there and `τ_k^d / l_k → 0`. If the rescaled charges
+converge weakly to a bounded density `σ` with compact support, then
+`l_k^{-2} ∑_y g_{l_k}(x, y) f_k(y) - (Γ ⋆ σ)((x - z_k) / l_k) → 0`
+uniformly over `x ∈ V` with `|x - z_k| ≤ K' l_k`.
 
-This is the convolution assertion of the paragraph "Potentials" of the linear estimates. The
-proof truncates the kernel at a small scaled radius `ε` (`truncatedFundamentalSolution`).
-
-* Discrete side (`exists_abs_sum_shiftedGreen_sub_le`): replacing `l^{d-2} g_l` by the
-  truncated kernel costs `O(l^{-1/2})` at distances `≥ ε l` by `(dg)`, `O(ε^{3/2})` at
-  distances between the threshold and `ε l` by lattice shell counting, and
-  `O(l^{-2} τ^{2d} + l^{-2} τ^d log l)` near the poles by the bound on `g` in the threshold
-  ball. The last term is where the growth condition `τ_k^d / l_k → 0` is used.
-* Weak convergence (`eventually_forall_abs_sub_le_of_lipschitz`): the Riemann sums of the
-  truncated kernels `Γ_ε(X - ·)` converge uniformly over `X` in a compact set, since these
-  kernels are uniformly Lipschitz in `X` and the scaled charges have bounded total variation.
-* Continuum side (`abs_newtonPotential_sub_integral_truncated_le`): truncating the Newtonian
-  potential costs at most `‖σ‖_∞ ∫_{B_ε} |Γ|`, which tends to zero with `ε`.
+The proof truncates the kernel at a small rescaled radius `ε`
+(`truncatedFundamentalSolution`), uses (2.4) away from the source and a bound on `g` near it, and
+passes to the weak limit in the truncated sums.
 
 ## Main statements
 
-* `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le`: the convergence, for thresholds
-  `T(y) ≤ τ_k` with `τ_k^d / l_k → 0`.
-* `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le_of_rpow`: the same for thresholds
-  `T(y) ≤ l_k^μ` with `μ < 1 / d`.
+* `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le`: the convergence when
+  `τ_k^d / l_k → 0`.
+* `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le_of_rpow`: the same when `T(y) ≤ l_k^μ`
+  with `μ < 1 / d`.
 -/
 
 open MeasureTheory Filter Topology Real Metric
@@ -84,9 +73,8 @@ section Weak
 
 variable {l : ℕ → ℝ} {z : ℕ → Site d} {f : ℕ → Site d → ℝ} {σ : Space d → ℝ}
 
-/-- Weak convergence of the scaled charges applies to the truncated kernel `Γ_ε(X - ·)`, which
-is continuous but not compactly supported: the charges and the density are carried by a fixed
-scaled ball, on which the kernel agrees with a compactly supported continuous function. -/
+/-- Weak convergence of the rescaled charges applies to the truncated kernel `Γ_ε(X - ·)`, which
+is continuous but not compactly supported. -/
 theorem tendsto_inv_pow_mul_finsum_truncatedFundamentalSolution (hl : Tendsto l atTop atTop)
     {K₀ : ℝ} (hf : ∀ᶠ k in atTop, ∀ y, f k y ≠ 0 →
       dist (toEuclidean y) (toEuclidean (z k)) ≤ K₀ * l k)
@@ -191,7 +179,7 @@ lemma tendsto_far_error {l : ℕ → ℝ} (hl : Tendsto l atTop atTop) {M K₀ �
       _ = M * (2 * K₀ + 3) ^ d * |C| *
           (l k ^ d * ((l k)⁻¹ ^ 2 * (δ * l k) ^ ((3 / 2 : ℝ) - d))) := by ring
 
-/-- Scalar core of `tendsto_near_error`. -/
+/-- The arithmetic of `tendsto_near_error`. -/
 private lemma near_error_le {M C' t L P s lg c : ℝ} (hM : 0 ≤ M) (hC' : 0 ≤ C') (ht : 1 ≤ t)
     (hL : 0 < L) (hP : P = t ^ d) (hc : 0 < c) (hs : |s| ≤ lg / c) :
     M * ((2 * t + 3) ^ d * (L⁻¹ ^ 2 * (C' * (1 + t) ^ d + |s|))) ≤
@@ -214,8 +202,8 @@ private lemma near_error_le {M C' t L P s lg c : ℝ} (hM : 0 ≤ M) (hC' : 0 �
     _ = M * 5 ^ d * (C' * 2 ^ d * (P / L) ^ 2 + P / L * (lg / L) / c) := by
         field_simp
 
-/-- The near-pole error `M (2t + 3)^d l^{-2} (C' (1 + t)^d + 1_{d=2} |log l| / (2π a))` tends to
-zero when `t ≥ 1` and `t^d / l → 0`. -/
+/-- The error near the source, `M (2t + 3)^d l^{-2} (C' (1 + t)^d + 1_{d=2} |log l| / (2π a))`,
+tends to zero when `t ≥ 1` and `t^d / l → 0`. -/
 lemma tendsto_near_error (ha : 0 < a) {l t : ℕ → ℝ} (hl : Tendsto l atTop atTop)
     (ht₁ : ∀ k, 1 ≤ t k) (ht : Tendsto (fun k => t k ^ d / l k) atTop (𝓝 0)) {M C' : ℝ}
     (hM : 0 ≤ M) (hC' : 0 ≤ C') :
@@ -242,14 +230,11 @@ lemma tendsto_near_error (ha : 0 < a) {l t : ℕ → ℝ} (hl : Tendsto l atTop 
 
 /-! ### The convergence theorem -/
 
-/-- **Scaled Green potentials of weakly convergent bounded charges.** Let `d ≥ 2`, `a > 0`, and
-let `g` be the normalized Green function of the infinite cluster `V` satisfying `(dg)` with
-constant `C` beyond the thresholds `T`. Let `l_k → ∞`, and let `f_k` be charges bounded by `M`,
-carried by sites `y ∈ V` with `|y - z_k| ≤ K l_k` at which (eventually) `T(y) ≤ τ_k`, where
-`τ_k^d / l_k → 0`. Suppose that the scaled charges converge weakly to a bounded measurable
-density `σ` with compact support: `l_k^{-d} ∑_y f_k(y) φ((y - z_k) / l_k) → ∫ φ σ` for every
-continuous `φ` with compact support. Then for every `K'` and `ε > 0`, eventually in `k`, for
-all `x ∈ V` with `|x - z_k| ≤ K' l_k`,
+/-- **Scaling limit of the potentials of bounded charges.** Let `f_k` be charges bounded by `M` on
+vertices `y ∈ V` with `|y - z_k| ≤ K l_k` and, eventually, `T(y) ≤ τ_k`, where
+`τ_k^d / l_k → 0`. If `l_k^{-d} ∑_y f_k(y) φ((y - z_k) / l_k) → ∫ φ σ` for every continuous `φ`
+with compact support, where `σ` is bounded with compact support, then for every `K'` and `ε > 0`,
+eventually in `k`, for all `x ∈ V` with `|x - z_k| ≤ K' l_k`,
 `|l_k^{-2} ∑_y g_{l_k}(x, y) f_k(y) - (Γ ⋆ σ)((x - z_k) / l_k)| ≤ ε`. -/
 theorem eventually_abs_sum_shiftedGreen_sub_newtonPotential_le (hd : 2 ≤ d) (ha : 0 < a)
     {C : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
@@ -337,7 +322,7 @@ theorem eventually_abs_sum_shiftedGreen_sub_newtonPotential_le (hd : 2 ≤ d) (h
         (M * (2 * K₀ + 3) ^ d + ∫ Y, |σ Y|) * (‖X - X'‖ / c) by ring, mul_comm (‖X - X'‖ / c)]
       exact mul_le_mul_of_nonneg_right
         (le_add_of_nonneg_left (by positivity : 0 ≤ M * (2 * K₀ + 3) ^ d)) (by positivity)
-  -- the thresholds `t_k = max(τ_k, 1)` and the vanishing errors
+  -- the scales `t_k = max(τ_k, 1)` and the vanishing errors
   set t : ℕ → ℝ := fun k => max (τ k) 1 with ht_def
   have ht₁ : ∀ k, 1 ≤ t k := fun k => le_max_right _ _
   have ht := tendsto_max_one_pow_div hl hτ
@@ -391,10 +376,8 @@ lemma tendsto_rpow_pow_div {l : ℕ → ℝ} (hl : Tendsto l atTop atTop) (hd : 
   filter_upwards [hl.eventually_gt_atTop 0] with k hk
   rw [Function.comp_apply, neg_sub, rpow_sub_one hk.ne', rpow_mul hk.le, rpow_natCast]
 
-/-- **Scaled Green potentials, thresholds below a small power of the scale.** The convergence
-theorem `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le` when the thresholds at the
-charged sites satisfy (eventually) `T(y) ≤ l_k^μ` for a fixed `μ < 1 / d`: then
-`(l_k^μ)^d / l_k = l_k^{μd - 1} → 0`. -/
+/-- The convergence of `eventually_abs_sum_shiftedGreen_sub_newtonPotential_le` when, eventually,
+`T(y) ≤ l_k^μ` on the charges, for a fixed `μ < 1 / d`. -/
 theorem eventually_abs_sum_shiftedGreen_sub_newtonPotential_le_of_rpow (hd : 2 ≤ d)
     (ha : 0 < a) {C : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)

@@ -4,42 +4,20 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import SandpilePercolationBall.Green.MultiFlipSystem
 
 /-!
-# The kernel of a separated family of points
+# Sums of the kernel `|x_i - x_j|^{-n}` over separated points
 
-Let `x i`, `i ∈ ι`, be points of a real normed space `E` of dimension `n`, at mutual distance at
-least `d₀ > 0` (for instance sites of the mesh `d₀ ℤ^d`), and let
+Let `x i` be points of a normed space of dimension `n` at mutual distance at least `d₀ > 0`, for
+instance in the mesh `d₀ ℤ^d`, and let `C i j = (d₀ ∨ |x i - x j|)^{-n}` (`meshKernel`). This file
+bounds the two quantities needed to solve the linear system for the drops:
 
-  `C i j = (d₀ ∨ |x i - x j|)^{-n}`   (`meshKernel x d₀ n`).
+* the row sums: if all distances are at most `Diam`, then
+  `∑ⱼ C i j ≤ 6^n (2 + 2 log (Diam / d₀)) d₀^{-n}` (`sum_meshKernel_le`), by counting the points in
+  dyadic annuli;
+* the composition: if the row sums are at most `R`, then `∑ₗ C i l C l j ≤ 2^n (2 R) C i j`
+  (`sum_meshKernel_mul_le`), since one of `|x i - x l|`, `|x l - x j|` is at least half of
+  `|x i - x j|`.
 
-This file proves the two kernel bounds used for the drop system of the second reference graph.
-
-* *Packing.* The balls of radius `d₀ / 2` about the points are disjoint, so at most
-  `(1 + 2 r / d₀)^n` points lie within distance `r` of any point of `E`
-  (`card_filter_dist_lt_le`). Splitting the points into dyadic shells
-  `2^{m-1} d₀ ≤ |x i - x j| < 2^m d₀`, each shell contributes at most `6^n d₀^{-n}`, and if all
-  the distances are less than `2^L d₀` the row sums are at most `6^n (L + 1) d₀^{-n}`
-  (`sum_meshKernel_le_of_lt`). With all distances at most `Diam ≥ d₀` this is at most
-  `6^n (2 + 2 log (Diam / d₀)) d₀^{-n}` (`sum_meshKernel_le`).
-* *Composition.* For each `l`, one of `|x i - x l|`, `|x l - x j|` is at least half of
-  `|x i - x j|`, so `C i l C l j ≤ 2^n C i j (C i l + C l j)`, and summing over `l`,
-  `∑ₗ C i l C l j ≤ 2^n (2 R) C i j` when the row sums are at most `R`
-  (`sum_meshKernel_mul_le`). This is splitting at half distance.
-
-Hence `C` satisfies the kernel hypotheses of `IsDropSystemBound` with
-`ρ = meshBound n d₀ Diam = 2^{n+1} 6^n (2 + 2 log (Diam / d₀)) d₀^{-n}`
-(`isDropSystemBound_meshKernel`).
-
-## Main definitions
-
-* `SandpileBall.meshKernel x d₀ n`: the kernel `(d₀ ∨ |x i - x j|)^{-n}`.
-* `SandpileBall.meshBound n d₀ Diam`: the bound `2^{n+1} 6^n (2 + 2 log (Diam / d₀)) d₀^{-n}`.
-
-## Main statements
-
-* `SandpileBall.card_filter_dist_lt_le`: the packing bound.
-* `SandpileBall.sum_meshKernel_le_of_lt`, `SandpileBall.sum_meshKernel_le`: the row sums.
-* `SandpileBall.sum_meshKernel_mul_le`: the composition bound.
-* `SandpileBall.isDropSystemBound_meshKernel`: the drop system hypotheses for the mesh kernel.
+Hence `C` satisfies the hypotheses of `IsDropSystemBound`.
 -/
 
 open Finset MeasureTheory Metric Module
@@ -53,8 +31,8 @@ noncomputable def meshKernel {E : Type*} [PseudoMetricSpace E] (x : ι → E) (d
     (i j : ι) : ℝ :=
   (max d₀ (dist (x i) (x j)) ^ n)⁻¹
 
-/-- The bound `2^{n+1} 6^n (2 + 2 log (Diam / d₀)) d₀^{-n}` for the row sums and the
-composition of the mesh kernel. -/
+/-- The bound `2^{n+1} 6^n (2 + 2 log (Diam / d₀)) d₀^{-n}` for the row sums and the composition
+of `meshKernel`. -/
 noncomputable def meshBound (n : ℕ) (d₀ Diam : ℝ) : ℝ :=
   2 ^ (n + 1) * (6 ^ n * (2 + 2 * Real.log (Diam / d₀)) / d₀ ^ n)
 
@@ -92,7 +70,7 @@ lemma meshKernel_le_of_le_dist {r : ℝ} (hr : 0 < r) {i j : ι} (h : r ≤ dist
 
 variable [Fintype ι]
 
-/-- **Composition bound.** If the row sums of the mesh kernel are at most `R`, then
+/-- **Composition bound.** If the row sums of `C` are at most `R`, then
 `∑ₗ C i l C l j ≤ 2^n (2 R) C i j`. -/
 theorem sum_meshKernel_mul_le (hd₀ : 0 < d₀) {R : ℝ}
     (hrow : ∀ i, ∑ j, meshKernel x d₀ n i j ≤ R) (i j : ι) :
@@ -126,15 +104,16 @@ theorem sum_meshKernel_mul_le (hd₀ : 0 < d₀) {R : ℝ}
 
 end Kernel
 
-/-! ### Packing and row sums -/
+/-! ### Counting points and row sums -/
 
 section Packing
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Fintype ι] {x : ι → E} {d₀ : ℝ}
 
-/-- **Packing bound.** If the points `x i` are at mutual distance at least `d₀ > 0`, then at most
-`(1 + 2 r / d₀)^n`, `n = dim E`, of them lie at distance less than `r` from any `z ∈ E`. -/
+/-- **Counting separated points.** If the points `x i` are at mutual distance at least `d₀ > 0`,
+then at most `(1 + 2 r / d₀)^n`, `n = dim E`, of them lie at distance less than `r` from any
+`z`. -/
 theorem card_filter_dist_lt_le (hd₀ : 0 < d₀) (hsep : ∀ i j, i ≠ j → d₀ ≤ dist (x i) (x j))
     (z : E) {r : ℝ} (hr : 0 ≤ r) :
     (#{j | dist z (x j) < r} : ℝ) ≤ (1 + 2 * r / d₀) ^ finrank ℝ E := by
@@ -283,11 +262,9 @@ theorem sum_meshKernel_le (hd₀ : 0 < d₀) (hsep : ∀ i j, i ≠ j → d₀ �
   push_cast
   linarith
 
-/-- **The mesh kernel in the drop system.** Let the points `x i` be at mutual distance at least
-`d₀ > 0` and at distance at most `Diam ≥ d₀` from each other, and let `C` be their mesh kernel.
-If `|σ i| ≤ 1`, `a ≤ 1 + K i i σ i` with `a > 0`, `|K i j| ≤ P C i j` for `i ≠ j` with `P ≥ 0`,
-and `2 P ρ ≤ a` for `ρ = meshBound n d₀ Diam`, then the hypotheses `IsDropSystemBound` hold with
-the kernel `C` and the bound `ρ`. -/
+/-- **The hypotheses of the perturbation bounds for separated points.** Let `|σ i| ≤ 1`,
+`a ≤ 1 + K i i σ i` with `a > 0`, `|K i j| ≤ P C i j` for `i ≠ j` and `2 P ρ ≤ a`, where `C` is
+`meshKernel` and `ρ = meshBound n d₀ Diam`. Then `IsDropSystemBound` holds. -/
 theorem isDropSystemBound_meshKernel {K : ι → ι → ℝ} {σ : ι → ℝ} {Diam a P : ℝ}
     (hd₀ : 0 < d₀) (hsep : ∀ i j, i ≠ j → d₀ ≤ dist (x i) (x j))
     (hdiam : ∀ i j, dist (x i) (x j) ≤ Diam) (hd₀D : d₀ ≤ Diam) (ha : 0 < a) (hP : 0 ≤ P)

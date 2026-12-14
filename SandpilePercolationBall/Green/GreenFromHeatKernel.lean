@@ -5,23 +5,14 @@ import SandpilePercolationBall.Green.GreenFromHeatKernelTwo
 /-!
 # Theorem 2 of Dario and Gu from Theorem 1 at a fixed variance
 
-If Theorem 1 of Dario and Gu (the quantitative local limit theorem for the heat kernel) holds with
-the variance `σ`, then their Theorem 2 (`GreenFunctionEstimate`) holds with the diffusivity
-`κ = σ/2`, that is with `σ̄² = σ` (`greenFunctionEstimate_of_heatKernelBody`).
+If Theorem 1 of Dario and Gu, the quantitative local limit theorem for the heat kernel, holds with
+the variance `σ`, then their Theorem 2 (`GreenFunctionEstimate`) holds with the diffusivity `σ/2`
+(`greenFunctionEstimate_of_heatKernelBody`).
 
-The vendored formalizations give Theorem 2 at the conductivity `σθ/2` of the continuum Green
-function, with the Green column as witness (`greenEstimateLP_three_of_heatKernelBody`,
-`greenEstimateLP_two_of_heatKernelBody`). The statement is transferred to our encoding by
-`greenFunctionEstimate_of_greenEstimateLP`:
-
-* the homogenized Green function `ḡ` of diffusivity `κ` is the continuum Green function of
-  conductivity `θκ` (`homogenizedGreen_eq_continuumGreen`);
-* the random scale and constant are composed with the encoding `toLatticeConfig`, which carries
-  their tails (`green_real_preimage_le`) and the almost sure statements;
-* the Green column, extended by zero, is a Green function of Dario and Gu
-  (`green_isDarioGuGreenFunction_extend`), and its bounds become ours since `dist x y = |x - y|`;
-* in dimension two, the limit `g(x) - ḡ(x - y) → K` along the cofinite filter of the infinite
-  cluster follows from the vendored limit, which is uniform outside Euclidean balls.
+Theorem 2 is first proved in the setting of `LatticeProb`, for the continuum Green function with
+conductivity `σθ/2` (`greenEstimateLP_three_of_heatKernelBody`,
+`greenEstimateLP_two_of_heatKernelBody`), and `greenFunctionEstimate_of_greenEstimateLP` transfers
+it to the definitions used here.
 -/
 
 namespace SandpileBall
@@ -31,7 +22,7 @@ open MeasureTheory Filter Topology
 variable {d : ℕ}
 
 /-- The homogenized Green function of Dario and Gu with diffusivity `κ` is the continuum Green
-function of the vendored formalizations with conductivity `θκ`. -/
+function of `LatticeProb` with conductivity `θκ`. -/
 theorem homogenizedGreen_eq_continuumGreen (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     {a : {a : ℝ // 0 < a}} (ha : a.val = κ * percolationProbability d p)
     (z : {v : Space d // v ≠ 0}) :
@@ -40,8 +31,8 @@ theorem homogenizedGreen_eq_continuumGreen (hd : 2 ≤ d) {p : unitInterval} {κ
   rw [ha, Real.rpow_eq_pow, Real.rpow_eq_pow]
   split_ifs <;> ring
 
-/-- A bound on the law of Lattice-Probability of an event bounds the percolation probability of
-its preimage under the encoding. -/
+/-- A bound on the `LatticeProb` law of an event bounds the percolation probability of its preimage
+under `toLatticeConfig`. -/
 theorem green_real_preimage_le {p : unitInterval}
     {T : Set (LatticeProb.Percolation.Configuration d)} {b : ℝ} (hb : 0 ≤ b)
     (h : LatticeProb.Percolation.latticeBondLaw d p T ≤ ENNReal.ofReal b) :
@@ -49,8 +40,8 @@ theorem green_real_preimage_le {p : unitInterval}
   rw [measureReal_def, percolation_preimage_toLatticeConfig]
   exact ENNReal.toReal_le_of_le_ofReal hb h
 
-/-- **Transfer of Theorem 2 to our encoding.** Theorem 2 of Dario and Gu in the vendored encoding,
-at the conductivity `θκ`, gives `GreenFunctionEstimate d p κ`. -/
+/-- Theorem 2 of Dario and Gu in the setting of `LatticeProb`, at the conductivity `θκ`, gives
+`GreenFunctionEstimate d p κ`. -/
 theorem greenFunctionEstimate_of_greenEstimateLP (hd : 2 ≤ d) {p : unitInterval}
     (hpc : criticalProbability d < p) {κ : ℝ} {a : {a : ℝ // 0 < a}}
     (ha : a.val = κ * percolationProbability d p) (h : GreenEstimateLP d hd p a) :
@@ -76,7 +67,7 @@ theorem greenFunctionEstimate_of_greenEstimateLP (hd : 2 ≤ d) {p : unitInterva
   obtain ⟨g, hg, hlim, hbound⟩ := hω hu hy'
   have hv : ∀ x : Site d, x ≠ y → toEuclidean x - toEuclidean y ≠ 0 :=
     fun x hxy => sub_ne_zero.2 (toEuclidean_injective.ne hxy)
-  -- the values of the extension and of `ḡ` off the pole
+  -- the values of the extension and of `ḡ` away from the source
   have hG : ∀ (x : Site d) (hx : x ∈ (LatticeProb.Percolation.uniqueInfiniteComponent hu).supp)
       (hxy : x ≠ y),
       Rigidity.Section3.extend _ g x - homogenizedGreen d p κ (toEuclidean x - toEuclidean y) =

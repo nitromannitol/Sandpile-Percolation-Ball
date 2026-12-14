@@ -3,18 +3,11 @@ import SandpilePercolationBall.Continuum.NewtonRadial
 /-!
 # The fundamental solution at large scales and its truncation
 
-Scalar facts about the radial fundamental solution `Γ` used to pass from lattice Green sums to
-the Newtonian potential.
-
-* `inv_pow_mul_fundamentalSolution_inv_mul`: the scaling identity
-  `l^{-d} Γ(r / l) = l^{-2} (Γ(r) + 1_{d=2} log l / (2π a))`, so that the Green function at
-  scale `l` (`shiftedGreen`) is `l^{d-2}` times the scaled kernel, up to the error of `(dg)`.
-* `exists_abs_fundamentalSolution_le_rpow`: `|Γ(ρ)| ≤ A ρ^{3/2 - d}` for `0 < ρ ≤ 1`. In the
-  plane this is `log (1/ρ) ≤ 2 ρ^{-1/2}`; for `d ≥ 3` it is `ρ^{2-d} ≤ ρ^{3/2-d}`. The exponent
-  `3/2 - d` is also the exponent of the error in `(dg)`, so both are summed by the same lattice
-  shell bound, with total `O(ε^{3/2})` up to scaled distance `ε`.
-* `truncatedFundamentalSolution d a ε Z = Γ(max(|Z|, ε))`, the kernel truncated at radius `ε`:
-  it equals `Γ(|Z|)` for `|Z| ≥ ε` and is Lipschitz with constant `1 / (d ω_d a ε^{d-1})`.
+Facts about the radial fundamental solution `Γ` used to pass from sums of the Green function to
+the Newtonian potential: the scaling identity
+`l^{-d} Γ(r / l) = l^{-2} (Γ(r) + 1_{d=2} log l / (2π a))`, the bound `|Γ(ρ)| ≤ A ρ^{3/2 - d}`
+for `0 < ρ ≤ 1`, and the truncated kernel `Γ_ε(Z) = Γ(max(|Z|, ε))`, which equals `Γ(|Z|)` for
+`|Z| ≥ ε` and is Lipschitz with constant `1 / (d ω_d a ε^{d-1})`.
 -/
 
 open Real

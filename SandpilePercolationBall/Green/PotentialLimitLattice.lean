@@ -1,20 +1,12 @@
 import SandpilePercolationBall.Green.NearSource
 
 /-!
-# Lattice sums of powers of the distance
+# Sums of powers of the distance over `ℤ^d`
 
-Two elementary counting facts about the lattice `ℤ^d` used to estimate potentials of
-power-law kernels.
-
-* `card_le_of_forall_dist_le`: a finite set of sites within distance `R ≥ 0` of a site `x` has at
-  most `(2R + 3)^d` elements.
-* `exists_sum_dist_rpow_le`: for `0 < κ ≤ d` there is a constant `A` such that, for every site `x`
-  and every finite set `s` of sites `y` with `1 ≤ |x - y| ≤ R`,
-  `∑_{y ∈ s} |x - y|^{κ - d} ≤ A R^κ`.
-
-The second bound is proved by a dyadic decomposition: the sites with `R / 2 < |x - y| ≤ R`
-contribute at most `10^d (R / 2)^κ`, since each term is at most `(R / 2)^{κ - d}` and there are at
-most `(2R + 3)^d ≤ 10^d (R / 2)^d` of them, and one inducts on the dyadic scale of `R`.
+A finite set of points of `ℤ^d` within distance `R ≥ 0` of a point has at most `(2R + 3)^d`
+elements (`card_le_of_forall_dist_le`). For `0 < κ ≤ d` the sum of `|x - y|^{κ - d}` over points
+`y` with `1 ≤ |x - y| ≤ R` is at most `A R^κ` (`exists_sum_dist_rpow_le`), by induction over
+dyadic annuli.
 -/
 
 open Filter Topology Real
@@ -23,7 +15,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- A finset of sites within distance `R ≥ 0` of a site `x` has at most `(2R + 3)^d` elements. -/
+/-- A finite set of points of `ℤ^d` within distance `R ≥ 0` of `x` has at most `(2R + 3)^d`
+elements. -/
 lemma card_le_of_forall_dist_le (x : Site d) {R : ℝ} (hR : 0 ≤ R) {s : Finset (Site d)}
     (hs : ∀ y ∈ s, dist (toEuclidean x) (toEuclidean y) ≤ R) :
     (s.card : ℝ) ≤ (2 * R + 3) ^ d := by
@@ -36,20 +29,19 @@ lemma card_le_of_forall_dist_le (x : Site d) {R : ℝ} (hR : 0 ≤ R) {s : Finse
     exact Set.ncard_le_ncard hsub hfin
   exact (Nat.cast_le.2 h₁).trans (ncard_setOf_dist_le_le x hR)
 
-/-- Scalar inequality for the dyadic step: `(A + B) t ≤ A (c t)` when `A + B ≤ A c`. -/
+/-- The inequality for the dyadic step: `(A + B) t ≤ A (c t)` when `A + B ≤ A c`. -/
 private lemma add_mul_le_mul_mul {A B c t : ℝ} (ht : 0 ≤ t) (h : A + B ≤ A * c) :
     (A + B) * t ≤ A * (c * t) := by
   calc (A + B) * t ≤ (A * c) * t := mul_le_mul_of_nonneg_right h ht
     _ = A * (c * t) := mul_assoc _ _ _
 
-/-- Scalar inequality for the shell count: `(2R + 3)^d ≤ 10^d (R / 2)^d` for `R ≥ 1`. -/
+/-- `(2R + 3)^d ≤ 10^d (R / 2)^d` for `R ≥ 1`. -/
 private lemma pow_two_mul_add_three_le {R : ℝ} (hR : 1 ≤ R) (d : ℕ) :
     (2 * R + 3) ^ d ≤ 10 ^ d * (R / 2) ^ d := by
   rw [← mul_pow]
   exact pow_le_pow_left₀ (by linarith) (by linarith) d
 
-/-- The contribution of a dyadic shell: the sites with `R / 2 < |x - y| ≤ R` contribute at most
-`10^d (R / 2)^κ`. -/
+/-- The points with `R / 2 < |x - y| ≤ R` contribute at most `10^d (R / 2)^κ`. -/
 private lemma sum_dist_rpow_shell_le (x : Site d) {κ : ℝ} (hκd : κ ≤ d) {R : ℝ} (hR : 1 ≤ R)
     {s : Finset (Site d)}
     (hs : ∀ y ∈ s, R / 2 < dist (toEuclidean x) (toEuclidean y) ∧
@@ -73,8 +65,8 @@ private lemma sum_dist_rpow_shell_le (x : Site d) {κ : ℝ} (hκd : κ ≤ d) {
           (Real.rpow_nonneg hR2.le _)
     _ = 10 ^ d * (R / 2) ^ κ := by rw [mul_assoc, hpow]
 
-/-- Dyadic shell sum: for `0 < κ ≤ d`, the sum of `|x - y|^{κ - d}` over sites `y` with
-`1 ≤ |x - y| ≤ R` is at most `A R^κ`. -/
+/-- For `0 < κ ≤ d`, the sum of `|x - y|^{κ - d}` over points `y` with `1 ≤ |x - y| ≤ R` is at
+most `A R^κ`. -/
 theorem exists_sum_dist_rpow_le {κ : ℝ} (hκ : 0 < κ) (hκd : κ ≤ d) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ (x : Site d) (R : ℝ), 1 ≤ R → ∀ s : Finset (Site d),
       (∀ y ∈ s, 1 ≤ dist (toEuclidean x) (toEuclidean y) ∧

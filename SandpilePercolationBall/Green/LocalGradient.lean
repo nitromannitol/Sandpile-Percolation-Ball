@@ -2,39 +2,20 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 import SandpilePercolationBall.Green.LocalGradientChain
 
 /-!
-# Drops near a site are those of an affine function of the coordinate lift
+# Drops of harmonic functions in terms of the harmonic coordinates
 
-Section 5 of the proof, estimate `(localgrad)`. Let `u` be harmonic on the infinite cluster `V`
-in a ball `B_t(x₀)`, and let all scales `τ ≥ T₀` be good at the sites of `V ∩ B_s(x₀)`, with
-`2 T₀ ≤ s ≤ t`. For a bond `i = (x_i, k)` with both endpoints in `V`, write
-`D_i u = u x_i - u (x_i + e_k)` and `ξ_i = Φ x_i - Φ (x_i + e_k)` for a coordinate lift `Φ`. With
-`N = N_t(u - u x₀)`, there is a vector `g₁` with `|g₁| ≤ C N / t` such that for all bonds `i` with
-`x_i ∈ V ∩ B_{s/2}(x₀)`,
+Let `u` be harmonic on `V ∩ B_t(x₀)`, where `V` is the infinite cluster, and let all scales
+`τ ≥ T₀` be good on `V ∩ B_s(x₀)`, with `2 T₀ ≤ s ≤ t`. For a bond `i = (x_i, k)` write
+`D_i u = u x_i - u (x_i + e_k)` and `ξ_i = Φ x_i - Φ (x_i + e_k)`, where `Φ` are harmonic
+coordinates, and let `N` be the supremum of `|u - u x₀|` on `V ∩ B_t(x₀)`. There is a vector `g₁`
+with `|g₁| ≤ C N / t` such that for `x_i ∈ V ∩ B_{s/2}(x₀)`,
+`|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ (s / t)^{1 - 1/16} N / t` and `|ξ_i| ≤ C T₀`
+(`exists_abs_bondDiff_sub_inner_le`). Compare Lemma 6.3(c).
 
-  `|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ (s / t)^{1 - ν} N / t`,  `ν = 1/16`,
-
-and `|ξ_i| ≤ C T₀` (`exists_abs_bondDiff_sub_inner_le`). The exponent `ν = 1/16` is that of the
-approximation property `(ad)` of order one (`IsLift.exists_ballSup_sub_le`).
-
-## Proof
-
-Apply `(ad)` of order one at the scale `t` to `u - u x₀`: there is a lift `Q = c + ⟪g₁, Φ⟫` of a
-harmonic polynomial of degree at most one with `N_s(u - u x₀ - Q) ≤ C (s / t)^{2 - ν} N`, and norm
-equivalence on `B_t` gives `t |g₁| ≤ C N`. The difference estimate `(dif)` at the scale `s / 2`
-about `x_i`, whose ball lies in `B_s(x₀)`, bounds `D_i (u - Q)` by `C (T₀ / s)` times this
-(`abs_sub_sub_inner_le_of_abs_le`).
-
-Combined with the oscillation bound of `Green/LocalGradientChain.lean`: if on `B_r(x₀)` the open
-bonds carry drops at most `P W` and the connectivity thresholds are at most `P`, with
-`64 d P ≤ r`, `T₀ ≤ P`, `2 T₀ ≤ s` and `2 s ≤ r`, then `osc u ≤ C P^d r W` on `V ∩ B_{r/2}(x₀)`, and
-the above with `t = r / 2` gives `|g₁| ≤ C P^d W` and
-`|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ P^d (s / r)^{1 - ν} W` (`exists_abs_bondDiff_sub_inner_le_of_drops`).
-
-## Main results
-
-* `exists_abs_bondDiff_sub_inner_le`: the estimate in terms of `N_t(u - u x₀)`.
-* `exists_abs_bondDiff_sub_inner_le_of_drops`: the estimate under bounded drops and local
-  connectivity.
+The proof approximates `u - u x₀` at scale `t` by `c + ⟪g₁, Φ⟫`, by a form of (2.7), and bounds
+the drops of the error by a form of (2.9) at scale `s / 2` about `x_i`. With the oscillation bound
+of `SandpilePercolationBall.Green.LocalGradientChain` this gives the estimate for `u` with drops
+at most `P W` on `B_r(x₀)` (`exists_abs_bondDiff_sub_inner_le_of_drops`).
 -/
 
 open Filter InnerProductSpace
@@ -51,15 +32,11 @@ private theorem div_half_mul_rpow_eq {T₀ s t N : ℝ} (hs : 0 < s) (ht : 0 < t
     Real.rpow_one]
   field_simp
 
-/-- **`(localgrad)` at given scales.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`,
-`C₀` and `Cg`, with the following property. Let `g` be the normalized Green function with `(dg)`
-beyond the thresholds `T`, let `x₀` be a site of the infinite cluster `V`, let `T₀ ≥ T₁` and
-`2 T₀ ≤ s ≤ t`, and suppose that all scales `τ ≥ T₀` are good at every site of `V ∩ B_s(x₀)`. Let
-`u` be harmonic on `V ∩ B_t(x₀)` and `N = N_t(u - u x₀)`. Then there is `g₁` with `|g₁| ≤ C N / t`
-such that for every bond `i = (x_i, k)` with `x_i ∈ V ∩ B_{s/2}(x₀)` and `x_i + e_k ∈ V`:
-* `|D_i u| ≤ C T₀ |g₁| + C T₀ (s / t)^{1 - 1/16} N / t`;
-* for every coordinate lift `Φ`, with `ξ_i = Φ x_i - Φ (x_i + e_k)`, `|ξ_i| ≤ C T₀` and
-  `|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ (s / t)^{1 - 1/16} N / t`. -/
+/-- **Drops near a vertex.** Let `u` be harmonic on `V ∩ B_t(x₀)`, let `N` be the supremum of
+`|u - u x₀|` there, and let all scales `τ ≥ T₀` be good on `V ∩ B_s(x₀)`, with `T₀` large and
+`2 T₀ ≤ s ≤ t`. There is `g₁` with `|g₁| ≤ C N / t` such that for every bond `i = (x_i, k)` of `V`
+with `x_i ∈ V ∩ B_{s/2}(x₀)` and all harmonic coordinates `Φ`, `|ξ_i| ≤ C T₀` and
+`|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ (s / t)^{1 - 1/16} N / t`. -/
 theorem exists_abs_bondDiff_sub_inner_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -96,10 +73,10 @@ theorem exists_abs_bondDiff_sub_inner_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a
   have hN0 : 0 ≤ N := ballSup_nonneg
   have hharm : ∀ z ∈ clusterBall ω x₀ t, laplacian ω h z = 0 := fun z hz => by
     rw [hh, laplacian_sub_apply ω u (fun _ => u x₀), laplacian_const, hu z hz, sub_zero]
-  -- `(ad)` of order one at the scale `t`
+  -- the approximation of order one at the scale `t`
   obtain ⟨P, hP₁, hP₂⟩ := hL.exists_ballSup_sub_le t (by linarith) h hharm
   obtain ⟨A, hA⟩ := exists_eq_innerPoly (homComponentLinearMap d 1 1 P)
-  -- the size of the slope, by norm equivalence at the scale `t`
+  -- the size of the slope, by equivalence of norms at the scale `t`
   have hA₁ : ‖A‖ ≤ CL ^ 2 * (N / t) := by
     have h₁ := hL.sum_pow_mul_polyNorm_le t (by linarith) P
     rw [Finset.sum_range_succ, Finset.sum_range_one, pow_one] at h₁
@@ -185,9 +162,10 @@ theorem exists_abs_bondDiff_sub_inner_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a
     rw [hX]
     ring
 
-/-! ### Under bounded drops and local connectivity -/
+/-! ### When the drops are bounded and the cluster is locally connected -/
 
-/-- Drops across open bonds of a ball bound the differences between adjacent sites. -/
+/-- Bounds on the drops across open bonds of a ball bound the differences between adjacent
+vertices. -/
 private theorem abs_sub_le_of_openAdj {ω : Config d} {u : Site d → ℝ} {x₀ : Site d} {r M : ℝ}
     (h : ∀ i : Bond d, ω i = true → dist (toEuclidean i.1) (toEuclidean x₀) < r →
       dist (toEuclidean (i.1 + unitVec i.2)) (toEuclidean x₀) < r → |bondDiff u i| ≤ M)
@@ -208,21 +186,12 @@ private theorem rpow_div_half_le {s r : ℝ} (hs : 0 ≤ s) (hr : 0 < r) :
         Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
     _ = 2 := Real.rpow_one 2
 
-/-- **`(localgrad)` under bounded drops.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`,
-`θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized Green function with
-`(dg)` beyond the thresholds `T`, let `x₀` be a site of the infinite cluster `V`, and let
-`T₁ ≤ T₀ ≤ P`, `W ≥ 0`, `2 T₀ ≤ s`, `2 s ≤ r` and `64 d P ≤ r`. Suppose that
-* all scales `τ ≥ T₀` are good at every site of `V ∩ B_s(x₀)`;
-* `u` is harmonic on `V ∩ B_r(x₀)`, and `|D_i u| ≤ P W` for every open bond `i` with both
-  endpoints in `B_r(x₀)`;
-* on `B_r(x₀)`, only finitely many cubes of each center fail to be pre-good, and the connectivity
-  thresholds are at most `P`.
-Then `|u x - u y| ≤ C P^d r W` for `x, y ∈ V ∩ B_{r/2}(x₀)`, and there is `g₁` with
-`|g₁| ≤ C P^d W` such that for every bond `i = (x_i, k)` with `x_i ∈ V ∩ B_{s/2}(x₀)` and
-`x_i + e_k ∈ V`:
-* `|D_i u| ≤ C T₀ |g₁| + C T₀ P^d (s / r)^{1 - 1/16} W`;
-* for every coordinate lift `Φ`, with `ξ_i = Φ x_i - Φ (x_i + e_k)`, `|ξ_i| ≤ C T₀` and
-  `|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ P^d (s / r)^{1 - 1/16} W`. -/
+/-- **Drops near a vertex, when the drops are bounded.** Let `u` be harmonic on `V ∩ B_r(x₀)` with
+`|D_i u| ≤ P W` on the open bonds of `B_r(x₀)`, let the scales be good on `V ∩ B_s(x₀)`, and let
+`connThreshold` be at most `P` on `B_r(x₀)`. Then `|u x - u y| ≤ C P^d r W` on
+`V ∩ B_{r/2}(x₀)`, and there is `g₁` with `|g₁| ≤ C P^d W` such that
+`|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ P^d (s / r)^{1 - 1/16} W` for the bonds `i` of `V` with
+`x_i ∈ V ∩ B_{s/2}(x₀)`. -/
 theorem exists_abs_bondDiff_sub_inner_le_of_drops {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

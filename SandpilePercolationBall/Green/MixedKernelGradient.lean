@@ -4,41 +4,19 @@ import SandpilePercolationBall.Green.NearSource
 import SandpilePercolationBall.Green.MixedKernelGamma
 
 /-!
-# The gradient of the Green function at a bond
+# The drop of the Green function across a bond
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`, with the
-bound `(dg)` beyond the thresholds `T` (`HasGreenAsymptotics`). For a bond `i = (x_i, k)` with
-both endpoints `x_i` and `y_i = x_i + e_k` in `V` (open or closed), write
-`D_i h = h x_i - h y_i` and `ξ_i = Φ x_i - Φ y_i` for a coordinate lift `Φ`. This file proves the
-first half of the estimate `(mixed)` of the manuscript: if all scales `s ≥ T₀` are good at `x_i`,
-then for poles `y ∈ V` at distance `|y - x_i| ≥ r / 2`, `r ≥ T₀²`,
-
+This is the first step in proving Lemma 5.8, in quantitative form. Let `g` be the normalized Green
+function of the infinite cluster `V`, with a form of (2.4) beyond the minimal scales `T`. For a
+bond `i = (x_i, k)` with endpoints `x_i` and `y_i = x_i + e_k` in `V`, open or closed, write
+`D_i h = h x_i - h y_i` and `ξ_i = Φ x_i - Φ y_i` for harmonic coordinates `Φ`. If all scales
+`s ≥ T₀` are good at `x_i`, then for `y ∈ V` with `|y - x_i| ≥ r / 2` and `r ≥ T₀²`,
   `|D_i g(·, y) - ξ_i · ∇Γ(x_i - y)| ≤ C T₀ r^{1 - d - 1/32}`,
-
 where `ξ_i · ∇Γ(x_i - y) = ⟪ξ_i, y - x_i⟫ / (d ω_d a |y - x_i|^d)`
-(`exists_abs_bondDiff_green_sub_le`). The factor `T₀` comes from `(dif)`: differences across a
-bond of functions harmonic on `V ∩ B_s(x_i)` cost `T₀ / s` relative to their size.
+(`exists_abs_bondDiff_green_sub_le`).
 
-## Proof
-
-Fix `y` and the scale `s = r^{3/4}`. On `V ∩ B_s(x_i)`, the function `g(·, y)` is harmonic, and by
-`(dg)`, the Taylor expansion of `Γ(|y - ·|)` at `x_i` and the lift bound it is within
-`C (r^{2 - d - 1/2} + s² / r^d + r^{1 - d} s^{1 - 1/8})` of the affine function
-`Γ(|y - x_i|) + ∇Γ · (Φ - Φ x_i)`, which is harmonic on `V`. The difference of the two across
-the bond `i` is then bounded by `(dif)`, at the cost `C T₀ / s`
-(`abs_sub_sub_inner_le_of_abs_le`, `abs_green_sub_sub_le_of_scale`). The three error terms give
-`r^{-1/4}`, `r^{-1/4}` and `r^{-3/32}` relative to `T₀ r^{1-d}`.
-
-## Main results
-
-* `exists_lift_bounds`: the size of `ξ_i`, the lift bound and `(dif)` at a center with good
-  scales, with one constant.
-* `threshold_le_of_forall_isGoodScale`: good scales at `x` bound the Green thresholds at every
-  site.
-* `abs_sub_sub_inner_le_of_abs_le`: differences of harmonic functions that are close to an affine
-  function of the coordinate lift.
-* `abs_green_sub_sub_le_of_scale`: the one-sided estimate at a fixed scale.
-* `exists_abs_bondDiff_green_sub_le`: the one-sided estimate.
+The proof compares `g(·, y)` on `V ∩ B_s(x_i)`, `s = r^{3/4}`, with the harmonic function
+`Γ(|y - x_i|) + ∇Γ · (Φ - Φ x_i)` and applies a form of (2.9) to the difference.
 -/
 
 open InnerProductSpace
@@ -48,7 +26,7 @@ namespace SandpileBall
 variable {d : ℕ}
 
 
-/-! ### The lift bounds at a center with good scales -/
+/-! ### Harmonic coordinates at a center with good scales -/
 
 /-- The center of a ball of the infinite cluster lies in it. -/
 private theorem self_mem_clusterBall {ω : Config d} {x : Site d} {s : ℝ} (hs : 0 < s)
@@ -65,8 +43,8 @@ namespace IsLift
 variable {ω : Config d} {x : Site d} {T₀ C : ℝ}
   {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}
 
-/-- **The lift bound.** On `V ∩ B_s(x)`, `s ≥ T₀`, the increments of a coordinate lift `Φ` from
-the center are within `2 C s^{1 - 1/8}` of those of the identity. -/
+/-- On `V ∩ B_s(x)`, `s ≥ T₀`, the differences `Φ y - Φ x` of the harmonic coordinates are within
+`2 C s^{1 - 1/8}` of `y - x`. -/
 theorem norm_sub_sub_sub_le (hL : IsLift ω x T₀ C 1 L) (hT₀ : 0 < T₀)
     (hx : x ∈ infiniteCluster ω) {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω x Φ) {s : ℝ}
     (hs : T₀ ≤ s) {y : Site d} (hy : y ∈ clusterBall ω x s) :
@@ -98,15 +76,11 @@ theorem norm_sub_sub_sub_le (hL : IsLift ω x T₀ C 1 L) (hT₀ : 0 < T₀)
 
 end IsLift
 
-/-- **The lift bounds at a center with good scales.** There are `C` and `T₁ ≥ 2`, depending only
-on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized Green
-function with `(dg)` beyond the thresholds `T`, and let `x` be a site of the infinite cluster all
-of whose scales `s ≥ T₀` are good, with `T₀ ≥ T₁`. For every coordinate lift `Φ` (at any center):
-* `|Φ x - Φ y| ≤ C T₀` for every site `y` of the infinite cluster at distance at most one from
-  `x`;
-* `|Φ y - Φ x - (y - x)| ≤ C s^{1 - 1/8}` on `V ∩ B_s(x)` for `s ≥ T₀`;
-* `|h x - h y| ≤ C (T₀ / s) N_s(h)` for `h` harmonic on `V ∩ B_s(x)`, `s ≥ T₀`, and every site `y`
-  of the infinite cluster at distance at most one from `x`. -/
+/-- **Bounds for the harmonic coordinates at a center with good scales.** Let all scales `s ≥ T₀`
+be good at `x`, with `T₀` large. Then drops of `Φ` between `x` and vertices at distance at most
+one are at most `C T₀`; on `V ∩ B_s(x)`, `s ≥ T₀`, `Φ - Φ x` is within `C s^{1 - 1/8}` of
+`y - x`; and a harmonic function `h` on this ball has drops at `x` at most `C (T₀ / s)` times the
+supremum of `|h|`. -/
 theorem exists_lift_bounds {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →
@@ -138,9 +112,8 @@ theorem exists_lift_bounds {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < �
         (div_nonneg (by linarith) (by linarith))) ballSup_nonneg)
     linarith
 
-/-- **Thresholds seen from a center with good scales.** If all scales `s ≥ T₀` are good at `x`,
-then the Green threshold at any site `y` of the infinite cluster is at most
-`max T₀ |y - x| / 10`. -/
+/-- If all scales `s ≥ T₀` are good at `x`, then `T y ≤ max T₀ |y - x| / 10` for every `y` in the
+infinite cluster. -/
 theorem threshold_le_of_forall_isGoodScale {ω : Config d} {θ C₀ T₀ : ℝ} {T : Site d → ℝ}
     {x : Site d} (hgood : ∀ s ≥ T₀, IsGoodScale ω θ C₀ T x s) {y : Site d}
     (hy : y ∈ infiniteCluster ω) :
@@ -150,12 +123,12 @@ theorem threshold_le_of_forall_isGoodScale {ω : Config d} {θ C₀ T₀ : ℝ} 
   have h₂ : 0 ≤ dist (toEuclidean y) (toEuclidean x) := dist_nonneg
   linarith
 
-/-! ### Approximation by affine functions of the coordinate lift -/
+/-! ### Approximation by affine functions of the harmonic coordinates -/
 
-/-- **Differences of an approximately affine harmonic function.** Suppose that the differences
-across the bond `(x, x')` of functions harmonic on `V ∩ B_s(x)` are bounded by `M N_s`, and that
-`h` is harmonic on `V ∩ B_s(x)` and within `N` of `c + ⟪v, Φ - Φ x⟫` there, for a function `Φ`
-harmonic on `V`. Then `|h x - h x' - ⟪v, Φ x - Φ x'⟫| ≤ M N`. -/
+/-- **Drops of a harmonic function close to an affine one.** Let drops across `(x, x')` of harmonic
+functions on `V ∩ B_s(x)` be at most `M` times their supremum, and let `h` be harmonic there and
+within `N` of `c + ⟪v, Φ - Φ x⟫`, with `Φ` harmonic on `V`. Then
+`|h x - h x' - ⟪v, Φ x - Φ x'⟫| ≤ M N`. -/
 theorem abs_sub_sub_inner_le_of_abs_le {ω : Config d} {x x' : Site d} {s M N c : ℝ}
     {Φ : Site d → Space d} (hΦ : ∀ w ∈ infiniteCluster ω, laplacian ω Φ w = 0)
     (hdif : ∀ h : Site d → ℝ, (∀ w ∈ clusterBall ω x s, laplacian ω h w = 0) →
@@ -184,15 +157,14 @@ theorem abs_sub_sub_inner_le_of_abs_le {ω : Config d} {x x' : Site d} {s M N c 
     ring
   rw [← h₃]
   exact h₁.trans (mul_le_mul_of_nonneg_left h₂ hM)
-/-! ### The gradient of the Green function in the first variable -/
+/-! ### The drop of the Green function in the first variable -/
 
-/-- **The one-sided estimate at a fixed scale.** Let `y` be a site of the infinite cluster at
-distance `ρ = |y - x|` from `x`, with Green threshold `T(y) ≤ ρ / 2`, and let `0 < s ≤ ρ / 4`.
-Suppose that the differences across the bond `(x, x')` of functions harmonic on `V ∩ B_s(x)` are
-bounded by `M N_s`, and that the coordinate lift `Φ` satisfies the lift bound `Λ` on
-`V ∩ B_s(x)`. Then `g(x, y) - g(x', y)` is `κ ⟪Φ x - Φ x', y - x⟫ / ρ^d`, `κ = 1 / (d ω_d a)`, up
-to `M` times the sum of the error `|Cg| (ρ/2)^{2 - d - 1/2}` of `(dg)`, the Taylor error
-`K s² / ρ^d` of `Γ(|y - ·|)` and the lift error `κ ρ^{1-d} Λ`. -/
+/-- **The estimate at a fixed scale.** Let `ρ = |y - x|`, `T y ≤ ρ / 2` and `0 < s ≤ ρ / 4`.
+Suppose that drops across `(x, x')` of harmonic functions on `V ∩ B_s(x)` are at most `M` times
+their supremum, and that `Φ - Φ x` is within `Λ` of the identity there. Then `g(x, y) - g(x', y)`
+is `κ ⟪Φ x - Φ x', y - x⟫ / ρ^d`, `κ = 1 / (d ω_d a)`, up to `M` times the sum of the error in
+the estimate for `g`, the Taylor error `K s² / ρ^d` of `Γ` and the error `κ ρ^{1-d} Λ` from
+`Φ`. -/
 theorem abs_green_sub_sub_le_of_scale {a Cg K M Λ s : ℝ} {ω : Config d}
     {g : Site d → Site d → ℝ} {T : Site d → ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hK0 : 0 ≤ K)
     (hK : ∀ X W₀ W : Space d, W₀ ≠ X → ‖W - W₀‖ ≤ ‖X - W₀‖ / 4 →
@@ -259,7 +231,7 @@ theorem abs_green_sub_sub_le_of_scale {a Cg K M Λ s : ℝ} {ω : Config d}
   set W := toEuclidean w
   obtain ⟨hwV, hwx⟩ := mem_clusterBall.1 hw
   have hWX : ‖W - X‖ ≤ s := by rw [← dist_eq_norm]; exact hwx.le
-  -- the error of `(dg)`
+  -- the error in the estimate for `g`
   have h₁ : |g w y - fundamentalSolution d a (dist W Y)| ≤
       |Cg| * (ρ / 2) ^ (2 - (d : ℝ) - 1 / 2) := by
     have hwy := hfar w hw
@@ -278,7 +250,7 @@ theorem abs_green_sub_sub_le_of_scale {a Cg K M Λ s : ℝ} {ω : Config d}
     rw [hρn] at this
     refine this.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (norm_nonneg _) hWX 2) hK0) (by positivity))
-  -- the lift error
+  -- the error from `Φ`
   have h₃ : |⟪v, (W - X) - (Φ w - Φ x)⟫_ℝ| ≤ κ * ρ / ρ ^ d * Λ := by
     refine (abs_real_inner_le_norm _ _).trans ?_
     rw [hvnorm, norm_sub_rev]
@@ -292,7 +264,7 @@ theorem abs_green_sub_sub_le_of_scale {a Cg K M Λ s : ℝ} {ω : Config d}
     ring
   rw [hid]
   exact (abs_add_three _ _ _).trans (by linarith)
-/-! ### Scalar algebra -/
+/-! ### Arithmetic -/
 
 /-- `(u^n)^q = u^m` when `n q = m`. -/
 theorem pow_rpow_eq_pow_of_mul_eq {u q : ℝ} (hu : 0 ≤ u) {n m : ℕ} (h : (n : ℝ) * q = m) :
@@ -342,7 +314,7 @@ private theorem inv_pow_le {t ρ : ℝ} (ht : 0 < t) (hρ : t ≤ 2 * ρ) (hd : 
           · norm_num
           · omega
 
-/-- The scalar bound behind the one-sided estimate, at the scale `s = u^24`, `u = r^{1/32}`. -/
+/-- The arithmetic of the error terms at the scale `s = u^24`, `u = r^{1/32}`. -/
 private theorem step_one_bound {u ρ T₀ Cp Cg K κ : ℝ} (hu : 2 ≤ u) (hρ : u ^ 32 ≤ 2 * ρ)
     (hCp : 0 ≤ Cp) (hCg : 0 ≤ Cg) (hK : 0 ≤ K) (hκ : 0 ≤ κ) (hT₀ : 0 ≤ T₀) (hd : 2 ≤ d) :
     Cp * (T₀ / u ^ 24) * (Cg * (ρ / 2) ^ (2 - (d : ℝ) - 1 / 2) + K * (u ^ 24) ^ 2 / ρ ^ d +
@@ -399,20 +371,14 @@ private theorem step_one_bound {u ρ T₀ Cp Cg K κ : ℝ} (hu : 2 ≤ u) (hρ 
       Cp * (Cg * 4 ^ d + K * 2 ^ d + κ * 2 ^ d * Cp) * T₀ * (u ^ 31 / R) := by ring
   linarith
 
-/-! ### The one-sided estimate -/
+/-! ### The estimate -/
 
-/-- **The gradient of the Green function at a bond.** There are `C` and `T₁ ≥ 2`, depending only
-on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized Green
-function with `(dg)` beyond the thresholds `T`, let `i = (x_i, k)` be a bond with both endpoints
-`x_i` and `y_i = x_i + e_k` in the infinite cluster, such that all scales `s ≥ T₀` are good at
-`x_i`, with `T₀ ≥ T₁`, and let `Φ` be a coordinate lift, `ξ_i = Φ x_i - Φ y_i`. Then for all
-`r ≥ T₀²` and all sites `y` of the infinite cluster with `|y - x_i| ≥ r / 2`,
+/-- **The drop of the Green function across a bond.** Let `i = (x_i, k)` be a bond with both
+endpoints in the infinite cluster, such that all scales `s ≥ T₀` are good at `x_i` with `T₀` large,
+and let `ξ_i` be the drop of the harmonic coordinates across `i`. Then for `r ≥ T₀²` and `y` in
+the cluster with `|y - x_i| ≥ r / 2`,
 `|D_i g(·, y) - ξ_i · ∇Γ(x_i - y)| ≤ C T₀ r^{1 - d - 1/32}`, where
-`ξ_i · ∇Γ(x_i - y) = ⟪ξ_i, y - x_i⟫ / (d ω_d a |y - x_i|^d)`.
-
-The proof subtracts from `g(·, y)` the constant and the linear Taylor term of `Γ(|y - ·|)` at
-`x_i`, the latter corrected by the coordinate lift, and applies `(dif)` at the scale
-`s = r^{3/4}`. -/
+`ξ_i · ∇Γ(x_i - y) = ⟪ξ_i, y - x_i⟫ / (d ω_d a |y - x_i|^d)`. -/
 theorem exists_abs_bondDiff_green_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

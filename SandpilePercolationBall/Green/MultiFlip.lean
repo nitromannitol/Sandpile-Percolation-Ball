@@ -2,41 +2,27 @@ import SandpilePercolationBall.Green.FlipLift
 import SandpilePercolationBall.Green.FlipResistance
 
 /-!
-# The drop system for changing several bonds at once
+# The linear system for the drops when several bonds change
 
-Let `ω'` agree with `ω` off the range of an injective family `e : ι → Bond d` of *positions*,
-indexed by a finite type `ι`, and write `σ q = [ω' (e q)] - [ω (e q)]` for the conductance
-changes, `σ q = 0` at the unchanged positions. For a bond `i` write `D_i h` for the increment of
-`h` across `i`, and let `K i j = D_i G b_j` be the mixed kernel of `ω`, for an inverse `G` of the
-Laplacian of `ω`. Applying `D_i` to the flip formula `h' = h - ∑_q σ q (D_{e q} h') G b_{e q}`
-gives, for every bond `i` at whose endpoints the flip formula holds,
+The system of Lemma 6.7(b). Let `ω'` agree with `ω` outside the range of an injective family of
+bonds `e q`, `q ∈ ι`, and let `σ q = [ω' (e q)] - [ω (e q)]`, which may vanish. Let
+`K i j = D_i G b_j` for the Green function `G` of `ω`. Applying `D_i` to
+`h' = h - ∑_q σ q (D_{e q} h') G b_{e q}` gives
+  `D_i h' + ∑_q K i (e q) σ q D_{e q} h' = D_i h`,
+a linear system `(I + K diag σ) z = w` for the drops `z = D h'` in terms of `w = D h`.
 
-  `D_i h' + ∑_q K i (e q) σ q D_{e q} h' = D_i h`.
-
-At the positions `i = e p` this is the drop system `(I + K diag σ) z = w` for the drops
-`z = D h'` after and `w = D h` before the change. We record it
-
-* with the killed inverse `G_D` on a finite set `D` (`dropSystem_dirichlet`,
-  `dropSystem_killedPotential`), which is finite linear algebra, for the killed kernel
-  `K^D i j = D_i G_D b_j` and the killed kernel `K'^D` of `ω'` (`dropSystem_killedKernel`);
-* for the potentials `G f`, `G' f` of a neutral charge given by normalized Green functions `g`,
-  `g'` of `ω`, `ω'` with the same infinite cluster (`dropSystem_greenFunction`), for the mixed
-  kernel `K' i j = D_i G' b_j` of `ω'` (`dropSystem_mixedKernel`), and for the increments
-  `ξ = D Φ`, `ξ' = D Φ'` of coordinate lifts (`dropSystem_lift`), whose flip formula holds up to
-  a constant, which does not affect increments.
-
-Finally, the bypass bound on the diagonal: if the endpoints of a changed position are joined by
-an open walk of length at most `B` not using it, then `1 + K j j σ j ≥ 1 / (1 + B)`. Indeed
-`σ j = -1` for a closed position and `K j j ≤ B / (1 + B)` by parallel resistances, while
-`σ j = 1` for an opened one and `K j j ≥ 0` is an effective resistance
-(`one_div_le_one_add_killedKernel_mul_flipSign`,
-`IsNormalizedGreenFunction.one_div_le_one_add_mixedKernel_mul_flipSign`).
+This file states the system for the Green function of a finite set `D`
+(`dropSystem_dirichlet`, `dropSystem_killedPotential`, `dropSystem_killedKernel`), for the
+potentials of a neutral charge in the infinite cluster (`dropSystem_greenFunction`), for the
+kernels themselves (`dropSystem_mixedKernel`) and for the harmonic coordinates
+(`dropSystem_lift`). It also shows that `1 + K j j σ j ≥ 1 / (1 + B)` when the endpoints of `j`
+are joined by another open path of at most `B` bonds, as in Lemma 6.7(a).
 
 ## Main definitions
 
-* `SandpileBall.killedKernel ω D i j`: the killed kernel `D_i G_D b_j`.
-* `SandpileBall.mixedKernel g i j`: the mixed kernel `D_i G b_j` of a Green function `g`.
-* `SandpileBall.bondIncr Φ j`: the increment of a vector-valued function across `j`.
+* `SandpileBall.killedKernel ω D i j`: the kernel `D_i G_D b_j`.
+* `SandpileBall.mixedKernel g i j`: the kernel `D_i G b_j` of a Green function `g`.
+* `SandpileBall.bondIncr Φ j`: the drop of a vector-valued function across `j`.
 -/
 
 open Filter Topology Finset Function
@@ -45,18 +31,17 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The killed kernel `K^D i j = D_i G_D b_j` of a finite set `D`. -/
+/-- The kernel `K^D i j = D_i G_D b_j` of a finite set `D`. -/
 noncomputable def killedKernel (ω : Config d) (D : Finset (Site d)) (i j : Bond d) : ℝ :=
   bondDiff (killedPotential ω D (bondDipole j)) i
 
-/-- The mixed kernel `K i j = D_i G b_j = g(x_i, x_j) - g(y_i, x_j) - g(x_i, y_j) + g(y_i, y_j)`
-of a Green function `g`, for bonds `i = (x_i, k)`, `y_i = x_i + e_k`, and `j = (x_j, l)`,
+/-- The kernel `K i j = D_i G b_j = g(x_i, x_j) - g(y_i, x_j) - g(x_i, y_j) + g(y_i, y_j)` of a
+Green function `g`, for bonds `i = (x_i, k)`, `y_i = x_i + e_k`, and `j = (x_j, l)`,
 `y_j = x_j + e_l`. -/
 noncomputable def mixedKernel (g : Site d → Site d → ℝ) (i j : Bond d) : ℝ :=
   bondDiff (fun z => g z j.1 - g z (j.1 + unitVec j.2)) i
 
-/-- The increment `Φ x - Φ (x + eᵢ)` of a function with values in a group across the bond
-`(x, i)`. -/
+/-- The drop `Φ x - Φ (x + eᵢ)` of a function with values in a group across the bond `(x, i)`. -/
 def bondIncr {E : Type*} [AddCommGroup E] (Φ : Site d → E) (j : Bond d) : E :=
   Φ j.1 - Φ (j.1 + unitVec j.2)
 
@@ -64,20 +49,19 @@ def bondIncr {E : Type*} [AddCommGroup E] (Φ : Site d → E) (j : Bond d) : E :
 lemma bondIncr_eq_bondDiff (h : Site d → ℝ) (j : Bond d) : bondIncr h j = bondDiff h j :=
   rfl
 
-/-- A conductance change lies in `[-1, 1]`. -/
+/-- A change of conductance lies in `[-1, 1]`. -/
 lemma abs_flipSign_le_one (ω ω' : Config d) (j : Bond d) : |flipSign ω ω' j| ≤ 1 := by
   unfold flipSign
   split_ifs <;> norm_num
 
-/-! ### Differencing the flip formula -/
+/-! ### Taking drops in the identity for changing bonds -/
 
 section Differencing
 
 variable {ι : Type*} [Fintype ι] {e : ι → Bond d}
 
-/-- **Differencing the flip formula.** Let `e` be injective. If
-`Φ' = Φ - ∑_{j ∈ e(ι)} (σ j U j) (D_j Φ') + c` at both endpoints of the bond `i`, then
-`D_i Φ' + ∑_q (D_i U (e q)) σ (e q) D_{e q} Φ' = D_i Φ`. -/
+/-- Let `e` be injective. If `Φ' = Φ - ∑_{j ∈ e(ι)} (σ j U j) (D_j Φ') + c` at both endpoints of
+the bond `i`, then `D_i Φ' + ∑_q (D_i U (e q)) σ (e q) D_{e q} Φ' = D_i Φ`. -/
 theorem bondIncr_add_sum_eq_of_flip {E : Type*} [AddCommGroup E] [Module ℝ E]
     (he : Injective e) {Φ Φ' : Site d → E} {U : Bond d → Site d → ℝ} {σ : Bond d → ℝ}
     {i : Bond d} {c : E}
@@ -99,9 +83,7 @@ theorem bondIncr_add_sum_eq_of_flip {E : Type*} [AddCommGroup E] [Module ℝ E]
   rw [h₁, h₂]
   abel
 
-/-- **Differencing the flip formula, scalar version.** Let `e` be injective. If
-`H' = H - ∑_{j ∈ e(ι)} σ j (D_j H') U j + c` at both endpoints of the bond `i`, then
-`D_i H' + ∑_q (D_i U (e q)) σ (e q) D_{e q} H' = D_i H`. -/
+/-- The scalar form of `bondIncr_add_sum_eq_of_flip`. -/
 theorem bondDiff_add_sum_eq_of_flip (he : Injective e) {H H' : Site d → ℝ}
     {U : Bond d → Site d → ℝ} {σ : Bond d → ℝ} {i : Bond d} {c : ℝ}
     (h₁ : H' i.1 = H i.1 - ∑ j ∈ univ.image e, σ j * bondDiff H' j * U j i.1 + c)
@@ -122,15 +104,14 @@ lemma forall_notMem_image_univ {ω ω' : Config d} (hJ : ∀ j ∉ Set.range e, 
 
 end Differencing
 
-/-! ### The killed inverse -/
+/-! ### The Green function of a finite set -/
 
 section Dirichlet
 
 variable {ι : Type*} [Fintype ι] {e : ι → Bond d} {ω ω' : Config d} {D : Finset (Site d)}
 
-/-- **Drop system, Dirichlet version.** Let `D` be a finite set of sites of the infinite cluster
-of `ω`, and let `ω'` agree with `ω` off the range of the injective family `e`. If `H` and `H'`
-agree off `D` and `L_{ω'} H' = L_ω H` on `D`, then for every bond `i`,
+/-- **The system on a finite set.** Let `ω'` agree with `ω` outside the range of `e`. If `H` and
+`H'` agree outside `D` and `Δ_{ω'} H' = Δ_ω H` on `D`, then for every bond `i`,
 `D_i H' + ∑_q K^D i (e q) σ q D_{e q} H' = D_i H`, where `K^D i j = D_i G_D b_j`. -/
 theorem dropSystem_dirichlet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (he : Injective e)
     (hJ : ∀ j ∉ Set.range e, ω' j = ω j) {H H' : Site d → ℝ} (hext : ∀ x, x ∉ D → H' x = H x)
@@ -142,9 +123,7 @@ theorem dropSystem_dirichlet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (h
     ((flip_formula_dirichlet hD hJ' hext hL _).trans (add_zero _).symm)
     ((flip_formula_dirichlet hD hJ' hext hL _).trans (add_zero _).symm)
 
-/-- **Drop system for killed potentials.** Let `D` be a finite set of sites of the infinite
-clusters of `ω` and `ω'`, which agree off the range of the injective family `e`. Then the killed
-potentials of a charge `f` satisfy, for every bond `i`,
+/-- The potentials of a charge `f` in `D` for `ω` and `ω'` satisfy, for every bond `i`,
 `D_i G'_D f + ∑_q K^D i (e q) σ q D_{e q} G'_D f = D_i G_D f`. -/
 theorem dropSystem_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hD' : (D : Set (Site d)) ⊆ infiniteCluster ω') (he : Injective e)
@@ -156,9 +135,8 @@ theorem dropSystem_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster 
       rw [killedPotential_eq_zero_of_notMem f hz, killedPotential_eq_zero_of_notMem f hz])
     (fun z hz => by rw [laplacian_killedPotential hD' f hz, laplacian_killedPotential hD f hz]) i
 
-/-- **Drop system for the killed kernels.** Under the hypotheses of
-`dropSystem_killedPotential`, the killed kernels `K^D` of `ω` and `K'^D` of `ω'` satisfy, for all
-bonds `i` and `j`, `K'^D i j + ∑_q K^D i (e q) σ q K'^D (e q) j = K^D i j`. -/
+/-- The kernels `K^D` of `ω` and `K'^D` of `ω'` satisfy
+`K'^D i j + ∑_q K^D i (e q) σ q K'^D (e q) j = K^D i j`. -/
 theorem dropSystem_killedKernel (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hD' : (D : Set (Site d)) ⊆ infiniteCluster ω') (he : Injective e)
     (hJ : ∀ j ∉ Set.range e, ω' j = ω j) (i j : Bond d) :
@@ -166,10 +144,9 @@ theorem dropSystem_killedKernel (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
       killedKernel ω' D (e q) j = killedKernel ω D i j :=
   dropSystem_killedPotential hD hD' he hJ (bondDipole j) i
 
-/-- **The bypass bound, killed inverse.** Let `D` be a finite set of sites of the infinite
-cluster of `ω` containing the endpoints of the bond `j`, and let `B ≥ 0`. If, when `j` is open in
-`ω` and closed in `ω'`, its endpoints are joined by an open walk of length at most `B` inside
-`D` not using `j`, then `1 / (1 + B) ≤ 1 + K^D j j σ j`. -/
+/-- **The diagonal is bounded away from `-1`, on a finite set.** Suppose that if `j` is open in
+`ω` and closed in `ω'`, then its endpoints are joined by another open walk of length at most `B`
+inside `D`. Then `1 / (1 + B) ≤ 1 + K^D j j σ j`. -/
 theorem one_div_le_one_add_killedKernel_mul_flipSign
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {j : Bond d} (hj₁ : j.1 ∈ D)
     (hj₂ : j.1 + unitVec j.2 ∈ D) {B : ℝ} (hB : 0 ≤ B)
@@ -199,19 +176,17 @@ theorem one_div_le_one_add_killedKernel_mul_flipSign
 
 end Dirichlet
 
-/-! ### Green functions -/
+/-! ### Green functions of the infinite cluster -/
 
 section Green
 
 variable {ι : Type*} [Fintype ι] {e : ι → Bond d} {ω ω' : Config d} {a : ℝ}
   {g g' : Site d → Site d → ℝ}
 
-/-- **Drop system for Green potentials.** In dimension `d ≥ 2`, let `g`, `g'` be normalized Green
-functions of `ω`, `ω'`, which have the same infinite cluster `V` and agree off the range of the
-injective family `e` of bonds with endpoints in `V`. Let `f` be a neutral charge carried by a
-finite set `S ⊆ V`, and `u = ∑_y g(·, y) f y`, `u' = ∑_y g'(·, y) f y`. Then for every bond `i`
-with endpoints in `V`, `D_i u' + ∑_q K i (e q) σ q D_{e q} u' = D_i u`, where `K = mixedKernel g`.
--/
+/-- **The system for the potentials of a neutral charge.** Let `g`, `g'` be normalized Green
+functions of `ω`, `ω'`, with the same infinite cluster `V`, and let `u = ∑_y g(·, y) f y`,
+`u' = ∑_y g'(·, y) f y` for a neutral charge `f` in `V`. Then for every bond `i` of `V`,
+`D_i u' + ∑_q K i (e q) σ q D_{e q} u' = D_i u`, where `K = mixedKernel g`. -/
 theorem dropSystem_greenFunction (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hg' : IsNormalizedGreenFunction d a ω' g') (hV : infiniteCluster ω' = infiniteCluster ω)
     (he : Injective e) (hJ : ∀ j ∉ Set.range e, ω' j = ω j)
@@ -233,10 +208,8 @@ theorem dropSystem_greenFunction (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction 
     ((flip_formula_greenFunction hd hg hg' hV hJ' hJV' hS hf hi₁).trans (add_zero _).symm)
     ((flip_formula_greenFunction hd hg hg' hV hJ' hJV' hS hf hi₂).trans (add_zero _).symm)
 
-/-- **Drop system for the mixed kernels.** Under the hypotheses of `dropSystem_greenFunction`
-on `g`, `g'`, `ω`, `ω'` and `e`, the mixed kernels `K = mixedKernel g` and `K' = mixedKernel g'`
-satisfy `K' i j + ∑_q K i (e q) σ q K' (e q) j = K i j` for all bonds `i`, `j` with endpoints
-in `V`. -/
+/-- **The system for the kernels.** The kernels `K = mixedKernel g` and `K' = mixedKernel g'`
+satisfy `K' i j + ∑_q K i (e q) σ q K' (e q) j = K i j` for all bonds `i`, `j` of `V`. -/
 theorem dropSystem_mixedKernel (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hg' : IsNormalizedGreenFunction d a ω' g') (hV : infiniteCluster ω' = infiniteCluster ω)
     (he : Injective e) (hJ : ∀ j ∉ Set.range e, ω' j = ω j)
@@ -274,13 +247,10 @@ theorem dropSystem_mixedKernel (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d 
     (U := fun k z => g z k.1 - g z (k.1 + unitVec k.2)) (σ := flipSign ω ω') (i := i) (c := 0)
     he ((hflip hi₁).trans (add_zero _).symm) ((hflip hi₂).trans (add_zero _).symm)
 
-/-- **Drop system for coordinate lifts.** In dimension `d ≥ 2`, let `g` be a normalized Green
-function of `ω` with the Green asymptotics, and `z` a center all of whose scales `s ≥ T₀` are
-good for `ω`. Let `ω'` have the same infinite cluster `V` and agree with `ω` off the range of
-the injective family `e` of bonds with endpoints in `V`, and let `Φ`, `Φ'` be coordinate lifts
-for `ω`, `ω'`. Then for every bond `i` with endpoints in `V`,
-`ξ' i + ∑_q K i (e q) σ q ξ' (e q) = ξ i`, where `ξ = D Φ`, `ξ' = D Φ'` and `K = mixedKernel g`.
--/
+/-- **The system for the harmonic coordinates.** Let `ω`, `ω'` have the same infinite cluster and
+let `ξ = D Φ`, `ξ' = D Φ'` be the drops of their harmonic coordinates. Then
+`ξ' i + ∑_q K i (e q) σ q ξ' (e q) = ξ i` for every bond `i` of the cluster, where
+`K = mixedKernel g`. -/
 theorem dropSystem_lift {θ : ℝ} {T : Site d → ℝ} {z : Site d} {T₀ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) (hg : IsNormalizedGreenFunction d a ω g)
     (hG : HasGreenAsymptotics d a Cg ω g T) (hgood : ∀ s ≥ T₀, IsGoodScale ω θ C₀ T z s)
@@ -300,8 +270,7 @@ theorem dropSystem_lift {θ : ℝ} {T : Site d → ℝ} {z : Site d} {T₀ : ℝ
   exact bondIncr_add_sum_eq_of_flip (U := fun k x => g x k.1 - g x (k.1 + unitVec k.2))
     (σ := flipSign ω ω') he (hc _ hi₁) (hc _ hi₂)
 
-/-- The diagonal of the mixed kernel is nonnegative: `K j j = D_j G b_j` is the effective
-resistance between the endpoints of `j`, the limit of the killed ones. -/
+/-- The diagonal coefficient `K j j = D_j G b_j` is nonnegative. -/
 theorem IsNormalizedGreenFunction.mixedKernel_self_nonneg (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) {j : Bond d} (hj₁ : j.1 ∈ infiniteCluster ω)
     (hj₂ : j.1 + unitVec j.2 ∈ infiniteCluster ω) : 0 ≤ mixedKernel g j j := by
@@ -319,10 +288,9 @@ theorem IsNormalizedGreenFunction.mixedKernel_self_nonneg (hd : 2 ≤ d)
   exact ge_of_tendsto hlim (((hball _ hj₁).and (hball _ hj₂)).mono fun R hR =>
     killedPotential_dipole_sub_nonneg (coe_clusterBall_subset 0 R) hR.1 hR.2)
 
-/-- **The bypass bound, Green function.** In dimension `d ≥ 2`, let `g` be a normalized Green
-function of `ω`, let the endpoints of the bond `j` lie in the infinite cluster, and let `B ≥ 0`.
-If, when `j` is open in `ω` and closed in `ω'`, its endpoints are joined by an open walk of
-length at most `B` not using `j`, then `1 / (1 + B) ≤ 1 + K j j σ j` for `K = mixedKernel g`. -/
+/-- **The diagonal is bounded away from `-1`.** Suppose that if `j` is open in `ω` and closed in
+`ω'`, then its endpoints are joined by another open walk of length at most `B`. Then
+`1 / (1 + B) ≤ 1 + K j j σ j` for `K = mixedKernel g`. -/
 theorem IsNormalizedGreenFunction.one_div_le_one_add_mixedKernel_mul_flipSign (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) {j : Bond d} (hj₁ : j.1 ∈ infiniteCluster ω)
     (hj₂ : j.1 + unitVec j.2 ∈ infiniteCluster ω) {B : ℝ} (hB : 0 ≤ B)

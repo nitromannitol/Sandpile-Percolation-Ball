@@ -1,25 +1,13 @@
 import SandpilePercolationBall.Green.LocalGradient
 
 /-!
-# The estimate `(localgrad)` at the scales `r = D^{0.82}`, `s = D^{0.74}`
+# Drops near a large drop, at the scales `r = D^{41/50}` and `s = D^{37/50}`
 
-Section 5 of the proof, paragraph "Choice of positions and conditioning", estimate `(localgrad)`.
-Near a signal witness at `x₀`, with `r = D^{41/50}` and `s = D^{37/50}`: if the open bonds of
-`B_r(x₀)` carry drops at most `P W`, the connectivity thresholds there are at most `P`, the scales
-`τ ≥ T₀` are good on `V ∩ B_s(x₀)` with `T₀ ≤ P`, and `C P^{d+2} ≤ D^{3/40}`, then
-* `osc u ≤ C P^d D^{41/50} W` on `V ∩ B_{r/2}(x₀)`;
-* there is `g₁` with `|g₁| ≤ C P^d W` and, for every bond `i` with initial site in
-  `V ∩ B_{s/2}(x₀)` and both endpoints in `V`, `|D_i u - ⟪g₁, ξ_i⟫| ≤ C P^{d+1} D^{-3/40} W`,
-  where `D^{-3/40} = (s / r)^{1 - ν}` with the exponent `ν = 1/16` of `(ad)`;
-* if moreover such a bond has `|D_i u| ≥ W / P` (the witness), then `|g₁| ≥ W / (C P²)`.
-
-The lower bound uses `|ξ_i| ≤ C T₀ ≤ C P` and the smallness of the error against `W / (2P)`,
-which is where `C P^{d+2} ≤ D^{3/40}` enters; without it the lower bound fails (for `s` comparable
-to `r` the error term is not small).
-
-## Main results
-
-* `exists_abs_bondDiff_sub_inner_le_rpow`: the estimate `(localgrad)` with the bounds on `g₁`.
+The estimate of `SandpilePercolationBall.Green.LocalGradient` at these two scales, when
+`C P^{d+2} ≤ D^{3/40}`: the oscillation of `u` on `V ∩ B_{r/2}(x₀)` is at most `C P^d r W`, and
+there is `g₁` with `|g₁| ≤ C P^d W` such that `|D_i u - ⟪g₁, ξ_i⟫| ≤ C P^{d+1} D^{-3/40} W` for
+the bonds `i` near `x₀`. Here `D^{-3/40} = (s / r)^{1 - 1/16}`. If moreover `|D_i u| ≥ W / P` for
+such a bond, then `|g₁| ≥ W / (C P²)`. Compare Lemma 6.3(c).
 -/
 
 open Filter InnerProductSpace
@@ -43,8 +31,8 @@ private theorem rpow_scales {D : ℝ} (hD : 1 ≤ D) :
   · rw [← Real.rpow_sub hD0, ← Real.rpow_mul hD0.le]
     norm_num
 
-/-- The witness bound: if `W / P ≤ C₂ T₀ G + C₂ T₀ m q⁻¹ W` with `T₀ ≤ P`, `2 C₂ ≤ C` and
-`C m P² ≤ q`, then `W / (C P²) ≤ G`. -/
+/-- The lower bound for `|g₁|`: if `W / P ≤ C₂ T₀ G + C₂ T₀ m q⁻¹ W` with `T₀ ≤ P`, `2 C₂ ≤ C`
+and `C m P² ≤ q`, then `W / (C P²) ≤ G`. -/
 private theorem div_le_of_le_add_mul_inv {W P T₀ C₂ C G m q : ℝ} (hW : 0 ≤ W) (hP : 0 < P)
     (hT₀ : T₀ ≤ P) (hC₂ : 0 ≤ C₂) (hC : 2 * C₂ ≤ C) (hC0 : 0 < C) (hG : 0 ≤ G)
     (hm : 0 ≤ m) (hq : C * (m * P ^ 2) ≤ q) (hq0 : 0 < q)
@@ -73,22 +61,15 @@ private theorem div_le_of_le_add_mul_inv {W P T₀ C₂ C G m q : ℝ} (hW : 0 �
     _ ≤ C * (G * P ^ 2) := by gcongr
     _ = G * (C * P ^ 2) := by ring
 
-/-- **`(localgrad)`.** There are `C > 0` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`, `C₀` and
-`Cg`, with the following property. Let `g` be the normalized Green function with `(dg)` beyond
-the thresholds `T`, let `x₀` be a site of the infinite cluster `V`, let `T₁ ≤ T₀ ≤ P`, `W ≥ 0`,
-`D ≥ 1` with `C P^{d+2} ≤ D^{3/40}`, and put `r = D^{41/50}`, `s = D^{37/50}`. Suppose that
-* all scales `τ ≥ T₀` are good at every site of `V ∩ B_s(x₀)`;
-* `u` is harmonic on `V ∩ B_r(x₀)`, and `|D_i u| ≤ P W` for every open bond `i` with both
-  endpoints in `B_r(x₀)`;
-* on `B_r(x₀)`, only finitely many cubes of each center fail to be pre-good, and the connectivity
-  thresholds are at most `P`.
-Then `|u x - u y| ≤ C P^d r W` for `x, y ∈ V ∩ B_{r/2}(x₀)`, and there is `g₁` with
-`|g₁| ≤ C P^d W` such that for every bond `i = (x_i, k)` with `x_i ∈ V ∩ B_{s/2}(x₀)` and
-`x_i + e_k ∈ V`:
+/-- **Drops near a large drop.** Let `C P^{d+2} ≤ D^{3/40}`, `r = D^{41/50}` and `s = D^{37/50}`,
+let the scales be good on `V ∩ B_s(x₀)`, and let `u` be harmonic on `V ∩ B_r(x₀)` with drops at
+most `P W` and `connThreshold` at most `P` on `B_r(x₀)`. Then `|u x - u y| ≤ C P^d r W` on
+`V ∩ B_{r/2}(x₀)`, and there is `g₁` with `|g₁| ≤ C P^d W` such that for the bonds `i` of `V` with
+`x_i ∈ V ∩ B_{s/2}(x₀)`:
+
 * if `|D_i u| ≥ W / P`, then `|g₁| ≥ W / (C P²)`;
-* for every coordinate lift `Φ`, with `ξ_i = Φ x_i - Φ (x_i + e_k)`, `|ξ_i| ≤ C P` and
-  `|D_i u - ⟪g₁, ξ_i⟫| ≤ C P^{d+1} D^{-3/40} W`; here `D^{-3/40} = (s / r)^{1 - ν}` with
-  `ν = 1/16`. -/
+* for all harmonic coordinates `Φ`, `|ξ_i| ≤ C P` and
+  `|D_i u - ⟪g₁, ξ_i⟫| ≤ C P^{d+1} D^{-3/40} W`. -/
 theorem exists_abs_bondDiff_sub_inner_le_rpow {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 < C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

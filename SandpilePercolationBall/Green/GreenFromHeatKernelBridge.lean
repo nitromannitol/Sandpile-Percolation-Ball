@@ -5,22 +5,16 @@ import Rigidity.Proofs.Partition.Uniqueness
 import PercolationClusterHomogenization.Proofs.Lattice.Divergence
 
 /-!
-# Green columns of the vendored formalizations as Green functions of Dario and Gu
+# Green functions of `LatticeProb` as Green functions of Dario and Gu
 
-Through the encoding `toLatticeConfig` of `Percolation/GoodCubeBridge.lean`, a Green column of the
-vendored formalizations (`LatticeProb.Percolation.IsGreenColumn`), a function on the unique
-infinite open component, gives, once extended by zero to `ℤ^d`, a Green function of Dario and Gu
-in the sense of `IsDarioGuGreenFunction` (`green_isDarioGuGreenFunction_extend`).
+A Green column of `LatticeProb` (`LatticeProb.Percolation.IsGreenColumn`) is a function on the
+unique infinite open component of `toLatticeConfig ω`. Extended by zero to `ℤ^d`, it is a Green
+function of Dario and Gu in the sense of `IsDarioGuGreenFunction`
+(`green_isDarioGuGreenFunction_extend`).
 
-* **The cluster.** Under `toLatticeConfig ω`, the unique infinite open component is the infinite
-  cluster `infiniteCluster ω` (`green_mem_uniqueInfiniteComponent_iff`), and it exists almost
-  surely in the supercritical regime (`green_ae_hasUniqueInfiniteOpenComponent`).
-* **The operator.** On the component, the Laplacian `laplacian ω` of the extension is minus the
-  neighbour sum `componentLaplacian` (`green_laplacian_extend`): both sum over the open bonds at
-  the site, with opposite signs.
-* **Infinity.** The conditions at infinity of a Green column (`|g(x)| ≤ ε |x|`, respectively
-  `|g(x)| ≤ ε`, for `|x| ≥ R`) give the cofinite limits of `IsDarioGuGreenFunction`, since a
-  Euclidean ball contains finitely many sites (`green_finite_norm_lt`).
+The unique infinite open component is the infinite cluster `infiniteCluster ω`, and on it
+`laplacian ω` is minus `componentLaplacian`. The conditions at infinity of a Green column give the
+limits of `IsDarioGuGreenFunction`, since a Euclidean ball contains finitely many vertices.
 -/
 
 namespace SandpileBall
@@ -29,7 +23,7 @@ open MeasureTheory Filter Topology
 
 variable {d : ℕ}
 
-/-! ### Open bonds at a site -/
+/-! ### Open bonds at a vertex -/
 
 /-- `x` and `x + eᵢ` are joined by an open bond exactly when the bond `(x, i)` is open. -/
 theorem green_openAdj_add_unitVec_iff {ω : Config d} {x : Site d} {i : Fin d} :
@@ -63,8 +57,8 @@ theorem green_openAdj_sub_unitVec_iff {ω : Config d} {x : Site d} {i : Fin d} :
 
 /-! ### The Laplacian on the component -/
 
-/-- On an open component of the transported configuration, the Laplacian of the extension by zero
-of `g` is minus the neighbour sum of `g`. -/
+/-- On an open component, `laplacian ω` of the extension of `g` by zero is minus
+`componentLaplacian` of `g`. -/
 theorem green_laplacian_extend [NeZero d] {ω : Config d}
     (C : LatticeProb.Percolation.OpenComponent (toLatticeConfig ω)) (g : C → ℝ) {x : Site d}
     (hx : x ∈ C.supp) :
@@ -87,7 +81,7 @@ theorem green_laplacian_extend [NeZero d] {ω : Config d}
 
 /-! ### The cluster -/
 
-/-- Under the encoding, the unique infinite open component is the infinite cluster. -/
+/-- The unique infinite open component of `toLatticeConfig ω` is the infinite cluster. -/
 theorem green_mem_uniqueInfiniteComponent_iff {ω : Config d}
     (h : LatticeProb.Percolation.HasUniqueInfiniteOpenComponent (toLatticeConfig ω)) (x : Site d) :
     x ∈ (LatticeProb.Percolation.uniqueInfiniteComponent h).supp ↔ x ∈ infiniteCluster ω := by
@@ -99,8 +93,8 @@ theorem green_mem_uniqueInfiniteComponent_iff {ω : Config d}
   simp only [LatticeProb.Percolation.infiniteComponentEvent, Set.mem_ofPred_eq, infiniteCluster]
   rw [latticeOpenGraph_toLatticeConfig, hsupp]
 
-/-- **Uniqueness of the infinite cluster**, in our encoding: in the supercritical regime, the
-transported configuration almost surely has a unique infinite open component. -/
+/-- **Uniqueness of the infinite cluster** in the supercritical regime: `toLatticeConfig ω` almost
+surely has a unique infinite open component. -/
 theorem green_ae_hasUniqueInfiniteOpenComponent [NeZero d] (hd : 2 ≤ d) {p : unitInterval}
     (hpc : criticalProbability d < p) :
     ∀ᵐ ω ∂percolation d p,
@@ -111,11 +105,11 @@ theorem green_ae_hasUniqueInfiniteOpenComponent [NeZero d] (hd : 2 ≤ d) {p : u
 
 /-! ### Euclidean balls -/
 
-/-- The embedding of the vendored formalizations is `toEuclidean`. -/
+/-- The embedding of `LatticeProb` is `toEuclidean`. -/
 theorem green_latticeEuclideanEmbedding_eq (x : Site d) :
     LatticeProb.Percolation.latticeEuclideanEmbedding x = toEuclidean x := rfl
 
-/-- A Euclidean ball contains finitely many sites. -/
+/-- A Euclidean ball contains finitely many vertices. -/
 theorem green_finite_norm_lt (R : ℝ) : {x : Site d | ‖toEuclidean x‖ < R}.Finite := by
   refine (LatticeProb.Percolation.finite_latticeEuclideanBall 0 R).subset fun x hx => ?_
   simp only [Set.mem_ofPred_eq, green_latticeEuclideanEmbedding_eq, toEuclidean_zero,
@@ -123,7 +117,7 @@ theorem green_finite_norm_lt (R : ℝ) : {x : Site d | ‖toEuclidean x‖ < R}.
   exact hx
 
 /-- If `f` is eventually small outside Euclidean balls, it tends to `0` along the cofinite filter
-on a set of sites. -/
+on a set of vertices. -/
 theorem green_tendsto_cofinite_of_forall {S : Set (Site d)} {f : S → ℝ}
     (h : ∀ ε : ℝ, 0 < ε → ∃ R : ℝ, ∀ x : S, R ≤ ‖toEuclidean (x : Site d)‖ → |f x| ≤ ε) :
     Tendsto f cofinite (𝓝 0) := by
@@ -138,9 +132,9 @@ theorem green_tendsto_cofinite_of_forall {S : Set (Site d)} {f : S → ℝ}
 
 /-! ### Green columns -/
 
-/-- **A Green column is a Green function of Dario and Gu.** Extended by zero to `ℤ^d`, a Green
-column with pole `y` on an open component of the transported configuration whose sites are those
-of the infinite cluster is a Green function of Dario and Gu with pole `y`. -/
+/-- **A Green column is a Green function of Dario and Gu.** Let `C` be an open component whose
+vertices are those of the infinite cluster. A Green column on `C` with source `y`, extended by
+zero to `ℤ^d`, is a Green function of Dario and Gu with source `y`. -/
 theorem green_isDarioGuGreenFunction_extend [NeZero d] (hd : 2 ≤ d) {ω : Config d}
     {C : LatticeProb.Percolation.OpenComponent (toLatticeConfig ω)}
     (hC : ∀ x, x ∈ C.supp ↔ x ∈ infiniteCluster ω) {y : Site d} (hy : y ∈ C.supp) {g : C → ℝ}

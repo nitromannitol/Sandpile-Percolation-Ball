@@ -5,38 +5,23 @@ import SandpilePercolationBall.Lifts.LiftLiouville
 import SandpilePercolationBall.Continuum.NewtonRadial
 
 /-!
-# Observations of distant charges
+# The potential of a charge far from it
 
-End of Section 4.3 of the proof ("Seeing one or two changes"). Let `g` be the Green function of
-the infinite cluster `V` normalized at infinity by `Γ`, symmetric on `V`, with the bound `(dg)`
-with constant `Cg` beyond the thresholds `T`. Let `f` be a neutral charge carried by a finite set
-`S ⊆ V ∩ B_R(c)`, with potential `G f = ∑_{y ∈ S} g(·, y) f(y)`, and let `M_R(f)` be its test
-norm at scale `R` about `c`.
+Let `g` be the normalized Green function of the infinite cluster `V`, symmetric on `V`, with a
+form of (2.4) beyond the minimal scales `T`, let `f` be a neutral charge on `V ∩ B_R(c)`, and let
+`M_R(f)` be its test norm.
 
-*The distant field.* At a site `x ∈ V` with `D = |x - c| ≥ max(2R, 2)` and `T(x) ≤ D/2`,
-`|G f(x)| ≤ C D^{2-d} M_R(f)`, `C = (|Cg| + 1/(d ω_d a)) 2^d`. By symmetry and neutrality
-`G f(x) = ∑_y f(y) h(y)` with `h = g(·, x) - Γ(D)`, which is harmonic on `V ∩ B_R(c)` (the pole
-`x` lies outside). There `|y - x| ≥ D/2`, so `(dg)` with pole `x` and the Lipschitz bound of `Γ`
-beyond `D/2` give `|h| ≤ |Cg| (D/2)^{2-d-1/2} + R / (d ω_d a (D/2)^{d-1}) ≤ C D^{2-d}`.
-Subtracting the constant `Γ(D)` matters in the plane, where `Γ` is a logarithm.
+At `x ∈ V` with `D = |x - c| ≥ max(2R, 2)` and `T(x) ≤ D/2` one has `|G f(x)| ≤ C D^{2-d} M_R(f)`
+(`abs_sum_mul_le_distantFieldConst`): by symmetry and neutrality `G f(x) = ∑_y f(y) h(y)` with
+`h = g(·, x) - Γ(D)`, which is harmonic on `V ∩ B_R(c)` and at most `C D^{2-d}` there.
 
-*The distant observation.* Let `o` be a center at distance `D = |o - c|` with `4R ≤ D` and
-`l ≤ 2D`, `l ≥ 10`, at which lifts of the harmonic polynomials of degree `d + 3` exist beyond
-`T₀ ≤ l/10` with constant `CL`, and let `T ≤ D/4` on `V ∩ B_{D/4}(o)`. Then `G f` is harmonic on
-`V ∩ B_{D/4}(o)` and at most `2^d C D^{2-d} M_R(f)` there. The approximation property `(ad)` at
-order `d + 3`, with exponent `d + 4 - 1/16 ≥ d + 3 + 1/2`, gives a lift `a ∈ A_{d+3}` with
-`N_{l/10}(G f - a) ≤ CL (2l/5D)^{d+4-1/16} N_{D/4}(G f)`. Hence the output norm of the
-observation of `G f` on `V ∩ B_{l/10}(o)` is at most `C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`,
-`C' = 5^d CL 2^d C`.
+Consequently, for a ball `B_{l/10}(o)` at distance `D` from `c`, a form of (2.7) at order `d + 3`
+shows that `obsNorm` of `G f` on `V ∩ B_{l/10}(o)` is at most `C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`
+(`obsNorm_le_distantObsConst`).
 
 ## Main definitions
 
-* `distantFieldConst d a Cg`, `distantObsConst d a Cg CL`: the constants `C` and `C'` above.
-
-## Main statements
-
-* `abs_sum_mul_le_distantFieldConst`: the distant field.
-* `obsNorm_le_distantObsConst`: the distant observation.
+* `distantFieldConst d a Cg`, `distantObsConst d a Cg CL`: the constants `C` and `C'`.
 -/
 
 open Finset
@@ -45,7 +30,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Numerical facts -/
+/-! ### Inequalities for powers -/
 
 /-- `(D/2)^{2-d} ≤ 2^d D^{2-d}` for `D > 0`. -/
 lemma half_rpow_two_sub_le {D : ℝ} (hD : 0 < D) (d : ℕ) :
@@ -61,9 +46,9 @@ lemma div_pow_pred_eq_rpow {ρ : ℝ} (hρ : 0 < ρ) {d : ℕ} (hd : 1 ≤ d) :
   rw [show (2 - (d : ℝ)) = 1 - ((d - 1 : ℕ) : ℝ) by rw [Nat.cast_sub hd]; ring,
     Real.rpow_sub hρ, Real.rpow_one, Real.rpow_natCast]
 
-/-! ### The distant field -/
+/-! ### The potential far from the charge -/
 
-/-- The constant `(|Cg| + 1/(d ω_d a)) 2^d` of the distant field. -/
+/-- The constant `(|Cg| + 1/(d ω_d a)) 2^d` of `abs_sum_mul_le_distantFieldConst`. -/
 noncomputable def distantFieldConst (d : ℕ) (a Cg : ℝ) : ℝ :=
   (|Cg| + 1 / (d * unitBallVolume d * a)) * 2 ^ d
 
@@ -77,9 +62,8 @@ theorem distantFieldConst_nonneg {a : ℝ} (ha : 0 < a) (Cg : ℝ) :
 
 variable {a Cg : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **The distant field.** Let `g` be a normalized Green function, symmetric on `V`, with `(dg)`
-with constant `Cg` beyond the thresholds `T`, and let `f` be a neutral charge vanishing off
-`S ⊆ V ∩ B_R(c)`. At a site `x ∈ V` with `D = |x - c| ≥ 2R`, `D ≥ 2` and `T(x) ≤ D/2`,
+/-- **The potential far from the charge.** Let `f` be a neutral charge vanishing outside
+`S ⊆ V ∩ B_R(c)`. At `x ∈ V` with `D = |x - c| ≥ max(2R, 2)` and `T(x) ≤ D/2`,
 `|∑_y g(x, y) f(y)| ≤ C D^{2-d} M_R(f)` with `C = (|Cg| + 1/(d ω_d a)) 2^d`. -/
 theorem abs_sum_mul_le_distantFieldConst (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
@@ -108,7 +92,7 @@ theorem abs_sum_mul_le_distantFieldConst (hd : 2 ≤ d) (ha : 0 < a)
     simp only [mul_sub, sum_sub_distrib, ← sum_mul, hneutral, zero_mul, sub_zero]
     exact sum_congr rfl fun y hy => by
       rw [hsymm x hx y (mem_clusterBall.1 (hS hy)).1, mul_comm]
-  -- the sites of `V ∩ B_R(c)` are at distance at least `D/2` from `x`
+  -- the vertices of `V ∩ B_R(c)` are at distance at least `D/2` from `x`
   have hfar : ∀ y ∈ clusterBall ω c R, dist (toEuclidean y) (toEuclidean c) < D / 2 ∧
       D / 2 ≤ dist (toEuclidean y) (toEuclidean x) := by
     intro y hy
@@ -168,9 +152,10 @@ theorem abs_sum_mul_le_distantFieldConst (hd : 2 ≤ d) (ha : 0 < a)
         rw [distantFieldConst]
         ring
 
-/-! ### The distant observation -/
+/-! ### The norm on a distant ball -/
 
-/-- The constant `5^d CL 2^d C` of the distant observation, `C = distantFieldConst d a Cg`. -/
+/-- The constant `5^d CL 2^d C` of `obsNorm_le_distantObsConst`, where
+`C = distantFieldConst d a Cg`. -/
 noncomputable def distantObsConst (d : ℕ) (a Cg CL : ℝ) : ℝ :=
   5 ^ d * CL * 2 ^ d * distantFieldConst d a Cg
 
@@ -195,11 +180,11 @@ lemma rpow_obs_le {l D : ℝ} (hl : 0 < l) (hD : 0 < D) (hlD : l ≤ 2 * D) (d :
     _ ≤ (l / D) ^ ((d : ℝ) + 3 + 1 / 2) :=
         Real.rpow_le_rpow (by positivity) (by linarith) (by positivity)
 
-/-- **The distant observation.** Under the hypotheses of the distant field, let `o` be a center
-at distance `D = |o - c|` with `4R ≤ D`, `10 ≤ l ≤ 2D`, carrying lifts of the harmonic polynomials
-of degree `d + 3` beyond `T₀ ≤ l/10` with constant `CL`, and let `T ≤ D/4` on `V ∩ B_{D/4}(o)`.
-Then the output norm of the observation of `G f = ∑_y g(·, y) f(y)` on `V ∩ B_{l/10}(o)`, off
-`A_{d+3}`, is at most `C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}` with `C' = 5^d CL 2^d C`. -/
+/-- **The norm of the potential on a distant ball.** In the setting of
+`abs_sum_mul_le_distantFieldConst`, let `D = |o - c| ≥ 4R` and `10 ≤ l ≤ 2D`, let the estimate
+(2.7) hold at `o` up to degree `d + 3`, and let `T ≤ D/4` on `V ∩ B_{D/4}(o)`. Then `obsNorm` of
+`G f` on `V ∩ B_{l/10}(o)`, taken orthogonally to `A_{d+3}`, is at most
+`C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`. -/
 theorem obsNorm_le_distantObsConst (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     (hsymm : ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω, g x y = g y x)
@@ -225,7 +210,7 @@ theorem obsNorm_le_distantObsConst (hd : 2 ≤ d) (ha : 0 < a)
   have hM : 0 ≤ M := testNorm_nonneg
   have hSV : (S : Set (Site d)) ⊆ infiniteCluster ω := fun y hy =>
     (mem_clusterBall.1 (hS (Finset.mem_coe.1 hy))).1
-  -- the sites of `V ∩ B_{D/4}(o)` are at distance at least `3D/4` from `c`
+  -- the vertices of `V ∩ B_{D/4}(o)` are at distance at least `3D/4` from `c`
   have hfar : ∀ x ∈ clusterBall ω o (D / 4), 3 * D / 4 ≤ dist (toEuclidean x) (toEuclidean c) := by
     intro x hx
     have hxo := (mem_clusterBall.1 hx).2
@@ -248,7 +233,7 @@ theorem obsNorm_le_distantObsConst (hd : 2 ≤ d) (ha : 0 < a)
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hC) hM
     exact (Real.rpow_le_rpow_of_nonpos (by linarith) (by linarith) (by linarith)).trans
       (half_rpow_two_sub_le hD0 d)
-  -- the approximation property `(ad)` at order `d + 3`
+  -- the approximation by functions of `A_{d+3}`
   obtain ⟨P, hP, -⟩ := hL.exists_ballSup_sub_le (D / 4) (by linarith) u hharm
   have hobs := obsNorm_clusterBall_le (ω := ω) (o := o) hl
     (hL.liftOf_mem_harmonicGrowth hT₀ P) u
