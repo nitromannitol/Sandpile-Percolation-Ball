@@ -1,4 +1,4 @@
-\begin{thebibliography}{18}
+\begin{thebibliography}{20}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -39,6 +39,14 @@ Joshua Batson, Daniel~A. Spielman, and Nikhil Srivastava.
 \newblock \emph{SIAM J. Comput.}, 41\penalty0 (6):\penalty0 1704--1721, 2012.
 \newblock \doi{10.1137/090772873}.
 \newblock arXiv:0808.0163.
+
+\bibitem[Berger and Biskup(2007)]{BB07}
+Noam Berger and Marek Biskup.
+\newblock Quenched invariance principle for simple random walk on percolation
+  clusters.
+\newblock \emph{Probab. Theory Related Fields}, 137\penalty0 (1-2):\penalty0
+  83--120, 2007.
+\newblock \doi{10.1007/s00440-006-0498-z}.
 
 \bibitem[Bou-Rabee(2021)]{BR21}
 Ahmed Bou-Rabee.
@@ -124,6 +132,14 @@ Lionel Levine, Wesley Pegden, and Charles~K. Smart.
 \newblock The {A}pollonian structure of integer superharmonic matrices.
 \newblock \emph{Ann. of Math. (2)}, 186\penalty0 (1):\penalty0 1--67, 2017.
 \newblock \doi{10.4007/annals.2017.186.1.1}.
+
+\bibitem[Mathieu and Piatnitski(2007)]{MP07}
+Pierre Mathieu and Andrey Piatnitski.
+\newblock Quenched invariance principles for random walks on percolation
+  clusters.
+\newblock \emph{Proc. R. Soc. Lond. Ser. A Math. Phys. Eng. Sci.}, 463\penalty0
+  (2085):\penalty0 2287--2307, 2007.
+\newblock \doi{10.1098/rspa.2007.1876}.
 
 \bibitem[Pegden and Smart(2013)]{PS13}
 Wesley Pegden and Charles~K. Smart.
