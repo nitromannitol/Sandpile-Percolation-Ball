@@ -22,11 +22,11 @@ Here `ρ = ρ(d, p) > 0` is deterministic, and `U`, `Γ`, `a = θ κ` are as in
 `SandpileBall.odometerProfile`, `SandpileBall.fundamentalSolution` and
 `SandpileBall.homogenizedConductivity`.
 
-The published results of Dario and Gu used by the proof enter as the hypotheses `hgood` and
-`hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`. The concentration of the density of
-the infinite cluster in triadic cubes, which Dario and Gu prove in Proposition A.1, is used only
-through a stretched exponential tail, and that tail is proved here from `hgood`
-(`densityTail_of_goodCube`).
+The quantitative estimate of the Green function of Dario and Gu (Theorem 2) enters as the
+hypothesis `hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`. Their good cube estimate
+(Proposition 2.4) is proved from `p_c < p` (`goodCubeEstimate`), and the concentration of the
+density of the infinite cluster in triadic cubes (their Proposition A.1), which is used only
+through a stretched exponential tail, is proved from it (`densityTail_of_goodCube`).
 
 The proof combines the local density theorem (`local_density`, which provides `lam` with
 `ρ = θ lam`), the almost sure good environment (`ae_isGoodEnvironment`) and the deterministic
@@ -42,7 +42,7 @@ Euclidean ball.** -/
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
     (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgood : GoodCubeEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hgreen : GreenFunctionEstimate d p κ) :
     ∃ ρ : ℝ, 0 < ρ ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
@@ -85,7 +85,8 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
                 poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
   obtain ⟨lam, hlam, hloc⟩ :=
-    local_density d hd p hpc hp κ hκ hgood hgreen
+    local_density d hd p hpc hp κ hκ hgreen
+  have hgood := goodCubeEstimate hd hpc
   have hθ : 0 < percolationProbability d p := percolationProbability_pos (by omega) hgood
   refine ⟨percolationProbability d p * lam, mul_pos hθ hlam, ?_⟩
   filter_upwards [ae_isGoodEnvironment hd hgood (densityTail_of_goodCube hd hgood) hgreen hloc]

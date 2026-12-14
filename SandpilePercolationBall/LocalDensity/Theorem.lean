@@ -2,6 +2,7 @@ import SandpilePercolationBall.LocalDensity.Statement
 import SandpilePercolationBall.LocalDensity.ListGoodMeasFinal
 import SandpilePercolationBall.Percolation.CancelFinite
 import SandpilePercolationBall.Percolation.DensityTailProof
+import SandpilePercolationBall.Percolation.GoodCube
 
 /-!
 # The local density theorem
@@ -14,8 +15,9 @@ then `-κ ΔW = lam` on `O`, for one deterministic `lam > 0`.
 
 The proof occupies Sections 3–7 of the source. Here it combines the median claim and
 Propositions `row` and `test` (`local_density_of_cancelFinite`) with the estimate (cancel) for
-the finite phases of Section 7 (`cancelFiniteInput_of_goodCube`). The concentration of the
-density of the infinite cluster in triadic cubes is proved from the good cube estimate
+the finite phases of Section 7 (`cancelFiniteInput_of_goodCube`). The good cube estimate of
+Dario and Gu is proved from the supercriticality `p_c < p` (`goodCubeEstimate`), and the
+concentration of the density of the infinite cluster in triadic cubes from it
 (`densityTail_of_goodCube`).
 -/
 
@@ -24,14 +26,10 @@ open MeasureTheory Filter Topology
 namespace SandpileBall
 
 /-- **Local density.** Scaled limits of integer potentials whose Laplacians are stable and
-burnable on the infinite cluster solve `-κ ΔW = lam` for a single deterministic `lam > 0`.
-
-The supercriticality `p_c < p` enters the proof only through the cited estimates, which are
-stated for this `p`. -/
+burnable on the infinite cluster solve `-κ ΔW = lam` for a single deterministic `lam > 0`. -/
 theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
-    (_hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
+    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
     (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgood : GoodCubeEstimate d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ lam : ℝ, 0 < lam ∧
       ∀ᵐ ω ∂(percolation d p),
@@ -50,6 +48,7 @@ theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
             ∀ᶠ k in atTop, ∀ x ∈ infiniteCluster ω, (scale d (N k))⁻¹ • toEuclidean x ∈ K →
               |(v k x : ℝ) / scale d (N k) ^ 2 - W ((scale d (N k))⁻¹ • toEuclidean x)| < ε) →
           IsWeakPoissonSolution κ lam W O :=
+  have hgood := goodCubeEstimate hd hpc
   local_density_of_cancelFinite hd hp hκ hgood (densityTail_of_goodCube hd hgood)
     hgreen (cancelFiniteInput_of_goodCube hd hp hκ hgood)
 

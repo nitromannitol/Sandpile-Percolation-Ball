@@ -44,7 +44,7 @@ The headline theorem is `SandpileBall.sandpile_limit_ball` in
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
     (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgood : GoodCubeEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hgreen : GreenFunctionEstimate d p κ) :
     ∃ ρ : ℝ, 0 < ρ ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
@@ -128,28 +128,44 @@ Some conventions deserve a word.
 
 ## Hypotheses: published results
 
-The proof uses two results of Dario and Gu that are not yet proved in Lean. They are explicit
-hypotheses of the headline theorem, stated in
-[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean). Replacing them
-by proofs is part of the project.
+The proof uses one result of Dario and Gu that is not yet proved in this repository. It is an
+explicit hypothesis of the headline theorem, stated in
+[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean). Replacing it by
+a proof is part of the project.
 
 | Hypothesis | Statement | Source |
 | --- | --- | --- |
-| `GoodCubeEstimate d p` | every cube of size `N` is good with probability at least `1 − C exp(−N/C)` | P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's functions on percolation clusters*, Ann. Probab. 49 (2021), [arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4), Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1); due to Penrose and Pisztora |
-| `GreenFunctionEstimate d p κ` | the Green function of `V` is within `C|x−y|^{2−d−(1−δ)}` of the homogenized Green function beyond a random scale with stretched exponential tail (with the constant `K(y)` in `d = 2`) | same paper, Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` |
+| `GreenFunctionEstimate d p κ` | the Green function of `V` is within `C|x−y|^{2−d−(1−δ)}` of the homogenized Green function beyond a random scale with stretched exponential tail (with the constant `K(y)` in `d = 2`) | P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's functions on percolation clusters*, Ann. Probab. 49 (2021), [arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4), Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` |
 
-The source also cites the concentration of the density of `V` in triadic cubes (Dario–Gu,
-Proposition A.1). The proof needs only a stretched exponential tail for it
-(`DensityTail` in [`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean)),
-and this tail is proved from `GoodCubeEstimate` by Hoeffding's inequality on independent blocks
-(`densityTail_of_goodCube` in
-[`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean)).
+The source cites two further results of the same paper, which are proved here:
+
+* the good cube estimate, Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) (due to Penrose
+  and Pisztora): `goodCubeEstimate` in
+  [`Percolation/GoodCube.lean`](SandpilePercolationBall/Percolation/GoodCube.lean) proves
+  `GoodCubeEstimate d p` for `d ≥ 2` and `p_c(d) < p`. For `d ≥ 3` it uses Pisztora's crossing
+  estimate from the slab percolation theorem of Grimmett and Marstrand, and for `d = 2` Kesten's
+  rectangle crossing estimate, both from the vendored formalizations described below;
+* the concentration of the density of `V` in triadic cubes, Proposition A.1. The proof needs only
+  a stretched exponential tail for it
+  (`DensityTail` in [`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean)),
+  and this tail is proved from the good cube estimate by Hoeffding's inequality on independent
+  blocks (`densityTail_of_goodCube` in
+  [`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean)).
+
+### Vendored formalizations
+
+Some results are taken from other formalizations by Ahmed Bou-Rabee: Lattice-Probability,
+Percolation-Cluster-Homogenization and Percolation-Rigidity. They are built against older
+versions of Lean and Mathlib, so the modules used here are copied into [`vendor/`](vendor/), with
+their original module names and a header naming the source repository and commit, and ported.
+[`vendor/README.md`](vendor/README.md) lists the sources, commits and licences, including code
+from other authors that those repositories themselves contain.
 
 ## Status
 
-The headline theorem is proved, with no `sorry`, from the two hypotheses above. It depends only
-on the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below reports.
-What remains of the project is to replace the two hypotheses by proofs.
+The headline theorem is proved, with no `sorry`, from the hypothesis above. It depends only on
+the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below reports.
+What remains of the project is to replace that hypothesis by a proof.
 
 The proof of the headline has three parts:
 
