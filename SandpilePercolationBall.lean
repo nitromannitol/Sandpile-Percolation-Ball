@@ -49,3 +49,4 @@ import SandpilePercolationBall.Probability.SincMajorant
 import SandpilePercolationBall.LocalDensity.InterfacePairing
 import SandpilePercolationBall.Continuum.HessianL2Mollify
 import SandpilePercolationBall.Combinatorics.MinimalCut
+import SandpilePercolationBall.Probability.CosKernel
