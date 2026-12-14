@@ -4,26 +4,21 @@ import SandpilePercolationBall.Percolation.BondSupplyBypass
 import SandpilePercolationBall.Green.NearSource
 
 /-!
-# Pre-good cubes: components and bypasses
+# Pre-good cubes: connections and paths
 
-Two consequences of a pre-good cube `Q_n(c)` (Dario–Gu, Definition 2.1) for the regularity of the
-passing layers (Section 6 of the proof):
+Two consequences of a pre-good cube `Q_n(c)`, in the sense of Definition 2.1 of Dario and Gu:
 
-* *the component of the center*: if `c` lies in the infinite cluster `V`, every site of `V` in
-  the cube `Q_{n/4}(c)` is joined to `c` inside `Q_n(c)` (`IsPreGoodCube.mem_reachSites`), since
-  both lie in the crossing cluster of the cube;
-* *bypasses*: let `j = (x, i)` be an open bond of `V` with a bypass (of any length), and let the
-  cube `Q_ρ(x)`, `ρ ≥ 2`, be pre-good after closing `j`. The bypass keeps the infinite cluster,
-  so both endpoints of `j` lie in the infinite cluster of the closed configuration, hence in the
-  crossing cluster of the cube; they are joined in the cube by a simple open path, of length at
-  most the number `(2ρ + 1)^d` of sites of the cube
-  (`exists_walk_closeBond_length_le_of_isPreGoodCube`).
+* if `c` lies in the infinite cluster `V`, every site of `V` in `Q_{n/4}(c)` is joined to `c`
+  inside `Q_n(c)`;
+* let `j = (x, i)` be an open bond of `V` whose endpoints stay joined after closing it, and let
+  `Q_ρ(x)`, `ρ ≥ 2`, be pre-good after closing `j`. Then they are joined inside `Q_ρ(x)` by an
+  open path of length at most `(2ρ + 1)^d`.
 
 ## Main statements
 
 * `exists_walk_length_le_of_reachable`: a path inside a cube has length at most its size.
-* `IsPreGoodCube.mem_reachSites`: the component of the center.
-* `exists_walk_closeBond_length_le_of_isPreGoodCube`: bypasses inside a pre-good cube.
+* `IsPreGoodCube.mem_reachSites`: the first statement.
+* `exists_walk_closeBond_length_le_of_isPreGoodCube`: the second statement.
 -/
 
 open Finset
@@ -55,9 +50,9 @@ theorem exists_walk_length_le_of_reachable {c x y : Site d} {n : ℕ}
     card_boxFinsetAt_passRegular] at hcard
   omega
 
-/-- **The component of the center of a pre-good cube.** If the cube `Q_n(c)` is pre-good and `c`
-lies in the infinite cluster, every site of the infinite cluster in `Q_{n/4}(c)` is joined to `c`
-inside `Q_n(c)`. -/
+/-- **Connections in a pre-good cube.** If the cube `Q_n(c)` is pre-good and `c` lies in the
+infinite cluster, every site of the infinite cluster in `Q_{n/4}(c)` is joined to `c` inside
+`Q_n(c)`. -/
 theorem IsPreGoodCube.mem_reachSites {c y : Site d} {n : ℕ} (h : IsPreGoodCube ω c n)
     (hc : c ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω) (hyc : y ∈ latticeCube c (n / 4)) :
     y ∈ reachSites ω c n {c} := by
@@ -69,10 +64,10 @@ theorem IsPreGoodCube.mem_reachSites {c y : Site d} {n : ℕ} (h : IsPreGoodCube
   exact reachable_of_mem_infiniteCluster_of_isPreGoodCube h hc hy
     (fun k => by rw [sub_self, abs_zero, mul_zero]; positivity) hyn
 
-/-- **Bypasses inside a pre-good cube.** Let `j = (x, i)` be an open bond with `x` in the
-infinite cluster and with a bypass, and let the cube `Q_ρ(x)`, `ρ ≥ 2`, be pre-good once `j` is
-closed. Then, with `j` closed, `x` and `x + eᵢ` are joined inside `Q_ρ(x)` by an open walk of
-length at most `(2ρ + 1)^d`. -/
+/-- **A short path around a closed bond.** Let `j = (x, i)` be an open bond with `x` in the infinite
+cluster whose endpoints stay joined after closing it, and let `Q_ρ(x)`, `ρ ≥ 2`, be pre-good once
+`j` is closed. Then, with `j` closed, `x` and `x + eᵢ` are joined inside `Q_ρ(x)` by an open walk
+of length at most `(2ρ + 1)^d`. -/
 theorem exists_walk_closeBond_length_le_of_isPreGoodCube {j : Bond d} {B ρ : ℕ}
     (hj : ω j = true) (hx : j.1 ∈ infiniteCluster ω) (hB : HasBypass ω j B) (hρ : 2 ≤ ρ)
     (hgood : IsPreGoodCube (closeBond j ω) j.1 ρ) :

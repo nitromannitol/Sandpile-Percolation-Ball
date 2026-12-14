@@ -3,26 +3,17 @@ import SandpilePercolationBall.LocalDensity.CellChoiceExists
 import SandpilePercolationBall.Continuum.CellLemmaCompact
 
 /-!
-# Covering the designated profiles by choices whose children exceed the median
+# Covering by choices of cells whose values exceed the median
 
-Fix a cube `J = cube b L`, a sign `σ = ±1`, a margin `ν > 0`, a scale `k` and `K ≥ 4`, and a
-finite net `𝒩` such that every profile `W` of a set `𝒞` has a cell approximation by a member of
-`𝒩` at scale `k`. Let `l` be a parent radius, `m = ⌊l / (K k)⌋`, `r` a phase with `L r = 0` on
-`D_l`, and `V` a continuous function on `B̄₁` within `e₁` of `v_l / l²` on `D_l` and within
-`ζ / (K k)²` of some `W ∈ 𝒞`. Let `J_H` be functions, harmonic near the children and within `e₄`
-of `l² H(· / l)`, for the harmonic polynomials `H` of the cells, and assume that every child
-centre has a site of the infinite cluster within `ρ < m`.
+This is a form of Steps 4 and 6 in the proof of Proposition 7.4. Fix a cube `J = cube b L`, a sign
+`σ = ±1`, a margin `ν > 0`, a scale `k` and `K ≥ 4`, and a finite net `𝒩` such that every `W` in a
+set `𝒞` has a cell approximation by a member of `𝒩` at scale `k`. Let `m = ⌊l / (K k)⌋` and let
+`V` be a continuous function close to `v_l / l²` and to some `W ∈ 𝒞`.
 
-**Theorem** (`exists_choice_forall_child_exceed`). If the child error is small and the threshold
-`d_m` is within `2 ν` of `d_*`, there is a choice `χ` among the counted choices with at least
-`α k / (4 L^{d-1})` good positions such that at every good position `t`, with child centre `z_t`
-and harmonic polynomial `H_t`, `σ (v_{D_m(z_t)}(r - J_{H_t})(anchor) / m² - d_m) > 0`.
-
-## Proof
-
-The cell approximation of `W` gives a valid choice (`exists_isValidChoice_of_isCellApprox`), and
-the child comparison (`child_comparison`) gives `|value - d_t| ≤ ν` at its good positions, where
-`σ (d_t - d_*) > 4 ν`. Hence `σ (value - d_m) > 4 ν - ν - 2 ν > 0`.
+**Theorem** (`exists_choice_forall_child_exceed`). If the error is small and `d_m` is within `2 ν`
+of `d_*`, there is a counted choice with at least `α k / (4 L^{d-1})` good positions such that at
+every good position `t`, with cell center `z_t` and harmonic polynomial `H_t`,
+`σ (v_{D_m(z_t)}(r - J_{H_t})(x) / m² - d_m) > 0` at the vertex `x` nearest to `z_t`.
 -/
 
 open Metric Laplacian Finset
@@ -31,14 +22,15 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The child error is monotone in the coefficient `D`. -/
+/-- The error at the smaller radius is monotone in the coefficient `D`. -/
 theorem childError_mono_left {c D D' A e₁ e₄ ρ : ℝ} {l m : ℕ} (hA : 0 ≤ A) (hD : D ≤ D') :
     childError c D A e₁ e₄ ρ l m ≤ childError c D' A e₁ e₄ ρ l m := by
   unfold childError
   have hX : 0 ≤ (ρ + A) ^ 2 + (1 + A) * (2 * (m : ℝ) + 1 + A) := by positivity
   gcongr
 
-/-- **Covering by choices whose children exceed the median.** See the module docstring. -/
+/-- **Covering by choices of cells whose values exceed the median.** Every such `r` lies, for one
+of the counted choices, in the event at each good position. -/
 theorem exists_choice_forall_child_exceed {b : Fin d → ℝ} {L dstar ν α σ ε : ℝ} (hL : 0 ≤ L)
     (hν : 0 < ν) (hα : 0 < α) (hσ : σ = 1 ∨ σ = -1) {K k : ℕ} (hk : 0 < k) (hK : 4 ≤ K)
     {𝒩 : Finset (Space d → ℝ)} {𝒞 : Set C(closedBall (0 : Space d) 1, ℝ)}
@@ -95,7 +87,7 @@ theorem exists_choice_forall_child_exceed {b : Fin d → ℝ} {L dstar ν α σ 
     cellHarmonic χ.net (cellCenter b k (rowCell j χ.row t)) (ζ / (K * k)) (χ.label t) with hH
   have h₂ : ∀ X ∈ cube b L, |extendBall V X - extendBall W X| ≤ ζ / (K * k) ^ 2 :=
     fun X _ => (abs_extendBall_sub_le V W X).trans hVW.le
-  -- harmonicity of the lifts near the children
+  -- harmonicity of the `J_H` near the cell centers
   have hJt : ∀ t ∈ χ.goodPositions b k dstar ν σ,
       ∀ x ∈ clusterBall ω (childCentre b k j χ.row l t) m, laplacian ω (Jf (H t)) x = 0 := by
     intro t _ x hx

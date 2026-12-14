@@ -2,32 +2,26 @@ import SandpilePercolationBall.LocalDensity.PassLayer
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Numeric bounds for the layers of `(pass)`
+# Numeric bounds for the annuli
 
-At scale `D`, the radii from `D` to `2 D` are cut into `K = ⌈log D⌉` layers of step
-`s = ⌊D / K⌋`, and the layers have common width `s - 2`.
-
-* *Widths.* For `D ≥ 3`, `1 ≤ log D`, so `K < log D + 1 ≤ 2 log D` and
-  `s > D / K - 1 ≥ D / (2 log D) - 1`. Since `log D = o(D)`, eventually `12 log D ≤ D`, i.e.
-  `D / (4 log D) ≥ 3`, whence `s - 2 > D / (2 log D) - 3 ≥ D / (4 log D)` and `s ≥ 5`.
-* *Switching ratio.* With `q = ⌈D^α⌉ ≤ 2 D^α` and `m = d q^d` classes, `m² ≤ d² 4^d D^{2 d α}`.
-  When `2 d α < 2/5`, eventually `ρ d² 4^d ≤ D^{2/5 - 2 d α}`, so that
-  `ρ m² ≤ D^{2/5}` and `ρ m² / ⌈D^{9/10}⌉ ≤ D^{2/5 - 9/10} = D^{-1/2}`.
+At scale `D` the radii from `D` to `2 D` are cut into `K = ⌈log D⌉` annuli of step `s = ⌊D / K⌋`.
 
 ## Main statements
 
-* `eventually_layerWidth`: the step exceeds `3` and the layer width is at least `D / (4 log D)`.
-* `eventually_switchingRatio_le`: the numeric core of the switching bound in one layer.
+* `eventually_layerWidth`: for large `D` the step exceeds `3` and the width `s - 2` is at least
+  `D / (4 log D)`.
+* `eventually_switchingRatio_le`: with `q = ⌈D^α⌉`, `m = d q^d` and `2 d α < 2/5`,
+  `ρ m² / ⌈D^{9/10}⌉ ≤ D^{-1/2}` for large `D`.
 -/
 
 open Filter Asymptotics
 
 namespace SandpileBall
 
-/-! ### Widths of the layers -/
+/-! ### Widths of the annuli -/
 
-/-- Numeric core of the widths: if `1 ≤ L ≤ K ≤ 2 L`, `12 L ≤ D` and `D / K - 1 < s`, then
-`D / (4 L) ≤ s - 2` and `5 ≤ s`. -/
+/-- If `1 ≤ L ≤ K ≤ 2 L`, `12 L ≤ D` and `D / K - 1 < s`, then `D / (4 L) ≤ s - 2` and
+`5 ≤ s`. -/
 private theorem layerWidth_core {D L K s : ℝ} (hL : 1 ≤ L) (hLK : L ≤ K) (hK : K ≤ 2 * L)
     (hD : 12 * L ≤ D) (hs : D / K - 1 < s) : D / (4 * L) ≤ s - 2 ∧ 5 ≤ s := by
   have hL0 : 0 < L := by linarith
@@ -42,8 +36,8 @@ private theorem layerWidth_core {D L K s : ℝ} (hL : 1 ≤ L) (hLK : L ≤ K) (
     ring
   constructor <;> linarith
 
-/-- **Widths of the layers.** For `D` large the step `s = ⌊D / ⌈log D⌉⌋` exceeds `3` and the
-common width `s - 2` of the layers is at least `D / (4 log D)`. -/
+/-- **Widths of the annuli.** For large `D` the step `s = ⌊D / ⌈log D⌉⌋` exceeds `3` and the width
+`s - 2` is at least `D / (4 log D)`. -/
 theorem eventually_layerWidth : ∀ᶠ D : ℕ in atTop,
     3 < layerStep D ∧ 1 / 4 * (D : ℝ) / Real.log D ≤ ((layerStep D - 2 : ℕ) : ℝ) := by
   have hlog := Real.isLittleO_log_id_atTop.bound (show (0 : ℝ) < 1 / 12 by norm_num)
@@ -81,17 +75,16 @@ theorem eventually_layerWidth : ∀ᶠ D : ℕ in atTop,
   push_cast
   exact h₃
 
-/-! ### The switching ratio -/
+/-! ### The ratio in the switching inequality -/
 
-/-- Numeric core of the ratio: if `0 < Y ≤ c` and `A ≤ T` with `T / Y = Z`, then `A / c ≤ Z`. -/
+/-- If `0 < Y ≤ c` and `A ≤ T` with `T / Y = Z`, then `A / c ≤ Z`. -/
 private theorem div_le_of_le_of_div_eq {A T Y c Z : ℝ} (hY : 0 < Y) (hc : Y ≤ c) (hA : A ≤ T)
     (hZ : T / Y = Z) (hA0 : 0 ≤ A) : A / c ≤ Z := by
   rw [← hZ]
   calc A / c ≤ A / Y := div_le_div_of_nonneg_left hA0 hY hc
     _ ≤ T / Y := by gcongr
 
-/-- Numeric core of the class count: if `1 ≤ P`, `q ≤ P + 1`, `0 ≤ ρ`, and
-`ρ d² 4^d ≤ B`, then `ρ (d q^d)² ≤ B P^{2d}`. -/
+/-- If `1 ≤ P`, `q ≤ P + 1`, `0 ≤ ρ` and `ρ d² 4^d ≤ B`, then `ρ (d q^d)² ≤ B P^{2d}`. -/
 private theorem rho_mul_sq_le {d : ℕ} {P q ρ B : ℝ} (hP : 1 ≤ P) (hq : q ≤ P + 1) (hq0 : 0 ≤ q)
     (hρ : 0 ≤ ρ) (hB : ρ * (d ^ 2 * 4 ^ d) ≤ B) : ρ * (d * q ^ d) ^ 2 ≤ B * (P ^ d) ^ 2 := by
   have h₁ : q ≤ 2 * P := by linarith
@@ -106,8 +99,8 @@ private theorem rho_mul_sq_le {d : ℕ} {P q ρ B : ℝ} (hP : 1 ≤ P) (hq : q 
     _ = (ρ * (d ^ 2 * 4 ^ d)) * (P ^ d) ^ 2 := by ring
     _ ≤ B * (P ^ d) ^ 2 := by gcongr
 
-/-- **Numeric core of the switching bound in one layer.** With `q = ⌈D^α⌉` and `m = d q^d`
-classes, `ρ m² / ⌈D^{9/10}⌉ ≤ D^{-1/2}` for `D` large when `2 d α < 2/5`. -/
+/-- With `q = ⌈D^α⌉` and `m = d q^d`, `ρ m² / ⌈D^{9/10}⌉ ≤ D^{-1/2}` for large `D` when
+`2 d α < 2/5`. -/
 theorem eventually_switchingRatio_le (d : ℕ) {α ρ : ℝ} (hα : 0 ≤ α) (hα₁ : 2 * d * α < 2 / 5)
     (hρ : 0 ≤ ρ) :
     ∀ᶠ D : ℕ in atTop,

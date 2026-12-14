@@ -2,17 +2,11 @@ import SandpilePercolationBall.LocalDensity.PassLayerChoices
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Numeric bounds for the uniqueness of the original in a layer
+# Numeric bounds for the injectivity in an annulus
 
-For `0 < α < 1`, exponents `β₀ < βₑ` and `τ ≥ 0` with `2 τ + β₀ < α`, the following hold for
-`D` large.
-
-* The class spacing `⌈D^α⌉` is at most `(s - 2) / 32`, where `s - 2 ≥ D / (4 log D)` is the
-  layer width. This uses `D^α log D = o(D)`, which follows from `log x = o(x^{1 - α})`.
-* `4 d D^{-βₑ} ≤ D^{-β₀}`, since `D^{βₑ - β₀} → ∞`.
-* `D^{-1} ≤ D^{-β₀} / (2 d)`, since `β₀ < 1` and `D^{1 - β₀} → ∞`.
-* `K D^{2 τ} ≤ D^α D^{-β₀}`, since `α - β₀ - 2 τ > 0`.
-* `K ≤ (D^α)^{1/8} = D^{α/8}` and `L < D`.
+Elementary bounds, valid for large `D`, for exponents `0 < α < 1`, `β₀ < βₑ` and `τ ≥ 0` with
+`2 τ + β₀ < α`: the spacing `⌈D^α⌉` of the classes of bonds is small compared with the width
+`D / (4 log D)` of an annulus, and the error terms are smaller than `D^{-β₀}`.
 
 ## Main statements
 
@@ -49,8 +43,8 @@ private theorem ceil_mul_le_of_width {P D ℓ w : ℝ} (hP : 1 ≤ P) (hℓ : 0 
     linarith
   linarith
 
-/-- **Numeric bounds for the uniqueness of the original.** For `0 < α < 1`, `β₀ < βₑ`,
-`0 ≤ τ`, `2 τ + β₀ < α`, `d ≥ 1` and constants `K, L`, for `D` large:
+/-- **Numeric bounds for the injectivity.** For `0 < α < 1`, `β₀ < βₑ`, `0 ≤ τ`,
+`2 τ + β₀ < α`, `d ≥ 1` and constants `K, L`, for `D` large:
 `D ≥ 2`, the step exceeds `3`, `⌈D^α⌉ ≤ (s - 2) / 32`, `4 d D^{-βₑ} ≤ D^{-β₀}`,
 `D^{-1} ≤ D^{-β₀} / (2 d)`, `K D^{2 τ} ≤ D^α D^{-β₀}`, `K ≤ (D^α)^{1/8}` and `L < D`. -/
 theorem eventually_noTwoOriginals_numeric (d : ℕ) {α β₀ βₑ τ K L : ℝ} (hα : 0 < α)

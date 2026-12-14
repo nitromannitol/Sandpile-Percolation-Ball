@@ -6,51 +6,28 @@ import SandpilePercolationBall.Percolation.BondSupplyDrop
 import SandpilePercolationBall.Percolation.DensityThresholdRiemann
 
 /-!
-# Regularity for the passing layers
+# Regular configurations at scale `D`
 
-Section 6 of the proof, estimate `(pass)`: "Use the regularity of Sections 4.2 and 5 at scale `D`
-about zero, including the specified single deletions." We define the regular configurations at
-scale `D` about a center `z` and show that they supply, in every layer `k`, the inputs of the
-selection of choices (`PassData.LayerInputs`) and the lift inputs (`PassData.LiftInputs`) used by
-the uniqueness of the original.
+We define the regular configurations at scale `D` about a center `z` and show that in every
+annulus `k` of `PassLayer` they satisfy the bounds `PassData.LayerInputs` and
+`PassData.LiftInputs`.
 
-## The regular configurations
+A configuration is *regular* (`IsPassRegular`) when:
 
-Fix the conductivity `a`, the constant `C_g` of `(dg)` and random Green scales `M(y)`, so that
-`(dg)` holds beyond the thresholds `T(y) = max (M(y), 1)`; fix a lift `Φ_ω` for every
-configuration, a box radius `R` (in use `R = 2 D`), a lift threshold `T₀`, a cube radius `ρ` and a
-connectivity bound `P_t`. A configuration `ω` is *regular* (`IsPassRegular`) when:
+* a normalized Green function exists with the bound (2.4) beyond random scales `T(y)`, large cubes
+  are pre-good, `Φ_ω` are harmonic coordinates, unique up to constants, and every open bond on
+  which `Φ_ω` has a nonzero drop has another open path joining its endpoints;
+* at every site of the box `Q_R(z)`: the connectivity threshold is at most `P_t`, every scale
+  `s ≥ T₀` is good, and the cube of size `ρ` about the site is pre-good, also after closing any
+  bond starting at the site.
 
-* *(almost sure properties)* a normalized Green function exists and every one satisfies `(dg)`
-  beyond the thresholds `T`; for every center all large cubes are pre-good; `Φ_ω` is a coordinate
-  lift; coordinate lifts are unique up to constants; every open bond of the infinite cluster
-  with a nonzero lift drop has a bypass (of some length);
-* *(scale `D`)* at every site of the box `Q_R(z)`: the connectivity threshold is at most `P_t`,
-  every scale `s ≥ T₀` is good (density estimate and Green scales), and the cube `Q_ρ` about the
-  site is pre-good, also after closing any single bond starting at that site.
-
-## Deterministic consequences
-
-In a layer `k < K` the half-layer lies in `Q_{2 D}(z)`. On a regular configuration:
-
-* the Green inputs and the shell inputs are part of the definition;
-* the lifts at the sites of the half-layer exist beyond `T₀` (`exists_isLift_one_two`), and the
-  lift reproduces displacements up to `‖y - x‖ / 4 + K T₀` (`exists_norm_lift_sub_le`);
-* a bond with lift drop at least `t / (2 (2t + 3)^d) > 0` has a bypass, hence its endpoints stay
-  in the infinite cluster once it is closed, hence lie in the crossing cluster of the pre-good
-  cube `Q_ρ`, and are joined there by a path of length at most `(2ρ + 1)^d`;
-* the pre-good cube `Q_ρ(x)` puts the sites of the infinite cluster in `Q_{ρ/4}(x)` into the
-  component of `x`, so that the local extension comparison holds with error `K T₀ ρ^{-1/8}`
-  (`exists_abs_liftDrop_sub_bondDiff_localExtension_le`).
-
-## Main definitions
-
-* `IsPassRegular p a C_g M Φ z R T₀ ρ P_t ω`: the regular configurations.
+The pre-good cube gives a path of length at most `(2ρ + 1)^d` joining the endpoints of a closed
+bond, and the good scales give the harmonic approximations of polynomials.
 
 ## Main statements
 
-* `exists_isPassRegular_layerInputs`: regular configurations supply the layer inputs and the lift
-  inputs in every layer, under explicit numeric conditions.
+* `exists_isPassRegular_layerInputs`: regular configurations satisfy `LayerInputs` and
+  `LiftInputs` in every annulus, under explicit numeric conditions.
 -/
 
 open Filter Topology
@@ -59,18 +36,17 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The *regular configurations* at scale `D` about `z`, with box radius `R` (in use `R = 2 D`),
-lift threshold `T₀`, cube radius `ρ` and connectivity bound `P_t`, for the conductivity `a`, the
-constant `C_g` of `(dg)`, the random Green scales `M(y)` and the lift `Φ_ω`:
-* a normalized Green function exists, and every one satisfies `(dg)` with constant `C_g` beyond
-  the thresholds `max (M(y), 1)`;
+/-- The *regular configurations* at scale `D` about `z`, with box radius `R`, scale `T₀`, cube size
+`ρ` and connectivity bound `P_t`:
+* a normalized Green function exists, and every one satisfies the bound (2.4) with constant `C_g`
+  beyond the scales `max (M(y), 1)`;
 * for every center, all large cubes are pre-good;
-* `Φ_ω` is a coordinate lift, and coordinate lifts are unique up to constants;
-* every open bond of the infinite cluster with a nonzero lift drop has a bypass;
-* at every site of `Q_R(z)`: the connectivity threshold is at most `P_t`; every scale `s ≥ T₀`
-  is good, with the density `θ(p)`, the density constant at radius `10` and the thresholds
-  `max (M(y), 1)`; the cube of size `ρ` about the site is pre-good, also after closing any single
-  bond starting at the site. -/
+* `Φ_ω` are harmonic coordinates, unique up to constants;
+* every open bond of the infinite cluster on which `Φ_ω` has a nonzero drop has another open path
+  joining its endpoints;
+* at every site of `Q_R(z)`: the connectivity threshold is at most `P_t`, every scale `s ≥ T₀` is
+  good, and the cube of size `ρ` about the site is pre-good, also after closing any single bond
+  starting at the site. -/
 structure IsPassRegular (p : unitInterval) (a Cg : ℝ) (M : Site d → Config d → ℝ)
     (Φ : Config d → Site d → Space d) (z : Site d) (R : ℕ) (T₀ : ℝ) (ρ Pt : ℕ)
     (ω : Config d) : Prop where
@@ -90,14 +66,9 @@ structure IsPassRegular (p : unitInterval) (a Cg : ℝ) (M : Site d → Config d
   preGoodCube_closeBond : ∀ j : Bond d, j.1 ∈ latticeCube z R →
     IsPreGoodCube (closeBond j ω) j.1 ρ
 
-/-- **Regular configurations supply the inputs of every layer.** In dimension `d ≥ 2`, with
-`a > 0` and `θ(p) > 0`, there are constants `C, K ≥ 0` and `T₁ ≥ 2` with the following property.
-Let `P` be data of the layer argument with conductivity `a`, constant `C_g` of `(dg)`, bypass
-radius `ρ` and bypass length `(2ρ + 1)^d`, let `k < K` be a layer at scale `D` with
-`layerStep D ≥ 2`, and assume `16 (P_t + 1) ≤ b_k - a_k`, `T₁ ≤ T₀`, `4 T₀ ≤ ρ`,
-`K T₀ ≤ ⌈D^γ⌉ / 8` and `K T₀ ρ^{-1/8} ≤ D^{-βₑ}`. Then every configuration regular in `Q_{2D}(z)`
-supplies the layer inputs and the lift inputs (lift threshold `T₀`, lift constant `C`, extension
-radius `ρ`, extension error `D^{-βₑ}`) in the layer `k`. -/
+/-- **Regular configurations satisfy the bounds of every annulus.** For `d ≥ 2`, `a > 0` and
+`θ(p) > 0`, under numeric conditions on `T₀`, `ρ` and `P_t`, every configuration regular in
+`Q_{2D}(z)` satisfies `LayerInputs` and `LiftInputs` in the annulus `k`. -/
 theorem exists_isPassRegular_layerInputs (hd : 2 ≤ d) {p : unitInterval} {a : ℝ} (ha : 0 < a)
     (hθ : 0 < percolationProbability d p) (Cg : ℝ) (M : Site d → Config d → ℝ) :
     ∃ C K T₁ : ℝ, 0 ≤ C ∧ 0 ≤ K ∧ 2 ≤ T₁ ∧
@@ -130,23 +101,23 @@ theorem exists_isPassRegular_layerInputs (hd : 2 ≤ d) {p : unitInterval} {a : 
     latticeCube_mono ((layerMid_le_layerHi hs k).trans (layerHi_le_two_mul hk))
   have hgoodAt := fun x (hx : x ∈ latticeCube P.z (layerMid D k)) => hreg.goodScale x (hbox hx)
   refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨⟨z', hΦ⟩, ?_, ?_⟩⟩
-  · -- the Green inputs
+  · -- the bounds for the Green function
     rw [hPa, hPC]
     exact ⟨g, _, hg, hGg⟩
-  · -- the shell inputs
+  · -- the bounds on the shell
     refine ⟨Pt, by rw [layerHi_sub_layerLo]; exact hPt, fun c hc => ⟨hreg.preGood c, ?_⟩⟩
     refine hreg.connThreshold_le c (latticeCube_mono ?_ hc.1)
     have h₁ := layerHi_le_two_mul hk
     have h₂ := layerHi_sub_layerLo D k
     unfold layerHi at h₁ h₂ ⊢
     omega
-  · -- the lift reproduces displacements
+  · -- the harmonic coordinates reproduce displacements
     refine ⟨1 / 4, max K₁ K₂ * T₀, by norm_num, hKγ, fun x hx y hy => ?_⟩
     refine (hacc ω g _ hg hGg x T₀ hT₀b (hgoodAt x hx.2.1) hx.1 z' (P.Φ ω) hΦ y hy.1).trans ?_
     have : K₁ * T₀ ≤ max K₁ K₂ * T₀ :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)
     linarith
-  · -- bypasses
+  · -- the paths after closing a bond
     intro j hj hjx hdrop
     have hy : j.1 + unitVec j.2 ∈ infiniteCluster ω :=
       mem_infiniteCluster_of_openAdj hjx.1 ⟨j.2, Or.inl ⟨rfl, hj⟩⟩
@@ -166,9 +137,9 @@ theorem exists_isPassRegular_layerInputs (hd : 2 ≤ d) {p : unitInterval} {a : 
     rw [hPρ, hPℓ]
     exact exists_walk_closeBond_length_le_of_isPreGoodCube hj hjx.1 hB hρ2
       (hreg.preGoodCube_closeBond j (hbox hjx.2.1))
-  · -- lifts at the sites of the half-layer
+  · -- the approximations of polynomials in the half annulus
     exact fun x hx => hlift ω g _ hg hGg x T₀ hT₀a (hgoodAt x hx.2.1)
-  · -- the local extension comparison
+  · -- the local harmonic extensions
     intro e he hy l
     refine (hext ω g _ hg hGg e.1 T₀ hT₀c (hgoodAt e.1 he.2.1) he.1 ρ hρ
       (fun y hyV hyc => (hreg.preGoodCube e.1 (hbox he.2.1)).mem_reachSites he.1 hyV hyc)

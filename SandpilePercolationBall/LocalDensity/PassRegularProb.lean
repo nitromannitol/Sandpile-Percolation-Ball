@@ -4,23 +4,12 @@ import SandpilePercolationBall.Percolation.BondSupplyDeletion
 import SandpilePercolationBall.Percolation.FiniteEnergy
 
 /-!
-# The failure probability of the regularity for the passing layers
+# The probability that a configuration is not regular
 
-Section 6 of the proof, estimate `(pass)`: the regularity "fails at a cost which fits the claim".
 We bound the probability that a configuration is not regular (`IsPassRegular`) in the box
-`Q_R(z)`, uniformly in the center `z`.
-
-* The almost sure properties fail on a null set: the Green function estimate with the thresholds
-  `max (M(y), 1)` (given), pre-good large cubes (`ae_forall_eventually_isPreGoodCube`), the lift
-  `Φ_ω` being a coordinate lift (given), uniqueness of coordinate lifts
-  (`ae_coordinateLiftsUnique`) and bypasses of the bonds with nonzero lift drop
-  (`ae_exists_hasBypass_of_liftDrop_ne_zero`).
-* At each of the `(2R + 1)^d` sites of the box: the connectivity threshold exceeds `P_t` with
-  probability at most `A exp(-(P_t + 1) / A)` (`exists_measureReal_le_connThreshold_le`); some
-  scale `s ≥ T₀` is not good with probability at most `A exp(-T₀^b / A)`
-  (`exists_measure_not_isGoodScale_le`); the cube of size `ρ` is not pre-good with probability
-  at most `C exp(-ρ / C)` (the good-cube estimate), and, after closing one of the `d` bonds
-  starting at the site, with probability at most `C exp(-ρ / C) / (1 - p)` (finite energy).
+`Q_R(z)`, uniformly in the center `z`. The almost sure properties fail on a null set. At each of
+the `(2R + 1)^d` sites of the box, the connectivity bound, the good scales and the pre-good cubes
+fail with stretched exponentially small probability.
 
 ## Main statements
 
@@ -60,14 +49,9 @@ private lemma measureReal_biUnion_boxFinsetAt_le {p : unitInterval} (z : Site d)
   push_cast
   rfl
 
-/-- **The failure probability of the regularity.** In dimension `d ≥ 2`, for `p < 1` and
-`κ > 0`, under the good-cube and Green function estimates and the density tail, let `M(y)` be
-Green scales with tails `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized
-Green function exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`.
-There are `A, b > 0` such
-that for every lift `Φ` which is almost surely a coordinate lift, every center `z`, box radius
-`R`, lift threshold `T₀ ≥ 1`, cube radius `ρ` and connectivity bound `P_t`, the configurations
-which are not regular have probability at most
+/-- **The probability that a configuration is not regular.** Under the estimates of Dario and Gu and
+the density tail, there are `A, b > 0` such that the configurations which are not regular in
+`Q_R(z)` have probability at most
 `(2R + 1)^d A (exp(-(P_t + 1) / A) + exp(-T₀^b / A) + exp(-ρ / A))`. -/
 theorem exists_measureReal_not_isPassRegular_le (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)

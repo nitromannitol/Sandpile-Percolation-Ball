@@ -4,30 +4,19 @@ import SandpilePercolationBall.LocalDensity.MedianClaimIdent
 import SandpilePercolationBall.LocalDensity.ForcingLowerLimit
 
 /-!
-# The median limit from the identification of the limit law
+# The limit at the selected density
 
-Assume `d ≥ 2`, `θ, κ > 0`, and that the Green function input with the conductivity `θ κ` and the
-density input with the density `θ` hold almost surely. Let `l_j → ∞` be parent radii such that the
-laws of the interpolations `Ṽ_{l_j}` converge weakly to `Q`, and suppose that `Q`-almost surely
-`W(X) = d_* (1 - |X|²)`. Put `lam = 2 d κ d_*`.
+This is Step 8 in the proof of Proposition 7.4. Assume `d ≥ 2`, `θ, κ > 0`, and the Green function
+and density inputs. Let `l_j → ∞` be radii such that the laws of the interpolations `Ṽ_{l_j}`
+converge weakly to `Q`, and suppose that `Q`-almost surely `W(X) = d_* (1 - |X|²)`. Put
+`lam = 2 d κ d_*`.
 
-**Theorem** (`medianLimit_of_ae_eq`). For every `η > 0` the annealed probability of the test event
-`max_{x ∈ D_{l_j}} |v_{l_j}(x) - lam τ_{D_{l_j}}(x)| > η l_j²` tends to `0`: `MedianLimit d p lam`.
+* `medianLimit_of_ae_eq`: for every `η > 0`, the annealed probability that
+  `max_{x ∈ D_{l_j}} |v_{l_j}(x) - lam τ_{D_{l_j}}(x)| > η l_j²` tends to `0`.
+* `one_half_le_of_ae_eq`: `lam ≥ 1 / 2`.
 
-**Theorem** (`one_half_le_of_ae_eq`). `lam ≥ 1 / 2`.
-
-## Proof
-
-Let `W_*(X) = d_* (1 - |X|²)`. By the portmanteau theorem applied to the closed set
-`{W : ‖W - W_*‖ ≥ η / 3}`, which is `Q`-null, `Ṽ_{l_j} → W_*` in annealed probability. On `D_m`,
-`m = l_j`,
-`|v_m(x) - lam τ(x)| ≤ m² |v_m(x)/m² - Ṽ_m(x/m)| + m² ‖Ṽ_m - W_*‖ + |m² W_*(x/m) - lam τ(x)|`.
-The first term is at most `η m² / 3` outside an event of vanishing annealed probability
-(`tendsto_interp_error`), the second outside the event above, and since
-`m² W_*(x/m) = d_* (m² - |x|²)` and `lam / (2 d κ) = d_*`, the torsion estimate
-(`torsion_estimate_of_hasGreenInput`) bounds the third by `η m² / 3` for all large `m`, almost
-surely. The lower bound follows from `ae_mem_limitProfilesLower_of_tendsto` and
-`one_half_le_two_mul_mul_of_mem_limitProfilesLower`.
+The first follows from the convergence of `Ṽ_{l_j}` in probability and the estimate for the
+torsion function.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -37,7 +26,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The test event, as a set of pairs `(ω, r)`, is measurable. -/
+/-- The event, as a set of pairs `(ω, r)`, is measurable. -/
 theorem measurableSet_testEvent_pair (m : ℕ) (lam η : ℝ) :
     MeasurableSet {q : Config d × (Site d → UnitAddCircle) | ∃ x ∈ clusterBall q.1 0 m,
       η * (m : ℝ) ^ 2 < |phasePotential q.1 (clusterBall q.1 0 m) q.2 x -
@@ -122,9 +111,10 @@ theorem tendsto_annealedMeasure_torsionError (dstar : ℝ) {ε : ℝ} (hε : 0 <
       _ ≤ ε * (m : ℝ) ^ 2 := mul_le_mul_of_nonneg_right h₄ (by positivity)
   linarith
 
-/-- **The median limit.** Let the parent radii `l_j → ∞` be such that the laws of `Ṽ_{l_j}`
-converge weakly to `Q`, and `Q`-almost surely `W(X) = d_* (1 - |X|²)`. Then for every `η > 0`
-the annealed probability of the test event with `lam = 2 d κ d_*` at radius `l_j` tends to `0`. -/
+/-- **The limit at the selected density.** Let the radii `l_j → ∞` be such that the laws of
+`Ṽ_{l_j}` converge weakly to `Q`, and `Q`-almost surely `W(X) = d_* (1 - |X|²)`. Then for every
+`η > 0` the annealed probability of `testEvent` with `lam = 2 d κ d_*` at radius `l_j` tends to
+`0`. -/
 theorem medianLimit_of_ae_eq {l : ℕ → ℕ} (hl : StrictMono l)
     {Q : ProbabilityMeasure C(closedBall (0 : Space d) 1, ℝ)}
     (hQ : Tendsto (fun j => interpLaw p (l j)) atTop (𝓝 Q)) {dstar : ℝ}

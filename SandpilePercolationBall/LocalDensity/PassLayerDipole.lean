@@ -1,36 +1,30 @@
 import SandpilePercolationBall.LocalDensity.UniqueOriginalPairing
 
 /-!
-# The dipole relation between two originals
+# The equation for the difference of two solutions
 
-Section 6 of the proof, uniqueness of the original after deleting one chosen bond. Let `ω₁` and
-`ω₂` agree off two distinct bonds `j₁, j₂`, with `j₁` open in `ω₁` and closed in `ω₂`, and `j₂`
-closed in `ω₁` and open in `ω₂`: both are obtained from a common deleted configuration by
-restoring one bond. The conductance changes from `ω₂` to `ω₁` are `σ_{j₁} = 1` and
-`σ_{j₂} = -1`, so `L_{ω₁} w = L_{ω₂} w + (D_{j₁} w) b_{j₁} - (D_{j₂} w) b_{j₂}`
-(`laplacian_eq_add_sum_flipSign`). For any `w₁, w₂`,
+Let `ω₁` and `ω₂` agree off two distinct bonds `j₁, j₂`, with `j₁` open only in `ω₁` and `j₂`
+open only in `ω₂`. For any `w₁, w₂`,
 
-  `L_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + (L_{ω₂} w₂ - L_{ω₁} w₁)`.
+  `-Δ_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + (Δ_{ω₁} w₁ - Δ_{ω₂} w₂)`.
 
-For the killed solutions `w_i = G^{ω_i}_D f` on a common finite set `D` of sites of both infinite
-clusters, `h = L_{ω₂} w₂ - L_{ω₁} w₁ = h'_out - h_out` vanishes on `D`, and `w₂ - w₁` vanishes off
-`D`. This is the relation `IsDipoleRelation` with reference `ω₁`, `c₁ = D_{j₁} w₂` and
-`c₂ = -D_{j₂} w₂`, so that `|c₂|` is the current of `w₂` across its own choice `j₂`.
+If `w_i` solves the Dirichlet problem in `ω_i` on a common finite set `D` of sites of both infinite
+clusters, then the last term vanishes on `D`, and `w₂ - w₁` vanishes off `D`. This is the relation
+`IsDipoleRelation` with reference `ω₁`, `c₁ = D_{j₁} w₂` and `c₂ = -D_{j₂} w₂`.
 
 ## Main statements
 
 * `laplacian_sub_eq_of_two_flips`: the identity above.
-* `isDipoleRelation_killedPotential_of_two_flips`: the dipole relation for two killed solutions,
-  with an exterior term vanishing on `D`.
+* `isDipoleRelation_killedPotential_of_two_flips`: the relation for two Dirichlet solutions.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω₁ ω₂ : Config d} {j₁ j₂ : Bond d}
 
-/-- **Two originals of one deleted configuration.** If `ω₁` and `ω₂` agree off the distinct bonds
+/-- **Two configurations differing at two bonds.** If `ω₁` and `ω₂` agree off the distinct bonds
 `j₁, j₂`, with `j₁` open only in `ω₁` and `j₂` open only in `ω₂`, then for all `w₁, w₂`,
-`L_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + (L_{ω₂} w₂ - L_{ω₁} w₁)`. -/
+`-Δ_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + (Δ_{ω₁} w₁ - Δ_{ω₂} w₂)`. -/
 theorem laplacian_sub_eq_of_two_flips (hj : j₁ ≠ j₂) (h₁ : ω₁ j₁ = true) (h₁' : ω₂ j₁ = false)
     (h₂ : ω₁ j₂ = false) (h₂' : ω₂ j₂ = true) (hagree : ∀ j, j ≠ j₁ → j ≠ j₂ → ω₁ j = ω₂ j)
     (w₁ w₂ : Site d → ℝ) (x : Site d) :
@@ -49,12 +43,12 @@ theorem laplacian_sub_eq_of_two_flips (hj : j₁ ≠ j₂) (h₁ : ω₁ j₁ = 
   rw [laplacian_sub_apply, hflip]
   ring
 
-/-- **The dipole relation between two killed solutions.** Let `ω₁` and `ω₂` agree off the distinct
-bonds `j₁, j₂`, with `j₁` open only in `ω₁` and `j₂` open only in `ω₂`, let `D` be a finite set of
-sites of both infinite clusters, and `w_i = G^{ω_i}_D f` the killed solutions. On every finite set
-`B` containing `D`, the exit set of `D` for `ω₁` and the endpoints of `j₁, j₂`,
-`L_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + h` with
-`h = L_{ω₂} w₂ - L_{ω₁} w₁`, and `h` vanishes on `D`. -/
+/-- **The relation for two Dirichlet solutions.** Let `ω₁` and `ω₂` agree off the distinct bonds
+`j₁, j₂`, with `j₁` open only in `ω₁` and `j₂` open only in `ω₂`, let `D` be a finite set of sites
+of both infinite clusters, and let `w_i` solve `-Δ w = f` on `D` in `ω_i` with zero values outside.
+On every large enough finite set,
+`-Δ_{ω₁} (w₂ - w₁) = (D_{j₁} w₂) b_{j₁} - (D_{j₂} w₂) b_{j₂} + h` with
+`h = Δ_{ω₁} w₁ - Δ_{ω₂} w₂`, and `h` vanishes on `D`. -/
 theorem isDipoleRelation_killedPotential_of_two_flips (hj : j₁ ≠ j₂) (h₁ : ω₁ j₁ = true)
     (h₁' : ω₂ j₁ = false) (h₂ : ω₁ j₂ = false) (h₂' : ω₂ j₂ = true)
     (hagree : ∀ j, j ≠ j₁ → j ≠ j₂ → ω₁ j = ω₂ j) {D B : Finset (Site d)}

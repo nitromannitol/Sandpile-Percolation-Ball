@@ -4,23 +4,16 @@ import SandpilePercolationBall.LocalDensity.Props
 /-!
 # Measurability of the Dirichlet solutions
 
-For a finite set `D` of sites, the Dirichlet solution `u = dirichletSolution ω D f g`, equal to
-`g` off `D` with `L u = f` on `D`, is `g` plus the killed potential of `f - L g` on `D`. The
-killed potential is defined by a choice among the functions vanishing off `D` whose Laplacian is
-a given function on `D`; this property only reads the Laplacian at the sites of `D`, hence only
-the states of the bonds `bondsAt D` at these sites. So `u` only depends on these finitely many
-bonds, and `ω ↦ u(x)` is measurable.
-
-The cluster sites `clusterBallAt ω c r` of the Euclidean ball of radius `r` about a point `c` take
-countably many values on measurable events. Hence the tangent solution `H`, the Dirichlet
-solution on the cluster sites of `B_{R ρ}(R X₀)`, is also measurable in `ω`.
+The Dirichlet solution on a finite set `D` only depends on the bonds at the sites of `D`, so it is
+measurable in `ω`. The vertices of the infinite cluster in a Euclidean ball take countably many
+values on measurable events, so the solution `H` of `-Δ H = t` on them is measurable as well.
 
 ## Main statements
 
 * `dirichletSolution_congr_config`: locality of the Dirichlet solution in the configuration.
 * `measurable_dirichletSolution`: measurability of the Dirichlet solution on a fixed set.
 * `measurableSet_clusterBallAt_eq`: the event `{clusterBallAt ω c r = D}` is measurable.
-* `measurable_tangentSolution`: measurability of the tangent solution.
+* `measurable_tangentSolution`: measurability of `H`.
 -/
 
 open MeasureTheory
@@ -62,7 +55,7 @@ theorem measurableSet_clusterBallAt_eq (c : Space d) (r : ℝ) (D : Finset (Site
   exact Measurable.setOf (Measurable.forall fun x =>
     (measurable_const.and (measurable_mem_infiniteCluster x)).iff measurable_const)
 
-/-- **Measurability of the tangent solution** `H` at a fixed site. -/
+/-- **Measurability of `H`** (`tangentSolution`) at a fixed site. -/
 theorem measurable_tangentSolution (X₀ : Space d) (ρ : ℝ) (P : Space d → ℝ) (t R : ℝ)
     (x : Site d) : Measurable fun ω : Config d => tangentSolution ω X₀ ρ P t R x :=
   measurable_apply_of_measurableSet_fiber (key := fun ω => clusterBallAt ω (R • X₀) (R * ρ))

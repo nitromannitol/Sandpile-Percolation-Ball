@@ -3,22 +3,17 @@ import SandpilePercolationBall.Percolation.PatternTestLocal
 import Mathlib.Combinatorics.Pigeonhole
 
 /-!
-# Switching by deleting one chosen bond of a largest class
+# Switching by closing one chosen bond of a largest class
 
-Fix a configuration `ω`, a finite set `S` of bonds and an event `F`. Suppose that every
-configuration `overwrite ω S x ∈ F` has at least `N` open bonds of `S` with a property `R`
-("chosen bonds"), and that the bonds are sorted into the classes `cls` by a map `κ`. By the
-pigeonhole principle, some class contains at least `⌈N / #cls⌉` chosen bonds. Closing one of
-them gives a choice of `x`. If two configurations of `F` whose chosen bonds of the same class
-give the same configuration after closing were obtained by closing the same bond, then every
-configuration is a choice of at most `#cls` configurations, and the switching inequality gives
-the conditional probability of `F` given the states outside `S` at most
-`p / (1 - p) · (#cls)² / N`.
+Fix a configuration, a finite set `S` of bonds and an event `F`. Suppose that every configuration
+in `F` obtained by changing the bonds of `S` has at least `N` chosen open bonds in `S`, sorted into
+classes. Close one chosen bond of a largest class. If two configurations of `F` with chosen bonds of
+the same class become equal only when the bonds coincide, then the conditional probability of `F`
+given the states outside `S` is at most `p / (1 - p) · (#cls)² / N`.
 
 ## Main statements
 
-* `closeBond_overwrite`: closing a bond of `S` in `overwrite ω S x` overwrites with `x` updated
-  at that bond.
+* `closeBond_overwrite`: closing a bond of `S` in `overwrite ω S x` updates `x` at that bond.
 * `revealAverage_indicator_le_of_chosenBonds`: the bound `p / (1 - p) · (#cls)² / N`.
 -/
 
@@ -57,13 +52,10 @@ private theorem real_aux {q m N N₁ : ℝ} (hq : 0 ≤ q) (hm : 0 < m) (hN : 0 
   calc q * m * N ≤ q * m * (m * N₁) := mul_le_mul_of_nonneg_left h (by positivity)
     _ = q * m ^ 2 * N₁ := by ring
 
-/-- **Switching by deleting one chosen bond of a largest class.** Each configuration
-`overwrite ω S x ∈ F` has a set `B ⊆ S` of at least `N` chosen open bonds, those satisfying `R`,
-and the bonds are sorted into the classes `cls` by `κ`. A choice of `x` closes one chosen bond
-of a class containing at least `⌈N / #cls⌉` of them. If two configurations of `F`, with chosen
-bonds of the same class, which give the same configuration after closing these bonds, were
-obtained by closing the same bond, then the conditional probability of `F` given the states
-outside `S` is at most `p / (1 - p) · (#cls)² / N`. -/
+/-- **Switching by closing one chosen bond of a largest class.** Let each `overwrite ω S x ∈ F`
+have at least `N` open bonds in `S` with the property `R`, sorted into the classes `cls` by `κ`,
+and let closing chosen bonds of the same class be injective on `F`. Then the conditional
+probability of `F` given the states outside `S` is at most `p / (1 - p) · (#cls)² / N`. -/
 theorem revealAverage_indicator_le_of_chosenBonds {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p < 1)
     {S : Finset (Bond d)} {F : Set (Config d)} {ω : Config d}
     {ι : Type*} (κ : Bond d → ι) (cls : Finset ι) (hκ : ∀ j ∈ S, κ j ∈ cls)

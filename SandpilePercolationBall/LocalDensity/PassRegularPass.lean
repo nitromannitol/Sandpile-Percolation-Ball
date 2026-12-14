@@ -4,27 +4,15 @@ import SandpilePercolationBall.LocalDensity.NoTwoOriginals
 import SandpilePercolationBall.LocalDensity.StationaryThresholdTail
 
 /-!
-# Some layer passes, with the regularity at scale `D`
+# Some annulus passes, for regular configurations
 
-Section 6 of the proof, estimate `(pass)`. We fix the good configurations of the layer argument:
-`passGood p a C_g M Φ z τ α₁ D` is the set of configurations regular (`IsPassRegular`) in the box
-`Q_{2D}(z)` with lift threshold `T₀ = D^τ`, cube radius `ρ = ⌊D^{α₁}⌋` (used both for the bypasses
-and for the local extension comparison) and connectivity bound `P_t = (b_k - a_k) / 16 - 1`
-(the layer width `b_k - a_k = ⌊D / ⌈log D⌉⌋ - 2` does not depend on `k`).
-
-* For `0 < τ < γ`, `βₑ ≥ 0` and `8 (τ + βₑ) < α₁`, for `D` large every good configuration supplies
-  the layer inputs and the lift inputs (lift threshold `D^τ`, extension radius `⌊D^{α₁}⌋`,
-  extension error `D^{-βₑ}`) in every layer (`eventually_passGood_subset`). The local extension
-  error is `K D^τ ⌊D^{α₁}⌋^{-1/8}`, whence the condition on `βₑ`.
-* The irregular configurations have probability at most `exp(-(log D)²)` for `D` large, uniformly
-  in the center and the poles (`eventually_measureReal_irregular_le`): every failure probability
-  is a polynomial in `D` times a stretched exponential in `D`.
-* Hence `(pass)`: the probability that the poles lie in the infinite cluster, the Green potential
-  is not finitely supported, and every layer fails, is at most
-  `exp(-(1/2) (log D)²) + exp(-(log D)²)` (`exists_passing_layer_green_regular`).
-
-The Green scales `M(y)` and the constant `C_g` of `(dg)` are those of the Green function estimate
-of Dario and Gu (`exists_greenThreshold`).
+We take as good configurations (`passGood`) those regular in the box `Q_{2D}(z)` with scale
+`T₀ = D^τ` and cube size `⌊D^{α₁}⌋`. For large `D` they satisfy the bounds of every annulus, and
+the other configurations have probability at most `exp(-(log D)²)`. Hence the probability that
+the charge lies in the infinite cluster, its Green potential is not finitely supported, and every
+annulus fails is at most `exp(-(1/2) (log D)²) + exp(-(log D)²)`
+(`exists_passing_layer_green_regular`). The bounds for the Green function are those of Dario
+and Gu.
 
 ## Main definitions
 
@@ -32,9 +20,9 @@ of Dario and Gu (`exists_greenThreshold`).
 
 ## Main statements
 
-* `eventually_passGood_subset`: good configurations supply the inputs of every layer.
+* `eventually_passGood_subset`: good configurations satisfy the bounds of every annulus.
 * `eventually_measureReal_irregular_le`: the irregular configurations are rare.
-* `exists_passing_layer_green_regular`: `(pass)` for the Green potential.
+* `exists_passing_layer_green_regular`: some annulus passes for the Green potential.
 -/
 
 open Filter Topology MeasureTheory
@@ -43,21 +31,16 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The *good configurations at scale `D`* about `z`: the configurations regular in the box
-`Q_{2D}(z)`, with lift threshold `D^τ`, cube radius `⌊D^{α₁}⌋` and connectivity bound
-`(⌊D / ⌈log D⌉⌋ - 2) / 16 - 1`. -/
+/-- The *good configurations at scale `D`* about `z`: those regular in the box `Q_{2D}(z)`, with
+scale `D^τ`, cube size `⌊D^{α₁}⌋` and connectivity bound `(⌊D / ⌈log D⌉⌋ - 2) / 16 - 1`. -/
 def passGood (p : unitInterval) (a Cg : ℝ) (M : Site d → Config d → ℝ)
     (Φ : Config d → Site d → Space d) (z : Site d) (τ α₁ : ℝ) (D : ℕ) : Set (Config d) :=
   {ω | IsPassRegular p a Cg M Φ z (2 * D) ((D : ℝ) ^ τ) ⌊(D : ℝ) ^ α₁⌋₊
     ((layerStep D - 2) / 16 - 1) ω}
 
-/-- **Good configurations supply the inputs of every layer.** In dimension `d ≥ 2`, with `a > 0`
-and `θ(p) > 0`, there is a lift constant `C ≥ 0` such that, for `0 < τ < γ`, `βₑ ≥ 0` and
-`8 (τ + βₑ) < α₁`, for `D` large: if the data `P` of the layer argument have conductivity `a`,
-constant `C_g` of `(dg)`, good configurations `passGood p a C_g M P.Φ P.z τ α₁ D`, bypass radius
-`⌊D^{α₁}⌋` and bypass length `(2 ⌊D^{α₁}⌋ + 1)^d`, then every good configuration supplies, in
-every layer `k < K`, the layer inputs and the lift inputs with lift threshold `D^τ`, lift
-constant `C`, extension radius `⌊D^{α₁}⌋` and extension error `D^{-βₑ}`. -/
+/-- **Good configurations satisfy the bounds of every annulus.** For `0 < τ < γ`, `βₑ ≥ 0`,
+`8 (τ + βₑ) < α₁` and large `D`, every configuration in `passGood` satisfies `LayerInputs` and
+`LiftInputs` in every annulus `k < K`. -/
 theorem eventually_passGood_subset (hd : 2 ≤ d) {p : unitInterval} {a : ℝ} (ha : 0 < a)
     (hθ : 0 < percolationProbability d p) (Cg : ℝ) (M : Site d → Config d → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {γ τ α₁ βₑ : ℝ}, 0 < τ → τ < γ → 0 ≤ βₑ → 8 * (τ + βₑ) < α₁ →
@@ -76,16 +59,9 @@ theorem eventually_passGood_subset (hd : 2 ≤ d) {p : unitInterval} {a : ℝ} (
   rw [hgood] at hω
   exact hdet P γ βₑ _ D _ _ k hPa hPC hρ hℓ h₇ hk h₈ h₁ h₃ h₄ h₅ ω hω
 
-/-- **The irregular configurations are rare.** In dimension `d ≥ 2`, for `p < 1` and `κ > 0`,
-under the good-cube and Green function estimates of Dario and Gu and the density tail, there are
-a constant `C_g > 0` and Green scales `M(y)`, with tails `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` and
-such that almost surely a normalized Green function exists and every one satisfies `(dg)` with
-constant `C_g` beyond the thresholds `max (M(y), 1)`, with the following property. For
-`0 < τ < γ` and `8 τ < α₁`, for `D` large, uniformly in the center `z`, the charge and the poles:
-if the data `P` of the layer argument have conductivity `a = θ κ`, constant `C_g` of `(dg)`, good
-configurations `passGood p a C_g M P.Φ P.z τ α₁ D`, bypass radius `⌊D^{α₁}⌋`, bypass length
-`(2 ⌊D^{α₁}⌋ + 1)^d`, and a lift `P.Φ` which is almost surely a coordinate lift, then
-`ℙ(irregular P γ D) ≤ exp(-(log D)²)`. -/
+/-- **The irregular configurations are rare.** Under the estimates of Dario and Gu and the density
+tail, for large `D` and uniformly in the center and the charge,
+`ℙ(irregular P γ D) ≤ exp(-(log D)²)` when the good configurations are `passGood`. -/
 theorem eventually_measureReal_irregular_le (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
@@ -126,18 +102,10 @@ theorem eventually_measureReal_irregular_le (hd : 2 ≤ d) {p : unitInterval} {�
   refine (measureReal_mono hsub (measure_ne_top _ _)).trans ?_
   exact (hprob P.Φ hΦ P.z (2 * D) _ _ _ h₂.le).trans htail
 
-/-- **Some layer passes for the Green potential, with the regularity at scale `D`.** Let `d ≥ 2`,
-`p < 1`, `κ > 0`, and assume the good-cube and Green function estimates of Dario and Gu and the
-density tail. Let `0 < γ < 1/10`, `γ (d - 1) < β₀`, `2 d α < 2/5`, and `0 < τ < γ`, `α₁ < α` with
-`8 (τ + β₀) < α₁`. There are `C_g > 0` and Green scales `M(y)` (those of Dario and Gu) such that
-for `D` large the following holds, uniformly in the center `z` and the poles. Let the data `P`
-of the layer argument have conductivity `a = θ κ`, constant `C_g` of `(dg)`, good configurations
-`passGood p a C_g M P.Φ P.z τ α₁ D`, bypass radius `⌊D^{α₁}⌋` and bypass length
-`(2 ⌊D^{α₁}⌋ + 1)^d`, with `P.Φ` almost surely a coordinate lift, nonempty poles in
-`Q_{D/4}(z)` and a neutral integer charge `f`. For `g ω` a function of the configurations and
-`u = ∑_{y ∈ S} g(·, y) f(y)`, the probability that the poles lie in the infinite cluster, `g ω`
-is the Green function normalized at infinity, `u` is not finitely supported on the infinite
-cluster, and every layer fails, is at most `exp(-(1/2) (log D)²) + exp(-(log D)²)`. -/
+/-- **Some annulus passes for the Green potential.** Under the estimates of Dario and Gu and the
+density tail, for large `D` the probability that the charge lies in the infinite cluster, the
+Green potential of the neutral integer charge `f` is not finitely supported, and every annulus
+fails is at most `exp(-(1/2) (log D)²) + exp(-(log D)²)`. -/
 theorem exists_passing_layer_green_regular (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)

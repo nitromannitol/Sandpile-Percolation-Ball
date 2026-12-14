@@ -2,39 +2,33 @@ import SandpilePercolationBall.LocalDensity.SincBound
 import SandpilePercolationBall.LocalDensity.SignalWitnessScale
 
 /-!
-# The reveal about a witness edge
+# Conditioning about a bond with large drop
 
-Section 6 of the proof, estimate (massmoment): "reveal as in Section 5 with
-`A' = Q_{2 D^{0.84}}(x_*)`". At scale `D`, about the centre `0`, with candidates in the first
-coordinate direction and bypass length `B`, the reveal of the configuration `ω` with the set
-`A' = Q_{⌈2 D^{0.84}⌉}(x) ∩ Q_{D²}(0)` is `momentReveal hd D B x ω`. Its unrevealed bonds are the
-retained candidates in the infinite cluster for the candidates of `A'`, which do not depend on
-`ω`.
+At scale `D`, about the center `0`, we condition on all bonds of `ω` except those among the
+candidate bonds in the first coordinate direction that lie near `x` and in the infinite cluster.
+This is `momentReveal hd D B x ω`, with the set `A' = Q_{⌈2 D^{0.84}⌉}(x) ∩ Q_{D²}(0)`. The bonds
+not conditioned on do not depend on the configuration.
 
-The doubling search of a passing layer produces an open bond `(x_*, y_*)` of the infinite
-cluster with drop `Δ = |u x_* - u y_*|` and a dyadic level `W`, with `W / P_D ≤ Δ < 2 W`, `u`
-harmonic on the infinite cluster in `Q_ρ(x_*)`, drops at most `P_D W` on the open bonds of the
-infinite cluster meeting `Q_ρ(x_*)`, and drops at most `2 B Δ` along open paths of length at most
-`B` in `Q_ρ(x_*)`. If `⌈2 D^{0.84}⌉ + B + 1 ≤ ρ` and `4 B ≤ P_D`, this gives the display `(signal)`
-for the reveal about `x_*`:
+Suppose that `(x_*, y_*)` is an open bond of the infinite cluster with drop comparable to a
+level `W`, that `u` is harmonic on the infinite cluster in `Q_ρ(x_*)`, and that the drops there are
+at most `(log D)^{C_P} W` on open bonds and at most `2 B` times the drop
+of `(x_*, y_*)` along open paths of length at most `B`.
+Then `momentReveal` about `x_*` satisfies `SignalWitness`: the bond has drop at least
+`W / (log D)^{C_P}`, and no open bond or bond not conditioned on in the cube about it has drop
+larger than `(log D)^{C_P} W`.
 
-* the witness bond is `(x_*, i)` or `(y_*, i)`, according to the orientation of the open bond;
-* the cube `Q_{⌈D^{0.84}⌉}` about it lies in `A'`, since `⌈D^{0.84}⌉ + 1 ≤ ⌈2 D^{0.84}⌉`;
-* an unrevealed bond is a candidate of `A'` whose endpoints are joined by an open path of length
-  at most `B`; this path stays in `Q_ρ(x_*)`, so the drop is at most `2 B Δ < 4 B W ≤ P_D W`;
-* the open bonds off the infinite cluster carry no drop when the Green function `g(x, y)` is set
-  to zero for `x` off the infinite cluster (`clusterGreen`), which keeps it normalized.
+The Green function `g(x, y)` is set to zero for `x` off the infinite cluster (`clusterGreen`), so
+that the open bonds off the infinite cluster carry no drop.
 
 ## Main definitions
 
-* `momentReveal hd D B x ω`: the reveal about `x`.
+* `momentReveal hd D B x ω`: the conditioning about `x`.
 * `clusterGreen ω g`: the Green function `g` set to zero off the infinite cluster.
 
 ## Main statements
 
 * `IsNormalizedGreenFunction.clusterGreen`: `clusterGreen ω g` is normalized when `g` is.
-* `exists_signalWitness_momentReveal`: the display `(signal)` for the reveal about a witness
-  edge.
+* `exists_signalWitness_momentReveal`: `SignalWitness` about a bond with large drop.
 -/
 
 open Finset
@@ -44,9 +38,9 @@ namespace SandpileBall
 variable {d : ℕ}
 
 open Classical in
-/-- The reveal at scale `D` about the centre `0`, with the set
-`A' = Q_{⌈2 D^{0.84}⌉}(x) ∩ Q_{D²}(0)`, candidates in the first coordinate direction, bypass length
-`B` and reference configuration `ω`. -/
+/-- The conditioning at scale `D` about the center `0`, with the set
+`A' = Q_{⌈2 D^{0.84}⌉}(x) ∩ Q_{D²}(0)`, candidates in the first coordinate direction, paths of
+length `B` and reference configuration `ω`. -/
 noncomputable def momentReveal (hd : 0 < d) (D B : ℕ) (x : Site d) (ω : Config d) :
     RevealData d where
   D := D
@@ -57,8 +51,8 @@ noncomputable def momentReveal (hd : 0 < d) (D B : ℕ) (x : Site d) (ω : Confi
   B := B
   ω₀ := ω
 
-/-- The unrevealed bonds of the reveal about `x` are the retained candidates in the infinite
-cluster for candidates which do not depend on the configuration. -/
+/-- The bonds not conditioned on are the candidate bonds in the infinite cluster for candidates
+which do not depend on the configuration. -/
 theorem momentReveal_unrevealed (hd : 0 < d) (D B : ℕ) (x : Site d) (ω ω' : Config d) :
     (momentReveal hd D B x ω).unrevealed =
       retainedBondsInCluster (momentReveal hd D B x ω').candidates B ω :=
@@ -122,14 +116,10 @@ private lemma openGraph_overwrite_false_le_openGraph (ω : Config d) (S : Finset
       exact absurd hb Bool.false_ne_true
     · rwa [overwrite_apply_of_notMem _ h] at hb
 
-/-- **The display `(signal)` for the reveal about a witness edge.** Let `g` vanish at the sites
-`x` off the infinite cluster `V`, let `f` be a neutral charge carried by `S ⊆ V`, and
-`u = ∑_{y ∈ S} g(·, y) f(y)`. Let `(x_*, y_*)` be an open bond with `x_* ∈ V`, `W > 0`,
-`P_D = (log D)^{C_P}` and `Δ = |u x_* - u y_*|`, and assume: `D^{0.84} ≥ 1`,
-`⌈2 D^{0.84}⌉ + B + 1 ≤ ρ`, `Q_ρ(x_*) ⊆ Q_{D²}(0)`, `u` harmonic on `V ∩ Q_ρ(x_*)`,
-`W / P_D ≤ Δ < 2 W`, drops at most `P_D W` on the open bonds of `V` meeting `Q_ρ(x_*)`, drops at
-most `2 B Δ` along open paths of length at most `B` in `Q_ρ(x_*)` starting in `V`, and
-`4 B ≤ P_D`. Then the reveal about `x_*` carries the display `(signal)` for `f` at level `W`. -/
+/-- **A bond with large drop.** Let `g` vanish at the sites off the infinite cluster `V`, let `f`
+be a neutral charge carried by `S ⊆ V`, and `u = ∑_{y ∈ S} g(·, y) f(y)`. Let `(x_*, y_*)` be an
+open bond of `V` with drop comparable to `W`, with `u` harmonic and the drops controlled on
+`Q_ρ(x_*)`. Then `momentReveal` about `x_*` satisfies `SignalWitness` for `f` at level `W`. -/
 theorem exists_signalWitness_momentReveal (hd : 0 < d) {D B : ℕ} {CP : ℝ} {ω : Config d}
     {g : Site d → Site d → ℝ} (hg0 : ∀ x y, x ∉ infiniteCluster ω → g x y = 0)
     {S : Finset (Site d)} {f : Site d → ℝ} (hS : ∀ y ∈ S, y ∈ infiniteCluster ω)

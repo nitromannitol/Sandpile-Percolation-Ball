@@ -2,22 +2,16 @@ import SandpilePercolationBall.LocalDensity.MedianClaimEvent
 import SandpilePercolationBall.LocalDensity.AnnealedProduct
 
 /-!
-# Probability that all designated children exceed the median
+# Probability that the values at all cells of a row exceed the median
 
-Let `z_i`, `i ∈ I`, be distinct centres on a row at spacing at least `K m`, and let `S` contain
-the sets `S_{z_i} = V ∩ Q_{m+1}(z_i)`. For a phase `r` Haar distributed on the annihilator of
-`LL(S)` and real functions `u_i` harmonic on `V ∩ Q_{A m}(z_i)`, consider the event that, for
-every `i ∈ I`, the anchored value of the phase potential of `D_m(z_i)` for the phase `r - u_i`
-exceeds the median `d_m` in the direction `σ = ±1`.
+Let `z_i`, `i ∈ I`, be distinct centers on a row at spacing at least `K m`, and `u_i` real
+functions harmonic on `V ∩ Q_{A m}(z_i)`. Consider the event that for every `i` the value near
+`z_i` of the potential of `r - u_i` on `D_m(z_i)`, divided by `m²`, exceeds `d_m` in the direction
+`σ = ±1`. Its annealed probability is at most `(1/2 + ε_m)^{#I} + #I ε_m` with `ε_m → 0`.
 
-* **Product bound** (`RowProperty.ae_haar_forall_anchor_le`). Almost surely, the Haar probability
-  of this event is at most the product of the local Haar probabilities of the anchored events,
-  plus the indicator that `E_m(z_i)` fails at some `i`. Indeed the event only reads `r` on
-  `⋃_i S_{z_i}`, and on a good row the restrictions shifted by `-u_i` are independent with laws
-  the local Haar laws.
-* **Annealed bound** (`prob_all_children_exceed_le`). Integrating, the annealed product
-  comparison and the median bound at each centre give the bound
-  `(1/2 + ε_m)^{#I} + #I ε_m` with `ε_m → 0`.
+This is the use of Lemma 7.3 in Step 7 of the proof of Proposition 7.4: on the events `E_m(z_i)`
+of Proposition 3.5 the restrictions of `r` are independent, and each has probability at most `1/2`
+by the choice of the median.
 -/
 
 open MeasureTheory Filter Topology
@@ -27,7 +21,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The value at the anchor of the phase potential of `D_m(w)` only depends on the phase on
+/-- The value near `w` of the potential on `D_m(w)` only depends on `r` on
 `S_w = V ∩ Q_{m+1}(w)`. -/
 private theorem anchorValue_phasePotential_congr {ω : Config d} {w : Site d} {m : ℕ}
     {F F' : Site d → UnitAddCircle} (h : ∀ x ∈ cubeSites ω w (m + 1), F x = F' x) :
@@ -98,12 +92,12 @@ private theorem haarAnnihilator_forall_anchor_le_prod {ω : Config d} {m A : ℕ
     localHaar ω y m A (anchorEvent σ c y m (cubeSites ω y (m + 1)) ω))).trans
       (Finset.prod_image hinj)).le
 
-/-- **Product bound for the anchored events.** Almost surely, for every `m ≥ 1`, all distinct
-centres `z_i`, `i ∈ I`, on a row at spacing at least `K m`, every finite set `S` containing the
+/-- **Product bound.** Almost surely, for every `m ≥ 1`, all distinct
+centers `z_i`, `i ∈ I`, on a row at spacing at least `K m`, every finite set `S` containing the
 sets `S_{z_i}` and all real functions `u_i` harmonic on `V ∩ Q_{A m}(z_i)`: the Haar probability,
-on the annihilator of `LL(S)`, that the anchored value at every `z_i` of the phase potential of
-`D_m(z_i)` for the phase `r - u_i` exceeds `c` in the direction `σ` is at most the product of the
-local Haar probabilities of the anchored events, plus the indicator that `E_m(z_i)` fails at some
+on the annihilator of `LL(S)`, that the value near every `z_i` of the potential on
+`D_m(z_i)` of `r - u_i` exceeds `c` in the direction `σ` is at most the product of the
+local Haar probabilities of the single events, plus the indicator that `E_m(z_i)` fails at some
 `i ∈ I`. -/
 theorem RowProperty.ae_haar_forall_anchor_le {p : unitInterval} {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) :
@@ -130,7 +124,7 @@ theorem RowProperty.ae_haar_forall_anchor_le {p : unitInterval} {A K : ℕ}
       exact hbad i hi
     exact le_add_right (haarAnnihilator_forall_anchor_le_prod hinj hS hu (hω m hm _ hZ hEZ))
 
-/-- **Probability that all designated children exceed the median.** -/
+/-- **Probability that the values at all cells of a row exceed the median.** -/
 theorem prob_all_children_exceed_le {p : unitInterval} (hgood : GoodCubeEstimate d p)
     {A K : ℕ} {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) :
     ∃ ε : ℕ → ℝ≥0∞, Tendsto ε atTop (𝓝 0) ∧ ∀ m : ℕ, 1 ≤ m → ∀ σ : ℝ, (σ = 1 ∨ σ = -1) →

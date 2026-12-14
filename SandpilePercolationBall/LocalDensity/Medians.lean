@@ -2,30 +2,19 @@ import SandpilePercolationBall.LocalDensity.Laws
 import SandpilePercolationBall.Probability.Median
 
 /-!
-# Choosing one scalar: medians at the anchor and the subsequences
+# Medians and subsequences
 
-Let `D_m = V ∩ B_m(0)` and let the pair `(ω, r)` have the annealed law at radius `m`
-(`annealedMeasure p m`). The *anchor* `x₀` of `D_m` is its site nearest to the origin, ties being
-broken lexicographically (`nearestSite ω 0 m`). The *anchored value* is
-`X_m = v_{D_m}(r)(x₀) / m²`, and `X_m = 0` if `D_m` is empty (`anchoredValue`). It is a measurable
-function of `(ω, r)`; its law under the annealed law is `anchoredLaw d p m`, and `anchoredMedian`
-is a median `d_m` of this law:
-`P_ann(X_m > d_m) ≤ 1/2` and `P_ann(X_m < d_m) ≤ 1/2`.
+The definitions of Section 7.2. Let `D_m = V ∩ B_m(0)`, let `(ω, r)` have the annealed law
+`annealedMeasure p m`, and let `x₀` be the vertex of `D_m` nearest to the origin
+(`nearestSite ω 0 m`). Set `X_m = v_{D_m}(r)(x₀) / m²` (`anchoredValue`), and let `d_m` be a median
+of `X_m` (`anchoredMedian`). Assume `d ≥ 2`, `θ, κ > 0`, and the Green function and density inputs.
 
-Assume `d ≥ 2`, `θ, κ > 0`, and that the Green function input with the conductivity `θ κ` and the
-density input with the density `θ` hold almost surely.
-
-* **Bounded medians** (`exists_forall_abs_anchoredMedian_le`). The medians `d_m` are bounded.
-  The laws of the interpolations `Ṽ_m` are tight, so `‖Ṽ_m‖ ≤ B₀` with probability at least `3/4`
-  for every `m`, and the interpolation error at the sites of `D_m` is at most `1` with probability
-  tending to one. On both events `|X_m| ≤ B₀ + 1`, an event of probability more than `1/2` for
-  large `m`, so `|d_m| ≤ B₀ + 1` for large `m`; finitely many further medians are bounded.
-* **Subsequences** (`nonempty_medianSubseq`). For a fixed integer `K`, there are parent radii
-  `l_j → ∞` along which the laws of `Ṽ_{l_j}` converge weakly to a law `Q` and, for every `k`, the
-  medians at the child radii `⌊l_j / (K k)⌋` converge to a number `d^{(k)}`; and integers
-  `k_i → ∞` with `d^{(k_i)} → d_*`. The first is Prokhorov's theorem, the second a diagonal
-  extraction among countably many bounded sequences, the third Bolzano–Weierstrass. The limit law
-  `Q` is concentrated on the limit profiles (`MedianSubseq.ae_mem_limitProfiles`).
+* `exists_forall_abs_anchoredMedian_le`: the medians `d_m` are bounded.
+* `nonempty_medianSubseq`: for every integer `K` there are radii `l_j → ∞` along which the laws of
+  `Ṽ_{l_j}` converge weakly to `Q` and the medians `d_{⌊l_j / (K k)⌋}` converge to `d^{(k)}` for
+  every `k`, and integers `k_i → ∞` with `d^{(k_i)} → d_*`. This is Step 2 in the proof of
+  Proposition 7.4.
+* `MedianSubseq.ae_mem_limitProfiles`: `Q` is concentrated on `limitProfiles`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -35,12 +24,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The value at the anchor -/
+/-! ### The value near the origin -/
 
 section Anchored
 
-/-- The scaled value `v_{D_m}(r)(x₀) / m²` of the phase potential of `D_m = V ∩ B_m(0)` at the
-anchor `x₀` of `D_m`, its site nearest to the origin; `0` if `D_m` is empty. -/
+/-- The value `v_{D_m}(r)(x₀) / m²`, where `D_m = V ∩ B_m(0)` and `x₀` is its vertex nearest to the
+origin; `0` if `D_m` is empty. -/
 noncomputable def anchoredValue (ω : Config d) (m : ℕ) (r : Site d → UnitAddCircle) : ℝ :=
   anchorValue ω 0 m (ballPhasePotential ω m r) / (m : ℝ) ^ 2
 
@@ -55,7 +44,7 @@ theorem anchoredValue_of_nearestSite_eq_none (h : nearestSite ω 0 m = none) :
   rw [anchoredValue, anchorValue_of_clusterBall_eq_empty (nearestSite_eq_none_iff.1 h),
     zero_div]
 
-/-- The anchored value is a measurable function of the pair `(ω, r)`. -/
+/-- `X_m` is a measurable function of the pair `(ω, r)`. -/
 theorem measurable_anchoredValue (m : ℕ) :
     Measurable fun q : Config d × (Site d → UnitAddCircle) => anchoredValue q.1 m q.2 :=
   measurable_apply_of_measurableSet_fiber
@@ -70,7 +59,7 @@ theorem measurable_anchoredValue (m : ℕ) :
       | some x => exact (measurable_phasePotential_clusterBall 0 m x).div_const _
 
 variable (d) in
-/-- The law of the anchored value `X_m` under the annealed law at radius `m`. -/
+/-- The law of `X_m` under the annealed law at radius `m`. -/
 noncomputable def anchoredLaw (p : unitInterval) (m : ℕ) : Measure ℝ :=
   (annealedMeasure (d := d) p m).map fun q => anchoredValue q.1 m q.2
 
@@ -78,7 +67,7 @@ instance (p : unitInterval) (m : ℕ) : IsProbabilityMeasure (anchoredLaw d p m)
   inferInstanceAs (IsProbabilityMeasure (Measure.map _ _))
 
 variable (d) in
-/-- The median `d_m` of the anchored value `X_m` under the annealed law at radius `m`. -/
+/-- The median `d_m` of `X_m` under the annealed law at radius `m`. -/
 noncomputable def anchoredMedian (p : unitInterval) (m : ℕ) : ℝ :=
   median (anchoredLaw d p m)
 
@@ -178,18 +167,17 @@ end Bounded
 section Subsequences
 
 variable (d) in
-/-- **The subsequences of Section 3.2** for a fixed integer `K`: parent radii `l_j → ∞` along
-which the laws of the interpolations `Ṽ_{l_j}` converge weakly to `Q`, the limits
-`d^{(k)} = lim_j d_{⌊l_j / (K k)⌋}` of the medians at the child radii for every `k`, and integers
-`k_i → ∞` with `d^{(k_i)} → d_*`. -/
+/-- **The subsequences** for a fixed integer `K`: radii `l_j → ∞` along which the laws of
+`Ṽ_{l_j}` converge weakly to `Q`, the limits `d^{(k)} = lim_j d_{⌊l_j / (K k)⌋}` for every `k`, and
+integers `k_i → ∞` with `d^{(k_i)} → d_*`. -/
 structure MedianSubseq (p : unitInterval) (K : ℕ) where
-  /-- The parent radii `l_j`. -/
+  /-- The radii `l_j`. -/
   l : ℕ → ℕ
   strictMono_l : StrictMono l
   /-- The weak limit of the laws of `Ṽ_{l_j}`. -/
   Q : ProbabilityMeasure C(closedBall (0 : Space d) 1, ℝ)
   tendsto_interpLaw : Tendsto (fun j => interpLaw p (l j)) atTop (𝓝 Q)
-  /-- The limits `d^{(k)}` of the medians at the child radii `⌊l_j / (K k)⌋`. -/
+  /-- The limits `d^{(k)}` of the medians at the radii `⌊l_j / (K k)⌋`. -/
   dk : ℕ → ℝ
   tendsto_anchoredMedian :
     ∀ k, Tendsto (fun j => anchoredMedian d p (l j / (K * k))) atTop (𝓝 (dk k))
@@ -220,7 +208,7 @@ theorem nonempty_medianSubseq (K : ℕ) : Nonempty (MedianSubseq d p K) := by
   exact ⟨⟨fun j => ψ (φ j), hψ.comp hφ, Q, hQ.comp hφ.tendsto_atTop, dk, hdk, χ, hχ, dstar,
     hdstar⟩⟩
 
-/-- **The limit law is concentrated on the limit profiles.** -/
+/-- **The limit law is concentrated on `limitProfiles`.** -/
 theorem MedianSubseq.ae_mem_limitProfiles {K : ℕ} (S : MedianSubseq d p K) :
     ∀ᵐ W ∂(S.Q : Measure C(closedBall (0 : Space d) 1, ℝ)), W ∈ limitProfiles d θ κ :=
   ae_mem_limitProfiles_of_tendsto hd hθ hκ hgreen hdens S.strictMono_l.tendsto_atTop

@@ -2,19 +2,13 @@ import SandpilePercolationBall.Lifts.ApproximationScale
 import SandpilePercolationBall.Percolation.RegularTileTail
 
 /-!
-# Tails of the bad scales at a center
+# Tails of the minimal scales at a center
 
-At a center `x`, a scale `s` is good when the density estimate holds at scale `s` (tests
-supported in the scaled ball of radius `10`) and the Green thresholds `T(y) = max (M(y), 1)` are
-at most `s / 10` at the sites of the infinite cluster within distance `10 s` of `x`
-(`IsGoodScale`, `GreenScaleAt`). Both requirements fail at some scale `s ≥ S` with a stretched
-exponential tail in `S`, uniformly in the center.
-
-For the Green thresholds this is a union bound over the dyadic levels `x_j = 2^j S`, `j ≥ 0`,
-and over the at most `(43 x_j)^d` sites within distance `20 x_j` of the center, using the tail
-`ℙ(M(y) ≥ R) ≤ C exp(-R^c / C)` at each site. Since `2 x_j^c ≥ S^c + (2^j)^c`, the level `j`
-contributes at most `B exp(-S^c / B) exp(-(2^j)^c / B)`, and these are summable in `j`. The
-scales `M(y)` are not asserted to be measurable: all bounds are for the outer measure.
+At a center `x`, a scale `s` is good (`IsGoodScale`) when the density estimate holds at scale `s`
+and the scales `T(y) = max (M(y), 1)` of the Green function bound are at most `s / 10` at the sites
+of the infinite cluster within distance `10 s` of `x` (`GreenScaleAt`). Both fail at some scale
+`s ≥ S` with a stretched exponentially small probability in `S`, uniformly in the center. The
+`M(y)` are not assumed measurable: the bounds are for the outer measure.
 
 ## Main results
 
@@ -98,7 +92,7 @@ lemma exp_neg_two_pow_mul_rpow_le {c E S : ℝ} (hc : 0 ≤ c) (hE : 0 < E) (hS 
   calc -(v * u) / E ≤ -(u + v) / (2 * E) := h
     _ = -u / (2 * E) + -v / (2 * E) := by ring
 
-/-! ### The Green thresholds at all large scales -/
+/-! ### The scales of the Green function bound -/
 
 /-- A dyadic level `j` with `r ≤ 20 · 2^j S` and `2^j S / 10 ≤ M` exists as soon as
 `s / 10 < max (M, 1)` for some `s ≥ S ≥ 10` and `r ≤ 10 s`. -/
@@ -227,8 +221,8 @@ theorem exists_measure_not_greenScaleAt_le {p : unitInterval} {Cg c : ℝ} (hCg 
 /-- **Good scales at all large scales.** Given the density tail in dimension `d ≥ 2` and random
 scales `M(y)` with `ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`, there are `A, b > 0`
 such that for every center `x` and every `S ≥ 1`, the outer probability that some scale `s ≥ S`
-is not good at `x` (for the density `θ(p)`, the constant `densityConstant d 10` and the Green
-thresholds `max (M(y), 1)`) is at most `A exp(-S^b / A)`. -/
+is not good at `x`, for the density `θ(p)`, the constant `densityConstant d 10` and the Green
+thresholds `max (M(y), 1)`, is at most `A exp(-S^b / A)`. -/
 theorem exists_measure_not_isGoodScale_le (hd : 2 ≤ d) {p : unitInterval}
     (hdens : DensityTail d p) {Cg c : ℝ} (hCg : 0 < Cg)
     (hc : 0 < c) {M : Site d → Config d → ℝ}

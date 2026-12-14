@@ -4,24 +4,18 @@ import SandpilePercolationBall.LocalDensity.AssemblyTangent
 import SandpilePercolationBall.LocalDensity.ChildComparisonHarmonic
 
 /-!
-# The good configurations of the median claim
+# Two good events at a large radius
 
-Fix a cube `J = cube b L`, a scale `k`, a direction `j`, a finite net `𝒩` of smooth functions,
-a label scale `τ`, a label bound `B` and tolerances `ε₄, δ > 0`. At the parent radius `l`:
+Fix a cube `J = cube b L`, a scale `k`, a direction `j`, a finite net `𝒩` of smooth functions and
+tolerances `ε₄, δ > 0`. At the radius `l`:
 
-* `liftGood`: for every harmonic polynomial `H` of a cell (net member `G ∈ 𝒩`, cell centre `X`,
-  labels `|λ| ≤ B`), the solution of `L u = 0` on `V ∩ B_{(d+3) l}` with exterior values
-  `l² H(· / l)` (`tangentSolution`) is within `ε₄ l²` of `l² H(· / l)` everywhere. It is harmonic
-  at the cluster sites of norm less than `(d + 3) l`
-  (`laplacian_tangentSolution_zero_of_norm_lt`).
-* `anchorGood`: every child centre `z` of every row in the direction `j` has a site of the
-  infinite cluster within distance `δ l`.
+* `liftGood`: for every harmonic polynomial `H` of a cell, the solution of `Δ u = 0` on
+  `V ∩ B_{(d+3) l}` with boundary values `l² H(· / l)` is within `ε₄ l²` of `l² H(· / l)`.
+* `anchorGood`: every cell center `z` of every row in the direction `j` has a vertex of `V` within
+  distance `δ l`.
 
-Both events are measurable (`measurable_tangentSolution`, `measurableSet_mem_infiniteCluster`).
-Under the Green function and density inputs, almost surely both hold for all large `l`: the first
-by the comparison with the lifts of harmonic polynomials at the origin
-(`eventually_abs_tangentSolution_sub_sub_mul_torsion_le` with `t = 0`; off the domain the solution
-equals its exterior values), the second by the density of the cluster at linear scale.
+Both events are measurable, and under the Green function and density inputs almost surely both
+hold for all large `l`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -30,7 +24,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The solution of `L u = 0` on `V ∩ B_{R ρ}` with exterior values `R² P(· / R)` is harmonic at
+/-- The solution of `Δ u = 0` on `V ∩ B_{R ρ}` with boundary values `R² P(· / R)` is harmonic at
 the cluster sites of norm less than `R ρ`. -/
 theorem laplacian_tangentSolution_zero_of_norm_lt {ω : Config d} {ρ R : ℝ} {P : Space d → ℝ}
     {x : Site d} (hx : x ∈ infiniteCluster ω) (hxR : ‖toEuclidean x‖ < R * ρ) :
@@ -39,8 +33,8 @@ theorem laplacian_tangentSolution_zero_of_norm_lt {ω : Config d} {ρ R : ℝ} {
     mem_clusterBallAt.2 ⟨by rwa [smul_zero, dist_zero_right], hx⟩
   exact laplacian_dirichletSolution (clusterBallAt_subset ω _ _) _ _ hmem
 
-/-- The event that the solutions with exterior values `l² H(· / l)` of all harmonic polynomials
-`H` of the cells are within `ε₄ l²` of `l² H(· / l)`. -/
+/-- The event that for all harmonic polynomials `H` of the cells the solutions with boundary values
+`l² H(· / l)` are within `ε₄ l²` of `l² H(· / l)`. -/
 def liftGood (𝒩 : Finset (Space d → ℝ)) (b : Fin d → ℝ) (L : ℝ) (k : ℕ) (τ : ℝ) (B : ℕ)
     (ε₄ : ℝ) (l : ℕ) : Set (Config d) :=
   {ω | ∀ G ∈ 𝒩, ∀ (i : Fin d → Fin (cellCount L k)) (lab : Fin d → ℤ), (∀ t, |lab t| ≤ B) →
@@ -48,7 +42,7 @@ def liftGood (𝒩 : Finset (Space d → ℝ)) (b : Fin d → ℝ) (L : ℝ) (k 
       (l : ℝ) ^ 2 * cellHarmonic G (cellCenter b k i) τ lab ((l : ℝ)⁻¹ • toEuclidean x)| ≤
         ε₄ * (l : ℝ) ^ 2}
 
-/-- The event that every child centre has a site of the infinite cluster within `δ l`. -/
+/-- The event that every cell center has a vertex of the infinite cluster within `δ l`. -/
 def anchorGood (b : Fin d → ℝ) (L : ℝ) (k : ℕ) (j : Fin d) (δ : ℝ) (l : ℕ) : Set (Config d) :=
   {ω | ∀ (row : {i : Fin d // i ≠ j} → Fin (cellCount L k)) (t : Fin (cellCount L k)),
     ∃ y ∈ infiniteCluster ω, dist (toEuclidean y) (toEuclidean (childCentre b k j row l t)) ≤
@@ -86,7 +80,7 @@ variable (hd : 2 ≤ d) {p : unitInterval} {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0
   (hdens : ∀ᵐ ω ∂percolation d p, HasDensityInput d θ ω)
 
 include hd hθ hκ hgreen hdens in
-/-- **The lifts are good for all large radii**, almost surely. -/
+/-- **`liftGood` holds for all large radii**, almost surely. -/
 theorem ae_eventually_mem_liftGood {𝒩 : Finset (Space d → ℝ)}
     (h𝒩 : ∀ G ∈ 𝒩, ContDiff ℝ 2 G) (b : Fin d → ℝ) (L : ℝ) (k : ℕ) (τ : ℝ) (B : ℕ) {ε₄ : ℝ}
     (hε₄ : 0 < ε₄) :
@@ -115,7 +109,7 @@ theorem ae_eventually_mem_liftGood {𝒩 : Finset (Space d → ℝ)}
     Fintype.mem_piFinset.2 fun t => Finset.mem_Icc.2 (abs_le.1 (hlab t))⟩⟩) x
 
 include hθ hdens in
-/-- **The anchors are good for all large radii**, almost surely. -/
+/-- **`anchorGood` holds for all large radii**, almost surely. -/
 theorem ae_eventually_mem_anchorGood {b : Fin d → ℝ} {L : ℝ} (hL : 0 ≤ L) {k : ℕ}
     (hk : 0 < k) (j : Fin d) {R₀ : ℝ} (hR : ∀ X ∈ cube b L, ‖X‖ ≤ R₀) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᵐ ω ∂percolation d p, ∀ᶠ l in atTop, ω ∈ anchorGood b L k j δ l := by

@@ -1,40 +1,32 @@
 import SandpilePercolationBall.LocalDensity.PhaseStationarityCovariance
 
 /-!
-# Translation covariance of the phase tests
+# Translation covariance of the sets `B_z(η)`
 
-The shifted configuration `shiftConfig v ω` is the environment seen from `v`. Let `e` be the
-translation `s ↦ s + v` from `S_z = V ∩ Q_{m+1}(z)` for `shiftConfig v ω` onto `S_{z + v}` for
-`ω`. A phase `r` on `S_{z + v}` lies in the test event `B_{z + v}(η)` of `ω` exactly when its
-pullback `r ∘ e` lies in the test event `B_z(η)` of `shiftConfig v ω`: the cluster balls, the
-phase potentials and the torsion functions are all transported by the translation. Since the Haar
-laws of phases are transported as well, the Haar probabilities of the test events are covariant.
-At the centre `0`, the probability of the test event about the origin for the environment
-`shiftConfig z ω` seen from `z` is the probability of the test event about `z` for `ω`.
+The configuration `shiftConfig v ω` is `ω` seen from `v`. The sets `B_z(η)` of Proposition 3.6
+(`testEvent`) and the Haar laws of Lemma 3.2 are transported by the translation, so their Haar
+probabilities are covariant: the probability of `B_0(η)` for `shiftConfig z ω` is that of `B_z(η)`
+for `ω`.
 
 ## Main statements
 
-* `comp_mem_testEvent_shiftConfig_iff`: covariance of the test events.
-* `haarAnnihilator_compactLattice_testEvent_shiftConfig'`, `localHaar_testEvent_shiftConfig'`:
-  the Haar probabilities of the test event at the centre `z` for `shiftConfig v ω` are those at
-  the centre `z + v` for `ω`.
-* `haarAnnihilator_compactLattice_testEvent_shiftConfig`, `localHaar_testEvent_shiftConfig`: the
-  case of the centre `0`.
+* `comp_mem_testEvent_shiftConfig_iff`: covariance of the sets.
+* `haarAnnihilator_compactLattice_testEvent_shiftConfig`, `localHaar_testEvent_shiftConfig`:
+  stationarity of the probabilities.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The test events -/
+/-! ### The sets `B_z(η)` -/
 
 section TestEvent
 
 variable {S S' : Finset (Site d)} {v : Site d} {e : S' → S}
 
-/-- Let `e : S' → S` be the translation `s ↦ s + v`, and assume that every site of `S` is the
-translate of a site of `S'`. The pullback `r ∘ e` of a phase `r` on `S`, extended by zero, is the
-translate of the extension of `r` by zero. -/
+/-- Let `e : S' → S` be the translation `s ↦ s + v`, with every site of `S` the translate of a site
+of `S'`. The extension by zero of `r ∘ e` is the translate of the extension of `r` by zero. -/
 theorem extendPhase_comp_of_coe_eq_add (he : ∀ s, (e s : Site d) = s + v)
     (hS : ∀ x, x + v ∈ S → x ∈ S') (r : S → UnitAddCircle) (y : Site d) :
     extendPhase (fun s' => r (e s')) y = extendPhase r (y + v) := by
@@ -47,10 +39,9 @@ theorem extendPhase_comp_of_coe_eq_add (he : ∀ s, (e s : Site d) = s + v)
     rw [show e ⟨y, hy⟩ = ⟨y + v, hyS⟩ from Subtype.ext (he ⟨y, hy⟩)]
   · rw [extendPhase_of_notMem _ hy, extendPhase_of_notMem _ fun h => hy (hS y h)]
 
-/-- **Translation covariance of the test events.** Let `e` be the translation `s ↦ s + v` from
-`S_z = V ∩ Q_{m+1}(z)` for `shiftConfig v ω` onto `S_{z + v}` for `ω`. A phase `r` on `S_{z + v}`
-lies in the test event `B_{z + v}(η)` of `ω` if and only if its pullback `r ∘ e` lies in the test
-event `B_z(η)` of `shiftConfig v ω`. -/
+/-- **Translation covariance of `B_z(η)`.** For the translation `e : s ↦ s + v`, a function `r` on
+`S_{z + v}` lies in `B_{z + v}(η)` for `ω` if and only if `r ∘ e` lies in `B_z(η)` for
+`shiftConfig v ω`. -/
 theorem comp_mem_testEvent_shiftConfig_iff {z : Site d} {m : ℕ} {lam η : ℝ} {ω : Config d}
     {e : cubeSites (shiftConfig v ω) z (m + 1) → cubeSites ω (z + v) (m + 1)}
     (he : ∀ s, (e s : Site d) = s + v) (r : cubeSites ω (z + v) (m + 1) → UnitAddCircle) :
@@ -75,14 +66,12 @@ theorem comp_mem_testEvent_shiftConfig_iff {z : Site d} {m : ℕ} {lam η : ℝ}
 
 end TestEvent
 
-/-! ### Stationarity of the Haar probabilities of the test events -/
+/-! ### Stationarity of the probabilities -/
 
 section Stationarity
 
-/-- **Translation covariance of the annealed test probabilities.** The Haar probability, on the
-annihilator of `LL(S_z)` for the shifted configuration `shiftConfig v ω`, of the test event about
-the centre `z` equals the Haar probability, on the annihilator of `LL(S_{z + v})` for `ω`, of the
-test event about the centre `z + v`. -/
+/-- **Covariance of the Haar probabilities on `LL(S_z)^⊥`.** The probability of `B_z(η)` for
+`shiftConfig v ω` equals that of `B_{z + v}(η)` for `ω`. -/
 theorem haarAnnihilator_compactLattice_testEvent_shiftConfig' (v z : Site d) (m : ℕ)
     (lam η : ℝ) (ω : Config d) :
     haarAnnihilator (compactLattice (shiftConfig v ω) (cubeSites (shiftConfig v ω) z (m + 1)))
@@ -95,9 +84,8 @@ theorem haarAnnihilator_compactLattice_testEvent_shiftConfig' (v z : Site d) (m 
   ext r
   exact comp_mem_testEvent_shiftConfig_iff he r
 
-/-- **Translation covariance of the local test probabilities.** The probability of the test event
-about the centre `z` under `localHaar` for the shifted configuration `shiftConfig v ω` equals the
-probability of the test event about the centre `z + v` under `localHaar` for `ω`. -/
+/-- **Covariance of the local Haar probabilities.** The `localHaar` probability of `B_z(η)` for
+`shiftConfig v ω` equals that of `B_{z + v}(η)` for `ω`. -/
 theorem localHaar_testEvent_shiftConfig' (v z : Site d) (m A : ℕ) (lam η : ℝ) (ω : Config d) :
     localHaar (shiftConfig v ω) z m A (testEvent (shiftConfig v ω) z m lam η) =
       localHaar ω (z + v) m A (testEvent ω (z + v) m lam η) := by
@@ -108,10 +96,8 @@ theorem localHaar_testEvent_shiftConfig' (v z : Site d) (m A : ℕ) (lam η : �
   ext r
   exact comp_mem_testEvent_shiftConfig_iff he r
 
-/-- **Stationarity of the annealed test probabilities.** For the environment `shiftConfig z ω`
-seen from `z`, the Haar probability on the annihilator of `LL(S_0)` of the test event about the
-origin equals the Haar probability for `ω` on the annihilator of `LL(S_z)` of the test event about
-`z`. -/
+/-- **Stationarity of the Haar probabilities.** The probability of `B_0(η)` for `shiftConfig z ω`,
+on `LL(S_0)^⊥`, equals that of `B_z(η)` for `ω`, on `LL(S_z)^⊥`. -/
 theorem haarAnnihilator_compactLattice_testEvent_shiftConfig (z : Site d) (m : ℕ) (lam η : ℝ)
     (ω : Config d) :
     haarAnnihilator (compactLattice (shiftConfig z ω) (cubeSites (shiftConfig z ω) 0 (m + 1)))
@@ -121,9 +107,8 @@ theorem haarAnnihilator_compactLattice_testEvent_shiftConfig (z : Site d) (m : �
   rw [zero_add] at h
   exact h
 
-/-- **Stationarity of the local test probabilities.** For the environment `shiftConfig z ω` seen
-from `z`, the probability under `localHaar` of the test event about the origin equals the
-probability for `ω` under `localHaar` of the test event about `z`. -/
+/-- **Stationarity of the local Haar probabilities.** The `localHaar` probability of `B_0(η)` for
+`shiftConfig z ω` equals that of `B_z(η)` for `ω`. -/
 theorem localHaar_testEvent_shiftConfig (z : Site d) (m A : ℕ) (lam η : ℝ) (ω : Config d) :
     localHaar (shiftConfig z ω) 0 m A (testEvent (shiftConfig z ω) 0 m lam η) =
       localHaar ω z m A (testEvent ω z m lam η) := by

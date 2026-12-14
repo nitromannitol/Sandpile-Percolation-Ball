@@ -3,28 +3,21 @@ import SandpilePercolationBall.LocalDensity.NoTwoOriginalsNumeric
 import SandpilePercolationBall.LocalDensity.PassLayerIterate
 
 /-!
-# No two originals, and some layer passes
+# Closing the chosen bond is injective, and some annulus passes
 
-Section 6 of the proof, uniqueness of the original after deleting one chosen bond, and `(pass)`.
-
-If every completion for the layer `k` has the lift inputs (`PassData.LiftInputs`), then for `D`
-large there are no two originals in the layer `k`: given two completions with flux choices of the
-same class whose closed configurations agree near `Q_{b_k}(z)`, take as reference the one with the
-smaller `A`; `false_of_two_originals` rules out distinct choices. The numeric conditions hold for
-`D` large (`eventually_noTwoOriginals_numeric`): with `q = ⌈D^α⌉` and a lift threshold
-`1 < T₀ ≤ D^τ`, `T₀ ≤ D^τ ≤ D^α ≤ q`, `K₀ T₀² ≲ D^{2τ} ≤ D^{α - β₀} ≤ q D^{-β₀}` and
-`K₀ ≲ D^{α/8} ≤ q^{1/8}`.
-
-Requiring the lift inputs of the good configurations then removes the hypothesis of no two
-originals from `exists_passing_layer`: the completions are good.
+Cut the radii from `D` to `2 D` into annuli, as in `PassLayer`. We show that, for large `D`, two
+configurations compatible with the conditioning cannot agree near `Q_{b_k}(z)` after closing
+chosen bonds of the same class, unless the two bonds coincide. This uses the estimates on the
+harmonic coordinates in `PassData.LiftInputs`. It follows that for some annulus the maximum of
+`|u|` outside cubes decays at most polynomially, with high probability, when the good
+configurations satisfy these estimates.
 
 ## Main statements
 
-* `PassData.noTwoOriginals_of_forall_liftInputs`: no two originals in the layer `k`, under the
-  numeric conditions, when every completion has the lift inputs.
-* `PassData.eventually_noTwoOriginals`: the same for `D` large.
-* `PassData.exists_passing_layer'`: `(pass)` when the good configurations have the lift inputs.
-* `PassData.exists_passing_layer_green'`: the same for the Green potential.
+* `PassData.noTwoOriginals_of_forall_liftInputs`, `PassData.eventually_noTwoOriginals`: the
+  injectivity.
+* `PassData.exists_passing_layer'`, `PassData.exists_passing_layer_green'`: the bound on the
+  probability that every annulus fails.
 -/
 
 open Filter Topology MeasureTheory
@@ -37,9 +30,10 @@ namespace PassData
 
 variable (P : PassData d)
 
-/-- **No two originals.** Under the numeric hypotheses of `false_of_two_originals`, if every
-completion for the layer `k` has the lift inputs, then there are no two originals in the layer
-`k`: the reference is the completion with the smaller `A`. -/
+/-- **The injectivity** (`NoTwoOriginals`). Under the numeric hypotheses of
+`false_of_two_originals`,
+assume that every configuration compatible with the conditioning in the annulus `k` satisfies
+`LiftInputs`. The proof compares with the configuration whose maximum `A` is smaller. -/
 theorem noTwoOriginals_of_forall_liftInputs (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {D k ρE : ℕ}
     (hD : 2 ≤ D) (hs : 3 < layerStep D) (hk : k < numLayers D)
     (hSD : ∀ x ∈ P.S, x ∈ latticeCube P.z D) (hρB : P.ρB ≤ ρE) (hρE : 1 ≤ ρE)
@@ -66,11 +60,8 @@ theorem noTwoOriginals_of_forall_liftInputs (hd : 2 ≤ d) {γ β₀ α βₑ T�
       hlarge hc₂ hc₁ (hlift _ hc₂) (hlift _ hc₁) hf₂ hf₁ hκ.symm
       (fun b hb => (hclose b hb).symm) (Ne.symm hne) hA
 
-/-- **No two originals at scale `D`.** Let `d ≥ 2`, `0 < α < 1`, `0 ≤ β₀ < βₑ`, `τ ≥ 0` and
-`2 τ + β₀ < α`. For `D` large, for a layer `k < K`, poles in `Q_D(z)`, a lift threshold
-`1 < T₀ ≤ D^τ` and an extension radius `ρ_E` with `ρ_B ≤ ρ_E`, `1 ≤ ρ_E` and
-`ρ_E + 2 ≤ ⌈D^α⌉`, if every completion for the layer `k` has the lift inputs, then there are no
-two originals in the layer `k`. -/
+/-- **The injectivity at large `D`.** If every configuration compatible with the conditioning in
+the annulus `k` satisfies `LiftInputs`, then `NoTwoOriginals` holds there. -/
 theorem eventually_noTwoOriginals (hd : 2 ≤ d) {γ β₀ α βₑ τ C : ℝ} (hα : 0 < α) (hα₁ : α < 1)
     (hβ₀ : 0 ≤ β₀) (hβₑ : β₀ < βₑ) (hτ : 0 ≤ τ) (hτα : 2 * τ + β₀ < α) :
     ∀ᶠ D : ℕ in atTop, ∀ (P : PassData d) {k ρE : ℕ} {T₀ : ℝ}, k < numLayers D →
@@ -105,13 +96,10 @@ theorem eventually_noTwoOriginals (hd : 2 ≤ d) {γ β₀ α βₑ τ C : ℝ} 
     mul_le_mul_of_nonneg_right hDq (Real.rpow_nonneg (by positivity) _)
   linarith
 
-/-- **Some layer passes, given the lift inputs.** Let `d ≥ 2`, `0 < γ < 1/10`,
-`γ (d - 1) < β₀ < βₑ`, `τ ≥ 0`, `2 τ + β₀ < α`, `2 d α < 2/5` and `p < 1`. For `D` large, for
-data with `a > 0` and nonempty poles in `Q_D(z)`, a lift threshold `1 < T₀ ≤ D^τ` and an
-extension radius `ρ_E` with `ρ_B ≤ ρ_E`, `1 ≤ ρ_E` and `ρ_E + 2 ≤ ⌈D^α⌉`, such that every good
-configuration has the lift inputs in every layer, the probability that the poles lie in the
-infinite cluster and every layer fails, for a solution `u` of `L u = f` on the infinite cluster
-tending to zero at infinity, is at most `exp(-(1/2) (log D)²) + P(irregular)`. -/
+/-- **Some annulus passes.** If every good configuration satisfies `LiftInputs` in every annulus,
+then for large `D` the probability that the charge lies in the infinite cluster and every annulus
+fails, for a solution `u` of `-Δ u = f` on the infinite cluster tending to zero at infinity, is at
+most `exp(-(1/2) (log D)²) + P(irregular)`. -/
 theorem exists_passing_layer' (hd : 2 ≤ d) {γ β₀ α βₑ τ C : ℝ} (hγ : 0 < γ) (hγ₁ : γ < 1 / 10)
     (hβ : γ * (d - 1) < β₀) (hα₁ : 2 * d * α < 2 / 5) (hβₑ : β₀ < βₑ) (hτ : 0 ≤ τ)
     (hτα : 2 * τ + β₀ < α) (p : unitInterval) (hp₁ : (p : ℝ) < 1) :
@@ -138,12 +126,9 @@ theorem exists_passing_layer' (hd : 2 ≤ d) {γ β₀ α βₑ τ C : ℝ} (hγ
   exact hpass P ha hSne hSD fun k hk =>
     hno P hk hSD hT₁ hT hρB hρE hρq fun ω hω => hlift ω hω.1 k hk
 
-/-- **Some layer passes for the Green potential, given the lift inputs.** Under the hypotheses of
-`exists_passing_layer'`, with poles in `Q_{D/4}(z)`, a neutral integer charge `f`, `g ω` a
-function of the configurations and `u = ∑_{y ∈ S} g(·, y) f(y)`: if the irregular configurations
-have probability at most `ε_reg`, then the probability that the poles lie in the infinite
-cluster, `g ω` is the Green function normalized at infinity, `u` is not finitely supported on the
-infinite cluster, and every layer fails, is at most `exp(-(1/2) (log D)²) + ε_reg`. -/
+/-- **Some annulus passes for the Green potential.** The bound of `exists_passing_layer'` for
+`u = ∑_{y ∈ S} g(·, y) f(y)`, where `g` is the Green function normalized at infinity and `u` is not
+finitely supported on the infinite cluster. -/
 theorem exists_passing_layer_green' (hd : 2 ≤ d) {γ β₀ α βₑ τ C : ℝ} (hγ : 0 < γ)
     (hγ₁ : γ < 1 / 10) (hβ : γ * (d - 1) < β₀) (hα₁ : 2 * d * α < 2 / 5) (hβₑ : β₀ < βₑ)
     (hτ : 0 ≤ τ) (hτα : 2 * τ + β₀ < α) (p : unitInterval) (hp₁ : (p : ℝ) < 1) :

@@ -2,31 +2,18 @@ import SandpilePercolationBall.LocalDensity.MedianClaimContra
 import SandpilePercolationBall.LocalDensity.CellChoiceCount
 
 /-!
-# The forcing identity
+# The right side of the limit equation is constant
 
-Let `S` be median subsequences: parent radii `l_j` with `Law(Ṽ_{l_j}) → Q`, child medians
-`d^{(k)}` and their limit `d_*`.
+Let `S` be a `MedianSubseq`: radii `l_j` along which the law of the rescaled odometer converges to
+`Q`, medians `d^{(k)}` at the smaller radii and their limit `d_*`. Each limit function `W` solves
+`-a ΔW = f`. This file proves that for `Q`-almost every `W`, `f` equals `2 d θ κ d_*` almost
+everywhere in `B₁`, as in Steps 3 to 7 of the proof of Proposition 7.4.
 
-**Theorem** (`MedianSubseq.measure_designated_eq_zero`). Every compact designated family has
-`Q(𝒞) = 0`, where `𝒞` is its projection on `C(B̄₁)`.
+## Main statements
 
-**Theorem** (`MedianSubseq.ae_forcing_eq_const`). For `Q`-almost every `W`, every forcing of `W`
-equals `2 d θ κ d_*` almost everywhere in `B₁`.
-
-## Proof
-
-Let `F` be a designated family with cube `J = b + [0, L]^d`, sign `σ`, margin `ν` and density
-`α`, and assume `Q(𝒞) > 0`. Take `j = 0`, `ζ = ν / (8 (2d + 1))`, `a = α log 2 / (4 L^{d-1})`,
-`c = min(1, a / (4L))`, `θ₁ = c² / 36`, `θ₂ = c² / (36 (d + 1))`, and `ε > 0` below `a / 4`,
-`ν / 16` and the thresholds of `exists_isValidChoice_of_isCellApprox`. The cell lemma gives a net
-`𝒩` with `log #𝒩 ≤ ε k` and cell approximations of all profiles of `𝒞` for large `k`; the cube
-lies in a ball `B_{R₀}`, `R₀ < 1`. Choose `k = k_i` so large that `|d^{(k)} - d_*| ≤ ν`,
-`K k (1 - R₀) ≥ 2`, and
-`e^{ε k} (L k)^{d-1} (C k + 5)^d e^{c L k} e^{-a k} < Q(𝒞)`, `C = 2 ε K / ζ`. With
-`B = ⌈ε K k / ζ⌉ + 1`, `MedianSubseq.measure_le_card_mul` gives `Q(𝒞) ≤ #𝒳 2^{-M}`, and the
-count of choices (`card_cellChoices_floor_le_exp`) bounds the right side by the left side of the
-last inequality, a contradiction. The forcing identity follows from the compact family
-(`exists_designatedFamily`).
+* `MedianSubseq.measure_designated_eq_zero`: `Q(𝒞) = 0` for every compact set `𝒞` of functions
+  whose right side differs from `2 d θ κ d_*` by a margin on a set of definite measure in a cube.
+* `MedianSubseq.ae_forcing_eq_const`: the statement above.
 -/
 
 open MeasureTheory Filter Topology Metric Finset
@@ -51,7 +38,9 @@ variable (hd : 2 ≤ d) {p : unitInterval} {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0
   (hdens : ∀ᵐ ω ∂percolation d p, HasDensityInput d θ ω)
 include hd hθ hκ hgreen hdens
 
-/-- **Designated families are negligible.** See the module docstring. -/
+/-- **The sets `𝒞` have `Q`-measure zero.** Otherwise the union bound over choices of cells and
+labels, whose number is `e^{o(k)}`, gives `Q(𝒞) ≤ #𝒳 2^{-M}`, which is smaller than `Q(𝒞)` for
+large `k`. -/
 theorem MedianSubseq.measure_designated_eq_zero (hgood : GoodCubeEstimate d p) {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) (S : MedianSubseq d p K)
     (F : DesignatedFamily d θ κ S.dstar) :
@@ -201,7 +190,7 @@ theorem MedianSubseq.measure_designated_eq_zero (hgood : GoodCubeEstimate d p) {
     exact hreal
   exact (hfix.trans_lt hlt).false
 
-/-- **The forcing identity.** See the module docstring. -/
+/-- **For `Q`-almost every `W`, the right side equals `2 d θ κ d_*`.** -/
 theorem MedianSubseq.ae_forcing_eq_const (hgood : GoodCubeEstimate d p) {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) (S : MedianSubseq d p K) :
     ∀ᵐ W ∂(S.Q : Measure C(closedBall (0 : Space d) 1, ℝ)),

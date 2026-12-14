@@ -3,23 +3,16 @@ import SandpilePercolationBall.LocalDensity.ForcingLower
 import SandpilePercolationBall.Continuum.MaximumPrinciple
 
 /-!
-# Limit profiles with constant forcing
+# Limit functions with constant right side
 
-Let `θ κ ≠ 0` and `d_* ∈ ℝ`. A limit profile `W` (continuous on the closed unit ball `B̄₁`,
-vanishing on the unit sphere, with `θ κ ΔW = -f` weakly in `B₁`) whose forcing is the constant
-`f = 2 d θ κ d_*` almost everywhere in `B₁` is the paraboloid `W(X) = d_* (1 - |X|²)`.
-
-## Proof
-
-Both `W` and the paraboloid solve `-θ κ ΔU = 2 d θ κ d_*` weakly in `B₁`
-(`IsWeakLaplacianEqOn.isWeakPoissonSolution_of_ae_eq`,
-`isWeakPoissonSolution_mul_one_sub_norm_sq`), so their difference `U` is weakly harmonic in `B₁`.
-It is continuous on `B̄₁` and vanishes on the unit sphere, so the maximum principle applied to
-`U` and `-U` gives `U = 0` in `B₁`.
+Let `θ κ ≠ 0` and `d_* ∈ ℝ`, and let `W` be continuous on `B̄₁`, zero on the unit sphere, with
+`θ κ ΔW = -f` weakly in `B₁` and `f = 2 d θ κ d_*` almost everywhere. Then
+`W(X) = d_* (1 - |X|²)`, since the difference of the two sides is harmonic and vanishes on the
+sphere. This is used at the end of Step 7 in the proof of Proposition 7.4.
 
 ## Main results
 
-* `eq_mul_one_sub_norm_sq_of_mem_limitProfiles`: the identification of the profile.
+* `eq_mul_one_sub_norm_sq_of_mem_limitProfiles`: the identity `W(X) = d_* (1 - |X|²)`.
 -/
 
 open MeasureTheory Filter Metric Laplacian
@@ -53,9 +46,9 @@ theorem isWeakHarmonicOn_sub_of_isWeakPoissonSolution {a lam : ℝ} (ha : a ≠ 
   simp_rw [sub_mul]
   rw [integral_sub hi hi', e₃, sub_self]
 
-/-- **Limit profiles with constant forcing are paraboloids.** Let `d ≠ 0`, `θ κ ≠ 0` and let `W`
-be a limit profile such that every forcing `f` with `(W, f)` a profile pair equals
-`2 d θ κ d_*` almost everywhere in `B₁`. Then `W(X) = d_* (1 - |X|²)` on `B̄₁`. -/
+/-- **Limit functions with constant right side are paraboloids.** Let `d ≠ 0`, `θ κ ≠ 0` and let
+`W ∈ limitProfiles` be such that every right side `f` of `W` equals `2 d θ κ d_*` almost everywhere
+in `B₁`. Then `W(X) = d_* (1 - |X|²)` on `B̄₁`. -/
 theorem eq_mul_one_sub_norm_sq_of_mem_limitProfiles (hd : d ≠ 0) {θ κ : ℝ} (hθκ : θ * κ ≠ 0)
     {W : C(closedBall (0 : Space d) 1, ℝ)} (hW : W ∈ limitProfiles d θ κ) {dstar : ℝ}
     (hf : ∀ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)),

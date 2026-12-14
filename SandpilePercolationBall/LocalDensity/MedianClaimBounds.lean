@@ -3,23 +3,11 @@ import SandpilePercolationBall.LocalDensity.ChildComparisonLimit
 import SandpilePercolationBall.Lifts.ForcingLimitScale
 
 /-!
-# Quantitative bounds for the median claim
+# Quantitative bounds for selecting the density
 
-* **The child error at fixed `k`** (`eventually_childError_le`). With the child radius
-  `m = ⌊l / (K k)⌋`, the ratio `l / m` is eventually at most `2 K k`. If the interpolation error
-  is `e₁`, the lift error is `ε₄ l²` and the anchor distance is `δ l`, then bounding
-  `(δ l + A)² ≤ 2 δ² l² + 2 A²` splits the child error into
-  `2 (l / m)² (e₁ + ε₄ + D δ²) ≤ 8 (K k)² (e₁ + ε₄ + D δ²)` and a remainder with vanishing errors,
-  which tends to zero (`tendsto_childError`).
-* **Counts against a geometric decay** (`eventually_count_mul_exp_lt`). If `ε + c L ≤ a / 2`, then
-  for `k ≥ 1` the product `e^{ε k} (L k)^{e₁} (C k + 5)^{e₂} e^{c L k} e^{-a k}` is at most
-  `L^{e₁} (C + 5)^{e₂} k^{e₁ + e₂} e^{-a k / 2}`, which tends to zero.
-* **The child centres** (`childCentre_injective`, `norm_childCentre_le`). The `j`-th coordinates
-  of the child centres of a row differ by multiples of `⌊l / k⌋`, so they are distinct once
-  `⌊l / k⌋ > 0`; and the centre `z_t` is within `d + n` of `l X_t`, with `|X_t| ≤ R₀`.
-* **Cluster sites near every point at linear scale**
-  (`HasDensityInput.eventually_exists_mem_infiniteCluster_dist_le`). Apply the density of the
-  rescaled cluster sites `x / l` in the ball of radius `R` to the point `z / l`.
+Elementary bounds used in the proof of the form of Proposition 7.4: the error at the smaller radius
+`m = ⌊l / (K k)⌋` for fixed `k`, subexponential counts against a geometric decay, the centers of
+the cells of a row, and cluster sites near every point at linear scale.
 
 ## Main statements
 
@@ -35,7 +23,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The child error at fixed `k` -/
+/-! ### The error at the smaller radius for fixed `k` -/
 
 /-- For `N ≤ l`, the quotient `m = ⌊l / N⌋` satisfies `1 ≤ m` and `l ≤ 2 N m`. -/
 private lemma le_two_mul_mul_natDiv {N : ℕ} (hN : 0 < N) {l : ℕ} (hl : N ≤ l) :
@@ -47,9 +35,9 @@ private lemma le_two_mul_mul_natDiv {N : ℕ} (hN : 0 < N) {l : ℕ} (hl : N ≤
   refine ⟨?_, hm'⟩
   linarith [mul_nonneg hN0 (sub_nonneg.2 hm')]
 
-/-- **The child error for fixed `k`.** With interpolation error `e₁`, lift error `ε₄ l²` and
-anchor distance `δ l`, the child error at the radii `l` and `m = ⌊l / (K k)⌋` is eventually at
-most `8 (K k)² (e₁ + ε₄ + D δ²) + τ`. -/
+/-- **The error at the smaller radius for fixed `k`.** With interpolation error `e₁`, error
+`ε₄ l²` in the harmonic coordinates and distance `δ l` to the center, the error at the radii `l`
+and `m = ⌊l / (K k)⌋` is eventually at most `8 (K k)² (e₁ + ε₄ + D δ²) + τ`. -/
 theorem eventually_childError_le {K k : ℕ} (hKk : 0 < K * k) {c D A : ℝ} (hD : 0 ≤ D)
     {e₁ ε₄ δ : ℝ} (he₁ : 0 ≤ e₁) (hε₄ : 0 ≤ ε₄) {τ : ℝ} (hτ : 0 < τ) :
     ∀ᶠ l : ℕ in atTop, childError c D A e₁ (ε₄ * (l : ℝ) ^ 2) (δ * l) l (l / (K * k)) ≤
@@ -114,9 +102,9 @@ theorem eventually_count_mul_exp_lt {L c ε a C : ℝ} (hL : 0 ≤ L) (hC : 0 �
         simp only [hM, mul_pow, pow_add, div_pow]
         field_simp
 
-/-! ### The child centres -/
+/-! ### The centers of the cells -/
 
-/-- Distinct positions on a row have distinct child centres once `l ≥ k`. -/
+/-- Distinct positions on a row have distinct centers once `l ≥ k`. -/
 theorem childCentre_injective {b : Fin d → ℝ} {k : ℕ} {j : Fin d} {n : ℕ}
     {row : {l : Fin d // l ≠ j} → Fin n} {l : ℕ} (hl : 0 < l / k) :
     Function.Injective (childCentre b k j row l) := by
@@ -125,8 +113,8 @@ theorem childCentre_injective {b : Fin d → ℝ} {k : ℕ} {j : Fin d} {n : ℕ
   simp only [childCentre, ↓reduceIte, add_right_inj, Nat.cast_inj] at h'
   exact Fin.ext (Nat.eq_of_mul_eq_mul_right hl h')
 
-/-- The child centres stay within `R₀ l + d + n` of the origin when the cube lies in the ball of
-radius `R₀`. -/
+/-- The centers of the cells stay within `R₀ l + d + n` of the origin when the cube lies in the
+ball of radius `R₀`. -/
 theorem norm_childCentre_le {b : Fin d → ℝ} {L : ℝ} (hL : 0 ≤ L) {k : ℕ} (hk : 0 < k)
     {j : Fin d} {row : {l : Fin d // l ≠ j} → Fin (cellCount L k)} {l : ℕ} {R₀ : ℝ}
     (hR : ∀ X ∈ cube b L, ‖X‖ ≤ R₀) (t : Fin (cellCount L k)) :

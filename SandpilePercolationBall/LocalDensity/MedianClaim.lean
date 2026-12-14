@@ -3,30 +3,23 @@ import SandpilePercolationBall.LocalDensity.MedianClaimFinal
 import SandpilePercolationBall.LocalDensity.Assembly
 
 /-!
-# The claim (median)
+# Selecting the density
 
-Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and Green function estimates, the
-density tail, and the row property with constants `A`, `K`. Then there is `lam ≥ 1/2` such
-that `MedianLimit d p lam` holds: along a sequence of radii `m_j → ∞`, for every `η > 0` the
-annealed probability of the test event `max_{D_{m_j}} |v_{m_j} - lam τ_{D_{m_j}}| > η m_j²` tends to
-`0`.
+A form of Proposition 7.4. Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and
+Green function estimates, the tail of the density of the cluster, and `RowProperty`, a form of
+Propositions 3.4 and 3.5 with constants `A`, `K`. Then there are `lam ≥ 1/2` and radii
+`m_j → ∞` along which, for every `η > 0`, the probability that
+`max_{D_{m_j}} |v_{m_j} - lam τ_{D_{m_j}}| > η m_j²` tends to `0` (`MedianLimit d p lam`).
 
-## Proof
-
-Let `θ = θ(p) > 0`. Fix median subsequences: parent radii `l_j → ∞` with `Law(Ṽ_{l_j}) → Q`,
-child medians `d^{(k)}` and their limit `d_*` (`nonempty_medianSubseq`). The forcing identity
-says that for `Q`-almost every `W`, every forcing of `W` is `2 d θ κ d_*` almost everywhere in
-`B₁`. Since `Q` is carried by the limit profiles, `Q`-almost every `W` is the paraboloid
-`d_* (1 - |X|²)` (`eq_mul_one_sub_norm_sq_of_mem_limitProfiles`), and then
-`MedianLimit d p (2 d κ d_*)` and `2 d κ d_* ≥ 1/2` (`medianLimit_of_ae_eq`,
-`one_half_le_of_ae_eq`). The forcing identity holds for every median subsequence by the row
-property (`MedianSubseq.ae_forcing_eq_const`).
+As in the proof of Proposition 7.4, we take radii `l_j → ∞` along which the law of the rescaled
+odometer converges to `Q`, medians `d^{(k)}` at the smaller radii, and their limit `d_*`. If for
+`Q`-almost every `W` the right side of the equation for `W` equals `2 d θ κ d_*` almost everywhere
+in `B₁`, then `W` is the paraboloid `d_* (1 - |X|²)`, and `lam = 2 d κ d_*`.
 
 ## Main results
 
-* `exists_median_limit_of_forcing`: the claim, from the forcing identity for every median
-  subsequence.
-* `exists_median_limit`: the claim.
+* `exists_median_limit_of_forcing`: the conclusion, assuming the identity for the right side.
+* `exists_median_limit`: the conclusion.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -45,10 +38,10 @@ private lemma ae_hasGreenInput_and_hasDensityInput (hd : 2 ≤ d) {p : unitInter
   filter_upwards [hG, hD] with ω hGω hDω
   exact ⟨⟨C, C₁, hC, hC₁, hGω⟩, ⟨C₂, hC₂, hDω⟩⟩
 
-/-- **The claim (median), from the forcing identity.** Under the hypotheses of the local density
-theorem, assume that for every median subsequence `S` with parent law limit `Q = S.Q` and
-`d_* = S.dstar`, `Q`-almost every `W` has every forcing equal to `2 d θ κ d_*` almost everywhere
-in `B₁`, where `θ = θ(p)`. Then there is `lam ≥ 1/2` with `MedianLimit d p lam`. -/
+/-- **Selecting the density, from the identity for the right side.** Assume that for every
+`S : MedianSubseq`, with limit law `Q = S.Q` and limit median `d_* = S.dstar`, `Q`-almost every `W`
+has every right side equal to `2 d θ κ d_*` almost everywhere in `B₁`, where `θ = θ(p)`. Then there
+is `lam ≥ 1/2` with `MedianLimit d p lam`. -/
 theorem exists_median_limit_of_forcing (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {K : ℕ}
@@ -74,9 +67,10 @@ theorem exists_median_limit_of_forcing (hd : 2 ≤ d) {p : unitInterval} {κ : �
     one_half_le_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW,
     medianLimit_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW⟩
 
-/-- **The claim (median).** Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and
-Green function estimates, the density tail, and the row property with constants `A`, `K`.
-Then there is `lam ≥ 1/2` with `MedianLimit d p lam`. -/
+/-- **Selecting the density**, a form of Proposition 7.4. Assume `d ≥ 2`, the homogenized
+diffusivity `κ`, the good cube and Green function estimates, the tail of the density, and
+`RowProperty` with constants `A`, `K`. Then there is `lam ≥ 1/2` with
+`MedianLimit d p lam`. -/
 theorem exists_median_limit (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}

@@ -3,20 +3,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Numerics of the estimate (massmoment)
+# Numerics for the pairing with `Φ₂`
 
-The numerical conditions used in the proof of (massmoment) at scale `D`, all valid for `D`
-large. With `P_D = (log D)^{C_P}`, `J = 100 (d + 1)` and `b = (log D)^{1.8}`:
-
-* `P_D ≥ 4` and `P_D ≥ 4 B`, so that drops along bypasses of length `B` are at most `P_D W`;
-* `⌈2 D^{0.84}⌉ + B + 1 ≤ ⌈4 D^{0.84}⌉`, so that bypasses of the candidates in
-  `Q_{⌈2 D^{0.84}⌉}(x_*)` stay in `Q_{⌈4 D^{0.84}⌉}(x_*)`;
-* `b ≤ (log D)^{1.9}`, the range of `(sinc)`;
-* `2 e^b e^{-(C₂ + 1) D^d} ≤ e^{-C₂ D^d} / (2 · 5^d D^{d + J})` with `C₂ = 6 d 5^d`, so that the
-  interval `|β| ≤ e^{-(C₂ + 1) D^d}` lies in `|β| ≤ W / (2 e^b)` for every level
-  `W ≥ e^{-C₂ D^d} / (2 · 5^d D^{d + J})`;
-* the final sum: `e^{-(log D)²/2} + e^{-(log D)²} + e^{-(log D)^8}
-  + (4 D + 1)^d (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}}) ≤ e^{-b / 2}`.
+The numerical conditions, valid for all large `D`, in the proof that a charge without compact
+potential has pairing with `Φ₂` at least `exp(-C D^d)`, with high probability. The logarithmic
+factor `(log D)^{C_P}` bounds the drops, `B` is the length of the open paths joining the endpoints
+of a closed bond, `J = 100 (d + 1)` and `b = (log D)^{1.8}`.
 
 ## Main statements
 
@@ -178,7 +170,7 @@ private theorem massMoment_sum_le {x L : ℝ} (d : ℕ) (hx : 1 ≤ x) (hxL : Re
 
 /-! ### The numerical conditions -/
 
-/-- **Numerics of (massmoment).** For natural numbers `d ≥ 1`, `B` and `C_P > 0`, for all
+/-- **The numerical conditions.** For natural numbers `d ≥ 1`, `B` and `C_P > 0`, for all
 large `D`:
 `D ≥ 2`; `(log D)^{C_P} ≥ 4` and `≥ 4 B`; `D^{0.84} ≥ 1`;
 `⌈2 D^{0.84}⌉ + B + 1 ≤ ⌈4 D^{0.84}⌉`; `(log D)^{1.8} ≤ (log D)^{1.9}`;

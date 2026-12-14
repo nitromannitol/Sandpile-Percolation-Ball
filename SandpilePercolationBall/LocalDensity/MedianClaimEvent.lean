@@ -5,23 +5,20 @@ import SandpilePercolationBall.LocalDensity.PhaseStationarity
 import SandpilePercolationBall.LocalDensity.StationaryThresholdProps
 
 /-!
-# The anchored event of a child ball
+# The event that the value near the center exceeds a threshold
 
-For a centre `z`, a radius `m`, a direction `σ` and a threshold `c`, the *anchored event* at `z`
-is the event on the phases `r` of `S_z = V ∩ Q_{m+1}(z)` that the value of the phase potential
-`v_{D_m(z)}(r)` at the anchor of `D_m(z) = V ∩ B_m(z)`, divided by `m²`, exceeds `c` in the
-direction `σ`: `σ (v_{D_m(z)}(r)(x₀) / m² - c) > 0`. It is read from the cluster ball `D_m(z)`,
-hence local in `Q_{m+1}(z)`.
+For a center `z`, a radius `m`, a sign `σ` and a threshold `c`, `anchorEvent σ c z m` is the event
+on the functions `r` on `S_z = V ∩ Q_{m+1}(z)` that `σ (v_{D_m(z)}(r)(x₀) / m² - c) > 0`, where
+`D_m(z) = V ∩ B_m(z)` and `x₀` is its vertex nearest to `z`.
 
-Its local Haar probability is a measurable and stationary function of the configuration, so
-its annealed probability at `z` is that at the origin. At the origin and on the event `E_m` of
-Proposition `row` the local Haar law is the Haar law of the annihilator of `LL(S_0)`, whose
-annealed probability of the anchored event is the annealed law of `{σ (X_m - c) > 0}`. For the
-median `c = d_m` and `σ = ±1` this is at most `1/2`.
+Its local Haar probability is measurable and stationary in the configuration, so its annealed
+probability at `z` is that at the origin. At the origin, on the event `E_m` of Proposition 3.5,
+the local Haar law is the Haar law of the annihilator of `LL(S_0)`. Hence at the median `c = d_m`
+and for `σ = ±1` the annealed probability is at most `1/2` plus the probability that `E_m` fails.
 
 ## Main definitions
 
-* `anchorEvent σ c z m`: the anchored event at the centre `z`.
+* `anchorEvent σ c z m`: the event at the center `z`.
 
 ## Main statements
 
@@ -40,8 +37,8 @@ variable {d : ℕ}
 
 /-! ### The event -/
 
-/-- The anchored event at the centre `z`: the phases `r` of `T` such that the value at the anchor
-of `D_m(z)` of the phase potential of `r` (extended by zero), divided by `m²`, exceeds `c` in the
+/-- The event at the center `z`: the functions `r` on `T` such that the value of the potential of
+`r`, extended by zero, at the vertex of `D_m(z)` nearest to `z`, divided by `m²`, exceeds `c` in the
 direction `σ`. -/
 def anchorEvent (σ c : ℝ) (z : Site d) (m : ℕ) (T : Finset (Site d)) (ω : Config d) :
     Set (T → UnitAddCircle) :=
@@ -54,15 +51,14 @@ theorem mem_anchorEvent {σ c : ℝ} {z : Site d} {m : ℕ} {T : Finset (Site d)
         (m : ℝ) ^ 2 - c) :=
   Iff.rfl
 
-/-- The anchored event at `z` is local in `Q_{m+1}(z)`. -/
+/-- The event at `z` is local in `Q_{m+1}(z)`. -/
 theorem isLocalPhaseEvent_anchorEvent (σ c : ℝ) (z : Site d) (m : ℕ) :
     IsLocalPhaseEvent (latticeCube z (m + 1)) (anchorEvent σ c z m) :=
   isLocalPhaseEvent_ballPhaseEvent z m _
 
 /-! ### Measurability -/
 
-/-- The anchored event, as a set of pairs `(ω, r)` of a configuration and a phase on `T`, is
-measurable. -/
+/-- The event, as a set of pairs `(ω, r)` with `r` a function on `T`, is measurable. -/
 theorem measurableSet_anchorEvent_prod (σ c : ℝ) (z : Site d) (m : ℕ) (T : Finset (Site d)) :
     MeasurableSet {q : Config d × (T → UnitAddCircle) | q.2 ∈ anchorEvent σ c z m T q.1} := by
   refine measurableSet_setOfPred.2 (measurable_apply_of_measurableSet_fiber
@@ -79,17 +75,16 @@ theorem measurableSet_anchorEvent_prod (σ c : ℝ) (z : Site d) (m : ℕ) (T : 
       ((((measurable_phasePotential_prod measurable_extendPhase_apply D x).div_const _).sub_const
         c).const_mul σ))
 
-/-- **Measurability of the local Haar probability of the anchored event.** -/
+/-- **Measurability of the local Haar probability of the event.** -/
 theorem measurable_localHaar_anchorEvent (σ c : ℝ) (z : Site d) (m A : ℕ) :
     Measurable fun ω => localHaar ω z m A (anchorEvent σ c z m (cubeSites ω z (m + 1)) ω) :=
   measurable_localHaar z m A fun T => measurableSet_anchorEvent_prod σ c z m T
 
 /-! ### Stationarity -/
 
-/-- **Translation covariance of the anchored events.** Let `e` be the translation `s ↦ s + v`
-from `S_z` for `shiftConfig v ω` onto `S_{z + v}` for `ω`. A phase `r` on `S_{z + v}` lies in the
-anchored event at `z + v` of `ω` if and only if its pullback `r ∘ e` lies in the anchored event
-at `z` of `shiftConfig v ω`. -/
+/-- **Translation covariance of the events.** For the translation `s ↦ s + v`, a function `r` on
+`S_{z + v}` lies in the event at `z + v` of `ω` if and only if its pullback lies in the event at `z`
+of `shiftConfig v ω`. -/
 private theorem comp_mem_anchorEvent_shiftConfig_iff {σ c : ℝ} {v z : Site d} {m : ℕ}
     {ω : Config d} {e : cubeSites (shiftConfig v ω) z (m + 1) → cubeSites ω (z + v) (m + 1)}
     (he : ∀ s, (e s : Site d) = s + v) (r : cubeSites ω (z + v) (m + 1) → UnitAddCircle) :
@@ -103,8 +98,8 @@ private theorem comp_mem_anchorEvent_shiftConfig_iff {σ c : ℝ} {v z : Site d}
     rw [phasePotential_shiftConfig v ω (fun _ => mem_clusterBall_shiftConfig), sub_add_cancel]
   rw [mem_anchorEvent, mem_anchorEvent, hext, anchorValue_shiftConfig, key]
 
-/-- The local Haar probability of the anchored event at `z` for `shiftConfig v ω` is that of the
-anchored event at `z + v` for `ω`. -/
+/-- The local Haar probability of the event at `z` for `shiftConfig v ω` is that of the event at
+`z + v` for `ω`. -/
 private theorem localHaar_anchorEvent_shiftConfig' (σ c : ℝ) (v z : Site d) (m A : ℕ)
     (ω : Config d) :
     localHaar (shiftConfig v ω) z m A
@@ -117,9 +112,9 @@ private theorem localHaar_anchorEvent_shiftConfig' (σ c : ℝ) (v z : Site d) (
   ext r
   exact comp_mem_anchorEvent_shiftConfig_iff he r
 
-/-- **Stationarity of the local Haar probabilities of the anchored events.** For the environment
-`shiftConfig z ω` seen from `z`, the local Haar probability of the anchored event at the origin
-is that of the anchored event at `z` for `ω`. -/
+/-- **Stationarity of the local Haar probabilities.** For the environment `shiftConfig z ω` seen
+from `z`, the local Haar probability of the event at the origin is that of the event at `z` for
+`ω`. -/
 theorem localHaar_anchorEvent_shiftConfig (σ c : ℝ) (z : Site d) (m A : ℕ) (ω : Config d) :
     localHaar (shiftConfig z ω) 0 m A
         (anchorEvent σ c 0 m (cubeSites (shiftConfig z ω) 0 (m + 1)) (shiftConfig z ω)) =
@@ -128,7 +123,7 @@ theorem localHaar_anchorEvent_shiftConfig (σ c : ℝ) (z : Site d) (m A : ℕ) 
   rw [zero_add] at h
   exact h
 
-/-- The annealed local Haar probability of the anchored event at `z` is that at the origin. -/
+/-- The annealed local Haar probability of the event at `z` is that at the origin. -/
 theorem lintegral_localHaar_anchorEvent (p : unitInterval) (σ c : ℝ) (z : Site d) (m A : ℕ) :
     ∫⁻ ω, localHaar ω z m A (anchorEvent σ c z m (cubeSites ω z (m + 1)) ω) ∂percolation d p =
       ∫⁻ ω, localHaar ω 0 m A (anchorEvent σ c 0 m (cubeSites ω 0 (m + 1)) ω) ∂percolation d p :=
@@ -139,8 +134,8 @@ theorem lintegral_localHaar_anchorEvent (p : unitInterval) (σ c : ℝ) (z : Sit
 /-! ### The median bound -/
 
 /-- **The median bound.** At the median `c = d_m` and for `σ = ±1`, the annealed local Haar
-probability of the anchored event at the origin is at most the probability of the complement of
-`E m` plus `1/2`. -/
+probability of the event at the origin is at most the probability of the complement of `E m` plus
+`1/2`. -/
 theorem RowProperty.lintegral_localHaar_anchorEvent_le {p : unitInterval} {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) (m : ℕ) {σ : ℝ}
     (hσ : σ = 1 ∨ σ = -1) :

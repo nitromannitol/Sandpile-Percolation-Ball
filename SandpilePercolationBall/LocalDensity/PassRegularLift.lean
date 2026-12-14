@@ -4,35 +4,20 @@ import SandpilePercolationBall.Lifts.Differences
 import SandpilePercolationBall.Sandpile.HarmonicMeasure
 
 /-!
-# Lifts at a regular center and the local extensions of the coordinates
+# Harmonic coordinates and local harmonic extensions
 
-Fix a center `x` of the infinite cluster `V` all of whose scales `s ≥ T₀` are good, with `T₀`
-beyond a deterministic threshold. Then:
+Fix a center `x` of the infinite cluster `V` such that all scales `s ≥ T₀` are good, with `T₀`
+large. Then:
 
-* *Lifts.* There are lifts of the harmonic polynomials of degree at most one, and of the
-  homogeneous harmonic polynomials of degree two, with a common constant `C`
-  (`exists_isLift_one_two`); the constant of a lift may always be enlarged (`IsLift.mono`).
-* *Linear growth.* Every coordinate lift `Φ` (at any center) satisfies
-  `|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for `y ∈ V` (`exists_norm_lift_sub_le`): with
-  `Φ₀` the coordinate lift built from the lifts at `x`, the increments of `Φ` are those of `Φ₀`,
-  and `|Φ₀(w) - (w - x)| ≤ d C r^{7/8}` on `V ∩ B_r(x)`; at the radius `r = s + 2`,
-  `s = T₀ + R + |y - x|`, this is at most `s / 4` once `R` is large.
-* *Drops across a bond.* Let `n ≥ 4 T₀`, let every site of `V ∩ Q_{n/4}(x)` be joined to `x`
-  inside `Q_n(x)`, and let `H` be the local extension of the coordinate `X_l` from outside the
-  component `D` of `x` in `Q_n(x)`. For the bond `e = (x, i)` with `x + eᵢ ∈ V`,
-  `|(Φ x - Φ (x + eᵢ))_l - D_e H| ≤ K T₀ n^{-1/8}`
-  (`exists_abs_liftDrop_sub_bondDiff_localExtension_le`). Indeed `Φ = Φ₀ + c` on `V`, and
-  `u = Φ_l - H - c'`, with `c' = c_l - x_l`, equals `(Φ₀ - (· - x))_l` off `D`. The exit set of
-  `D` lies in `V ∩ Q_{n+1}(x) ⊆ V ∩ B_r(x)`, `r = (2 √d + 1) n`, so `|u| ≤ d C r^{7/8}` there;
-  `u` is harmonic on `D`, so the comparison principle gives the same bound on `D`. The ball
-  `V ∩ B_{n/4}(x)` lies in `D`, and `(dif)` at the scale `n / 4` bounds the increment of `u`
-  across `e` by `K₁ (4 T₀ / n) d C r^{7/8} ≤ K T₀ n^{-1/8}`.
+* the harmonic polynomials of degree at most one, and the homogeneous ones of degree two, have
+  harmonic approximations with a common constant (`exists_isLift_one_two`);
+* all harmonic coordinates `Φ` satisfy `|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for `y ∈ V`
+  (`exists_norm_lift_sub_le`);
+* for a bond `e = (x, i)` and a large `n`, the drop of `Φ_l` across `e` differs from that of the
+  local harmonic extension of the coordinate `X_l` in `Q_n(x)` by at most `K T₀ n^{-1/8}`
+  (`exists_abs_liftDrop_sub_bondDiff_localExtension_le`).
 
-## Main results
-
-* `IsLift.mono`, `exists_isLift_one_two`.
-* `exists_norm_lift_sub_le`.
-* `exists_abs_liftDrop_sub_bondDiff_localExtension_le`.
+The last bound follows from the comparison principle and a form of Lemma 2.4.
 -/
 
 namespace SandpileBall
@@ -49,7 +34,7 @@ private theorem dist_toEuclidean_add_unitVec_le_one (x : Site d) (i : Fin d) :
   rw [dist_eq_norm, toEuclidean_add, add_sub_cancel_left, h]
   simp
 
-/-- Enlarging the constant of a lift. -/
+/-- Enlarging the constant in `IsLift`. -/
 theorem IsLift.mono {ω : Config d} {z : Site d} {T₀ C C' : ℝ} {j : ℕ}
     {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)} (hL : IsLift ω z T₀ C j L)
     (hT₀ : 0 < T₀) (hC : C ≤ C') : IsLift ω z T₀ C' j L where
@@ -70,10 +55,9 @@ theorem IsLift.mono {ω : Config d} {z : Site d} {T₀ C C' : ℝ} {j : ℕ}
       Real.rpow_nonneg (div_nonneg (by linarith) (by linarith)) _
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC h₁) ballSup_nonneg
 
-/-- **Lifts of degrees one and two.** There are `C ≥ 0` and `T₁ ≥ 2`, depending only on `d`,
-`a`, `θ`, `C₀` and `Cg`, such that at a center all of whose scales `s ≥ T₀ ≥ T₁` are good there
-are lifts of the harmonic polynomials of degree at most one and lifts of the homogeneous harmonic
-polynomials of degree two, both with constant `C` beyond `T₀`. -/
+/-- **Approximations of degrees one and two.** At a center all of whose scales `s ≥ T₀` are good,
+`T₀` large, the harmonic polynomials of degree at most one and the homogeneous ones of degree two
+have harmonic approximations with a common constant `C` beyond `T₀`. -/
 theorem exists_isLift_one_two {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →
@@ -92,10 +76,8 @@ theorem exists_isLift_one_two {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 
   exact ⟨⟨L, hL.mono (by linarith) (le_max_left _ _)⟩,
     L' 2, (hL'.isHomLift 2 le_rfl).mono (le_max_right _ _) le_rfl⟩
 
-/-- **Coordinate lifts grow linearly.** There are `K ≥ 0` and `T₁ ≥ 2`, depending only on `d`,
-`a`, `θ`, `C₀` and `Cg`, with the following property. Let `x` be a site of the infinite cluster
-all of whose scales `s ≥ T₀ ≥ T₁` are good. Then every coordinate lift `Φ` satisfies
-`|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for every site `y` of the infinite cluster. -/
+/-- **The harmonic coordinates grow linearly.** If all scales `s ≥ T₀` are good at `x`, `T₀` large,
+then `|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for every site `y` of the infinite cluster. -/
 theorem exists_norm_lift_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ K T₁ : ℝ, 0 ≤ K ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →
@@ -138,13 +120,10 @@ theorem exists_norm_lift_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 
     _ ≤ 1 / 4 * s := by linarith
     _ ≤ 1 / 4 * ρ + (1 + R) / 4 * T₀ := by rw [hs]; linarith
 
-/-- **The drop of a coordinate lift across a bond and the local extension.** There are `K ≥ 0`
-and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let
-`x` be a site of the infinite cluster all of whose scales `s ≥ T₀ ≥ T₁` are good, let `n ≥ 4 T₀`
-be such that every site of the infinite cluster in `Q_{n/4}(x)` is joined to `x` inside
-`Q_n(x)`, and let `Φ` be a coordinate lift. For every bond `e = (x, i)` with `x + eᵢ` in the
-infinite cluster and every coordinate `l`, the drop of `Φ_l` across `e` differs from the drop
-`D_e H` of the local extension `H` of the coordinate `X_l` by at most `K T₀ n^{-1/8}`. -/
+/-- **The drop of `Φ` across a bond and the local extension.** Let all scales `s ≥ T₀` be good at
+`x`, `n ≥ 4 T₀`, and let every site of the infinite cluster in `Q_{n/4}(x)` be joined to `x` inside
+`Q_n(x)`. Then across every bond `(x, i)` of the cluster the drop of `Φ_l` differs from the drop of
+the local harmonic extension of `X_l` by at most `K T₀ n^{-1/8}`. -/
 theorem exists_abs_liftDrop_sub_bondDiff_localExtension_le {a θ : ℝ} (hd : 2 ≤ d)
     (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ K T₁ : ℝ, 0 ≤ K ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

@@ -3,34 +3,19 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdShift
 import SandpilePercolationBall.Percolation.ConnectivityThreshold
 
 /-!
-# Translation covariance of phase potentials and of the Haar laws of phases
+# Translation covariance of the functions `v_D(r)` and of the Haar laws
 
-The shifted configuration `shiftConfig v ω` is the environment seen from `v`: its bond at `x` is
-the bond of `ω` at `x + v`. The translation `x ↦ x + v` therefore carries the open graph of
-`shiftConfig v ω` onto that of `ω`, and every object built from the open graph is transported
-along it. This file records this for the cubes of the infinite cluster, degrees, stability and
-burnability, phase potentials, and the lattices of representable charges together with the Haar
-laws of their annihilators.
-
-The finite index sets are related by a translation `e : S' → S`, `s ↦ s + v`. Charges on `S'`
-are transported to `S` by extension along `e` (`Function.ExtendByZero.hom ℤ e`), and phases on
-`S` are pulled back to `S'` by `r ↦ r ∘ e`. When `e` is a bijection, the Haar law of phases is
-natural: the image of `haarAnnihilator Λ` under `r ↦ r ∘ e` is the Haar law of the annihilator of
-the pulled back lattice.
+The configuration `shiftConfig v ω` is `ω` seen from `v`: its bond at `x` is the bond of `ω` at
+`x + v`. We show that the cubes of the infinite cluster, stability, forbidden subconfigurations,
+the functions `v_D(r)`, the lattices of charges with compact potentials and the Haar laws of
+Section 3.3 are transported by the translation.
 
 ## Main statements
 
-* `map_reindex_haarAnnihilator`, `haarAnnihilator_comap_reindex_apply`: naturality of the Haar
-  laws of annihilators under a bijection of the index sets.
-* `mem_cubeSites_shiftConfig`, `cubeSites_shiftConfig`, `cubeSitesShiftEquiv`: the cubes of the
-  infinite cluster of the shifted configuration.
-* `degree_shiftConfig`, `degreeIn_shiftConfig`, `IsStableOn.shiftConfig`,
-  `IsBurnable.shiftConfig`: degrees, stability and burnability.
-* `phasePotential_shiftConfig`: covariance of phase potentials.
-* `comap_representableLattice_shiftConfig`, `comap_compactLattice_shiftConfig`,
-  `comap_localLattice_shiftConfig`: covariance of the lattices of representable charges, and
-  `map_haarAnnihilator_compactLattice_shiftConfig`, `map_localHaar_shiftConfig` for their Haar
-  laws.
+* `map_reindex_haarAnnihilator`: a bijection of the index sets transports the Haar laws.
+* `phasePotential_shiftConfig`: covariance of `v_D(r)`.
+* `map_haarAnnihilator_compactLattice_shiftConfig`, `map_localHaar_shiftConfig`: covariance of
+  the Haar laws.
 -/
 
 open MeasureTheory
@@ -45,8 +30,8 @@ section Reindex
 
 variable {S S' : Type*}
 
-/-- Precomposition `r ↦ r ∘ e` with a bijection `e : S' ≃ S` of index sets, as a measurable
-equivalence `𝕋^S ≃ 𝕋^{S'}`. -/
+/-- The map `r ↦ r ∘ e`, for a bijection `e : S' ≃ S` of index sets, as a measurable equivalence
+`𝕋^S ≃ 𝕋^{S'}`. -/
 def torusReindex (e : S' ≃ S) : (S → UnitAddCircle) ≃ᵐ (S' → UnitAddCircle) where
   toFun r s' := r (e s')
   invFun r s := r (e.symm s)
@@ -68,17 +53,16 @@ theorem extendByZero_hom_equiv (e : S' ≃ S) (f : S' → ℤ) :
 
 variable [Fintype S] [Fintype S'] (Λ : AddSubgroup (S → ℤ))
 
-/-- **Naturality of the Haar laws of annihilators.** For a bijection `e : S' ≃ S` of finite index
-sets, the image of the Haar law of `Λ^⊥ ⊆ 𝕋^S` under `r ↦ r ∘ e` is the Haar law of the
-annihilator of the pulled back lattice `{f | f ∘ e⁻¹ ∈ Λ} ⊆ ℤ^{S'}`. -/
+/-- **Haar laws under a bijection.** For a bijection `e : S' ≃ S` of finite index sets, the image of
+the Haar law on `Λ^⊥ ⊆ 𝕋^S` under `r ↦ r ∘ e` is the Haar law on the annihilator of
+`{f | f ∘ e⁻¹ ∈ Λ}`. -/
 theorem map_reindex_haarAnnihilator (e : S' ≃ S) :
     (haarAnnihilator Λ).map (fun r s' => r (e s')) =
       haarAnnihilator (Λ.comap (Function.ExtendByZero.hom ℤ e)) :=
   map_restrict_haarAnnihilator Λ e.injective
 
-/-- For a bijection `e : S' ≃ S`, the Haar probability of a set `B` of phases on `S'` for the
-pulled back lattice is the Haar probability, for `Λ`, of the phases `r` on `S` with
-`r ∘ e ∈ B`. -/
+/-- For a bijection `e : S' ≃ S`, the Haar probability of `B ⊆ 𝕋^{S'}` for the pulled back lattice
+is the Haar probability, for `Λ`, of the `r` with `r ∘ e ∈ B`. -/
 theorem haarAnnihilator_comap_reindex_apply (e : S' ≃ S) (B : Set (S' → UnitAddCircle)) :
     haarAnnihilator (Λ.comap (Function.ExtendByZero.hom ℤ e)) B =
       haarAnnihilator Λ ((fun r s' => r (e s')) ⁻¹' B) := by
@@ -134,8 +118,8 @@ theorem degree_shiftConfig (v : Site d) (ω : Config d) (x : Site d) :
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [sub_add_eq_add_sub]
 
-/-- The number of open neighbours of `x` in `E` for the shifted configuration `shiftConfig v ω` is
-the number of open neighbours of `x + v` in the translate `E + v` for `ω`. -/
+/-- The number of open neighbors of `x` in `E` for the shifted configuration `shiftConfig v ω` is
+the number of open neighbors of `x + v` in the translate `E + v` for `ω`. -/
 theorem degreeIn_shiftConfig (v : Site d) (ω : Config d) (E : Finset (Site d)) (x : Site d) :
     degreeIn (shiftConfig v ω) E x =
       degreeIn ω (E.map (Equiv.addRight v).toEmbedding) (x + v) := by
@@ -167,14 +151,13 @@ theorem IsBurnable.shiftConfig {s : Site d → ℤ} {F : Set (Site d)} (h : IsBu
 
 end Degree
 
-/-! ### Phase potentials -/
+/-! ### The functions `v_D(r)` -/
 
 section PhasePotential
 
-/-- **Translation covariance of phase potentials.** Let `D'` be the translate `D - v` of a finite
-set `D`. The phase potential, for the shifted configuration `shiftConfig v ω`, of `D'` and of the
-translated phase `y ↦ R (y + v)` is the translate of the phase potential of `D` and `R` for
-`ω`. -/
+/-- **Translation covariance of `v_D(r)`.** Let `D' = D - v`. The function `v_{D'}` of `y ↦ R (y +
+v)`
+for `shiftConfig v ω` is the translate of `v_D(R)` for `ω`. -/
 theorem phasePotential_shiftConfig (v : Site d) (ω : Config d) {D D' : Finset (Site d)}
     (hD : ∀ x, x ∈ D' ↔ x + v ∈ D) (R : Site d → UnitAddCircle) (x : Site d) :
     phasePotential (shiftConfig v ω) D' (fun y => R (y + v)) x = phasePotential ω D R (x + v) := by
@@ -205,7 +188,7 @@ theorem phasePotential_shiftConfig (v : Site d) (ω : Config d) {D D' : Finset (
 
 end PhasePotential
 
-/-! ### Representable charges and their Haar laws -/
+/-! ### Charges with compact potentials and the Haar laws -/
 
 section Lattice
 
@@ -234,10 +217,9 @@ theorem extendByZero_extend_of_coe_eq_add (he : ∀ s, (e s : Site d) = s + v) (
       exact hy (by rw [← add_right_cancel h]; exact s.2)
     · rw [extendByZero_of_notMem _ hyS]
 
-/-- **Translation covariance of the representable lattices.** Let `e : S' → S` be the translation
-`s ↦ s + v`. A charge `f` on `S'` is representable for the shifted configuration
-`shiftConfig v ω` with witnesses supported in `P - v` if and only if its transport along `e` is
-representable for `ω` with witnesses supported in `P`. -/
+/-- **Translation covariance of the representable lattices.** For the translation `e : s ↦ s + v`,
+a charge `f` on `S'` is representable for `shiftConfig v ω` with potential supported in `P - v` if
+and only if its transport along `e` is representable for `ω` with potential supported in `P`. -/
 theorem comap_representableLattice_shiftConfig (ω : Config d) (he : ∀ s, (e s : Site d) = s + v)
     (P : Set (Site d)) :
     (representableLattice ω S P).comap (Function.ExtendByZero.hom ℤ e) =
@@ -265,18 +247,17 @@ theorem comap_representableLattice_shiftConfig (ω : Config d) (he : ∀ s, (e s
       simp only [add_sub_cancel_right, sub_add_cancel] at h
       rw [← h, hw, ← extendByZero_extend_of_coe_eq_add he, sub_add_cancel]
 
-/-- **Translation covariance of `LL(S)`.** Let `e : S' → S` be the translation `s ↦ s + v`. A
-charge on `S'` is compactly representable for `shiftConfig v ω` if and only if its transport
-along `e` is compactly representable for `ω`. -/
+/-- **Translation covariance of `LL(S)`.** A charge on `S'` has a compact potential for
+`shiftConfig v ω` if and only if its transport along `e` has one for `ω`. -/
 theorem comap_compactLattice_shiftConfig (ω : Config d) (he : ∀ s, (e s : Site d) = s + v) :
     (compactLattice ω S).comap (Function.ExtendByZero.hom ℤ e) =
       compactLattice (shiftConfig v ω) S' := by
   rw [compactLattice, compactLattice, comap_representableLattice_shiftConfig ω he,
     Set.preimage_univ]
 
-/-- **Translation covariance of the Haar laws of phases.** Let `e : S' → S` be the translation
-`s ↦ s + v`. The image of the Haar law of phases on `S` for `ω` under `r ↦ r ∘ e` is the Haar law
-of phases on `S'` for the shifted configuration `shiftConfig v ω`. -/
+/-- **Translation covariance of the Haar laws.** The image of the Haar law on `LL(S)^⊥` for `ω`
+under
+`r ↦ r ∘ e` is the Haar law on `LL(S')^⊥` for `shiftConfig v ω`. -/
 theorem map_haarAnnihilator_compactLattice_shiftConfig (ω : Config d)
     (he : ∀ s, (e s : Site d) = s + v) :
     (haarAnnihilator (compactLattice ω S)).map (fun r s' => r (e s')) =
@@ -284,10 +265,9 @@ theorem map_haarAnnihilator_compactLattice_shiftConfig (ω : Config d)
   rw [map_restrict_haarAnnihilator _ (injective_of_coe_eq_add he),
     comap_compactLattice_shiftConfig ω he]
 
-/-- **Translation covariance of the local lattices.** Let `e` be the translation `s ↦ s + v` from
-`S_z` for `shiftConfig v ω` onto `S_{z + v}` for `ω`. A charge on `S_z` is representable for
-`shiftConfig v ω` with witnesses supported in `Q_{Am}(z)` if and only if its transport along `e` is
-representable for `ω` with witnesses supported in `Q_{Am}(z + v)`. -/
+/-- **Translation covariance of the local lattices** `L_z`: a charge on `S_z` lies in the lattice
+for
+`shiftConfig v ω` if and only if its transport along `e` lies in the lattice at `z + v` for `ω`. -/
 theorem comap_localLattice_shiftConfig (ω : Config d) {z : Site d} {m A : ℕ}
     {e : cubeSites (shiftConfig v ω) z (m + 1) → cubeSites ω (z + v) (m + 1)}
     (he : ∀ s, (e s : Site d) = s + v) :

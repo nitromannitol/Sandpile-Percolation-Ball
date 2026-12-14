@@ -2,31 +2,21 @@ import SandpilePercolationBall.LocalDensity.PassLayerChoices
 import SandpilePercolationBall.LocalDensity.DetLower
 
 /-!
-# Some layer passes
+# Some annulus passes
 
-Section 6 of the proof, the estimate `(pass)`: outside a small probability, some layer `(a, b]`
-between the radii `D` and `2 D` satisfies `M(b) ≥ D^{-J} M(r)`.
+Outside an event of small probability, some annulus `(a, b]` between the radii `D` and `2 D`
+satisfies `M(b) ≥ D^{-J} M(r)`: the maximum outside cubes decays at most polynomially there.
 
-Iterate outward over the `K = ⌈log D⌉ ≥ log D` layers. The layer event of the layer `k` is
-measurable and does not depend on the bits `S_l` of a later layer `l > k`, and its conditional
-probability given the bonds outside `S_k` is at most `D^{-1/2}` (switching in one layer, given
-that there are no two originals). Hence the probability that every layer event occurs is at most
-`(D^{-1/2})^K ≤ exp(-(1/2) (log D)²)` (`measureReal_biInter_range_le_exp_add`). If every layer
-fails, for a decaying solution `u` of `L u = f` on an infinite cluster containing the poles, then
-either the configuration is irregular, or it lies in every layer event (deterministic inclusion).
-Adding the probability of the irregular configurations proves `(pass)`.
-
-For the Green potential `u = ∑_{y ∈ S} g(·, y) f(y)` of a neutral integer charge, with `g` the
-Green function normalized at infinity, `u` tends to zero and solves `L u = f` on the infinite
-cluster, so the same bound holds for the event of the source: the poles lie in the infinite
-cluster, `u` is not finitely supported there, and all layers fail.
+The event of the annulus `k` does not depend on the bonds of the later half annuli, and its
+conditional probability given the bonds outside `S_k` is at most `D^{-1/2}`, if `NoTwoOriginals`
+holds. Hence all `K ≥ log D` events occur with probability at most `exp(-(1/2) (log D)²)`. A regular
+configuration in which every annulus fails lies in all of them.
 
 ## Main statements
 
-* `PassData.exists_passing_layer`: `P{S ⊆ V, ∃ u, L u = f, u → 0, all layers fail}
-  ≤ exp(-(1/2) (log D)²) + P(irregular)`.
-* `PassData.exists_passing_layer_green`: the same for the Green potential of a neutral integer
-  charge, not finitely supported, with `P(irregular) ≤ ε_reg`.
+* `PassData.exists_passing_layer`: the probability that every annulus fails, for a solution of
+  `-Δ u = f` tending to zero, is at most `exp(-(1/2) (log D)²) + P(irregular)`.
+* `PassData.exists_passing_layer_green`: the same for the Green potential of a neutral charge.
 -/
 
 open Filter Topology MeasureTheory
@@ -37,11 +27,9 @@ variable {d : ℕ}
 
 namespace PassData
 
-/-- **Some layer passes.** Let `d ≥ 2`, `0 < γ < 1/10`, `γ (d - 1) < β₀`, `0 ≤ α`, `2 d α < 2/5`
-and `p < 1`. For `D` large, for data with `a > 0` and nonempty poles in `Q_D(z)` such that there
-are no two originals in any layer, the probability that the poles lie in the infinite cluster
-and every layer fails, `M(b_k) < D^{-J} M(r_k)` for `k < K`, for a solution `u` of `L u = f` on
-the infinite cluster tending to zero at infinity, is at most
+/-- **Some annulus passes.** For large `D`, if `NoTwoOriginals` holds in every annulus, the
+probability that `S` lies in the infinite cluster and every annulus fails, for a solution `u` of
+`-Δ u = f` on the infinite cluster tending to zero at infinity, is at most
 `exp(-(1/2) (log D)²) + P(irregular)`. -/
 theorem exists_passing_layer (hd : 2 ≤ d) {γ β₀ α : ℝ} (hγ : 0 < γ) (hγ₁ : γ < 1 / 10)
     (hβ : γ * (d - 1) < β₀) (hα : 0 ≤ α) (hα₁ : 2 * d * α < 2 / 5) (p : unitInterval)
@@ -78,13 +66,10 @@ theorem exists_passing_layer (hd : 2 ≤ d) {γ β₀ α : ℝ} (hγ : 0 < γ) (
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   linarith
 
-/-- **Some layer passes, for the Green potential.** Under the hypotheses of
-`exists_passing_layer`, let `f` be a neutral integer charge carried by poles in `Q_{D/4}(z)`,
-`g ω` a function of the configurations, and `u = ∑_{y ∈ S} g(·, y) f(y)`. If the irregular
-configurations have probability at most `ε_reg`, then the probability that the poles lie in the
-infinite cluster, `g ω` is the Green function normalized at infinity, `u` is not finitely
-supported on the infinite cluster, and every layer fails, is at most
-`exp(-(1/2) (log D)²) + ε_reg`. -/
+/-- **Some annulus passes, for the Green potential.** The bound of `exists_passing_layer` for
+`u = ∑_{y ∈ S} g(·, y) f(y)`, where `g` is the Green function normalized at infinity, `f` is a
+neutral integer charge carried in `Q_{D/4}(z)` and `u` is not finitely supported on the infinite
+cluster. -/
 theorem exists_passing_layer_green (hd : 2 ≤ d) {γ β₀ α : ℝ} (hγ : 0 < γ) (hγ₁ : γ < 1 / 10)
     (hβ : γ * (d - 1) < β₀) (hα : 0 ≤ α) (hα₁ : 2 * d * α < 2 / 5) (p : unitInterval)
     (hp₁ : (p : ℝ) < 1) :

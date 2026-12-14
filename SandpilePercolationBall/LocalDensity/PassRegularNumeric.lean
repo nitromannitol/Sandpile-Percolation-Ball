@@ -4,19 +4,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Numeric bounds for the regularity at scale `D`
 
-Fix `0 < τ < γ`, `0 ≤ βₑ` and `8 (τ + βₑ) < α₁ < α`. Write `x = D`, `P = x^{α₁}` and
-`s - 2` for the common width of the layers.
-
-* *Thresholds.* Since `x^τ → ∞`, eventually `T₁ ≤ x^τ` and `1 < x^τ`. Since
-  `⌊P⌋ > P - 1` and `P ≥ 5 x^τ`, `4 x^τ ≤ ⌊P⌋`; since `⌈x^γ⌉ ≥ x^γ ≥ 8 K x^τ`,
-  `K x^τ ≤ ⌈x^γ⌉ / 8`; since `x^α ≥ 3 P ≥ P + 2`, `⌊P⌋ + 2 ≤ ⌈x^α⌉`.
-* *Decay.* Once `P ≥ 2`, `⌊P⌋ ≥ P / 2`, so that
-  `K x^τ ⌊P⌋^{-1/8} ≤ K 2^{1/8} x^{τ - α₁/8} ≤ x^{-βₑ}`, because `τ + βₑ < α₁ / 8`.
-* *Layers.* Since `log x = o(x^{1/2})` and `s - 2 ≥ x / (4 log x)`, eventually
-  `s - 2 ≥ 16 x^{1/2} + 16`; in particular `(s - 2) / 16 ≥ 1` and `⌊(s - 2) / 16⌋ ≥ x^{1/2}`.
-* *Tails.* For `c, B > 0`, `(4 x + 1)^m ≤ exp(m (log 5 + log x))` and
-  `(log x)² = o(x^c)`, whence `C (4 x + 1)^m exp(-x^c / B) ≤ exp(-(log x)²)` eventually.
-  The three failure exponents are at least `x^{1/2} / A`, `x^{τ b} / A` and `x^{α₁} / (2 A)`.
+Fix `0 < τ < γ`, `0 ≤ βₑ` and `8 (τ + βₑ) < α₁ < α`. The conditions on the scale `T₀ = D^τ`, the
+cube size `⌊D^{α₁}⌋`, the errors and the width of the annuli hold for large `D`, and the
+failure probabilities, which are stretched exponentials in `D` times polynomials, are at most
+`exp(-(log D)²)`.
 
 ## Main statements
 
@@ -28,9 +19,9 @@ open Filter Asymptotics
 
 namespace SandpileBall
 
-/-! ### Width of the layers -/
+/-! ### Width of the annuli -/
 
-/-- For `D` large, the layer width `s - 2` is at least `16 D^{1/2} + 16`. -/
+/-- For large `D`, the width `s - 2` of the annuli is at least `16 D^{1/2} + 16`. -/
 private theorem eventually_layerWidth_sqrt : ∀ᶠ D : ℕ in atTop,
     16 * (D : ℝ) ^ (1 / 2 : ℝ) + 16 ≤ ((layerStep D - 2 : ℕ) : ℝ) := by
   have hlog := (isLittleO_log_rpow_atTop (show (0 : ℝ) < 1 / 2 by norm_num)).bound
@@ -54,8 +45,8 @@ private theorem eventually_layerWidth_sqrt : ∀ᶠ D : ℕ in atTop,
 
 /-! ### The numeric conditions -/
 
-/-- Numeric core of the decay: if `P = x^{α₁} > 0`, `P / 2 ≤ F` and
-`max(K, 0) 2^{1/8} ≤ x^{α₁/8 - τ - βₑ}`, then `K x^τ F^{-1/8} ≤ x^{-βₑ}`. -/
+/-- If `P = x^{α₁} > 0`, `P / 2 ≤ F` and `max(K, 0) 2^{1/8} ≤ x^{α₁/8 - τ - βₑ}`, then
+`K x^τ F^{-1/8} ≤ x^{-βₑ}`. -/
 private theorem mul_rpow_floor_le {x F K τ βₑ α₁ : ℝ} (hx : 0 < x) (hF : x ^ α₁ / 2 ≤ F)
     (hK : max K 0 * (1 / 2 : ℝ) ^ (-(1 / 8 : ℝ)) ≤ x ^ (α₁ / 8 - τ - βₑ)) :
     K * x ^ τ * F ^ (-(1 / 8 : ℝ)) ≤ x ^ (-βₑ) := by

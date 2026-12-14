@@ -6,22 +6,16 @@ import SandpilePercolationBall.LocalDensity.AssemblyBad
 /-!
 # The limit of the union bound at a fixed scale `k`
 
-Let `S` be the subsequences of `nonempty_medianSubseq`: parent radii `l_j` with
-`Law(Ṽ_{l_j}) → Q`, medians `d_{⌊l_j / (K k)⌋} → d^{(k)}`. Fix `k` and the data of
-`annealedMeasure_near_le`, with `|d^{(k)} - d_*| ≤ ν`, `K k (1 - R₀) ≥ 2` and the margin
-`2 (ζ + 2 d ζ + 2 ε) ≤ ν / 2`.
+This is the end of Step 7 in the proof of Proposition 7.4. Let `S` be a `MedianSubseq`: radii `l_j`
+along which the law of the rescaled odometer converges to `Q`, and medians
+`d_{⌊l_j / (K k)⌋} → d^{(k)}`. Fix `k` with `d^{(k)}` close to `d_*`.
 
 **Theorem** (`MedianSubseq.measure_le_card_mul`). `Q(𝒞) ≤ #𝒳 2^{-M}`, where `𝒳` is the set of
-counted choices and `M = ⌈α k / (4 L^{d-1})⌉`.
+counted choices of cells and labels and `M = ⌈α k / (4 L^{d-1})⌉`.
 
-## Proof
-
-By the portmanteau theorem, `Q(𝒞)` is at most the `liminf` of the annealed probabilities that
-`Ṽ_{l_j}` is within `ζ / (K k)²` of `𝒞`. By `annealedMeasure_near_le`, with the interpolation
-error and the lift error `ν / (64 (K k)²)` and the anchor distance `δ l`, `δ` small, these are at
-most the sum of the probability of a large interpolation error (which tends to `0`), the
-probability that the lifts or the anchors fail (which tends to `0`), and
-`#𝒳 ((1/2 + ε_m)^M + n ε_m)` (which tends to `#𝒳 2^{-M}`, since `ε_m → 0`).
+The proof uses the portmanteau theorem and the union bound `annealedMeasure_near_le`. The
+probabilities of the exceptional events tend to `0`, and the bound `(1/2 + ε_m)^M` for one choice
+tends to `2^{-M}`.
 -/
 
 open MeasureTheory Filter Topology Metric Finset
@@ -31,7 +25,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The geometry at the parent radius.** If `N ≥ 1`, `N (1 - R₀) ≥ 2` and `2 N δ ≤ 1`, then
+/-- **The geometry at the radius `l`.** If `N ≥ 1`, `N (1 - R₀) ≥ 2` and `2 N δ ≤ 1`, then
 for all large `l`, with `m = ⌊l / N⌋`: `m ≥ 1`, `(1 + d + n) N ≤ l`,
 `R₀ l + d + n + m + 1 ≤ l` and `δ l < m`. -/
 private lemma eventually_parent_geometry {N : ℕ} (hN : 0 < N) {R₀ δ : ℝ} (n : ℕ)
@@ -59,7 +53,7 @@ variable (hd : 2 ≤ d) {p : unitInterval} {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0
   (hdens : ∀ᵐ ω ∂percolation d p, HasDensityInput d θ ω)
 include hd hθ hκ hgreen hdens
 
-/-- **The limit of the union bound at a fixed scale.** See the module docstring. -/
+/-- **The limit of the union bound at a fixed scale.** `Q(𝒞) ≤ #𝒳 2^{-M}`. -/
 theorem MedianSubseq.measure_le_card_mul (hgood : GoodCubeEstimate d p) {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) (S : MedianSubseq d p K)
     {k : ℕ} (hk : 0 < k) {b : Fin d → ℝ} {L ν α σ ε : ℝ} (hL : 0 ≤ L) (hν : 0 < ν)
@@ -119,7 +113,7 @@ theorem MedianSubseq.measure_le_card_mul (hgood : GoodCubeEstimate d p) {A K : �
       nlinarith
     have h₂ : 0 ≤ ((K * k : ℕ) : ℝ) ^ 2 := by positivity
     nlinarith
-  -- the eventual conditions at the parent radius
+  -- the eventual conditions at the radius `l`
   have hlj : Tendsto S.l atTop atTop := S.strictMono_l.tendsto_atTop
   have hmj : Tendsto (fun j => S.l j / (K * k)) atTop atTop :=
     (Nat.tendsto_div_const_atTop hKk.ne').comp hlj

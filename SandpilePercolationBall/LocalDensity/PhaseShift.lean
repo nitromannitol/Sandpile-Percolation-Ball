@@ -1,46 +1,33 @@
 import SandpilePercolationBall.LocalDensity.Interface
 
 /-!
-# Comparison of phase potentials and shifts of the phase
+# Comparison and shifts of the functions `v_D(r)`
 
-Let `D` be a finite set of sites of the infinite cluster and `r` a phase with `L r = 0` in `𝕋` on
-`D`. The phase potential `v_D(r)` is compared with other potentials through the comparison
-principle `(mp)`: two real functions with the same phase on `D` and its stencil, whose Laplacians
-are integer, stable and burnable on `D`, satisfy
-```
-  min_{∂D} (v - v') ≤ v - v' ≤ max_{∂D} (v - v')   on D,
-```
-where `∂D` is the stencil. Here this is stated with bounds rather than extrema.
+Let `D` be a finite set of sites of the infinite cluster and `r` a function with values in `𝕋`,
+harmonic on `D`. We compare the function `v_D(r)` of Lemma 3.1 (`phasePotential`) with other
+functions by the comparison principle, Lemma 3.1: two real functions with the same fractional
+parts on `D ∪ ∂D`, whose `-Δ` are stable sandpiles on `D` with no forbidden subconfiguration,
+differ on `D` by at most their difference on `∂D`. In the code `∂D` is `stencil`.
 
-* Any real `v` with phase `r` on `D` and its stencil, and with integer, stable and burnable
-  Laplacian on `D`, is compared with `v_D(r)` through `fracRep ∘ r - v` on the stencil. If `v` is
-  within `M` of a constant `c` on the stencil, then `v_D(r)` is within `M + 1` of `v - c` on `D`.
-* **Harmonic shifts.** If `u` is harmonic on `D`, then `v_D(r) - u` has phase `r - u` and the
-  same Laplacian on `D` as `v_D(r)`. Hence `v_D(r - u) - (v_D(r) - u)` is an integer function; on
-  `D` it lies between `⌊a⌋` and `⌈b⌉` when `a ≤ u ≤ b` on the stencil.
-* **Small translations.** Translating the phase by a constant `c ∈ [0, 1]` changes `v_D(r)` by
-  `c` plus an integer in `[-1, 0]`. Translating it by a phase with real representatives `h`,
-  `|h| < 1 / (4 d)`, and integer Laplacian `L h` on `D` changes `v_D(r)` by `h` up to at most one:
-  `L h` has absolute value `< 1`, hence vanishes. These two statements need no hypothesis on `D`
-  or `r`, and only read the translated phase on `D` and its stencil.
+* A function with fractional part `r` which is within `M` of a constant `c` on `∂D` gives
+  `|v_D(r) - (v - c)| ≤ M + 1` on `D`.
+* If `u` is harmonic on `D`, then `v_D(r - u) - (v_D(r) - u)` is an integer function, controlled by
+  `u` on `∂D`.
+* Translating `r` by a constant in `[0, 1]`, or by a small harmonic function, changes `v_D(r)` by
+  the translation up to at most one.
 
 ## Main statements
 
-* `sub_le_of_coe_eq_of_isStableOn_of_isBurnableOn`: `(mp)` for two potentials with the same phase.
-* `phasePotential_sub_le`, `le_phasePotential_sub`, `abs_phasePotential_sub_sub_le`,
-  `abs_phasePotential_sub_le_of_abs_sub_le`: comparison of a potential with `v_D(r)`.
-* `phasePotential_sub_harmonic`, `abs_phasePotential_sub_harmonic_sub_le`: harmonic shifts.
-* `phasePotential_add_harmonic`: translation by a harmonic function, with no hypothesis on `D`.
+* `sub_le_of_coe_eq_of_isStableOn_of_isBurnableOn`: the comparison principle.
+* `phasePotential_sub_harmonic`: harmonic shifts.
 * `phasePotential_add_const_close`, `phasePotential_add_small_close`: small translations.
-* `laplacian_eq_zero_of_abs_lt`: integer Laplacians of small functions vanish;
-  `exists_int_laplacian_of_coe_eq` provides the integrality from `L g = 0` in `𝕋`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d} {D : Finset (Site d)}
 
-/-! ### Representatives of translated phases -/
+/-! ### Representatives in `[0, 1)` -/
 
 section FracRep
 
@@ -61,13 +48,13 @@ theorem abs_fracRep_sub_fracRep_lt_one (a b : UnitAddCircle) : |fracRep a - frac
 
 end FracRep
 
-/-! ### The comparison principle for potentials with the same phase -/
+/-! ### The comparison principle -/
 
 section Comparison
 
-/-- **Comparison principle for potentials with the same phase** (display `(mp)`). Let `v, v'` be
-real functions with the same phase on the finite set `D` and its stencil, with `L v` stable and
-`L v'` burnable on `D`. Then `v - v' ≤ M` on `D` as soon as this holds on the stencil. -/
+/-- **The comparison principle**, Lemma 3.1. Let `v, v'` have the same fractional parts on `D ∪ ∂D`,
+with `-Δ v` stable on `D` and `-Δ v'` without forbidden subconfiguration on `D`. Then `v - v' ≤ M`
+on `D` as soon as this holds on `∂D`. -/
 theorem sub_le_of_coe_eq_of_isStableOn_of_isBurnableOn {v v' : Site d → ℝ} {s s' : Site d → ℤ}
     {M : ℝ} (hs : ∀ x ∈ D, laplacian ω v x = s x) (hs' : ∀ x ∈ D, laplacian ω v' x = s' x)
     (hstab : IsStableOn ω s D) (hburn : IsBurnable ω s' D)
@@ -89,10 +76,10 @@ theorem sub_le_of_coe_eq_of_isStableOn_of_isBurnableOn {v v' : Site d → ℝ} {
 
 variable {r : Site d → UnitAddCircle} {v : Site d → ℝ} {s : Site d → ℤ}
 
-/-- **Upper comparison with the phase potential.** Let `D` be a finite set of sites of the
-infinite cluster and `v` a real function with phase `r` on `D` and its stencil, whose Laplacian is
-an integer burnable function on `D`. Then `v_D(r) - v ≤ M` on `D` as soon as
-`fracRep ∘ r - v ≤ M` on the stencil. -/
+/-- **Upper comparison with `v_D(r)`.** Let `{v} = r` on `D ∪ ∂D` and let `-Δ v` be integer valued
+on
+`D` with no forbidden subconfiguration. Then `v_D(r) - v ≤ M` on `D` as soon as
+`fracRep ∘ r - v ≤ M` on `∂D`. -/
 theorem phasePotential_sub_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hv : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → (v y : UnitAddCircle) = r y)
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hb : IsBurnable ω s D) {M : ℝ}
@@ -105,10 +92,9 @@ theorem phasePotential_sub_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
   rw [phasePotential_of_notMem hy.1]
   exact hM y hy
 
-/-- **Lower comparison with the phase potential.** Let `D` be a finite set of sites of the
-infinite cluster and `v` a real function with phase `r` on `D` and its stencil, whose Laplacian is
-an integer stable function on `D`. Then `M ≤ v_D(r) - v` on `D` as soon as
-`M ≤ fracRep ∘ r - v` on the stencil. -/
+/-- **Lower comparison with `v_D(r)`.** Let `{v} = r` on `D ∪ ∂D` and let `-Δ v` be a stable
+sandpile
+on `D`. Then `M ≤ v_D(r) - v` on `D` as soon as `M ≤ fracRep ∘ r - v` on `∂D`. -/
 theorem le_phasePotential_sub (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hv : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → (v y : UnitAddCircle) = r y)
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hst : IsStableOn ω s D) {M : ℝ}
@@ -123,10 +109,9 @@ theorem le_phasePotential_sub (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
   intro x hx
   linarith [h x hx]
 
-/-- **Two-sided comparison with the phase potential.** Let `D` be a finite set of sites of the
-infinite cluster and `v` a real function with phase `r` on `D` and its stencil, whose Laplacian is
-an integer, stable and burnable function on `D`. If `|fracRep ∘ r - v - c| ≤ M` on the stencil,
-the same bound holds for `v_D(r) - v - c` on `D`. -/
+/-- **Two-sided comparison with `v_D(r)`.** Let `{v} = r` on `D ∪ ∂D` and let `-Δ v` be a stable
+sandpile on `D` with no forbidden subconfiguration. If `|fracRep ∘ r - v - c| ≤ M` on `∂D`, then
+`|v_D(r) - v - c| ≤ M` on `D`. -/
 theorem abs_phasePotential_sub_sub_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hv : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → (v y : UnitAddCircle) = r y)
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hst : IsStableOn ω s D) (hb : IsBurnable ω s D)
@@ -140,9 +125,8 @@ theorem abs_phasePotential_sub_sub_le (hD : (D : Set (Site d)) ⊆ infiniteClust
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Comparison with exterior values close to a constant.** Let `D` be a finite set of sites of
-the infinite cluster and `v` a real function with phase `r` on `D` and its stencil, whose
-Laplacian is an integer, stable and burnable function on `D`. If `|v - c| ≤ M` on the stencil,
+/-- **Comparison with boundary values close to a constant.** Let `{v} = r` on `D ∪ ∂D` and let
+`-Δ v` be a stable sandpile on `D` with no forbidden subconfiguration. If `|v - c| ≤ M` on `∂D`,
 then `|v_D(r) - (v - c)| ≤ M + 1` on `D`. -/
 theorem abs_phasePotential_sub_le_of_abs_sub_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hv : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → (v y : UnitAddCircle) = r y)
@@ -165,7 +149,7 @@ section Harmonic
 
 variable {r : Site d → UnitAddCircle} {u : Site d → ℝ}
 
-/-- Shifting a phase by a function harmonic at `x` keeps its Laplacian at `x`. -/
+/-- Subtracting from `r` a function harmonic at `x` keeps `Δ r` at `x`. -/
 theorem laplacian_sub_coe_of_laplacian_eq_zero {x : Site d} (hu : laplacian ω u x = 0) :
     laplacian ω (fun y => r y - (u y : UnitAddCircle)) x = laplacian ω r x := by
   have h := congrFun (laplacian_sub (ω := ω) r fun y => (u y : UnitAddCircle)) x
@@ -173,13 +157,13 @@ theorem laplacian_sub_coe_of_laplacian_eq_zero {x : Site d} (hu : laplacian ω u
   rw [show (fun y => r y - (u y : UnitAddCircle)) = r - fun y => (u y : UnitAddCircle) from rfl,
     h, ← coe_laplacian, hu, AddCircle.coe_zero, sub_zero]
 
-/-- The phase potential minus `u` has phase `r - u`. -/
+/-- `v_D(r) - u` has fractional part `r - u`. -/
 theorem coe_phasePotential_sub (ω : Config d) (D : Finset (Site d)) (r : Site d → UnitAddCircle)
     (u : Site d → ℝ) (x : Site d) :
     ((phasePotential ω D r x - u x : ℝ) : UnitAddCircle) = r x - u x := by
   rw [AddCircle.coe_sub, coe_phasePotential]
 
-/-- Subtracting a function harmonic on `D` does not change the Laplacian on `D`. -/
+/-- Subtracting a function harmonic on `D` does not change `Δ` on `D`. -/
 theorem laplacian_phasePotential_sub (hu : ∀ x ∈ D, laplacian ω u x = 0) :
     ∀ x ∈ D, laplacian ω (fun y => phasePotential ω D r y - u y) x =
       laplacian ω (phasePotential ω D r) x := by
@@ -187,18 +171,15 @@ theorem laplacian_phasePotential_sub (hu : ∀ x ∈ D, laplacian ω u x = 0) :
   rw [show (fun y => phasePotential ω D r y - u y) = phasePotential ω D r - u from rfl,
     laplacian_sub, Pi.sub_apply, hu x hx, sub_zero]
 
-/-- `v_D(r - u)` and `v_D(r) - u` have the same phase, so they differ by an integer. -/
+/-- `v_D(r - u)` and `v_D(r) - u` differ by an integer. -/
 theorem exists_int_phasePotential_sub_sub (ω : Config d) (D : Finset (Site d))
     (r : Site d → UnitAddCircle) (u : Site d → ℝ) (x : Site d) :
     ∃ k : ℤ, phasePotential ω D (fun y => r y - (u y : UnitAddCircle)) x -
       (phasePotential ω D r x - u x) = k :=
   coe_eq_coe_iff_exists_int.1 (by rw [coe_phasePotential, coe_phasePotential_sub])
 
-/-- **Harmonic shifts.** Let `D` be a finite set of sites of the infinite cluster, `r` a phase
-with `L r = 0` on `D`, and `u` a real function harmonic on `D`. Then `v_D(r) - u` has phase
-`r - u` and the same stable, burnable Laplacian on `D` as `v_D(r)`, so `(mp)` compares it with
-`v_D(r - u)`: if `a ≤ u ≤ b` on the stencil, the integer `v_D(r - u) - (v_D(r) - u)` lies between
-`⌊a⌋` and `⌈b⌉` on `D`. -/
+/-- **Harmonic shifts.** Let `r` and `u` be harmonic on `D`. If `a ≤ u ≤ b` on `∂D`, then the
+integer `v_D(r - u) - (v_D(r) - u)` lies between `⌊a⌋` and `⌈b⌉` on `D`. -/
 theorem phasePotential_sub_harmonic (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hr : ∀ x ∈ D, laplacian ω r x = 0) (hu : ∀ x ∈ D, laplacian ω u x = 0) {a b : ℝ}
     (hab : ∀ y ∈ stencil ω D, a ≤ u y ∧ u y ≤ b) :
@@ -213,7 +194,7 @@ theorem phasePotential_sub_harmonic (hD : (D : Set (Site d)) ⊆ infiniteCluster
     fun y _ => coe_phasePotential_sub ω D r u y
   have hs' : ∀ x ∈ D, laplacian ω (fun y => phasePotential ω D r y - u y) x = s x :=
     fun x hx => (laplacian_phasePotential_sub hu x hx).trans (hs x hx)
-  -- On the stencil the difference is an integer within one of `u`.
+  -- On `∂D` the difference is an integer within one of `u`.
   have hq : ∀ y ∈ stencil ω D, ∃ k : ℤ,
       fracRep (r y - (u y : UnitAddCircle)) - (phasePotential ω D r y - u y) = k ∧
         |(k : ℝ) - u y| < 1 := by
@@ -239,8 +220,8 @@ theorem phasePotential_sub_harmonic (hD : (D : Set (Site d)) ⊆ infiniteCluster
       linarith [Int.le_ceil b, (hab y hy).2, (abs_lt.1 hku).2]
     exact_mod_cast Int.lt_add_one_iff.1 (by exact_mod_cast h1)
 
-/-- **Harmonic shifts, absolute form.** If `u` is harmonic on `D` and `|u - c| ≤ M` on the
-stencil, then `|v_D(r - u) - (v_D(r) - u) - c| ≤ M + 1` on `D`. -/
+/-- **Harmonic shifts, absolute form.** If `u` is harmonic on `D` and `|u - c| ≤ M` on `∂D`, then
+`|v_D(r - u) - (v_D(r) - u) - c| ≤ M + 1` on `D`. -/
 theorem abs_phasePotential_sub_harmonic_sub_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hr : ∀ x ∈ D, laplacian ω r x = 0) (hu : ∀ x ∈ D, laplacian ω u x = 0) {c M : ℝ}
     (hM : ∀ y ∈ stencil ω D, |u y - c| ≤ M) :
@@ -257,14 +238,14 @@ theorem abs_phasePotential_sub_harmonic_sub_le (hD : (D : Set (Site d)) ⊆ infi
 
 end Harmonic
 
-/-! ### Small translations of the phase -/
+/-! ### Small translations of `r` -/
 
 section Translation
 
 variable {r r' : Site d → UnitAddCircle} {h : Site d → ℝ}
 
-/-- If `r'` agrees with `r + h` at `x` and its open neighbours, and `h` is harmonic at `x`, then
-`L r' = L r` at `x`. -/
+/-- If `r'` agrees with `r + h` at `x` and its open neighbors, and `h` is harmonic at `x`, then
+`Δ r' = Δ r` at `x`. -/
 theorem laplacian_eq_of_eq_add_coe {x : Site d} (hh : laplacian ω h x = 0)
     (hr' : ∀ y, (y = x ∨ OpenAdj ω x y) → r' y = r y + h y) :
     laplacian ω r' x = laplacian ω r x := by
@@ -274,11 +255,9 @@ theorem laplacian_eq_of_eq_add_coe {x : Site d} (hh : laplacian ω h x = 0)
   rw [show (fun y => r y + (h y : UnitAddCircle)) = r + fun y => (h y : UnitAddCircle) from rfl,
     h₁, ← coe_laplacian, hh, AddCircle.coe_zero, add_zero]
 
-/-- **Translation by a harmonic function.** Let `h` be harmonic on the finite set `D` and let the
-phase `r'` agree with `r + h` on `D` and its stencil. If
-`a ≤ fracRep ∘ r' - fracRep ∘ r - h ≤ b` on `D` and its stencil, then
-`a ≤ v_D(r') - v_D(r) - h ≤ b` on `D`. No hypothesis on `D` or `r` is needed: outside the
-hypotheses of `phasePotential`, both potentials are the representatives in `[0, 1)`. -/
+/-- **Translation by a harmonic function.** Let `h` be harmonic on `D` and `r' = r + h` on `D ∪ ∂D`.
+If `a ≤ fracRep ∘ r' - fracRep ∘ r - h ≤ b` on `D ∪ ∂D`, then `a ≤ v_D(r') - v_D(r) - h ≤ b`
+on `D`. -/
 theorem phasePotential_add_harmonic {a b : ℝ} (hh : ∀ x ∈ D, laplacian ω h x = 0)
     (hr' : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → r' y = r y + h y)
     (hab : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) →
@@ -315,8 +294,7 @@ theorem phasePotential_add_harmonic {a b : ℝ} (hh : ∀ x ∈ D, laplacian ω 
     rw [phasePotential_of_not hyp, phasePotential_of_not hyp']
     exact hab x (Or.inl hx)
 
-/-- **Translation by a constant.** Translating the phase by a constant `c ∈ [0, 1]` changes the
-phase potential by `c` plus an integer in `[-1, 0]`: if `r' = r + c` on `D` and its stencil, then
+/-- **Translation by a constant.** If `c ∈ [0, 1]` and `r' = r + c` on `D ∪ ∂D`, then
 `-1 ≤ v_D(r') - v_D(r) - c ≤ 0` on `D`. -/
 theorem phasePotential_add_const_close {c : ℝ} (hc₀ : 0 ≤ c) (hc₁ : c ≤ 1)
     (hr' : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → r' y = r y + c) :
@@ -336,8 +314,8 @@ theorem phasePotential_add_const_close {c : ℝ} (hc₀ : 0 ≤ c) (hc₁ : c �
   · exact_mod_cast (by omega : (-1 : ℤ) ≤ k)
   · exact_mod_cast (by omega : k ≤ (0 : ℤ))
 
-/-- If the real function `h` represents, on `D` and its stencil, a phase `g` with `L g = 0` in `𝕋`
-on `D`, then `L h` is an integer on `D`. -/
+/-- If the real function `h` represents on `D ∪ ∂D` a function `g` with values in `𝕋`, harmonic on
+`D`, then `Δ h` is integer valued on `D`. -/
 theorem exists_int_laplacian_of_coe_eq {g : Site d → UnitAddCircle}
     (hg : ∀ x ∈ D, laplacian ω g x = 0)
     (hhg : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → (h y : UnitAddCircle) = g y) :
@@ -350,9 +328,8 @@ theorem exists_int_laplacian_of_coe_eq {g : Site d → UnitAddCircle}
   obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff (p := (1 : ℝ))).1 hcoe
   exact ⟨k, by rw [← hk, zsmul_eq_mul, mul_one]⟩
 
-/-- **Integer Laplacians of small functions vanish.** If `h` has an integer Laplacian on `D` and
-`|h| < 1 / (4 d)` on `D` and its stencil, then `L h = 0` on `D`: at a site of `D`, each of the
-`2 d` bonds contributes less than `1 / (2 d)` in absolute value. -/
+/-- **Small functions with integer Laplacian are harmonic.** If `Δ h` is integer valued on `D` and
+`|h| < 1 / (4 d)` on `D ∪ ∂D`, then `Δ h = 0` on `D`. -/
 theorem laplacian_eq_zero_of_abs_lt (hh : ∀ x ∈ D, ∃ k : ℤ, laplacian ω h x = k)
     (hsmall : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → |h y| < 1 / (4 * d)) :
     ∀ x ∈ D, laplacian ω h x = 0 := by
@@ -397,10 +374,8 @@ theorem laplacian_eq_zero_of_abs_lt (hh : ∀ x ∈ D, ∃ k : ℤ, laplacian ω
   rw [abs_lt] at this
   exact_mod_cast (by omega : k = 0)
 
-/-- **Translation by a small phase.** Let `h` be real with integer Laplacian on `D` and
-`|h| < 1 / (4 d)` on `D` and its stencil, and let `r' = r + h` on `D` and its stencil. Then
-`|v_D(r') - v_D(r) - h| ≤ 1` on `D`. In particular `v_D(r')` and `v_D(r)` differ by less than
-two. -/
+/-- **Translation by a small function.** Let `Δ h` be integer valued on `D`, `|h| < 1 / (4 d)` on
+`D ∪ ∂D` and `r' = r + h` there. Then `|v_D(r') - v_D(r) - h| ≤ 1` on `D`. -/
 theorem phasePotential_add_small_close (hh : ∀ x ∈ D, ∃ k : ℤ, laplacian ω h x = k)
     (hsmall : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → |h y| < 1 / (4 * d))
     (hr' : ∀ y, (y ∈ D ∨ y ∈ stencil ω D) → r' y = r y + h y) :

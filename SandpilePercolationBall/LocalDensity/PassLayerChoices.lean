@@ -5,47 +5,32 @@ import SandpilePercolationBall.LocalDensity.FluxChoicesScale
 import SandpilePercolationBall.LocalDensity.PassLayerDipole
 
 /-!
-# Switching in one layer
+# Closing one bond in one annulus
 
-Section 6 of the proof, the conditional bound for one layer. Fix the bonds outside the bits
-`S_k` of the layer `k`, the bonds with initial site in the half-layer `Q_{r_k}(z) ∖ Q_{a_k}(z)`,
-and average over the bits.
+Condition on the bonds outside the set `S_k` of bonds with initial site in the half annulus
+`Q_{r_k}(z) ∖ Q_{a_k}(z)`. We bound the conditional probability of the event `layerEvent` that the
+annulus `k` can fail.
 
-*Forward choices.* Let `η` lie in the layer event, with a completion `ω'`. The selection by
-successive displacements along the heavy path of `ω'` (`eventually_exists_fluxChoices`) gives at
-least `D^{9/10}` distinct *flux choices*: open bonds `j = (v, i)` of the infinite cluster with both
-endpoints in `Q_{r_k - m}(z) ∖ Q_{a_k + m}(z)`, `m = ⌊(b_k - a_k) / 32⌋`, carrying a current
-`|D_j w| ≥ D^{-3d} A`, with lift drop `|ξ_j| ≥ D^{-β₀}` and a bypass. They are bits of the layer,
-and open in `η`, which agrees with `ω'` near `Q_{b_k}(z)`. Sort the bonds into the `d q^d`
-classes given by the direction and the residues of the initial site modulo `q = ⌈D^α⌉`
-(`bondClass`). Closing one flux choice of a largest class gives at least `D^{9/10} / (d q^d)`
-choices, each closing exactly one open bond, with probability ratio `p / (1 - p)`.
-
-*Inverse choices.* Assume that, given the resulting configuration and the class, there is at
-most one original (`NoTwoOriginals`). In the proof this follows by comparing the killed
-solutions of two completions through the dipole relation `L (w' - w) = c b_e + c' b_{e'} + h`
-(`isDipoleRelation_killedPotential_of_two_flips`) and `unique_original_of_deletion`. Hence every
-configuration is a choice of at most `d q^d` originals.
-
-*Bound.* The switching inequality (`revealAverage_indicator_le_of_chosenBonds`) gives the
-conditional probability at most `p / (1 - p) · (d q^d)² / ⌈D^{9/10}⌉ ≤ D^{-1/2}` for `D` large,
-when `2 d α < 2/5` (`eventually_switchingRatio_le`).
+In a configuration compatible with the conditioning there are at least `D^{9/10}` chosen bonds
+(`IsFluxChoice`): open bonds in the half annulus on which the solution of `-Δ w = f` has a large
+drop, the harmonic coordinates have a drop that is not small, and whose endpoints stay joined by a
+short open path after closing. Sort the bonds into `d q^d` classes by direction and residues modulo
+`q = ⌈D^α⌉`, and close one chosen bond of a largest class. If this operation is injective
+(`NoTwoOriginals`), the switching inequality bounds the conditional probability by
+`p / (1 - p) · (d q^d)² / ⌈D^{9/10}⌉ ≤ D^{-1/2}` for large `D`, when `2 d α < 2/5`.
 
 ## Main definitions
 
-* `bondClass q j`, `bondClasses d q`: the class of a bond at spacing `q`, and the `d q^d`
-  classes.
+* `bondClass q j`, `bondClasses d q`: the class of a bond at spacing `q`, and the classes.
 * `classSpacing α D`: the spacing `q = ⌈D^α⌉`.
-* `PassData.IsFluxChoice P β₀ D k ω j`: `j` is a flux choice of `ω` in the layer `k`.
-* `PassData.NoTwoOriginals P γ β₀ α D k`: two completions whose flux choices of the same class
-  give the same bonds near `Q_{b_k}(z)` after closing were obtained by closing the same bond.
+* `PassData.IsFluxChoice P β₀ D k ω j`: `j` is a chosen bond of `ω` in the annulus `k`.
+* `PassData.NoTwoOriginals P γ β₀ α D k`: closing chosen bonds of the same class is injective.
 
 ## Main statements
 
-* `card_bondClasses`: there are `d q^d` classes.
-* `PassData.exists_isFluxChoice`: at least `D^{9/10}` flux choices in a completion.
-* `PassData.eventually_revealAverage_layerEvent_le`: the conditional probability of the layer
-  event given the bonds outside `S_k` is at most `D^{-1/2}`.
+* `PassData.exists_isFluxChoice`: at least `D^{9/10}` chosen bonds.
+* `PassData.eventually_revealAverage_layerEvent_le`: the conditional probability is at most
+  `D^{-1/2}`.
 -/
 
 open Filter Topology Finset
@@ -85,14 +70,14 @@ namespace PassData
 
 variable (P : PassData d)
 
-/-! ### Flux choices -/
+/-! ### The chosen bonds -/
 
-/-- A *flux choice* of the configuration `ω` in the layer `k`: an open bond `j = (v, i)` whose
-endpoints `v, v + eᵢ` lie in the infinite cluster and in `Q_{r_k - m}(z) ∖ Q_{a_k + m}(z)`,
-`m = ⌊(b_k - a_k) / 32⌋`, carrying a current `|D_j w| ≥ D^{-3d} A` of the killed solution `w` of
-`L w = f` on `V ∩ Q_{b_k}(z)`, where `A = max_{V ∩ (Q_{b_k}(z) ∖ Q_{r_k}(z))} |w|`, with lift drop
-`|Φ_ω v - Φ_ω (v + eᵢ)| ≥ D^{-β₀}`, and with a bypass: after closing `j`, an open path of length
-at most `ℓ_B` from `v` to `v + eᵢ` inside `Q_{ρ_B}(v)`. -/
+/-- A *chosen bond* of the configuration `ω` in the annulus `k`: an open bond `j = (v, i)` whose
+endpoints lie in the infinite cluster and in `Q_{r_k - m}(z) ∖ Q_{a_k + m}(z)`,
+`m = ⌊(b_k - a_k) / 32⌋`, such that `|D_j w| ≥ D^{-3d} A`, where `w` solves `-Δ w = f` on
+`V ∩ Q_{b_k}(z)` with zero values outside and `A = max_{V ∩ (Q_{b_k}(z) ∖ Q_{r_k}(z))} |w|`, such
+that `|Φ_ω v - Φ_ω (v + eᵢ)| ≥ D^{-β₀}`, and such that after closing `j` an open path of length at
+most `ℓ_B` joins `v` to `v + eᵢ` inside `Q_{ρ_B}(v)`. -/
 def IsFluxChoice (β₀ : ℝ) (D k : ℕ) (ω : Config d) (j : Bond d) : Prop :=
   ω j = true ∧
     (j.1 ∈ infiniteCluster ω ∧
@@ -108,16 +93,15 @@ def IsFluxChoice (β₀ : ℝ) (D k : ℕ) (ω : Config d) (j : Bond d) : Prop :
     ∃ c : (openGraphIn (closeBond j ω) (latticeCube j.1 P.ρB)).Walk j.1 (j.1 + unitVec j.2),
       c.length ≤ P.ℓB
 
-/-- A flux choice is a bit of its layer. -/
+/-- A chosen bond lies in `S_k`. -/
 theorem IsFluxChoice.mem_layerBits {P : PassData d} {β₀ : ℝ} {D k : ℕ} {ω : Config d}
     {j : Bond d} (h : P.IsFluxChoice β₀ D k ω j) : j ∈ layerBits P.z D k :=
   mem_layerBits_of_mem h.2.1.2.1 h.2.1.2.2
 
-/-- **No two originals** in the layer `k`: uniqueness of the original after deleting one chosen
-bond, given the class and the resulting configuration near `Q_{b_k}(z)`. Let `ω₁, ω₂` be
-completions for the layer `k`, with flux choices `j₁` of `ω₁` and `j₂` of `ω₂` in the same class
-at spacing `⌈D^α⌉`, such that `ω₁` with `j₁` closed and `ω₂` with `j₂` closed agree on the bonds
-with initial site in `Q_{b_k + 1}(z)`. Then `j₁ = j₂`. -/
+/-- **Closing chosen bonds is injective** in the annulus `k`: if `ω₁, ω₂` are compatible with the
+conditioning, with chosen bonds `j₁, j₂` of the same class at spacing `⌈D^α⌉`, and `ω₁` with `j₁`
+closed and `ω₂` with `j₂` closed agree on the bonds with initial site in `Q_{b_k + 1}(z)`, then
+`j₁ = j₂`. -/
 def NoTwoOriginals (γ β₀ α : ℝ) (D k : ℕ) : Prop :=
   ∀ (ω₁ ω₂ : Config d) (j₁ j₂ : Bond d), P.IsLayerCompletion γ D k ω₁ →
     P.IsLayerCompletion γ D k ω₂ → P.IsFluxChoice β₀ D k ω₁ j₁ → P.IsFluxChoice β₀ D k ω₂ j₂ →
@@ -134,9 +118,9 @@ theorem inv_pow_passExponent_le {D : ℕ} (hD : 12 ≤ D) :
   rw [one_div]
   exact inv_anti₀ (by norm_num) (hD'.trans h)
 
-/-- **Flux choices in a completion.** Let `d ≥ 2`, `0 < γ < 1/10` and `γ (d - 1) < β₀`. For `D`
-large, every completion for a layer `k < K`, with `a > 0` and nonempty poles in `Q_D(z)`, has a
-set of at least `D^{9/10}` flux choices. -/
+/-- **The number of chosen bonds.** Let `d ≥ 2`, `0 < γ < 1/10` and `γ (d - 1) < β₀`. For large `D`,
+every configuration compatible with the conditioning in an annulus has at least `D^{9/10}` chosen
+bonds. -/
 theorem exists_isFluxChoice (hd : 2 ≤ d) {γ β₀ : ℝ} (hγ : 0 < γ) (hγ₁ : γ < 1 / 10)
     (hβ : γ * (d - 1) < β₀) :
     ∀ᶠ D : ℕ in atTop, ∀ (P : PassData d) {k : ℕ} {ω : Config d}, k < numLayers D → 0 < P.a →
@@ -160,13 +144,12 @@ theorem exists_isFluxChoice (hd : 2 ≤ d) {γ β₀ : ℝ} (hγ : 0 < γ) (hγ�
   rw [List.toFinset_card_of_nodup hBnd]
   exact hBlen
 
-/-! ### The conditional bound in one layer -/
+/-! ### The conditional bound in one annulus -/
 
-/-- **Switching in one layer.** Let `d ≥ 2`, `0 < γ < 1/10`, `γ (d - 1) < β₀`, `0 ≤ α`,
-`2 d α < 2/5` and `0 ≤ p < 1`. For `D` large, for a layer `k < K`, with `a > 0` and nonempty
-poles in `Q_D(z)`, if there are no two originals in the layer `k`, then the conditional
-probability of the layer event given the states of the bonds outside the bits `S_k` is at most
-`D^{-1/2}`, for every configuration. -/
+/-- **The conditional bound in one annulus.** For large `D`, if `NoTwoOriginals` holds in the
+annulus
+`k`, then the conditional probability of `layerEvent` given the bonds outside `S_k` is at most
+`D^{-1/2}`. -/
 theorem eventually_revealAverage_layerEvent_le (hd : 2 ≤ d) {γ β₀ α : ℝ} (hγ : 0 < γ)
     (hγ₁ : γ < 1 / 10) (hβ : γ * (d - 1) < β₀) (hα : 0 ≤ α) (hα₁ : 2 * d * α < 2 / 5)
     {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p < 1) :
@@ -185,7 +168,7 @@ theorem eventually_revealAverage_layerEvent_le (hd : 2 ≤ d) {γ β₀ α : ℝ
     (bondClasses d (classSpacing α D)) (fun j _ => bondClass_mem_bondClasses hq0 j)
     (fun η j => ∃ ω', (∀ b ∈ bondsNear P.z ((layerHi D k + 1 : ℕ) : ℝ), ω' b = η b) ∧
       P.IsLayerCompletion γ D k ω' ∧ P.IsFluxChoice β₀ D k ω' j) hN0 ?_ ?_).trans ?_
-  · -- forward choices: the flux choices of a completion
+  · -- the chosen bonds of a compatible configuration
     intro x hx
     obtain ⟨ω', hagree, hcomp⟩ := hx
     obtain ⟨B, hBlen, hB⟩ := hchoice P hk ha hSne hSD hcomp
@@ -193,7 +176,7 @@ theorem eventually_revealAverage_layerEvent_le (hd : 2 ≤ d) {γ β₀ α : ℝ
     refine ⟨B, hBS, Nat.ceil_le.2 hBlen, fun j hj => ⟨?_, ω', hagree, hcomp, hB j hj⟩⟩
     rw [← hagree j (mem_bondsNear_of_mem_layerBits (by omega) (hBS j hj))]
     exact (hB j hj).1
-  · -- inverse choices: no two originals
+  · -- the injectivity
     rintro η η' j j' - - - - - - ⟨ω₁, hag₁, hc₁, hch₁⟩ ⟨ω₂, hag₂, hc₂, hch₂⟩ hκ hclose
     refine huniq ω₁ ω₂ j j' hc₁ hc₂ hch₁ hch₂ hκ fun b hb => ?_
     rw [closeBond_apply_eq_of_forall hag₁ j b hb, closeBond_apply_eq_of_forall hag₂ j' b hb,

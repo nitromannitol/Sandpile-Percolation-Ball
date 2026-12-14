@@ -3,31 +3,20 @@ import SandpilePercolationBall.LocalDensity.MedianClaimGood
 import SandpilePercolationBall.LocalDensity.Medians
 
 /-!
-# The union bound at a fixed parent radius
+# The union bound at a fixed radius
 
-Fix the data of `exists_choice_forall_child_exceed`: a cube `J = cube b L ⊆ B_{R₀}`, a sign
-`σ = ±1`, a margin `ν`, a scale `k`, `K ≥ 4`, a net `𝒩` with cell approximations of every
-profile of `𝒞`, and the counting parameters. At a parent radius `l`, with child radius
-`m = ⌊l / (K k)⌋`, the annealed probability that `Ṽ_l` is within `ζ / (K k)²` of `𝒞` is at most
+This is a form of Step 7 in the proof of Proposition 7.4. Fix the data of
+`exists_choice_forall_child_exceed`. At a radius `l`, with `m = ⌊l / (K k)⌋`, the annealed
+probability that `Ṽ_l` is within `ζ / (K k)²` of `𝒞` is at most
 
-* the annealed probability that the interpolation error exceeds `e₁` on `D_l`,
-* plus the probability that the lifts or the anchors fail (`liftGood`, `anchorGood`),
-* plus `#𝒳 ((1/2 + ε_m)^M + n ε_m)`, where `𝒳` is the set of counted choices
-  (`countedChoices`), `M = ⌈α k / (4 L^{d-1})⌉`, `n` is the number of cells per side, and
-  `(1/2 + ε_m)^{#T} + #T ε_m` bounds the annealed probability that all children of a choice with
-  good positions `T` exceed the median `d_m` (`prob_all_children_exceed_le`).
+* the probability that the interpolation error exceeds `e₁` on `D_l`,
+* plus the probability that `liftGood` or `anchorGood` fails,
+* plus `#𝒳 ((1/2 + ε_m)^M + n ε_m)`, where `𝒳` is the set of counted choices of cells and labels
+  (`countedChoices`), `M = ⌈α k / (4 L^{d-1})⌉` and `n` is the number of cells per side
+  (`annealedMeasure_near_le`).
 
-**Theorem** (`annealedMeasure_near_le`). The bound above.
-
-## Proof
-
-On the event that `Ṽ_l` is near `𝒞`, the interpolation error is at most `e₁`, and the lifts
-and the anchors are good, for every phase `r` with `L r = 0` on `D_l` there is a counted choice
-`χ` all of whose children exceed the median (`exists_choice_forall_child_exceed`), with the
-shifts `J_t` given by the solutions with exterior values `l² H_t(· / l)`, harmonic near the
-children. Given `ω`, the Haar probability of `L r ≠ 0` somewhere on `D_l` vanishes, and the
-Haar probability that all children of `χ` exceed the median is at most `g_χ(ω)`, with
-`∫ g_χ ≤ (1/2 + ε_m)^{#T} + #T ε_m`. Summing over `χ` gives the bound.
+Outside the first two events, every harmonic `r` belongs to the event of one of the choices, and
+`prob_all_children_exceed_le` bounds the probability of each.
 -/
 
 open MeasureTheory Filter Topology Metric Finset
@@ -37,7 +26,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The counted choices whose rows have at least `α k / (4 L^{d-1})` good positions. -/
+/-- The counted choices: those with at least `α k / (4 L^{d-1})` good positions. -/
 noncomputable def countedChoices (b : Fin d → ℝ) (L : ℝ) (k : ℕ) (dstar ν α σ : ℝ)
     (𝒩 : Finset (Space d → ℝ)) (j : Fin d) (θ₁ θ₂ : ℝ) (B : ℕ) :
     Finset (CellChoice d (cellCount L k) j) :=
@@ -83,7 +72,7 @@ private lemma cubeSites_subset_zero {ω : Config d} {z : Site d} {N N' : ℕ}
   rw [Pi.zero_apply, sub_zero]
   exact_mod_cast h₄
 
-/-- **The union bound at a fixed parent radius.** See the module docstring. -/
+/-- **The union bound at a fixed radius.** -/
 theorem annealedMeasure_near_le {p : unitInterval} {A K k l m : ℕ} (hk : 0 < k) (hK : 4 ≤ K)
     (hAK : A ≤ K) (hm : m = l / (K * k)) (hm1 : 1 ≤ m) {b : Fin d → ℝ}
     {L dstar ν α σ ε : ℝ} (hL : 0 ≤ L) (hν : 0 < ν) (hα : 0 < α) (hσ : σ = 1 ∨ σ = -1)

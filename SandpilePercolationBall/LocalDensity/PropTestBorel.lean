@@ -4,19 +4,19 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.PSeries
 
 /-!
-# Borel–Cantelli and numerics for Proposition `test`
+# Borel–Cantelli and numerics for Proposition 3.6
 
-Section 7 of the source (S4(d) of the blueprint): the Borel–Cantelli lemma for finite families of
-events at each scale `n`, and elementary bounds on the list parameters `N = listLength R s₀` and
-`D = listScale R s₀` at the radius `R = n^{1/d}`.
+The Borel–Cantelli lemma for finite families of events at each scale `n`, and elementary bounds on
+`N = listLength R s₀` and `D = listScale R s₀` at the radius `R = n^{1/d}`, used to prove
+`PropTest`.
 
 ## Main statements
 
 * `ae_eventually_forall_notMem`: if the probabilities of the events at scale `n` sum to at most
   `n^{-2}` for `n` large, then almost surely `ω` lies in none of them for `n` large.
-* `exists_q₀_listBound`: the choice of `q₀` with `e^{C₃} (2q)^{c₁} ≤ e^{-5d}` for `q ≤ q₀`.
+* `exists_q₀_listBound`: the choice of `q₀`.
 * `eventually_le_listScale_scale`: `D → ∞`.
-* `listBound_le_of_card`: `(2q)^{|Z|} + J^{|Z|} ε ≤ (2q)^{c₁ N} + J^N ε` for `c₁ N ≤ |Z| ≤ N`.
+* `listBound_le_of_card`: the probability bound in terms of `N`.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -106,7 +106,7 @@ theorem eventually_le_listScale_scale (hd : 1 ≤ d) {s₀ : ℕ} (hs₀ : 1 ≤
   exact_mod_cast this
 
 /-- The bound of `list_event_prob_le` in terms of the length `N` of the list, for between `c₁ N`
-and `N` centres, `2q ≤ 1` and `J ≥ 1`. -/
+and `N` centers, `2q ≤ 1` and `J ≥ 1`. -/
 theorem listBound_le_of_card {q J c₁ : ℝ} {N n : ℕ} (hq : 0 < q) (hq1 : 2 * q ≤ 1) (hJ : 1 ≤ J)
     (hn₁ : c₁ * N ≤ n) (hn₂ : n ≤ N) (ε : ℝ) (hε : 0 ≤ ε) :
     (2 * q) ^ n + J ^ n * ε ≤ (2 * q) ^ (c₁ * N) + J ^ N * ε := by

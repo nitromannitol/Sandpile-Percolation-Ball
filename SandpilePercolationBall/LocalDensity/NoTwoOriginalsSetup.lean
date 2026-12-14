@@ -4,41 +4,27 @@ import SandpilePercolationBall.LocalDensity.UniqueOriginal
 import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 
 /-!
-# Lift inputs for the uniqueness of the original
+# Estimates on the harmonic coordinates used for the injectivity
 
-Section 6 of the proof, uniqueness of the original after deleting one chosen bond. Besides the
-inputs of the selection of choices, the argument uses, at the completions, only the scale-`D`
-estimates on the lifts that enter `(jets)` and the local extension comparison of Section 2.2
-("Changing the graph"). We collect them in `PassData.LiftInputs`:
+`PassData.LiftInputs` collects what the argument of `NoTwoOriginalsCore` uses about a
+configuration `ω`:
 
-* the lift `Φ_ω` is a coordinate lift of `ω`;
-* at every site of the infinite cluster in the half-layer `Q_{r_k}(z) ∖ Q_{a_k}(z)` there are
-  lifts of the harmonic polynomials of degree at most one and of the homogeneous ones of degree
-  two, beyond a scale `T₀` and with a constant `C` (`IsLift`, `IsHomLift`);
-* *local extension comparison*: for every bond `e = (x, i)`, open or closed, with `x` in the
-  infinite cluster and in the half-layer and `x + eᵢ` in the infinite cluster, each coordinate of
-  the lift drop `Φ_ω x - Φ_ω (x + eᵢ)` is within `D^{-βₑ}` of the increment across `e` of the
-  harmonic extension of that coordinate from outside the component of `x` in `Q_{ρ_E}(x)`
-  (`localExtension`).
+* `Φ_ω` are harmonic coordinates of `ω`;
+* at every site of the infinite cluster in the half annulus `Q_{r_k}(z) ∖ Q_{a_k}(z)` the harmonic
+  polynomials of degree one and the homogeneous ones of degree two have harmonic approximations;
+* for every bond `e` there, open or closed, the drop of `Φ_ω` across `e` is within `D^{-βₑ}` of the
+  drop of the local harmonic extension (`localExtension`).
 
-We also record the geometry of flux choices: they lie in the half-layer, cubes of radius at most
-`m = ⌊(b_k - a_k) / 32⌋` about them lie in `Q_{b_k}(z)`, and two distinct flux choices of the same
-class at spacing `q` are at sup distance at least `q`.
-
-## Main definitions
-
-* `PassData.LiftInputs P T₀ C βₑ ρE D k ω`: the lift inputs above.
+We also record the geometry of the chosen bonds: they lie in the half annulus, and two distinct
+ones of the same class at spacing `q` are at sup distance at least `q`.
 
 ## Main statements
 
 * `PassData.IsFluxChoice.mem_halfLayer`, `PassData.IsFluxChoice.latticeCube_subset`,
-  `PassData.IsFluxChoice.reachable_bypass`: geometry of a flux choice.
+  `PassData.IsFluxChoice.reachable_bypass`: geometry of a chosen bond.
 * `exists_le_abs_sub_of_bondClass_eq`, `notMem_bondsNear_of_bondClass_eq`,
   `le_dist_of_bondClass_eq`: distinct bonds of the same class are far apart.
-* `exists_norm_le_mul_abs_apply`: some coordinate of a vector carries a `1 / d` share of its
-  norm.
-* `mul_add_rpow_le`: the numeric form of the lift drop condition for the alternative pair.
-* `PassData.le_norm_liftDrop_of_closeBond`: the extension comparison for a closed pair.
+* `PassData.le_norm_liftDrop_of_closeBond`: the drop of `Φ` across a closed pair.
 -/
 
 open Finset
@@ -51,16 +37,10 @@ namespace PassData
 
 variable (P : PassData d)
 
-/-- The *lift inputs* of `ω` in the layer `k` at scale `D`, with lift threshold `T₀`, lift
-constant `C`, extension radius `ρ_E` and extension error `D^{-βₑ}`:
-* the lift `Φ_ω` is a coordinate lift of `ω`;
-* at every site `x` of the infinite cluster in the half-layer `Q_{r_k}(z) ∖ Q_{a_k}(z)`, lifts
-  of the harmonic polynomials of degree at most one and of the homogeneous harmonic polynomials
-  of degree two centred at `x`, beyond the scale `T₀` with constant `C`;
-* for every bond `e = (x, i)`, open or closed, with `x` in the infinite cluster and in the
-  half-layer and `x + eᵢ` in the infinite cluster, and every coordinate `l`, the `l`-th coordinate
-  of the lift drop `Φ_ω x - Φ_ω (x + eᵢ)` is within `D^{-βₑ}` of the increment across `e` of the
-  harmonic extension of `X_l` from outside the component of `x` in `Q_{ρ_E}(x)`. -/
+/-- The estimates on the harmonic coordinates of `ω` in the annulus `k` at scale `D`: `Φ_ω` are
+harmonic coordinates, harmonic polynomials of degree at most two have approximations beyond the
+scale `T₀` with constant `C`, and the drops of `Φ_ω` are within `D^{-βₑ}` of those of the local
+harmonic extensions. -/
 structure LiftInputs (T₀ C βₑ : ℝ) (ρE D k : ℕ) (ω : Config d) : Prop where
   isCoordinateLift : ∃ z' : Site d, IsCoordinateLift ω z' (P.Φ ω)
   lift : ∀ x ∈ infiniteCluster ω ∩
@@ -75,15 +55,15 @@ structure LiftInputs (T₀ C βₑ : ℝ) (ρE D k : ℕ) (ω : Config d) : Prop
 
 variable {P} {β₀ : ℝ} {D k : ℕ} {ω : Config d} {j : Bond d}
 
-/-! ### Geometry of a flux choice -/
+/-! ### Geometry of a chosen bond -/
 
-/-- A flux choice has its base point in the infinite cluster and in the half-layer. -/
+/-- A chosen bond has its base point in the infinite cluster and in the half annulus. -/
 theorem IsFluxChoice.mem_halfLayer (h : P.IsFluxChoice β₀ D k ω j) :
     j.1 ∈ infiniteCluster ω ∩ (latticeCube P.z (layerMid D k) \ latticeCube P.z (layerLo D k)) :=
   ⟨h.2.1.1, latticeCube_mono (Nat.sub_le _ _) h.2.1.2.1,
     fun hj => h.2.1.2.2 (latticeCube_mono (Nat.le_add_right _ _) hj)⟩
 
-/-- The cubes of radius at most `m = ⌊(b_k - a_k) / 32⌋` about a flux choice lie in
+/-- The cubes of radius at most `m = ⌊(b_k - a_k) / 32⌋` about a chosen bond lie in
 `Q_{b_k}(z)`. -/
 theorem IsFluxChoice.latticeCube_subset (h : P.IsFluxChoice β₀ D k ω j) (hs : 2 ≤ layerStep D)
     {ρ : ℕ} (hρ : ρ ≤ (layerHi D k - layerLo D k) / 32) :
@@ -93,8 +73,8 @@ theorem IsFluxChoice.latticeCube_subset (h : P.IsFluxChoice β₀ D k ω j) (hs 
   have h₂ := Nat.div_le_self (layerHi D k - layerLo D k) 32
   omega
 
-/-- The bypass of a flux choice joins its endpoints inside every set containing `Q_{ρ_B}`
-about it, once the bond is closed. -/
+/-- The endpoints of a chosen bond, once it is closed, are joined by an open path inside every set
+containing `Q_{ρ_B}` about it. -/
 theorem IsFluxChoice.reachable_bypass (h : P.IsFluxChoice β₀ D k ω j) {Q : Set (Site d)}
     (hQ : latticeCube j.1 P.ρB ⊆ Q) :
     (openGraphIn (closeBond j ω) Q).Reachable j.1 (j.1 + unitVec j.2) := by
@@ -189,20 +169,15 @@ theorem mul_add_rpow_le {K₀ s x T₀ : ℝ} (hs : 0 < s) (hx : 0 ≤ x)
       _ = s * x / 2 := by rw [← hsplit]
   linarith
 
-/-! ### The extension comparison for a closed pair -/
+/-! ### The drop of `Φ` across a closed pair -/
 
 namespace PassData
 
 variable (P : PassData d)
 
-/-- **The extension comparison for a closed pair.** Let `j` be a flux choice of `ω₂` and let
-`ω₁` have both endpoints of `j` in its infinite cluster and agree with `ω₂` with `j` closed on
-the bonds with base point in `Q_{ρ_E + 1}` about `j`, both with the lift inputs, `ρ_B ≤ ρ_E`,
-`1 ≤ ρ_E`, `d ≥ 1` and `4 d D^{-βₑ} ≤ D^{-β₀}`. Then the lift drop of `ω₁` across `j` has norm at
-least `D^{-β₀} / (2 d)`: for a coordinate `l` with `|η_l| ≥ |η| / d`, `η` the lift drop of `ω₂`,
-the increment of the local extension of `X_l` across the closed pair in `ω₁` is at least that
-across the open bond in `ω₂` (`abs_bondDiff_localExtension_le`), and both are within `D^{-βₑ}`
-of the `l`-th coordinates of the lift drops. -/
+/-- **The drop of `Φ` across a closed pair.** Let `j` be a chosen bond of `ω₂` and let `ω₁` agree
+near `j` with `ω₂` with `j` closed, both with `LiftInputs` and `4 d D^{-βₑ} ≤ D^{-β₀}`. Then the
+drop of `Φ_{ω₁}` across `j` has norm at least `D^{-β₀} / (2 d)`. -/
 theorem le_norm_liftDrop_of_closeBond (hd : 1 ≤ d) {β₀ βₑ T₀ C : ℝ} {D k ρE : ℕ}
     {ω₁ ω₂ : Config d} {j : Bond d} (hl₁ : P.LiftInputs T₀ C βₑ ρE D k ω₁)
     (hl₂ : P.LiftInputs T₀ C βₑ ρE D k ω₂) (hf : P.IsFluxChoice β₀ D k ω₂ j)

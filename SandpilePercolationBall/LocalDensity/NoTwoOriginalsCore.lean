@@ -1,39 +1,20 @@
 import SandpilePercolationBall.LocalDensity.NoTwoOriginalsSetup
 
 /-!
-# No two originals: the deterministic argument
+# Closing the chosen bond is injective: the deterministic argument
 
-Section 6 of the proof, uniqueness of the original after deleting one chosen bond (`(pass)`).
-Let `ω₁, ω₂` be completions for the layer `k` with flux choices `j₁ ≠ j₂` of the same class at
-spacing `q = ⌈D^α⌉`, such that closing `j₁` in `ω₁` and `j₂` in `ω₂` gives the same bonds with
-base point in `Q_{b+1}(z)`, `b = b_k`. Take as reference the completion with the smaller
-`A = max_{V ∩ (Q_b ∖ Q_r)} |w|`, say `ω₁`. We derive a contradiction from
-`unique_original_of_deletion`.
+Let `ω₁, ω₂` be configurations compatible with the conditioning in the annulus `k`, with chosen
+bonds `j₁ ≠ j₂` of the same class at spacing `q = ⌈D^α⌉`, such that closing `j₁` in `ω₁` and
+`j₂` in `ω₂` gives the same bonds with base point in `Q_{b+1}(z)`, `b = b_k`. Let `w_i` solve
+`-Δ w = f` on `V_i ∩ Q_b(z)` with zero values outside, and let `A_i` be the maximum of `|w_i|` on
+`V_i ∩ (Q_b ∖ Q_r)`. We derive a contradiction from `A₁ ≤ A₂`
+(`PassData.false_of_two_originals`).
 
-* *Same killed solutions.* The killed solution `w_i` of `L w = f` on `V_i ∩ Q_b(z)` is the killed
-  solution on the sites `D₀` joined inside `Q_b(z)` to the poles. The bypasses of `j₁` and `j₂`
-  lie in `Q_b(z)`, so `D₀` is the same for `ω₁` and `ω₂` ("internal bypasses preserve the finite
-  vertex sets"); it lies in both infinite clusters.
-* *Two flips.* Let `ω₃` be `ω₂` on the bonds with base point in `Q_{b+1}(z)` and `ω₁` elsewhere.
-  Then `ω₁` and `ω₃` differ exactly at `j₁` (open in `ω₁`) and `j₂` (open in `ω₃`), both bonds
-  have bypasses open in both, so `ω₃` has the infinite cluster of `ω₁`, and `G^{ω₃}_{D₀} f = w₂`
-  by locality. The dipole relation `L_{ω₁} (w₂ - w₁) = c₁ b_{j₁} + c₂ b_{j₂} + h` holds on
-  `Q_{b+1}(z)` with `|c₂| = |D_{j₂} w₂| ≥ D^{-3d} A₂` and `h = L w₂ - L w₁` vanishing on `D₀`
-  (`isDipoleRelation_killedPotential_of_two_flips`). The sites where `h ≠ 0` are open neighbours
-  of `D₀` outside `Q_b(z)`, in the reference cluster, where `|h| ≤ 16 d D^{-J} A₂` by `(flux)`.
-* *The alternative pair.* Since `D_{j₂} w₂ ≠ 0`, an endpoint of `j₂` lies in `D₀`, and the
-  bypass of `j₂` is open in `ω₁`: both endpoints lie in the reference cluster.
-* *Lift drops.* The reference lift drop `ξ₁` across `j₁` is `Φ_{ω₁}`'s, so `|ξ₁| ≥ D^{-β₀}`. For
-  the closed pair `j₂`, the extension comparison gives `|ξ₂| ≥ D^{-β₀} / (2 d)`: pick a
-  coordinate `l` with `|η_l| ≥ |η| / d` for the drop `η` of `Φ_{ω₂}` across `j₂`; the local
-  extensions of `X_l` about `j₂` are within `D^{-βₑ}` of the lift drops in both completions, and
-  the increment of the extension of `ω₁` across the closed pair is at least that of `ω₂` across
-  the open bond (`abs_bondDiff_localExtension_le`), since `ω₁` agrees with `ω₂` with `j₂` closed
-  near `j₂` (`j₁` is at sup distance at least `q` from `j₂`).
-
-## Main statements
-
-* `PassData.false_of_two_originals`: the contradiction, for the reference with the smaller `A`.
+The proof compares `ω₁` with the configuration `ω₃` equal to `ω₂` near `Q_b(z)` and to `ω₁`
+elsewhere. These differ exactly at `j₁` and `j₂`, have the same infinite cluster, and the solution
+in `ω₃` is `w₂`. Hence `w₂ - w₁` solves an equation with two dipoles at `j₁` and `j₂` and a small
+right side `h` outside `Q_b(z)`, and the drops of the harmonic coordinates across `j₁` and `j₂`
+are not small. This contradicts `unique_original_of_deletion`.
 -/
 
 open Finset
@@ -46,13 +27,9 @@ namespace PassData
 
 variable (P : PassData d)
 
-/-- **Two originals are impossible.** Let `d ≥ 2`, `D ≥ 2` with step `s > 3`, `k < K`, poles in
-`Q_D(z)`, `ρ_B ≤ ρ_E`, `1 ≤ ρ_E`, `ρ_E + 2 ≤ q = ⌈D^α⌉ ≤ ⌊(b_k - a_k) / 32⌋`, `1 < T₀ ≤ q`, and,
-with `K₀ = 4 C³ + 8 C² + C + 1`: `4 d D^{-βₑ} ≤ D^{-β₀}`, `D^{-1} ≤ D^{-β₀} / (2 d)`,
-`48 d K₀ T₀² ≤ q D^{-β₀}`, `24 K₀ ≤ q^{1/8}` and `D` larger than an explicit constant. Let
-`ω₁, ω₂` be completions for the layer `k` with the lift inputs, with flux choices `j₁ ≠ j₂` of
-the same class such that closing `j₁` in `ω₁` and `j₂` in `ω₂` gives the same bonds with base
-point in `Q_{b_k + 1}(z)`. Then `A₁ ≤ A₂` is impossible. -/
+/-- **The two configurations cannot exist.** Under the numeric hypotheses, two configurations
+with `LiftInputs` and chosen bonds `j₁ ≠ j₂` of the same class, which agree near `Q_{b_k}(z)` after
+closing these bonds, cannot satisfy `A₁ ≤ A₂`. -/
 theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {D k ρE : ℕ}
     (hD : 2 ≤ D) (hs : 3 < layerStep D) (hk : k < numLayers D)
     (hSD : ∀ x ∈ P.S, x ∈ latticeCube P.z D) (hρB : P.ρB ≤ ρE) (hρE : 1 ≤ ρE)
@@ -129,7 +106,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
     fun bd hbd h₁ h₂ => by
       have h := hclose bd hbd
       rwa [closeBond_apply_of_ne h₁, closeBond_apply_of_ne h₂] at h
-  /- The sites joined to the poles inside `Q_b(z)`. -/
+  /- The sites joined to the charge inside `Q_b(z)`. -/
   have hSb : (P.S : Set (Site d)) ⊆ latticeCube P.z b := fun x hx =>
     latticeCube_mono ((le_layerLo D k).trans hab) (hSD x hx)
   have hSV₁ : (P.S : Set (Site d)) ⊆ infiniteCluster ω₁ := hc₁.2.2.1
@@ -222,7 +199,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
     · exact mem_infiniteCluster_of_reachable hreach (hD₀V₁ h)
   have hy₂V : j₂.1 + unitVec j₂.2 ∈ infiniteCluster ω₁ :=
     mem_infiniteCluster_of_reachable hreach.symm hx₂V
-  /- The reference lifts and the lift drops. -/
+  /- The harmonic coordinates and their drops. -/
   obtain ⟨⟨L, hL⟩, L₂, hQ₁⟩ := hl₁.lift j₁.1 hf₁.mem_halfLayer
   obtain ⟨⟨L', hL'⟩, L₂', hQ₂⟩ := hl₁.lift j₂.1 ⟨hx₂V, hf₂.mem_halfLayer.2⟩
   obtain ⟨z', hz'⟩ := hl₁.isCoordinateLift
@@ -250,7 +227,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
       ‖coordinateLift (L 1) j₂.1 - coordinateLift (L 1) (j₂.1 + unitVec j₂.2)‖ := by
     rw [hdrop _ _ hx₂V hy₂V]
     exact P.le_norm_liftDrop_of_closeBond hd1 hl₁ hl₂ hf₂ hx₂V hy₂V hρB hρE hagree₂ hβₑ
-  /- The dipole relation on `Q_{b+1}(z)` with reference `ω₁`. -/
+  /- The equation for `w₂ - w₁` on `Q_{b+1}(z)` with reference `ω₁`. -/
   have hB : ∀ x ∈ latticeCube P.z (b + 1), x ∈ siteCubeAt P.z (b + 1) :=
     fun x hx => mem_siteCubeAt.2 hx
   have hexit : exitSet ω₁ D₀ ⊆ siteCubeAt P.z (b + 1) := fun x hx => by
@@ -262,7 +239,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
   set hfun : Site d → ℝ := fun x => laplacian ω₃ (killedPotential ω₃ D₀ P.f) x -
     laplacian ω₁ (killedPotential ω₁ D₀ P.f) x with hhfun
   set E := (siteCubeAt P.z (b + 1)).filter fun x => hfun x ≠ 0 with hE
-  /- Where `h ≠ 0`: open neighbours of `D₀` outside `Q_b(z)`, in the reference cluster. -/
+  /- Where `h ≠ 0`: open neighbors of `D₀` outside `Q_b(z)`, in the reference cluster. -/
   have hEprop : ∀ x, hfun x ≠ 0 → x ∉ latticeCube P.z b ∧ x ∈ infiniteCluster ω₁ := by
     intro x hx
     have hxD : x ∉ D₀ := fun h => hx (hzero x h)
@@ -283,7 +260,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
         exact mem_reachSites_of_openAdj hy₃ hxy.symm hxb
       · rw [← h₃V]
         exact mem_infiniteCluster_of_openAdj (hD₀V₃ hy) hxy.symm
-  /- `|h| ≤ 16 d D^{-J} A₂` there, by `(flux)` for both completions and `A₁ ≤ A₂`. -/
+  /- `|h| ≤ 16 d D^{-J} A₂` there, since both annuli fail and `A₁ ≤ A₂`. -/
   have hhbound : ∀ x ∈ E, |hfun x| ≤ 16 * d * ((D : ℝ) ^ passExponent d)⁻¹ * A₂ := by
     intro x hx
     have hxb := (hEprop x (mem_filter.1 hx).2).1
@@ -341,7 +318,7 @@ theorem false_of_two_originals (hd : 2 ≤ d) {γ β₀ α βₑ T₀ C : ℝ} {
     have h₄ := mul_le_mul_of_nonneg_right hsqrt hb0
     have h₅ := mul_le_mul_of_nonneg_left hbR hd0.le
     linarith
-  /- The lift drop conditions of `(jets)`. -/
+  /- The lower bounds for the drops of `Φ` on the two pairs. -/
   have hC := hL.nonneg
   set K₀ := 4 * C ^ 3 + 8 * C ^ 2 + C + 1 with hK₀
   have hK₀ : 0 ≤ K₀ * T₀ ^ 2 := by positivity

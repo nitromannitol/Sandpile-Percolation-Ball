@@ -5,24 +5,16 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdLocal
 /-!
 # Maximizers of tilted functions lie at an interior margin
 
-Let `V` be the infinite cluster, `R_k → ∞`, `X₀ ∈ ℝ^d`, `ρ > 0`, and let
-`A_k = V ∩ B_{R_k ρ}(R_k X₀)` (`clusterBallAt`). Let `Φ` be a coordinate lift centred at the
-origin and let `g_k` be functions on the lattice with `g_k(y) / R_k² → Ψ(y / R_k)` uniformly on
-`A_k`, where `Ψ` is continuous on `B̄_ρ(X₀)` and has a strict gap
-`Ψ(Y) + γ ≤ Ψ(X₀)` on the sphere `|Y - X₀| = ρ`.
+Let `V` be the infinite cluster, `R_k → ∞`, and `A_k = V ∩ B_{R_k ρ}(R_k X₀)`. Let `Φ` be the
+harmonic coordinates, centered at the origin, and let `g_k(y) / R_k² → Ψ(y / R_k)` uniformly on
+`A_k`, where `Ψ` is continuous on `B̄_ρ(X₀)` and `Ψ(Y) + γ ≤ Ψ(X₀)` on the sphere `|Y - X₀| = ρ`.
 
-**Theorem** (`exists_eventually_dist_le_of_isMaxOn`). There are `0 < μ₀ < ρ` and `c > 0` such
-that, for all large `k`, for every slope `|b| ≤ c R_k` every maximizer `x ∈ A_k` of
-`g_k - ⟪b, Φ⟫` over `A_k` satisfies `|x - R_k X₀| ≤ R_k (ρ - μ₀)`.
+Then there are `0 < μ₀ < ρ` and `c > 0` such that, for all large `k` and every `|b| ≤ c R_k`,
+every maximizer `x` of `g_k - ⟪b, Φ⟫` over `A_k` satisfies `|x - R_k X₀| ≤ R_k (ρ - μ₀)`
+(`exists_eventually_dist_le_of_isMaxOn`). This is as in Step 3 of the proof of Theorem 3.3.
 
-By uniform continuity, `Ψ ≤ Ψ(X₀) - 3γ/4` at scaled distance at least `ρ - μ₀` from `X₀`, and
-`Ψ ≥ Ψ(X₀) - γ/4` near `X₀`. Comparing a site `x` near the boundary with a cluster site `y₀`
-near `R_k X₀`, the difference `g_k(x) - g_k(y₀)` is at most `-3γ R_k² / 8`, while the tilt
-`⟪b, Φ(x) - Φ(y₀)⟫` is at most `c R_k (2 ρ + 2) R_k = γ R_k² / 8`, because the coordinate lift is
-sublinear (`IsCoordinateLift.eventually_norm_sub_toEuclidean_le`).
-
-The density input provides, for all large `k`, cluster sites at scaled distance less than `δ`
-from every point of a compact set (`HasDensityInput.eventually_forall_exists_dist_lt`).
+The proof compares `x` with a cluster site near `R_k X₀`: the difference of `g_k` is of order
+`-R_k²`, while the tilt is small because `Φ(y) - y` is sublinear.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -43,11 +35,11 @@ theorem mem_clusterBallAt_smul_iff {ω : Config d} {R : ℝ} (hR : 0 < R) {X₀ 
   rw [mem_clusterBallAt, mem_ball, dist_inv_smul_eq hR, and_comm,
     inv_mul_lt_iff₀ hR]
 
-/-! ### Sublinearity of the coordinate lift -/
+/-! ### Sublinearity of `Φ(y) - y` -/
 
-/-- **Sublinearity of a coordinate lift.** If `Φ` is a coordinate lift centred at the origin, then
-for all `S, δ > 0` and all large `s`, `|Φ(y) - y| ≤ δ s` at every site `y` of the infinite cluster
-with `|y| < S s`. -/
+/-- **Sublinearity.** If `Φ` are harmonic coordinates centered at the origin, then for all
+`S, δ > 0` and all large `s`, `|Φ(y) - y| ≤ δ s` at every site `y` of the infinite cluster with
+`|y| < S s`. -/
 theorem IsCoordinateLift.eventually_norm_sub_toEuclidean_le {ω : Config d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω 0 Φ) {S δ : ℝ} (hS : 0 < S) (hδ : 0 < δ) :
     ∀ᶠ s : ℝ in atTop, ∀ y ∈ infiniteCluster ω, ‖toEuclidean y‖ < S * s →
@@ -169,7 +161,7 @@ theorem exists_shell_le_of_gap {X₀ : Space d} {ρ γ : ℝ} (hρ : 0 < ρ) (h�
     rw [Real.dist_eq] at h₁
     linarith [(abs_lt.1 h₁).1]
 
-/-- **Maximizers at an interior margin.** Let `Φ` be a coordinate lift centred at the origin,
+/-- **Maximizers at an interior margin.** Let `Φ` be harmonic coordinates centered at the origin,
 `R_k → ∞`, and `A_k = V ∩ B_{R_k ρ}(R_k X₀)`. Let `Ψ` be continuous on `B̄_ρ(X₀)` with the gap
 `Ψ(Y) + γ ≤ Ψ(X₀)` on the sphere `|Y - X₀| = ρ`, `γ > 0`, and let `g_k(y) / R_k² → Ψ(y / R_k)`
 uniformly on `A_k`. Suppose that cluster sites `y` with `y / R_k` arbitrarily close to `X₀` exist
