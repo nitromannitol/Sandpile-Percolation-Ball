@@ -11,13 +11,14 @@ cluster* (Ahmed Bou-Rabee). The library's statement is `SandpileBall.sandpile_li
 **The result.** Let `d ≥ 2` and `p_c(d) < p < 1`, and let `V` be the infinite cluster of Bernoulli
 bond percolation of parameter `p` on `ℤ^d`. The homogenized diffusivity `κ` of the walk on `V`
 exists and is unique, and there is a deterministic `ρ > 0` such that, almost surely, the sandpile
-started from `n` chips at `o ∈ V` satisfies, as `n → ∞` with `R = n^{1/d}` and
-`X_x = (x - o) / R`: the rescaled final configuration converges weakly to `ρ 1_{B_b} dX`; the
-toppled set and the occupied set converge in Hausdorff distance to the closed ball `B̄_b`,
-`b = (ω_d ρ)^{-1/d}`; every `x ∈ V` with `|X_x| < b - ε` eventually topples; `R^{-2} u_n` converges
-to the profile `U` locally uniformly off the origin and diverges along every sequence with
-`X_x → 0`; and `R^{-2} u_n(x) - R^{d-2} g_R(x, o) → (U - Γ)(X_x)` uniformly on `V`. The assertions
-hold simultaneously for all sources with `|o| ≤ C R`, for each `C`.
+started from `n` grains at `o ∈ V`, with odometer function `u_n`, satisfies, as `n → ∞` with
+`R = n^{1/d}` and `X_x = (x - o) / R`: the rescaled stabilization converges weakly to
+`ρ 1_{B_b} dX`; the rescaled toppled vertices and the rescaled vertices with grains converge in
+Hausdorff distance to the closed ball `B̄_b`, `b = (ω_d ρ)^{-1/d}`; every `x ∈ V` with
+`|X_x| < b - ε` eventually topples; `R^{-2} u_n` converges to the profile `U` locally uniformly
+off the origin and diverges along every sequence with `X_x → 0`; and
+`R^{-2} u_n(x) - R^{d-2} g_R(x, o) → (U - Γ)(X_x)` uniformly on `V`. The assertions hold
+simultaneously for all sources with `|o| ≤ C R`, for each `C`.
 
 This file imports only `Mathlib`: no repository module. Its vocabulary, between the markers
 `VOCABULARY-BEGIN` and `VOCABULARY-END`, copies the definitions of the library that the statement
@@ -134,38 +135,38 @@ variable {d : ℕ}
 /-- The point mass `n δ_o`, as an integer-valued function. -/
 def pointMass (o : Site d) (n : ℕ) : Site d → ℤ := fun x => if x = o then (n : ℤ) else 0
 
-/-- The configuration obtained from `η` by firing (toppling) `x` once. -/
+/-- The sandpile obtained from `η` by toppling `x` once. -/
 def fire (ω : Config d) (x : Site d) (η : Site d → ℤ) : Site d → ℤ :=
   η - laplacian ω (fun y => if y = x then (1 : ℤ) else 0)
 
-/-- A firing at `x` is legal in `η` when `x` lies in the infinite cluster and carries at least
-its degree in chips. -/
+/-- A toppling at `x` is legal in `η` when `x` lies in the infinite cluster and carries at least
+its degree in grains. -/
 def CanFire (ω : Config d) (η : Site d → ℤ) (x : Site d) : Prop :=
   x ∈ infiniteCluster ω ∧ (degree ω x : ℤ) ≤ η x
 
-/-- The sites of `xs` may be fired in order starting from `η`, each firing being legal in the
-configuration produced by the previous ones. -/
+/-- The sites of `xs` may be toppled in order starting from `η`, each toppling being legal in the
+sandpile produced by the previous ones. -/
 def IsLegalSequence (ω : Config d) : (Site d → ℤ) → List (Site d) → Prop
   | _, [] => True
   | η, x :: xs => CanFire ω η x ∧ IsLegalSequence ω (fire ω x η) xs
 
-/-- The number of firings at each site in a list of firings. -/
+/-- The number of topplings at each site in a list of topplings. -/
 def firingCount (xs : List (Site d)) (x : Site d) : ℕ := xs.count x
 
-/-- A configuration is stable on the infinite cluster when every site there carries fewer
-chips than its degree. -/
+/-- A sandpile is stable on the infinite cluster when every site there carries fewer grains than
+its degree. -/
 def IsStable (ω : Config d) (η : Site d → ℤ) : Prop :=
   ∀ x ∈ infiniteCluster ω, η x < degree ω x
 
-/-- `u` is an odometer of the sandpile started from `n` chips at `o`: it counts the firings
-of a legal firing sequence whose final configuration `n δ_o - laplacian ω u` is stable on the
-infinite cluster. -/
+/-- `u` is the odometer function of the sandpile started from `n` grains at `o`: it counts the
+topplings of a sequence of legal topplings that ends with the sandpile `n δ_o - laplacian ω u`,
+which is stable on the infinite cluster. -/
 def IsOdometer (ω : Config d) (o : Site d) (n : ℕ) (u : Site d → ℕ) : Prop :=
   ∃ xs : List (Site d), IsLegalSequence ω (pointMass o n) xs ∧
     IsStable ω (pointMass o n - laplacian ω (fun x => (firingCount xs x : ℤ))) ∧
     u = firingCount xs
 
-/-- The final configuration `n δ_o - laplacian ω u` of the sandpile with odometer `u`. -/
+/-- The stabilization `n δ_o - laplacian ω u` of the sandpile with odometer function `u`. -/
 def heights (ω : Config d) (o : Site d) (n : ℕ) (u : Site d → ℕ) : Site d → ℤ :=
   pointMass o n - laplacian ω (fun x => (u x : ℤ))
 
@@ -240,7 +241,7 @@ variable {d : ℕ}
 noncomputable def homogenizedConductivity (d : ℕ) (p : unitInterval) (κ : ℝ) : ℝ :=
   percolationProbability d p * κ
 
-/-- The length scale `R = n^{1/d}` of the sandpile with `n` chips. -/
+/-- The length scale `R = n^{1/d}` of the sandpile with `n` grains. -/
 noncomputable def scale (d n : ℕ) : ℝ := (n : ℝ) ^ ((1 : ℝ) / d)
 
 /-- The scaled position `X_x = (x - o) / R` of a site. -/

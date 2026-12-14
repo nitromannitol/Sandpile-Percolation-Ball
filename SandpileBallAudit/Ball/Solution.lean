@@ -10,7 +10,7 @@ Proves `SandpileBallAudit.Ball.sandpile_limit_ball`, with the statement of `Chal
 is that of `SolutionBasic.lean`, whose definitions have the bodies of the library's. Each of them
 is definitionally equal to the library's; the elaborator does not unfold the structural recursion
 of `IsLegalSequence`, so its equality with the library's, and that of `IsOdometer`, are proved by
-induction on the list of firings.
+induction on the list of topplings.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology BoundedContinuousFunction
@@ -18,7 +18,7 @@ open MeasureTheory ProbabilityTheory Filter Topology BoundedContinuousFunction
 namespace SandpileBallAudit
 namespace Ball
 
-/-- The restated legal firing sequences are those of the library. -/
+/-- The restated sequences of legal topplings are those of the library. -/
 theorem isLegalSequence_eq {d : ℕ} (ω : Config d) :
     IsLegalSequence ω = SandpileBall.IsLegalSequence ω := by
   funext η xs
@@ -28,7 +28,7 @@ theorem isLegalSequence_eq {d : ℕ} (ω : Config d) :
     simp only [IsLegalSequence, SandpileBall.IsLegalSequence, ih]
     rfl
 
-/-- The restated odometers are those of the library. -/
+/-- The restated odometer functions are those of the library. -/
 theorem isOdometer_eq (d : ℕ) : @IsOdometer d = @SandpileBall.IsOdometer d := by
   funext ω o n u
   simp only [IsOdometer, SandpileBall.IsOdometer, isLegalSequence_eq]
