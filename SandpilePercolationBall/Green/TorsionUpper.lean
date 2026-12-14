@@ -5,33 +5,16 @@ import SandpilePercolationBall.Sandpile.Torsion
 import SandpilePercolationBall.Continuum.NewtonRadial
 
 /-!
-# An upper bound for the torsion function of a ball of the infinite cluster
+# An upper bound for the torsion function of a ball
 
-Let `V` be the infinite cluster, let `g` be its Green function normalized at infinity by the
-fundamental solution `Γ`, and suppose that `g` satisfies the bound `(dg)` with constant `C`
-beyond the thresholds `T` (`HasGreenAsymptotics`). For a site `x` of `V` and `s ≥ 1`, let `u` be
-the torsion function of the ball `D = clusterBall ω x s`: `u = 0` off `D` and `L u = 1` on `D`.
-If `0 ≤ T ≤ t ≤ s` at the sites of `V` within distance `s + 1` of `x`, then
-`u(x) ≤ K (s² + (2t + 3)^d ((1 + t)^d + s))`, with `K` depending only on `d`, `a` and `C`. In
-particular `u(x) ≤ K s²` when the thresholds are at most `s^{1/(4d)}`.
+Let `u` be the torsion function of the ball `D = clusterBall ω x s`, `s ≥ 1`: `-Δ u = 1` on `D`
+and `u = 0` off `D`. If the Green function satisfies (2.4) beyond the minimal scale `T`, and
+`T ≤ t ≤ s` near `D`, then `u(x) ≤ K (s² + (2t + 3)^d ((1 + t)^d + s))`. In particular
+`u(x) ≤ K s²` when `T ≤ s^{1/(4d)}`.
 
-The proof represents `u` through the Green function. The Laplacian of `u` is `1` on `D`,
-nonpositive on the exit set `E` of `D` and zero elsewhere, and it sums to zero. Hence
-`u(x) = ∑_{z ∈ D} g(x, z) + ∑_{y ∈ E} g(x, y) L u(y)` with `∑_{y ∈ E} L u(y) = -|D|`, and a lower
-bound `m ≤ g(x, y)` on `E` gives `u(x) ≤ ∑_{z ∈ D} (g(x, z) - m)`. The exit set lies at distance
-in `[s, s + 1)` from `x`, where `(dg)` gives `m = Γ(s + 1) - |C| s^{3/2 - d}`. The sum over `D` is
-split into the sites `z ≠ x` with `T(z) ≤ |x - z|`, where `(dg)` and the bound
-`Γ(r) - Γ(R) ≤ K R^{1/2} r^{3/2 - d}` for `1 ≤ r ≤ R` reduce it to the lattice sum
-`∑ |x - z|^{3/2 - d} ≤ A (s + 1)^{3/2}`, and the at most `(2t + 3)^d` remaining sites, where the
-Green function is bounded by `C' (1 + t)^d` near its pole.
-
-## Main statements
-
-* `torsion_le_sum_sub`: the Green representation bound `u(x) ≤ ∑_{z ∈ D} (g(x, z) - m)`.
-* `exists_fundamentalSolution_sub_le`: `Γ(r) - Γ(R) ≤ K R^{1/2} r^{3/2 - d}` for `1 ≤ r ≤ R`.
-* `exists_torsion_clusterBall_le`: the bound `u(x) ≤ K (s² + (2t + 3)^d ((1 + t)^d + s))`.
-* `exists_torsion_clusterBall_le_mul_sq`: the bound `u(x) ≤ K s²` for thresholds at most
-  `s^{1/(4d)}`.
+The proof starts from `u(x) ≤ ∑_{z ∈ D} (g(x, z) - m)`, where `m` is a lower bound for `g(x, ·)`
+on `∂D`. The terms with `T(z) ≤ |x - z|` are controlled by (2.4), and the others by a bound as in
+(2.5).
 -/
 
 open Real
@@ -46,8 +29,7 @@ section Representation
 
 variable {ω : Config d} {D : Finset (Site d)}
 
-/-- The Laplacian of the torsion function of `D` vanishes off `D` and its exit set: such a site
-and all its open neighbours lie outside `D`. -/
+/-- `Δ u = 0` off `D ∪ ∂D` for the torsion function `u` of `D`. -/
 theorem laplacian_torsion_eq_zero_of_notMem_union {z : Site d} (hz : z ∉ D ∪ exitSet ω D) :
     laplacian ω (torsion ω D) z = 0 := by
   rw [Finset.mem_union, not_or] at hz
@@ -55,8 +37,8 @@ theorem laplacian_torsion_eq_zero_of_notMem_union {z : Site d} (hz : z ∉ D ∪
       torsion_eq_zero_of_notMem fun hw => hz.2 (mem_exitSet_of_openAdj hw hzw.symm hz.1),
     laplacian_const]
 
-/-- The Laplacian of the torsion function of a set `D` of sites of the infinite cluster sums to
-`-|D|` over the exit set of `D`. -/
+/-- For the torsion function `u` of a set `D` of vertices of the infinite cluster, `Δ u` sums to
+`|D|` over `∂D`. -/
 theorem sum_exitSet_laplacian_torsion (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) :
     ∑ y ∈ exitSet ω D, laplacian ω (torsion ω D) y = -(D.card : ℝ) := by
   have h := sum_laplacian_eq_zero (ω := ω) (A := D) (S := D ∪ exitSet ω D) (u := torsion ω D)
@@ -67,18 +49,17 @@ theorem sum_exitSet_laplacian_torsion (hD : (D : Set (Site d)) ⊆ infiniteClust
   rw [Finset.sum_union disjoint_exitSet, hD', Finset.sum_const, nsmul_eq_mul, mul_one] at h
   linarith
 
-/-- The Laplacian of the torsion function of a set of sites of the infinite cluster is
-nonpositive on the exit set, where the torsion function vanishes. -/
+/-- `Δ u ≥ 0` on `∂D` for the torsion function `u` of a set `D` of vertices of the infinite
+cluster. -/
 theorem laplacian_torsion_nonpos_of_mem_exitSet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {y : Site d} (hy : y ∈ exitSet ω D) : laplacian ω (torsion ω D) y ≤ 0 :=
   laplacian_apply_nonpos_of_le fun w _ => by
     rw [torsion_eq_zero_of_notMem (notMem_of_mem_exitSet hy)]
     exact torsion_nonneg hD w
 
-/-- **Green representation bound for the torsion function.** Let `D` be a finite set of sites of
-the infinite cluster, `x` a site of the infinite cluster, and `m ≤ g(x, y)` for every site `y` of
-the exit set of `D`. Then the torsion function `u` of `D` satisfies
-`u(x) ≤ ∑_{z ∈ D} (g(x, z) - m)`. -/
+/-- **Green representation bound for the torsion function.** Let `D` be a finite set of vertices
+of the infinite cluster, `x` a vertex of the infinite cluster, and `m ≤ g(x, y)` for every `y` in
+`∂D`. Then the torsion function `u` of `D` satisfies `u(x) ≤ ∑_{z ∈ D} (g(x, z) - m)`. -/
 theorem torsion_le_sum_sub (hd : 2 ≤ d) {a : ℝ} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {x : Site d} (hx : x ∈ infiniteCluster ω) {m : ℝ} (hm : ∀ y ∈ exitSet ω D, m ≤ g x y) :
@@ -153,7 +134,7 @@ theorem exists_fundamentalSolution_sub_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) 
 
 /-! ### The bound on the torsion function -/
 
-/-- Scalar bookkeeping for `exists_torsion_clusterBall_le`. -/
+/-- A scalar inequality for `exists_torsion_clusterBall_le`. -/
 private lemma torsion_bound_aux {u F N M s P Q α γ C K : ℝ} (hs : 1 ≤ s) (hP : 0 ≤ P)
     (hQ : 0 ≤ Q) (hα : 0 ≤ α) (hγ : 0 ≤ γ) (hC : 0 ≤ C) (hK : 0 ≤ K) (hu : u ≤ F + N + M)
     (hF : F ≤ α * (4 * s ^ 2)) (hN : N ≤ P * (C * Q + K * (s + 1))) (hM : M ≤ γ * s ^ 2) :
@@ -170,13 +151,10 @@ private lemma torsion_bound_aux {u F N M s P Q α γ C K : ℝ} (hs : 1 ≤ s) (
     hC) zero_le_one) hPs
   nlinarith
 
-/-- **Upper bound for the torsion function of a ball.** In dimension `d ≥ 2` with `a > 0`, there
-is `K > 0` depending only on `d`, `a` and `C` such that the following holds. Let `g` be the
-normalized Green function of the infinite cluster satisfying `(dg)` with constant `C` beyond the
-thresholds `T`, let `x` be a site of the infinite cluster, and let `1 ≤ s` and `t ≤ s` be such
-that `0 ≤ T(y) ≤ t` at all sites `y` of the infinite cluster with `|y - x| < s + 1`. Then the
-torsion function `u` of the ball `clusterBall ω x s` satisfies
-`u(x) ≤ K (s² + (2t + 3)^d ((1 + t)^d + s))`. -/
+/-- **Upper bound for the torsion function of a ball.** In dimension `d ≥ 2`, let `g` satisfy
+(2.4) beyond the minimal scale `T`, let `1 ≤ s`, `t ≤ s`, and let `0 ≤ T(y) ≤ t` at all vertices
+`y` of the infinite cluster with `|y - x| < s + 1`. Then the torsion function `u` of the ball
+`clusterBall ω x s` satisfies `u(x) ≤ K (s² + (2t + 3)^d ((1 + t)^d + s))`. -/
 theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg : ℝ) :
     ∃ K : ℝ, 0 < K ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →
@@ -202,7 +180,7 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
   have hDV : (clusterBall ω x s : Set (Site d)) ⊆ infiniteCluster ω := coe_clusterBall_subset x s
   have hTx := hTb x hx (by rw [dist_self]; linarith)
   have ht₀ : 0 ≤ t := hTx.1.trans hTx.2
-  -- The bound `(dg)` with the pole `z` and the point `x`.
+  -- The bound (2.4) for the points `x` and `z`.
   have hdg : ∀ z ∈ infiniteCluster ω, x ≠ z → T z ≤ dist (toEuclidean x) (toEuclidean z) →
       |g x z - fundamentalSolution d a (dist (toEuclidean x) (toEuclidean z))| ≤
         |Cg| * dist (toEuclidean x) (toEuclidean z) ^ ((3 / 2 : ℝ) - d) := by
@@ -210,7 +188,7 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
     have h := hT z hz x hx hxz hTz
     rw [show (2 : ℝ) - d - 1 / 2 = 3 / 2 - d by ring] at h
     exact h.trans (mul_le_mul_of_nonneg_right (le_abs_self Cg) (rpow_nonneg dist_nonneg _))
-  -- The lower bound on the exit set.
+  -- The lower bound on `∂D`.
   have hm : ∀ y ∈ exitSet ω (clusterBall ω x s),
       fundamentalSolution d a (s + 1) - |Cg| * s ^ ((3 / 2 : ℝ) - d) ≤ g x y := by
     intro y hy
@@ -233,7 +211,7 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
     have := mul_le_mul_of_nonneg_left hpow (abs_nonneg Cg)
     linarith
   have hrep := torsion_le_sum_sub hd hg hDV hx hm
-  -- Split off the correction coming from the exit set.
+  -- Split off the correction coming from `∂D`.
   have hsplit : ∑ z ∈ clusterBall ω x s,
       (g x z - (fundamentalSolution d a (s + 1) - |Cg| * s ^ ((3 / 2 : ℝ) - d))) =
       ∑ z ∈ clusterBall ω x s, (g x z - fundamentalSolution d a (s + 1)) +
@@ -257,7 +235,7 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
           mul_le_mul_of_nonneg_right (hcard.trans h₁) (by positivity)
       _ = 5 ^ d * |Cg| * (s ^ d * s ^ ((3 / 2 : ℝ) - d)) := by ring
       _ ≤ 5 ^ d * |Cg| * s ^ 2 := mul_le_mul_of_nonneg_left h₂ (by positivity)
-  -- The sites far from the pole: `z ≠ x` with `T(z) ≤ |x - z|`.
+  -- The vertices far from `x`: `z ≠ x` with `T(z) ≤ |x - z|`.
   set far := (clusterBall ω x s).filter
     (fun z => x ≠ z ∧ T z ≤ dist (toEuclidean x) (toEuclidean z))
   set near := (clusterBall ω x s).filter
@@ -306,7 +284,7 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
       _ ≤ (K₁ + |Cg|) * A * (4 * s ^ 2) := by
           rw [hRpow]
           linarith
-  -- The sites near the pole: `z = x` or `|x - z| < T(z)`, all within distance `t` of `x`.
+  -- The vertices near `x`: `z = x` or `|x - z| < T(z)`, all within distance `t` of `x`.
   have hnear_close : ∀ z ∈ near, z ∈ infiniteCluster ω ∧
       dist (toEuclidean x) (toEuclidean z) ≤ T z ∧ T z ≤ t := by
     intro z hz
@@ -347,12 +325,9 @@ theorem exists_torsion_clusterBall_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg 
   exact torsion_bound_aux hs (by positivity) (by positivity) (mul_nonneg (add_nonneg hK₁
     (abs_nonneg Cg)) hA) (by positivity) hC'.le hK₂ hrep hfar hnear_sum hcorr
 
-/-- **Quadratic bound for the torsion function of a ball.** In dimension `d ≥ 2` with `a > 0`,
-there is `K > 0` depending only on `d`, `a` and `C` such that the following holds. Let `g` be the
-normalized Green function of the infinite cluster satisfying `(dg)` with constant `C` beyond the
-thresholds `T`, let `x` be a site of the infinite cluster and `s ≥ 1`, and suppose that
-`0 ≤ T(y) ≤ s^{1/(4d)}` at all sites `y` of the infinite cluster with `|y - x| < s + 1`. Then the
-torsion function `u` of the ball `clusterBall ω x s` satisfies `u(x) ≤ K s²`. -/
+/-- **Quadratic bound for the torsion function of a ball.** Under the same assumptions, with
+`0 ≤ T(y) ≤ s^{1/(4d)}` for `|y - x| < s + 1`, the torsion function `u` of the ball
+`clusterBall ω x s` satisfies `u(x) ≤ K s²`. -/
 theorem exists_torsion_clusterBall_le_mul_sq (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) (Cg : ℝ) :
     ∃ K : ℝ, 0 < K ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →

@@ -3,37 +3,12 @@ import SandpilePercolationBall.Green.Normalized
 /-!
 # Potentials and the Green representation
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`
-(`IsNormalizedGreenFunction`), so that `L g(·, y) = δ_y` on `V` and `g(x, y) - Γ(|x - y|) → 0`
-as `x → ∞` in `V`. This file develops the potential theory of `g`.
-
-## Main results
-
-* `tendsto_fundamentalSolution_norm_sub_sub`, `tendsto_fundamentalSolution_dist_sub`: for `d ≥ 2`
-  and fixed `Y, Y'`, `Γ(|X - Y|) - Γ(|X - Y'|) → 0` as `X → ∞`. In dimension `d ≥ 3` both terms
-  tend to zero. In dimension two the difference is `-log (|X - Y| / |X - Y'|) / (2π a)`, and the
-  ratio tends to one since `||X - Y| - |X - Y'|| ≤ |Y - Y'|`.
-* `IsNormalizedGreenFunction.laplacian_sum_mul`, `IsNormalizedGreenFunction.tendsto_sum_mul`:
-  the potential `∑_{y ∈ S} g(·, y) f(y)` of a charge `f` carried by a finite set `S ⊆ V` has
-  Laplacian `f` on `V`. If the charge is neutral, `∑_{y ∈ S} f(y) = 0`, the potential tends to
-  zero at infinity: it equals `∑_{y ∈ S} (g(·, y) - Γ(|· - y|) + Γ(|· - y|) - Γ(|·|)) f(y)`.
-* `IsNormalizedGreenFunction.eq_sum_mul_laplacian`: **Green representation.** A function `u`
-  vanishing at all but finitely many sites of `V` is the potential of its Laplacian,
-  `u = ∑_{y ∈ S} g(·, y) L u(y)` on `V`, for every finite `S ⊆ V` outside of which `L u`
-  vanishes on `V`. By the flux identity the charge `L u` is neutral, so the difference is
-  harmonic on `V` and tends to zero at infinity, and it vanishes by the maximum principle.
-* Bounds on `g` in dimension `d ≥ 3`: `g ≥ 0` on `V` (`nonneg_of_three_le`, by the minimum
-  principle), `g(x, y) > 0` for `x` in the cluster of `y` (`pos_of_three_le`), and the
-  superlevel sets `{t ≤ g(·, y)}`, `t > 0`, are finite (`finite_setOf_le_of_three_le`).
-  Positivity can fail off the cluster of `y`: on another infinite cluster, `g(·, y)` is harmonic
-  and tends to zero, hence vanishes.
-* Bounds on `g` in dimension two, `a > 0`: `g(·, y) → -∞` (`tendsto_atBot_two`), so every
-  superlevel set is finite (`finite_setOf_le_two`).
-* `IsNormalizedGreenFunction.abs_sub_le_one`: along an open bond `g(·, y)` changes by at most
-  one. If `g(z, y) < g(x, y)`, sum `L g(·, y) = δ_y` over the finite set
-  `A = {w ∈ V | g(x, y) ≤ g(w, y)}`: by the flux identity, `1_{y ∈ A}` is a sum of nonnegative
-  drops `g(w, y) - g(w', y)` along the open bonds leaving `A`, one of which is
-  `g(x, y) - g(z, y)`.
+Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`, so that
+`-Δ g(·, y) = δ_y` on `V` and `g(x, y) - Γ(|x - y|) → 0` as `x → ∞` in `V`. The potential
+`∑_y g(·, y) f(y)` of a charge `f` with finite support solves `-Δ u = f` on `V`, and it tends to
+zero at infinity if `f` is neutral. A function `u` vanishing off a finite set is the potential of
+`-Δ u`. The file also gives the sign and the growth of `g` at infinity, and shows that `g(·, y)`
+changes by at most one along every open bond, as in Lemma 2.3.
 -/
 
 open Filter Topology
@@ -100,13 +75,13 @@ theorem tendsto_fundamentalSolution_norm_sub_sub (hd : 2 ≤ d) (a : ℝ) (Y Y' 
   · have h₀ := tendsto_fundamentalSolution_atTop_of_three_le hd₃ a
     simpa using (h₀.comp (hnorm Y)).sub (h₀.comp (hnorm Y'))
 
-/-- Along the infinite cluster, sites tend to infinity in `ℝ^d`. -/
+/-- Along the infinite cluster, vertices tend to infinity in `ℝ^d`. -/
 theorem tendsto_toEuclidean_cofinite_cocompact (ω : Config d) :
     Tendsto (fun x : infiniteCluster ω => toEuclidean (x : Site d)) cofinite
       (cocompact (Space d)) :=
   tendsto_cocompact_of_tendsto_dist_comp_atTop (toEuclidean 0) (tendsto_dist_cofinite ω 0)
 
-/-- For `d ≥ 2` and fixed sites `y, y'`, `Γ(|x - y|) - Γ(|x - y'|) → 0` as `x → ∞` in the
+/-- For `d ≥ 2` and fixed vertices `y, y'`, `Γ(|x - y|) - Γ(|x - y'|) → 0` as `x → ∞` in the
 infinite cluster. -/
 theorem tendsto_fundamentalSolution_dist_sub (hd : 2 ≤ d) (a : ℝ) (ω : Config d)
     (y y' : Site d) :
@@ -131,7 +106,7 @@ namespace IsNormalizedGreenFunction
 /-! ### Potentials -/
 
 /-- The potential `∑_{y ∈ S} g(·, y) f(y)` of a charge `f` carried by a finite subset `S` of the
-infinite cluster has Laplacian `f` on `S` and `0` on the rest of the infinite cluster. -/
+infinite cluster solves `-Δ u = f` on `S` and `-Δ u = 0` on the rest of the infinite cluster. -/
 theorem laplacian_sum_mul {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) (f : Site d → ℝ) {x : Site d}
@@ -143,8 +118,8 @@ theorem laplacian_sum_mul {a : ℝ} {ω : Config d} {g : Site d → Site d → �
   simp only [ite_mul, one_mul, zero_mul]
   exact Finset.sum_ite_eq S x f
 
-/-- The potential `∑_{y ∈ S} g(·, y) f(y)` of a neutral charge (`∑_{y ∈ S} f(y) = 0`) carried
-by a finite subset `S` of the infinite cluster tends to zero at infinity. -/
+/-- The potential `∑_{y ∈ S} g(·, y) f(y)` of a neutral charge carried by a finite subset `S` of
+the infinite cluster tends to zero at infinity. -/
 theorem tendsto_sum_mul (hd : 2 ≤ d) {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℝ} (hf : ∑ y ∈ S, f y = 0) :
@@ -164,9 +139,9 @@ theorem tendsto_sum_mul (hd : 2 ≤ d) {a : ℝ} {ω : Config d} {g : Site d →
 
 /-! ### The Green representation -/
 
-/-- **Green representation.** Let `u` vanish at all but finitely many sites of the infinite
-cluster, and let `S` be a finite subset of the infinite cluster such that `L u` vanishes on the
-rest of the infinite cluster. Then `u = ∑_{y ∈ S} g(·, y) L u(y)` on the infinite cluster. -/
+/-- **Green representation.** Let `u` vanish at all but finitely many vertices of the infinite
+cluster, and let `S` be a finite subset of the infinite cluster such that `Δ u` vanishes on the
+rest of the infinite cluster. Then `u = -∑_{y ∈ S} g(·, y) Δ u(y)` on the infinite cluster. -/
 theorem eq_sum_mul_laplacian (hd : 2 ≤ d) {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) {u : Site d → ℝ}
     (hu : {x | x ∈ infiniteCluster ω ∧ u x ≠ 0}.Finite) {S : Finset (Site d)}
@@ -198,11 +173,11 @@ theorem eq_sum_mul_laplacian (hd : 2 ≤ d) {a : ℝ} {ω : Config d} {g : Site 
     by_cases hzV : z ∈ infiniteCluster ω
     · rw [hLv z hzV, hLS z hzV hz]
     · exact hLv₀ z hzV
-  -- The charge `L u` on `S` is neutral.
+  -- The charge `-Δ u` on `S` is neutral.
   have hneutral : ∑ y ∈ S, laplacian ω u y = 0 := by
     rw [← sum_laplacian_eq_zero hvA hvS]
     exact Finset.sum_congr rfl fun y hy => (hLv y (hS hy)).symm
-  -- The difference between `u` and the potential of `L u` is harmonic on `V` and tends to zero.
+  -- The difference between `u` and the potential of `-Δ u` is harmonic on `V` and tends to zero.
   have hharm : ∀ z ∈ infiniteCluster ω,
       laplacian ω (fun z => u z - ∑ y ∈ S, g z y * laplacian ω u y) z = 0 := by
     intro z hz
@@ -237,9 +212,9 @@ theorem nonneg_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d} {g : Site d 
     (fun z hz => by rw [(hg y hy).1 z hz]; split_ifs <;> norm_num)
     (hg.tendsto_zero_of_three_le hd hy) x hx
 
-/-- In dimension `d ≥ 3`, `g(x, y) > 0` for every site `x` of the open cluster of `y`. If
+/-- In dimension `d ≥ 3`, `g(x, y) > 0` for every vertex `x` of the open cluster of `y`. If
 `g(·, y)` vanished somewhere on this cluster, then, being nonnegative and superharmonic, it would
-vanish on the whole cluster, contradicting `L g(·, y)(y) = 1`. -/
+vanish on the whole cluster, contradicting `-Δ g(·, y)(y) = 1`. -/
 theorem pos_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) {x y : Site d} (hy : y ∈ infiniteCluster ω)
     (hx : x ∈ cluster ω y) : 0 < g x y := by
@@ -249,7 +224,7 @@ theorem pos_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d} {g : Site d →
   have hxV : x ∈ infiniteCluster ω := mem_of_reachable_of_closed hclosed hy hreach
   have hnn : ∀ z ∈ infiniteCluster ω, 0 ≤ g z y := fun z hz => hg.nonneg_of_three_le hd hz hy
   refine lt_of_le_of_ne (hnn x hxV) fun hx₀ => ?_
-  -- The zero set of `g(·, y)` in `V` is closed under open neighbours.
+  -- The zero set of `g(·, y)` in `V` is closed under open neighbors.
   set Z : Set (Site d) := {z | z ∈ infiniteCluster ω ∧ g z y = 0} with hZdef
   have hZ : ∀ z ∈ Z, ∀ w, OpenAdj ω z w → w ∈ Z := by
     rintro z ⟨hzV, hz₀⟩ w hzw
@@ -263,7 +238,7 @@ theorem pos_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d} {g : Site d →
       rw [hz₀, neg_zero, neg_nonpos]
       exact hnn v (hclosed z hzV v hzv)
   have hyZ : y ∈ Z := mem_of_reachable_of_closed hZ ⟨hxV, hx₀.symm⟩ hreach.symm
-  -- Then `g(·, y)` vanishes at `y` and at its open neighbours, so `L g(·, y)(y) = 0`.
+  -- Then `g(·, y)` vanishes at `y` and at its open neighbors, so `Δ g(·, y)(y) = 0`.
   have h₁ := (hg y hy).1 y hy
   rw [laplacian_congr (f := fun z => g z y) (g := fun _ => (0 : ℝ)) hyZ.2
     fun w hw => (hZ y hyZ w hw).2, laplacian_const] at h₁
@@ -298,10 +273,10 @@ end IsNormalizedGreenFunction
 
 /-! ### Drops along open bonds -/
 
-/-- If `L g(·, y) = δ_y` on the infinite cluster, `z` is an open neighbour of `x ∈ V` with
+/-- If `-Δ g(·, y) = δ_y` on the infinite cluster, `z` is an open neighbor of `x ∈ V` with
 `g(z, y) < g(x, y)`, and the superlevel set `A = {w ∈ V | g(x, y) ≤ g(w, y)}` is finite, then
-`g(x, y) - g(z, y) ≤ 1`. Summing `L g(·, y)` over `A` gives `1_{y ∈ A} ≤ 1`, and by the flux
-identity this sum is the total drop of `g(·, y)` along the open bonds leaving `A`; each of these
+`g(x, y) - g(z, y) ≤ 1`. Summing `-Δ g(·, y)` over `A` gives at most one, and by the flux
+identity this sum is the total drop of `g(·, y)` along the open bonds leaving `A`. Each of these
 drops is nonnegative, and `g(x, y) - g(z, y)` is one of them. -/
 theorem sub_le_one_of_openAdj_of_finite {ω : Config d} {g : Site d → Site d → ℝ} {y : Site d}
     (hlap : ∀ x ∈ infiniteCluster ω, laplacian ω (fun z => g z y) x = if x = y then 1 else 0)
@@ -309,12 +284,12 @@ theorem sub_le_one_of_openAdj_of_finite {ω : Config d} {g : Site d → Site d �
     (hfin : {w | w ∈ infiniteCluster ω ∧ g x y ≤ g w y}.Finite) : g x y - g z y ≤ 1 := by
   set A := hfin.toFinset
   have hmem : ∀ w, w ∈ A ↔ w ∈ infiniteCluster ω ∧ g x y ≤ g w y := fun w => hfin.mem_toFinset
-  -- Summing `L g(·, y) = δ_y` over `A` gives at most `1`.
+  -- Summing `-Δ g(·, y) = δ_y` over `A` gives at most `1`.
   have hsum : ∑ w ∈ A, laplacian ω (fun z => g z y) w ≤ 1 := by
     rw [Finset.sum_congr rfl fun w hw => hlap w ((hmem w).1 hw).1, Finset.sum_ite_eq']
     split_ifs <;> norm_num
   rw [sum_laplacian_eq_sum_boundary] at hsum
-  -- A bond leaving `A` joins `w ∈ A` to a site of `V` with a smaller value.
+  -- A bond leaving `A` joins `w ∈ A` to a vertex of `V` with a smaller value.
   have hdrop : ∀ w ∈ A, ∀ w', OpenAdj ω w w' → w' ∉ A → 0 ≤ g w y - g w' y := by
     intro w hw w' hww' hw'
     have hwA := (hmem w).1 hw
@@ -359,9 +334,9 @@ theorem sub_le_one_of_openAdj_of_finite {ω : Config d} {g : Site d → Site d �
       (fun w hw => Finset.sum_nonneg fun j _ => add_nonneg (h₁ w hw j) (h₂ w hw j)) hxA
   linarith
 
-/-- If `L g(·, y) = δ_y` on the infinite cluster and the superlevel set of `g(·, y)` at each value
-`g(w, y)` exceeding the value at an open neighbour of `w` is finite, then `g(·, y)` changes by
-at most one along every open bond at a site of the infinite cluster. -/
+/-- If `-Δ g(·, y) = δ_y` on the infinite cluster and the superlevel set of `g(·, y)` at each
+value `g(w, y)` exceeding the value at an open neighbor of `w` is finite, then `g(·, y)` changes
+by at most one along every open bond at a vertex of the infinite cluster. -/
 theorem abs_sub_le_one_of_openAdj_of_finite {ω : Config d} {g : Site d → Site d → ℝ}
     {y : Site d}
     (hlap : ∀ x ∈ infiniteCluster ω, laplacian ω (fun z => g z y) x = if x = y then 1 else 0)
@@ -379,7 +354,7 @@ theorem abs_sub_le_one_of_openAdj_of_finite {ω : Config d} {g : Site d → Site
 
 namespace IsNormalizedGreenFunction
 
-/-- In dimension `d ≥ 3`, `g(·, y)` changes by at most one along every open bond at a site of
+/-- In dimension `d ≥ 3`, `g(·, y)` changes by at most one along every open bond at a vertex of
 the infinite cluster. -/
 theorem abs_sub_le_one_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {x y z : Site d}
@@ -391,14 +366,14 @@ theorem abs_sub_le_one_of_three_le (hd : 3 ≤ d) {a : ℝ} {ω : Config d}
     hx hxz
 
 /-- In dimension two with `a > 0`, `g(·, y)` changes by at most one along every open bond at a
-site of the infinite cluster. -/
+vertex of the infinite cluster. -/
 theorem abs_sub_le_one_two {a : ℝ} (ha : 0 < a) {ω : Config 2} {g : Site 2 → Site 2 → ℝ}
     (hg : IsNormalizedGreenFunction 2 a ω g) {x y z : Site 2} (hy : y ∈ infiniteCluster ω)
     (hx : x ∈ infiniteCluster ω) (hxz : OpenAdj ω x z) : |g x y - g z y| ≤ 1 :=
   abs_sub_le_one_of_openAdj_of_finite (hg y hy).1
     (fun _ _ _ _ _ => hg.finite_setOf_le_two ha hy _) hx hxz
 
-/-- For `d ≥ 2` and `a > 0`, `g(·, y)` changes by at most one along every open bond at a site of
+/-- For `d ≥ 2` and `a > 0`, `g(·, y)` changes by at most one along every open bond at a vertex of
 the infinite cluster. -/
 theorem abs_sub_le_one (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) {ω : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {x y z : Site d}

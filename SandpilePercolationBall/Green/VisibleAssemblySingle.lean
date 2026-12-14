@@ -4,23 +4,13 @@ import SandpilePercolationBall.Green.VisibleDiscreteKernel
 import SandpilePercolationBall.Green.VisibleDiscreteTest
 
 /-!
-# The visibility estimate for one dipole
+# Lemma 4.6(a) for one pair
 
-Section 4.3 of the proof ("Seeing one or two changes"), the estimate `(visible)`
-`|O G f| ≥ c l^{2-d} M(f)` for one dipole `f = a₁ b₁` at the bond `b₁ = (x₁, k₁)`, with
-`ξ₁ = Φ x₁ - Φ y₁` the drop of a coordinate lift. The size of the jets is `N = |a₁ ξ₁| / l`.
-
-The field `l^{d-2} G f` is within `o(N)` of `N K` on the observation ball, with `K` the pair kernel
-with parameters `σ = 0`, `w = 0`, that is the single dipole kernel `B₁ · ∇Γ(X - z₁)` with
-`|B₁| = 1` (`exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm_single`). The lower bound on the
-observed norm then follows from `exists_mul_rpow_le_obsNorm`, and the test norm is at most a
-constant times `N` (`exists_testNorm_dipoleCharge_le_single`), since the drop `|ξ₁| ≥ l^{-α/4}`
-absorbs the error term `T₀² |a₁| / l^{2-1/16}` for `T₀ ≤ K₁ l^μ` and `μ + α/4 < 1/32`.
-
-## Main statements
-
-* `exists_rpow_mul_testNorm_le_obsNorm_single`: `c₁ l^{2-d} N ≤ |O G f|` and
-  `c₁ l^{2-d} M_R(f) ≤ |O G f|`.
+A form of Lemma 4.6(a) for a charge `f = a₁ b₁` carried by one pair `b₁ = (x₁, k₁)`, where
+`𝔪(f) = |a₁ ξ₁| / l` and `ξ₁` is the drop of the harmonic coordinates. The field `l^{d-2} G f` is
+within `o(𝔪(f))` of `𝔪(f)` times the potential of a single dipole in the continuum, so the norm
+`obsNorm` of `G f` is at least `c₁ l^{2-d} 𝔪(f)`. The test norm `M_R(f)` is at most a constant
+times `𝔪(f)`, since the bound `|ξ₁| ≥ l^{-α/4}` absorbs the error term when `μ + α/4 < 1/32`.
 -/
 
 open Filter Topology
@@ -46,17 +36,12 @@ theorem exists_forall_mul_rpow_le {e : ℝ} (he : e < 0) (M : ℝ) {ε : ℝ} (h
     _ ≤ (|M| + 1) * (ε / (|M| + 1)) := mul_le_mul_of_nonneg_left h₁.le hM.le
     _ = ε := by field_simp
 
-/-- **(visible) for one dipole.** Let `d ≥ 2`, `a, θ > 0`, `C₀`, `Cg` and `R` be given. There are
-`c₁ > 0` and `T₁` such that for all `κ₁ > 0`, `K₁`, `μ` and `α ≥ 0` with `μ + α/4 < 1/32` there
-is `l₀` with the following property. Let `g` be a normalized Green function, symmetric on the
-infinite cluster, with `(dg)` beyond the thresholds `T`, let `b = (x₁, k₁)` be a bond with both
-endpoints in the infinite cluster, all scales `s ≥ T₀ ≥ T₁` being good at `x₁` and at the
-observation center `o`, and let `Φ` be a coordinate lift, `ξ₁ = Φ x₁ - Φ y₁`. Let `l ≥ l₀`,
-`T₀² ≤ κ₁ l`, `T₀ ≤ K₁ l^μ`, `|ξ₁| ≥ l^{-α/4}` and `(1/10 + κ₁/2) l ≤ |x₁ - o| ≤ R l`. Then the
-observed norm of `G f`, `f = a₁ b`, on `V ∩ B_{l/10}(o)`, projected off `A_{d+3}`, is at least
-`c₁ l^{2-d} |a₁ ξ₁| / l`; and at least `c₁ l^{2-d} M_R(f)` for the test norm at any center `c`
-with `B_l(x₁) ⊆ B_R(c)`, the observed function being written `x ↦ ∑_{y ∈ S} g(x, y) f(y)` for
-any finite `S` containing both endpoints. -/
+/-- **A form of Lemma 4.6(a) for one pair.** Let `T₀ ≤ K₁ l^μ` and `|ξ₁| ≥ l^{-α/4}` with
+`μ + α/4 < 1/32`, let `T₀² ≤ κ₁ l`, let the bond be at distance between `(1/10 + κ₁/2) l` and `R l`
+from `o`, and let `l` be large. Then the norm `obsNorm` of `G f`, `f = a₁ b`, on `V ∩ B_{l/10}(o)`,
+taken orthogonally to `A_{d+3}`, is at least `c₁ l^{2-d} |a₁ ξ₁| / l`, and at least `c₁ l^{2-d}`
+times the test norm `M_{R_t}(f)` on any ball `B_{R_t}(c)` containing the `l`-neighborhood of the
+bond. -/
 theorem exists_rpow_mul_testNorm_le_obsNorm_single {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ c₁ T₁ : ℝ, 0 < c₁ ∧ ∀ κ₁ K₁ μ α : ℝ, 0 < κ₁ → 0 ≤ α → μ + α / 4 < 1 / 32 →
@@ -118,7 +103,7 @@ theorem exists_rpow_mul_testNorm_le_obsNorm_single {a θ : ℝ} (hd : 2 ≤ d) (
   have hN0 : 0 ≤ N := by rw [hNeq]; positivity
   have hlp : 0 < l ^ (2 - (d : ℝ)) := Real.rpow_pos_of_pos hl0 _
   have hm : 0 < l ^ (-(α / 4)) := Real.rpow_pos_of_pos hl0 _
-  -- the absorption `T₀² ≤ l^{15/16} |ξ|`
+  -- `T₀² ≤ l^{15/16} |ξ|`
   have habs : T₀ ^ 2 ≤ l ^ (15 / 16 : ℝ) * ‖ξ‖ := by
     have hsplit : l ^ (μ + μ) =
         l ^ (μ + μ + α / 4 - 15 / 16) * (l ^ (15 / 16 : ℝ) * l ^ (-(α / 4))) := by

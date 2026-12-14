@@ -1,44 +1,19 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Blocks and slots near the witness
+# Points grouped in blocks on a square mesh
 
-Section 5 of the proof, paragraph "Choice of positions and conditioning", the placement after
-display `(k)`. Let `E` be a real inner product space, `x₀ ∈ E` a centre, `e₁, e₂` orthonormal and
-`n` a unit vector. The anchor of block `b` is
-
-  `a_b = x₀ + σ (⌊b / N⌋ e₁ + (b mod N) e₂)`,
-
-so that the blocks `b < N²` fill an `N × N` square mesh of spacing `σ` in the plane of `e₁, e₂`,
-and slot `m` of block `b` is the point `a_b + m l n`, `m < k`. Each slot is then moved by at most
-`ρ` (to a nearby bond). For moved points `y` with `8 ρ ≤ l`:
-
-* two slots of one block are at distance in `[3 l / 4, k l]` (`slot_dist_bounds`), and the
-  direction between them is within `4 ρ / l` of `n` or of `-n` (`slot_direction`);
-* slots of distinct blocks are at distance at least `σ - (k - 1) l - 2 ρ`
-  (`slot_dist_of_block_ne`); this needs `k l` small against `σ`, since `n` may lie in the plane
-  of the mesh;
-* all slots lie within `2 σ N + (k - 1) l + ρ` of `x₀` (`norm_slot_sub_le`).
-
-If every point of a ball has a point of a given set within `ρ`, such moves exist
-(`exists_slot_moves`); in `ℝ^d`, a point of a cube of side `L` containing `p` lies within `√d L`
-of `p` (`norm_sub_le_sqrt_mul_of_abs_le`).
+Let `E` be a real inner product space, `x₀ ∈ E`, `e₁, e₂` orthonormal and `n` a unit vector. The
+anchor of block `b` is `a_b = x₀ + σ (⌊b / N⌋ e₁ + (b mod N) e₂)`, so that the blocks `b < N²`
+fill an `N × N` square mesh of spacing `σ`, and point `m` of block `b` is `a_b + m l n`,
+`m < k`. Each point is then moved by at most `ρ`. For `8 ρ ≤ l` the file bounds the distances and
+directions between points of one block, bounds from below the distances between blocks, keeps all
+points near `x₀`, and finds such moves into a given set that meets every ball of radius `ρ`.
 
 ## Main definitions
 
 * `SandpileBall.blockAnchor`: the anchor `a_b` of block `b`.
-* `SandpileBall.slotPoint`: the slot `a_b + m l n`.
-
-## Main statements
-
-* `SandpileBall.le_norm_blockAnchor_sub`, `SandpileBall.norm_blockAnchor_sub_le`: anchors of
-  distinct blocks are `σ`-separated, and they lie within `2 σ N` of the centre.
-* `SandpileBall.slot_dist_bounds`, `SandpileBall.slot_direction`,
-  `SandpileBall.norm_blockAnchor_sub_le_dist`, `SandpileBall.slot_dist_of_block_ne`,
-  `SandpileBall.norm_slot_sub_le`,
-  `SandpileBall.slot_injective`: the geometry of the moved slots.
-* `SandpileBall.norm_inv_norm_smul_sub_le`: `|u/|u| - w/|w|| ≤ 2 |u - w| / |w|`.
-* `SandpileBall.exists_slot_moves`, `SandpileBall.norm_sub_le_sqrt_mul_of_abs_le`: the moves.
+* `SandpileBall.slotPoint`: the point `a_b + m l n`.
 -/
 
 open RealInnerProductSpace
@@ -51,7 +26,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 noncomputable def blockAnchor (x₀ e₁ e₂ : E) (σ : ℝ) (N b : ℕ) : E :=
   x₀ + σ • (((b / N : ℕ) : ℝ) • e₁ + ((b % N : ℕ) : ℝ) • e₂)
 
-/-- The slot `a_b + m l n` of slot `m` in block `b`. -/
+/-- The point `a_b + m l n` with index `m` in block `b`. -/
 noncomputable def slotPoint (x₀ e₁ e₂ n : E) (σ l : ℝ) (N b m : ℕ) : E :=
   blockAnchor x₀ e₁ e₂ σ N b + ((m : ℝ) * l) • n
 
@@ -115,8 +90,8 @@ theorem le_norm_blockAnchor_sub (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1
     exact (one_le_abs_natCast_sub hr).trans hc.2
   · exact (one_le_abs_natCast_sub hq).trans hc.1
 
-/-- **The anchors near the centre.** The anchors of the blocks `b < N²` lie within `2 σ N` of the
-centre. -/
+/-- **The anchors near the center.** The anchors of the blocks `b < N²` lie within `2 σ N` of the
+center. -/
 theorem norm_blockAnchor_sub_le (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (hσ : 0 ≤ σ) {b : ℕ}
     (hb : b < N * N) : ‖blockAnchor x₀ e₁ e₂ σ N b - x₀‖ ≤ 2 * σ * N := by
   have hN : 0 < N := Nat.pos_of_ne_zero fun h => by simp [h] at hb
@@ -179,8 +154,8 @@ theorem norm_inv_norm_smul_sub_le {u w : E} (hw : w ≠ 0) :
 
 variable {J k : ℕ}
 
-/-- **Distances within a block.** If each slot is moved by at most `ρ` with `8 ρ ≤ l`, two
-distinct slots of one block are at distance in `[3 l / 4, k l]`. -/
+/-- **Distances within a block.** If each point is moved by at most `ρ` with `8 ρ ≤ l`, two
+distinct points of one block are at distance in `[3 l / 4, k l]`. -/
 theorem slot_dist_bounds (hn : ‖n‖ = 1) (hl : 0 ≤ l) (hρl : 8 * ρ ≤ l)
     {y : Fin J × Fin k → E} (hy : ∀ i, ‖y i - slotPoint x₀ e₁ e₂ n σ l N i.1 i.2‖ ≤ ρ)
     (b : Fin J) {c c' : Fin k} (hcc : c ≠ c') :
@@ -201,8 +176,8 @@ theorem slot_dist_bounds (hn : ‖n‖ = 1) (hl : 0 ≤ l) (hρl : 8 * ρ ≤ l)
   have h₄ : |(c : ℝ) - c'| * l ≤ (k - 1) * l := mul_le_mul_of_nonneg_right h₂ hl
   constructor <;> linarith
 
-/-- **Directions within a block.** If each slot is moved by at most `ρ`, the unit vector from
-one slot of a block to another is within `4 ρ / l` of `n` or of `-n`. -/
+/-- **Directions within a block.** If each point is moved by at most `ρ`, the unit vector from
+one point of a block to another is within `4 ρ / l` of `n` or of `-n`. -/
 theorem slot_direction (hn : ‖n‖ = 1) (hl : 0 < l)
     {y : Fin J × Fin k → E} (hy : ∀ i, ‖y i - slotPoint x₀ e₁ e₂ n σ l N i.1 i.2‖ ≤ ρ)
     (b : Fin J) {c c' : Fin k} (hcc : c ≠ c') :
@@ -249,8 +224,8 @@ theorem slot_direction (hn : ‖n‖ = 1) (hl : 0 < l)
     rw [hunit, abs_of_pos htp, inv_mul_cancel₀ htp.ne', one_smul] at hdir
     exact hdir.trans hbound
 
-/-- If each slot is moved by at most `ρ`, the anchors of the blocks of two slots are at
-distance at most the distance of the slots plus `(k - 1) l + 2 ρ`. -/
+/-- If each point is moved by at most `ρ`, the anchors of the blocks of two points are at
+distance at most the distance of the points plus `(k - 1) l + 2 ρ`. -/
 theorem norm_blockAnchor_sub_le_dist (hn : ‖n‖ = 1) (hl : 0 ≤ l)
     {y : Fin J × Fin k → E} (hy : ∀ i, ‖y i - slotPoint x₀ e₁ e₂ n σ l N i.1 i.2‖ ≤ ρ)
     (i j : Fin J × Fin k) :
@@ -274,7 +249,7 @@ theorem norm_blockAnchor_sub_le_dist (hn : ‖n‖ = 1) (hl : 0 ≤ l)
   rw [dist_eq_norm]
   linarith
 
-/-- **Distances between blocks.** If each slot is moved by at most `ρ`, slots of distinct blocks
+/-- **Distances between blocks.** If each point is moved by at most `ρ`, points of distinct blocks
 are at distance at least `σ - (k - 1) l - 2 ρ`. -/
 theorem slot_dist_of_block_ne (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (he : ⟪e₁, e₂⟫ = 0)
     (hn : ‖n‖ = 1) (hσ : 0 ≤ σ) (hl : 0 ≤ l)
@@ -286,7 +261,7 @@ theorem slot_dist_of_block_ne (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) 
   have h := norm_blockAnchor_sub_le_dist hn hl hy i j
   linarith
 
-/-- The slots of the blocks `b < N²` lie within `2 σ N + (k - 1) l` of the centre. -/
+/-- The points of the blocks `b < N²` lie within `2 σ N + (k - 1) l` of the center. -/
 theorem norm_slotPoint_sub_le (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (hn : ‖n‖ = 1) (hσ : 0 ≤ σ)
     (hl : 0 ≤ l) (hJ : J ≤ N * N) (i : Fin J × Fin k) :
     ‖slotPoint x₀ e₁ e₂ n σ l N i.1 i.2 - x₀‖ ≤ 2 * σ * N + (k - 1) * l := by
@@ -304,8 +279,8 @@ theorem norm_slotPoint_sub_le (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) 
     exact mul_le_mul_of_nonneg_right hm hl
   exact (norm_add_le _ _).trans (by linarith)
 
-/-- **Moved slots near the centre.** If each slot of the blocks `b < N²` is moved by at most
-`ρ`, all slots lie within `2 σ N + (k - 1) l + ρ` of the centre. -/
+/-- **Moved points near the center.** If each point of the blocks `b < N²` is moved by at most
+`ρ`, all points lie within `2 σ N + (k - 1) l + ρ` of the center. -/
 theorem norm_slot_sub_le (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (hn : ‖n‖ = 1) (hσ : 0 ≤ σ)
     (hl : 0 ≤ l) (hJ : J ≤ N * N) {y : Fin J × Fin k → E}
     (hy : ∀ i, ‖y i - slotPoint x₀ e₁ e₂ n σ l N i.1 i.2‖ ≤ ρ) (i : Fin J × Fin k) :
@@ -316,8 +291,8 @@ theorem norm_slot_sub_le (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (hn :
   rw [e]
   exact (norm_add_le _ _).trans (by linarith [hy i])
 
-/-- **The moved slots are distinct.** If `8 ρ ≤ l`, `0 < l` and `(k - 1) l + 2 ρ < σ`, the moved
-slots are pairwise distinct. -/
+/-- **The moved points are distinct.** If `8 ρ ≤ l`, `0 < l` and `(k - 1) l + 2 ρ < σ`, the moved
+points are pairwise distinct. -/
 theorem slot_injective (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (he : ⟪e₁, e₂⟫ = 0) (hn : ‖n‖ = 1)
     (hσ : 0 ≤ σ) (hl : 0 < l) (hρl : 8 * ρ ≤ l) (hkσ : (k - 1) * l + 2 * ρ < σ)
     {y : Fin J × Fin k → E} (hy : ∀ i, ‖y i - slotPoint x₀ e₁ e₂ n σ l N i.1 i.2‖ ≤ ρ) :
@@ -336,8 +311,8 @@ theorem slot_injective (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (he : �
   · have := slot_dist_of_block_ne he₁ he₂ he hn hσ hl.le hy hb
     linarith
 
-/-- **Existence of the moves.** If every point within `R` of the centre has a point `pos a`,
-`a ∈ G`, within `ρ`, and `2 σ N + (k - 1) l ≤ R`, then each slot of the blocks `b < N²` can be
+/-- **Existence of the moves.** If every point within `R` of the center has a point `pos a`,
+`a ∈ G`, within `ρ`, and `2 σ N + (k - 1) l ≤ R`, then each point of the blocks `b < N²` can be
 moved by at most `ρ` to a point `pos a`, `a ∈ G`. -/
 theorem exists_slot_moves {α : Type*} {pos : α → E} {G : Set α} {R : ℝ}
     (hnear : ∀ p : E, ‖p - x₀‖ ≤ R → ∃ a ∈ G, ‖pos a - p‖ ≤ ρ) (he₁ : ‖e₁‖ = 1)

@@ -4,12 +4,9 @@ import SandpilePercolationBall.Green.JetsLift
 # Homogeneous harmonic quadratics as multiples of bounded quadratic forms
 
 Let `P` be a homogeneous harmonic polynomial of degree two on `ℝ^d` and
-`‖P‖ = sup_{|X| ≤ 1} |P(X)|` (`polyNorm`). Then `P(X) = ⟪X, G X⟫ / 2` for the Hessian
-`G = D²P(0)`, a symmetric matrix which is trace free since `P` is harmonic. Its operator norm is
-controlled by `‖P‖`: by polarization and the parallelogram law,
-`⟪Y, G X⟫ = (P(X + Y) - P(X - Y)) / 2 ≤ ‖P‖ (|X|² + |Y|²)`, and testing this with `|X| G X` and
-`|G X| X` gives `|G X| ≤ 2 ‖P‖ |X|`. Hence `H = G / (2 ‖P‖)` lies in the trace-free unit ball and
-`P = 2 ‖P‖ · quadraticPoly H` (`exists_eq_smul_quadraticPoly`).
+`‖P‖ = sup_{|X| ≤ 1} |P(X)|`. Then `P` is `2 ‖P‖` times the polynomial `X ↦ ⟪X, H X⟫ / 2`, where `H`
+is a trace-free symmetric matrix of operator norm at most one. This follows by polarization
+applied to the Hessian of `P`.
 -/
 
 open InnerProductSpace Matrix

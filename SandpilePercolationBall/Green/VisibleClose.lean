@@ -3,39 +3,20 @@ import SandpilePercolationBall.Green.VisibleCloseTaylor
 import SandpilePercolationBall.Green.VisibleDiscreteTestClose
 
 /-!
-# The field of two close dipoles
+# The field of two close pairs
 
-Section 4.3 of the proof ("Seeing one or two changes"), the field of `f = a₁ b₁ + a₂ b₂` for two
-dipoles at a separation `s = |x₂ - x₁|` small compared with the distance to the observation
-point. Let `g` be a normalized Green function, symmetric on the infinite cluster `V`, with `(dg)`
-beyond the thresholds `T`, let `b_i = (x_i, k_i)` be bonds with both endpoints in `V`, all scales
-`≥ T₀` being good at `x_i`, let `Φ` be a coordinate lift and `ξ_i = Φ x_i - Φ y_i`. The moments
-`A_i = a_i ξ_i` may be large (`|a_i| ≍ l² N / s`), so the per-pole estimates of
-`VisibleDiscreteField` do not suffice.
+Let `g` be a normalized Green function, symmetric on the infinite cluster `V` and satisfying (2.4),
+and let `f = a₁ b₁ + a₂ b₂` be carried by two pairs `b_i = (x_i, k_i)` whose separation
+`s = |x₂ - x₁|` is small compared with the distance to the observation point. Let
+`ξ_i = Φ x_i - Φ y_i` be the drops of the harmonic coordinates.
+`exists_abs_dipolePotential_sub_le_close` compares `G f(x)` with `-∑_i (a_i ξ_i) · ∇Γ(x - x_i)`. The
+numbers `|a_i|` may be much larger than the vectors `a_i ξ_i` controlled by `𝔪(f)`, so the estimate
+for each pair separately in `VisibleDiscreteField` does not suffice.
 
-`exists_abs_dipolePotential_sub_le_close`: if `T₀ ≤ s`, `4 s < ρ`, `4 ρ ≤ r` and `|x - x₁| ≥ r`,
-then `|G f(x) - ∑_i A_i · ∇Γ(x - x_i)|` is at most `C` times
-`(r^{3/2-d} + ρ³ / r^{d+1} + ρ^{7/8} / r^{d-1}) F + (s^{7/8} S₁ + T₀² S₀) / r^d + s² S₁ / r^{d+1}`,
-where `S₁ = ∑ |a_i ξ_i|`, `S₀ = ∑ |a_i|` and
-`F = |B₁| / ρ + s S₁ / ρ² + T₀² (1 + s ρ^{-15/16}) S₀ / ρ²`, `B₁ = ∑ a_i ξ_i`.
-
-## Proof
-
-By symmetry `G f(x) = ∑ a_i D_i u` with `u = g(·, x)`, harmonic on `V ∩ B_ρ(x₁)`. Let `v` be the
-lift at `x₁` (`jetLift`) of the second-order Taylor polynomial of `Ψ = Γ(|x - ·|)` at `x₁`: the
-gradient `G` of `Ψ` is lifted by the coordinate lift, and its Hessian `t H` (`poleHessian`,
-`t = κ (d + 1) / |x - x₁|^d`, `H` in the trace-free unit ball) by the quadratic lifts.
-
-* On `V ∩ B_ρ(x₁)`, `|u - v|` is at most the `(dg)` error `C r^{3/2-d}`, the third-order Taylor
-  remainder `C ρ³ / r^{d+1}` of `Ψ` and the lift errors `C ρ^{7/8} / r^{d-1}`. The pairing of the
-  harmonic function `u - v` with two close dipoles is bounded by `F` times its size
-  (`abs_sum_mul_bondDiff_le_of_lt`).
-* `∑ a_i D_i v = ⟪G, B₁⟫ + a₂ ⟪ξ₂, t H (x₂ - x₁)⟫` up to `t C (s^{7/8} S₁ + T₀² S₀)`
-  (`abs_sum_mul_bondDiff_jetLift_sub_le`), and this is the dipole-plus-Hessian field
-  `B₁ · ∇Γ(x - x₁) + (A₂ ⊗ (x₂ - x₁)) : D²Γ(x - x₁)`.
-* This differs from the two-pole field `A₁ · ∇Γ(x - x₁) + A₂ · ∇Γ(x - x₂)` by the first-order
-  Taylor remainder of the dipole field, `C |A₂| s² / r^{d+1}`
-  (`exists_abs_dipoleKernel_sub_sub_le`).
+The proof writes `G f(x) = ∑ a_i D_i u` with `u = g(·, x)`, and approximates `u` near `x₁` by the
+lift `v` of the second-order Taylor polynomial of `Γ(|x - ·|)` at `x₁`. The pairing of `u - v` with
+the two pairs is bounded as in Lemma 4.3. The pairing of `v` gives a dipole field and its
+derivative, which differ from `-∑_i (a_i ξ_i) · ∇Γ(x - x_i)` by a Taylor remainder.
 -/
 
 open InnerProductSpace Finset
@@ -75,14 +56,10 @@ private theorem close_add_add_le {x₁ x₂ x₃ a b c P Q S : ℝ} (ha : 0 ≤ 
 private theorem abs_add_sub_le_add_add (p q w : ℝ) : |p + q - w| ≤ |p| + |q| + |w| := by
   linarith [abs_sub (p + q) w, abs_add_le p q]
 
-/-- **The field of two close dipoles.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`,
-`θ`, `C₀` and `Cg`, with the following property. Let `g` be a normalized Green function,
-symmetric on the infinite cluster, with `(dg)` beyond the thresholds `T`; let `b_i = (x_i, k_i)`,
-`i = 1, 2`, be bonds with both endpoints in the infinite cluster, all scales `≥ T₀ ≥ T₁` being
-good at `x_i`; let `Φ` be a coordinate lift, `ξ_i = Φ x_i - Φ y_i`, `B₁ = ∑ a_i ξ_i`,
-`S₁ = ∑ |a_i ξ_i|`, `S₀ = ∑ |a_i|` and `s = |x₂ - x₁|`. If `T₀ ≤ s`, `4 s < ρ` and `4 ρ ≤ r`, then
-for every site `x` of the infinite cluster with `|x - x₁| ≥ r`,
-`|G f(x) - ∑_i (a_i ξ_i) · ∇Γ(x - x_i)|` is at most `C` times
+/-- **The field of two close pairs.** Let `g` be a normalized Green function, symmetric on the
+infinite cluster, satisfying (2.4), let all scales `≥ T₀` be good at `x₁` and `x₂`, and let
+`B₁ = ∑ a_i ξ_i`, `S₁ = ∑ |a_i ξ_i|`, `S₀ = ∑ |a_i|` and `s = |x₂ - x₁|`. If `T₀ ≤ s`, `4 s < ρ`,
+`4 ρ ≤ r` and `|x - x₁| ≥ r`, then `|G f(x) + ∑_i (a_i ξ_i) · ∇Γ(x - x_i)|` is at most `C` times
 `(r^{3/2-d} + ρ³ / r^{d+1} + ρ^{7/8} / r^{d-1}) F + (s^{7/8} S₁ + T₀² S₀) / r^d + s² S₁ / r^{d+1}`
 with `F = |B₁| / ρ + s S₁ / ρ² + T₀² (1 + s ρ^{-15/16}) S₀ / ρ²`. -/
 theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
@@ -139,7 +116,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
   have hρ0 : 0 < ρ := by linarith
   have hr0 : 0 < r := by linarith
   have hTρ : T₀ ≤ ρ := by linarith
-  -- lifts at the initial sites, and `(dif)`
+  -- lifts at `x₁` and `x₂`, and the drop estimate
   obtain ⟨L, hL⟩ := hL2 ω g T hg hG (b 0).1 T₀ hT₂' (hgood 0)
   obtain ⟨L', hL'⟩ := hL2 ω g T hg hG (b 1).1 T₀ hT₂' (hgood 1)
   obtain ⟨L'', hL''⟩ := hL1 ω g T hg hG (b 1).1 T₀ hT₃' (hgood 1)
@@ -162,7 +139,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
           ballSup ω (b i).1 ρ' u :=
     fun i ρ' u hρ' hu => hdif ω g T hg hG (b i).1 T₀ hTd' (hgood i) (hx i) z Φ hΦ ρ' hρ' u hu _
       (hy i) (dist_toEuclidean_add_unitVec _ _).le
-  -- the jet of `Ψ = Γ(|x - ·|)` at `x₁`
+  -- the second-order Taylor polynomial of `Ψ = Γ(|x - ·|)` at `x₁`
   set R := ‖toEuclidean x - toEuclidean (b 0).1‖ with hRdef
   have hRd : dist (toEuclidean x) (toEuclidean (b 0).1) = R := dist_eq_norm _ _
   rw [hRd] at hrx
@@ -199,7 +176,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
     have hyx : y ≠ x := fun h => by
       rw [h, dist_self] at hYX
       linarith
-    -- `(dg)` with pole `x`
+    -- (2.4) at the point `x`
     have hTx : T x ≤ dist (toEuclidean y) (toEuclidean x) := by
       have h₁ := (hgood 0 R (by linarith)).2 x hxV (by rw [hRd]; linarith)
       linarith
@@ -257,7 +234,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
     have hT₃'' := hT₃.trans hT₃'
     have hl'' := hlift.trans hlift'
     linarith
-  -- the pairing of the harmonic function `u - v` with the two dipoles
+  -- the pairing of the harmonic function `u - v` with the two pairs
   set v := jetLift L (fundamentalSolution d a R) G t H with hvdef
   set E' := (CE + 1) * Eb with hE'def
   have hE' : 0 < E' := by positivity
@@ -287,7 +264,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
     simp only [bondDiff, Fin.sum_univ_two]
     ring
   rw [hsplit, abs_mul, abs_of_pos (inv_pos.2 hE'), inv_mul_le_iff₀ hE'] at htest
-  -- the pairing of the jet
+  -- the pairing of `v`
   have hA := abs_sum_mul_bondDiff_jetLift_sub_le c hL hL' hL'' (by linarith) hTs hx hy
     hΦ.of_center hΦL (fundamentalSolution d a R) G ht0.le hHmem
   rw [← hvdef] at hA
@@ -318,7 +295,7 @@ theorem exists_abs_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha 
       add_nonneg (mul_nonneg (Real.rpow_nonneg hs0 _) hS₁) (mul_nonneg (sq_nonneg T₀) hS₀)
     exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hnum (pow_pos hr0 d)
       (pow_le_pow_left₀ hr0.le hrx d)) (mul_nonneg (by positivity) hK0)
-  -- the first-order expansion of the dipole field of the second pole
+  -- the first-order expansion of the dipole field centered at the second point
   have hw : ‖toEuclidean (b 1).1 - toEuclidean (b 0).1‖ = s := (dist_eq_norm _ _).symm
   have hE5 := hDip (toEuclidean x) (toEuclidean (b 0).1) (toEuclidean (b 1).1)
     (c 1 • liftDiff Φ (b 1)) hX₁X (by rw [hw, ← hRdef]; linarith)

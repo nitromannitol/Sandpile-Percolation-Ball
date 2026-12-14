@@ -3,26 +3,12 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.PSeries
 
 /-!
-# Polylogarithmic thresholds
+# Random scales in polynomial boxes
 
-A *threshold* is a family of random scales `M(y)`, one for each site `y`, with a stretched
-exponential tail `ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)` uniform in `y`. Almost surely, in every
-polynomial box `{|y|_∞ ≤ l^{C₀}}` the thresholds are eventually at most `(log l)^{2/s}`.
-
-For `C₀ = n ∈ ℕ`, the box `{|y|_∞ ≤ l^n}` has `(2 l^n + 1)^d ≤ 3^d l^{nd}` sites, and at each of
-them `ℙ(M(y) > (log l)^{2/s}) ≤ C exp(-(log l)^2 / C)`. By the union bound the probability that
-one of them exceeds `(log l)^{2/s}` is at most `3^d C l^{nd} exp(-(log l)^2 / C)`, which is at
-most `3^d C / l^2` once `log l ≥ C (nd + 2)`. This is summable, and the Borel–Cantelli lemma
-applies. A real exponent `C₀` is reduced to an integer one `n ≥ C₀`.
-
-No measurability of the events `{R ≤ M(y)}` is needed: the union bound and the Borel–Cantelli
-lemma hold for the outer measure.
-
-## Main statements
-
-* `ae_eventually_le_log_rpow_of_pow`: the statement for the boxes `{|y|_∞ ≤ l^n}`, `n ∈ ℕ`.
-* `ae_forall_eventually_le_log_rpow`: almost surely, for every real `C₀`, eventually every site
-  of `{|y|_∞ ≤ l^{C₀}}` has threshold at most `(log l)^{2/s}`.
+Let `M(y)`, `y ∈ ℤ^d`, be random scales with a stretched exponential tail
+`ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)`, uniform in `y`. Almost surely, for every `C₀` and all large `l`,
+every `y` with `|y|_∞ ≤ l^{C₀}` has `M(y) ≤ (log l)^{2/s}`. This is a form of (2.3). The proof is a
+union bound and the Borel–Cantelli lemma.
 -/
 
 open MeasureTheory Filter Topology
@@ -69,9 +55,9 @@ lemma card_mul_exp_neg_log_sq_le {C : ℝ} (hC : 0 < C) (n d l : ℕ) (hl : 1 �
         mul_le_mul_of_nonneg_left h₄ (by positivity)
     _ = 3 ^ d * C * (1 / (l : ℝ) ^ 2) := by rw [h₃]
 
-/-- **Polylogarithmic thresholds in polynomial boxes.** Let `M(y)` be random scales with
-`ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)` for all `y` and `R ≥ 0`. Almost surely, for all large `l`, every
-site `y` with `|y|_∞ ≤ l^n` has `M(y) ≤ (log l)^{2/s}`. -/
+/-- **Random scales in polynomial boxes.** Let `M(y)` satisfy `ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)`
+for all `y` and `R ≥ 0`. Almost surely, for all large `l`, every `y` with `|y|_∞ ≤ l^n` has
+`M(y) ≤ (log l)^{2/s}`. -/
 theorem ae_eventually_le_log_rpow_of_pow {μ : Measure Ω} [IsFiniteMeasure μ]
     {M : Site d → Ω → ℝ} {C s : ℝ} (hC : 0 < C) (hs : 0 < s)
     (hM : ∀ y R, 0 ≤ R → μ.real {ω | R ≤ M y ω} ≤ C * Real.exp (-(R ^ s) / C)) (n : ℕ) :
@@ -127,9 +113,9 @@ theorem ae_eventually_le_log_rpow_of_pow {μ : Measure Ω} [IsFiniteMeasure μ]
   simp only [hB, Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_lt] at hl
   exact hl y (mem_indexBox.2 fun i => by push_cast; exact hy i)
 
-/-- **Polylogarithmic thresholds in polynomial boxes.** Let `M(y)` be random scales with
+/-- **Random scales in polynomial boxes, real exponent.** Let `M(y)` satisfy
 `ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)` for all `y` and `R ≥ 0`. Almost surely, for every real `C₀` and
-all large `l`, every site `y` with `|y|_∞ ≤ l^{C₀}` has `M(y) ≤ (log l)^{2/s}`. -/
+all large `l`, every `y` with `|y|_∞ ≤ l^{C₀}` has `M(y) ≤ (log l)^{2/s}`. -/
 theorem ae_forall_eventually_le_log_rpow {μ : Measure Ω} [IsFiniteMeasure μ]
     {M : Site d → Ω → ℝ} {C s : ℝ} (hC : 0 < C) (hs : 0 < s)
     (hM : ∀ y R, 0 ≤ R → μ.real {ω | R ≤ M y ω} ≤ C * Real.exp (-(R ^ s) / C)) :

@@ -3,39 +3,22 @@ import SandpilePercolationBall.Percolation.ErgodicMaximal
 import SandpilePercolationBall.Sandpile.Torsion
 
 /-!
-# Exterior maximum principles and lattice shells
+# Maximum principles on unbounded sets and on shells
 
-Let `V = infiniteCluster ω` and `L = laplacian ω`, with the convention
-`L h x = ∑_{y ∼ x} (h x - h y)`, so that `L h ≤ 0` means that `h` is subharmonic.
+Let `V = infiniteCluster ω`. The Lean `laplacian ω h` is `-Δ h`, so `h` is subharmonic when
+`laplacian ω h ≤ 0`.
 
-*Exterior maximum principle.* Let `E ⊆ V` be any set of sites, possibly infinite, and `h`
-subharmonic on `E`. If `h ≤ M` at the open neighbours of `E` outside `E`, and `limsup h ≤ M` at
-infinity along `V`, then `h ≤ M` on `E`. The function equal to `max (h - M) 0` on `E` and to `0`
-elsewhere is subharmonic on `V` and tends to zero at infinity, so it vanishes by the maximum
-principle on `V`. The condition at infinity holds when `h → 0` and `M ≥ 0`, and when `h → -∞`.
+Let `h` be subharmonic on a set `E ⊆ V`, possibly infinite. If `h ≤ M` at the open neighbors of
+`E` outside `E` and `limsup h ≤ M` at infinity along `V`, then `h ≤ M` on `E`.
 
-*Shells.* For a centre `z` and a radius `t`, the shell `S_t(z) = V ∩ {x : |x - z|_∞ = t}`
-separates the cube `Q_t(z) = {x : |x - z|_∞ ≤ t}` from infinity: an open neighbour inside
-`Q_t(z)` of a site of `V` outside `Q_t(z)` lies on the shell, since coordinates change by at most
-one along a bond. Hence a function harmonic on `V ∖ Q_t(z)` and tending to zero at infinity
-satisfies `M(t) = sup_{V ∖ Q_t(z)} |u| ≤ max_{S_t(z)} |u|`. In particular `M(t)` is attained on
-the shell `S_{t+1}(z)` when `u` is harmonic outside `Q_{t+1}(z)`.
+The shell `S_t(z) = V ∩ {x : |x - z|_∞ = t}` separates the cube `Q_t(z)` from infinity. Hence a
+function `u` that is harmonic on `V ∖ Q_t(z)` and tends to zero at infinity satisfies
+`M(t) = sup_{V ∖ Q_t(z)} |u| ≤ max_{S_t(z)} |u|`.
 
 ## Main definitions
 
-* `shellSites ω z t`: the shell `S_t(z) = V ∩ {x : |x - z|_∞ = t}`.
-* `exteriorSup ω z t u`: `M(t) = sup_{V ∖ Q_t(z)} |u|`.
-
-## Main statements
-
-* `le_of_laplacian_nonpos_of_forall_eventually_lt`, `le_of_laplacian_nonpos_of_tendsto_zero`,
-  `le_of_laplacian_nonpos_of_tendsto_atBot`: the exterior maximum principle.
-* `mem_shellSites_of_openAdj`: shells separate cubes from infinity.
-* `le_of_forall_shellSites_le`, `abs_le_of_forall_shellSites_abs_le`,
-  `exteriorSup_le_of_forall_shellSites_abs_le`: the exterior maximum principle on a shell.
-* `exteriorSup_antitone`: `M(t)` is antitone in `t` when `u` tends to zero at infinity.
-* `exists_mem_shellSites_exteriorSup_le`, `exists_mem_shellSites_succ_exteriorSup_le`: `M(t)` is
-  bounded by `|u|` at a site of the shell `S_t(z)`, and at a site of the shell `S_{t+1}(z)`.
+* `shellSites ω z t`: the shell `S_t(z)`.
+* `exteriorSup ω z t u`: `M(t)`.
 -/
 
 open Filter Topology
@@ -44,12 +27,12 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### The exterior maximum principle -/
+/-! ### The maximum principle on unbounded sets -/
 
 section Exterior
 
-/-- If `φ` touches `ψ` from above at `x`, that is `φ x = ψ x` and `ψ ≤ φ` at the open neighbours
-of `x`, then `L φ x ≤ L ψ x`. -/
+/-- If `φ` touches `ψ` from above at `x`, that is `φ x = ψ x` and `ψ ≤ φ` at the open neighbors
+of `x`, then `Δ ψ x ≤ Δ φ x`. -/
 theorem laplacian_le_of_eq_of_le {φ ψ : Site d → ℝ} {x : Site d} (hx : φ x = ψ x)
     (h : ∀ y, OpenAdj ω x y → ψ y ≤ φ y) : laplacian ω φ x ≤ laplacian ω ψ x := by
   have := laplacian_apply_nonpos_of_le (ω := ω) (f := fun z => φ z - ψ z) (x := x)
@@ -59,10 +42,10 @@ theorem laplacian_le_of_eq_of_le {φ ψ : Site d → ℝ} {x : Site d} (hx : φ 
   rw [laplacian_sub_apply] at this
   linarith
 
-/-- **Exterior maximum principle.** Let `E` be a set of sites of the infinite cluster, possibly
-infinite, and `h` subharmonic on `E` (`L h ≤ 0`). Assume that `h ≤ M` at every open neighbour of
-`E` outside `E`, and that `limsup h ≤ M` at infinity along the infinite cluster: for every
-`δ > 0`, `h < M + δ` at all but finitely many sites of the infinite cluster. Then `h ≤ M` on `E`.
+/-- **Maximum principle on unbounded sets.** Let `h` be subharmonic on a set `E` of vertices of
+the infinite cluster, possibly infinite. Assume that `h ≤ M` at every open neighbor of `E`
+outside `E`, and that for every `δ > 0`, `h < M + δ` at all but finitely many vertices of the
+infinite cluster. Then `h ≤ M` on `E`.
 
 The function equal to `max (h - M) 0` on `E` and to `0` elsewhere is subharmonic on the infinite
 cluster and tends to zero at infinity, hence it is nonpositive. -/
@@ -78,7 +61,7 @@ theorem le_of_laplacian_nonpos_of_forall_eventually_lt {E : Set (Site d)}
     split_ifs
     · exact le_max_right _ _
     · exact le_rfl
-  -- `h - M ≤ φ` at every open neighbour of a site of `E`.
+  -- `h - M ≤ φ` at every open neighbor of a vertex of `E`.
   have hφge : ∀ x ∈ E, ∀ y, OpenAdj ω x y → h y - M ≤ φ y := by
     intro x hx y hxy
     by_cases hy : y ∈ E
@@ -116,9 +99,9 @@ theorem le_of_laplacian_nonpos_of_forall_eventually_lt {E : Set (Site d)}
   simp only [hφ, hx, ↓reduceIte] at this
   linarith [le_max_left (h x - M) 0]
 
-/-- **Exterior maximum principle with decay.** Let `E` be a set of sites of the infinite cluster
-and `h` subharmonic on `E` and tending to zero at infinity along the infinite cluster. If
-`h ≤ M` at the open neighbours of `E` outside `E`, with `M ≥ 0`, then `h ≤ M` on `E`. -/
+/-- **Maximum principle with decay.** Let `E` be a set of vertices of the infinite cluster and
+`h` subharmonic on `E` and tending to zero at infinity. If `h ≤ M` at the open neighbors of `E`
+outside `E`, with `M ≥ 0`, then `h ≤ M` on `E`. -/
 theorem le_of_laplacian_nonpos_of_tendsto_zero {E : Set (Site d)}
     (hE : E ⊆ infiniteCluster ω) {h : Site d → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hL : ∀ x ∈ E, laplacian ω h x ≤ 0) (hbd : ∀ x ∈ E, ∀ y, OpenAdj ω x y → y ∉ E → h y ≤ M)
@@ -127,9 +110,9 @@ theorem le_of_laplacian_nonpos_of_tendsto_zero {E : Set (Site d)}
   le_of_laplacian_nonpos_of_forall_eventually_lt hE hL hbd fun δ hδ =>
     hlim.eventually (gt_mem_nhds (by linarith))
 
-/-- **Exterior maximum principle, divergent case.** Let `E` be a set of sites of the infinite
-cluster and `h` subharmonic on `E` with `h → -∞` at infinity along the infinite cluster. If
-`h ≤ M` at the open neighbours of `E` outside `E`, then `h ≤ M` on `E`. -/
+/-- **Maximum principle for functions tending to `-∞`.** Let `E` be a set of vertices of the
+infinite cluster and `h` subharmonic on `E` with `h → -∞` at infinity. If `h ≤ M` at the open
+neighbors of `E` outside `E`, then `h ≤ M` on `E`. -/
 theorem le_of_laplacian_nonpos_of_tendsto_atBot {E : Set (Site d)}
     (hE : E ⊆ infiniteCluster ω) {h : Site d → ℝ} {M : ℝ}
     (hL : ∀ x ∈ E, laplacian ω h x ≤ 0) (hbd : ∀ x ∈ E, ∀ y, OpenAdj ω x y → y ∉ E → h y ≤ M)
@@ -154,7 +137,7 @@ theorem OpenAdj.abs_sub_apply_le_one (h : OpenAdj ω x y) (i : Fin d) : |y i - x
     split_ifs <;> simp
 
 open Classical in
-/-- The shell `S_t(z) = V ∩ {x : |x - z|_∞ = t}`: the sites of the infinite cluster on the
+/-- The shell `S_t(z) = V ∩ {x : |x - z|_∞ = t}`: the vertices of the infinite cluster on the
 boundary of the closed cube `Q_t(z)` of sup radius `t` about `z`. -/
 noncomputable def shellSites (ω : Config d) (z : Site d) (t : ℕ) : Finset (Site d) :=
   (siteCubeAt z t).filter fun x => x ∈ infiniteCluster ω ∧ ∃ i, |x i - z i| = t
@@ -170,11 +153,11 @@ theorem coe_shellSites_subset (ω : Config d) (z : Site d) (t : ℕ) :
     (shellSites ω z t : Set (Site d)) ⊆ infiniteCluster ω :=
   fun _ hx => (mem_shellSites.1 hx).1
 
-/-- A site of the shell `S_t(z)` lies in the cube `Q_t(z)`. -/
+/-- A vertex of the shell `S_t(z)` lies in the cube `Q_t(z)`. -/
 theorem mem_latticeCube_of_mem_shellSites (hx : x ∈ shellSites ω z t) : x ∈ latticeCube z t :=
   (mem_shellSites.1 hx).2.1
 
-/-- A site of the shell `S_{t+1}(z)` lies outside the cube `Q_t(z)`. -/
+/-- A vertex of the shell `S_{t+1}(z)` lies outside the cube `Q_t(z)`. -/
 theorem notMem_latticeCube_of_mem_shellSites_succ (hx : x ∈ shellSites ω z (t + 1)) :
     x ∉ latticeCube z t := by
   obtain ⟨-, -, i, hi⟩ := mem_shellSites.1 hx
@@ -183,7 +166,7 @@ theorem notMem_latticeCube_of_mem_shellSites_succ (hx : x ∈ shellSites ω z (t
   push_cast at hi
   omega
 
-/-- A site of the infinite cluster in `Q_{t+1}(z) ∖ Q_t(z)` lies on the shell `S_{t+1}(z)`. -/
+/-- A vertex of the infinite cluster in `Q_{t+1}(z) ∖ Q_t(z)` lies on the shell `S_{t+1}(z)`. -/
 theorem mem_shellSites_succ (hx : x ∈ infiniteCluster ω) (hxt : x ∈ latticeCube z (t + 1))
     (hxt' : x ∉ latticeCube z t) : x ∈ shellSites ω z (t + 1) := by
   refine mem_shellSites.2 ⟨hx, hxt, ?_⟩
@@ -194,7 +177,7 @@ theorem mem_shellSites_succ (hx : x ∈ infiniteCluster ω) (hxt : x ∈ lattice
   push_cast
   omega
 
-/-- **Shells separate cubes from infinity.** An open neighbour inside `Q_t(z)` of a site of the
+/-- **Shells separate cubes from infinity.** An open neighbor inside `Q_t(z)` of a vertex of the
 infinite cluster outside `Q_t(z)` lies on the shell `S_t(z)`. -/
 theorem mem_shellSites_of_openAdj (hx : x ∈ infiniteCluster ω) (hxt : x ∉ latticeCube z t)
     (hxy : OpenAdj ω x y) (hyt : y ∈ latticeCube z t) : y ∈ shellSites ω z t := by
@@ -209,7 +192,7 @@ theorem mem_shellSites_of_openAdj (hx : x ∈ infiniteCluster ω) (hxt : x ∉ l
   rcases abs_cases (x i - z i) with ⟨h, h₀⟩ | ⟨h, h₀⟩ <;>
     rcases abs_cases (y i - z i) with ⟨h', h₀'⟩ | ⟨h', h₀'⟩ <;> omega
 
-/-- The sites of the infinite cluster outside `Q_t(z)` form a cofinite set along the infinite
+/-- The vertices of the infinite cluster outside `Q_t(z)` form a cofinite set along the infinite
 cluster. -/
 theorem eventually_notMem_latticeCube (ω : Config d) (z : Site d) (t : ℕ) :
     ∀ᶠ x : infiniteCluster ω in cofinite, (x : Site d) ∉ latticeCube z t := by
@@ -219,16 +202,15 @@ theorem eventually_notMem_latticeCube (ω : Config d) (z : Site d) (t : ℕ) :
 
 end Shells
 
-/-! ### The exterior maximum principle on a shell -/
+/-! ### The maximum principle outside a cube -/
 
 section ShellPrinciple
 
 variable {z : Site d} {t : ℕ} {u : Site d → ℝ}
 
-/-- **Exterior maximum principle on a shell.** Let `h` be subharmonic on the sites of the
-infinite cluster outside `Q_t(z)`, with `limsup h ≤ M` at infinity along the infinite cluster. If
-`h ≤ M` on the shell `S_t(z)`, then `h ≤ M` on the sites of the infinite cluster outside
-`Q_t(z)`. -/
+/-- **Maximum principle outside a cube.** Let `h` be subharmonic on the vertices of the infinite
+cluster outside `Q_t(z)`, with `limsup h ≤ M` at infinity. If `h ≤ M` on the shell `S_t(z)`,
+then `h ≤ M` outside `Q_t(z)`. -/
 theorem le_of_forall_shellSites_le {h : Site d → ℝ} {M : ℝ}
     (hL : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → laplacian ω h x ≤ 0)
     (hshell : ∀ y ∈ shellSites ω z t, h y ≤ M)
@@ -241,10 +223,9 @@ theorem le_of_forall_shellSites_le {h : Site d → ℝ} {M : ℝ}
       exact hy ⟨mem_infiniteCluster_of_openAdj hx.1 hxy, hyt⟩)
     hlim x ⟨hx, hxt⟩
 
-/-- **Exterior maximum principle on a shell, with decay.** Let `u` be harmonic on the sites of
-the infinite cluster outside `Q_t(z)` and tend to zero at infinity along the infinite cluster.
-If `|u| ≤ m` on the shell `S_t(z)`, with `m ≥ 0`, then `|u| ≤ m` on the sites of the infinite
-cluster outside `Q_t(z)`. -/
+/-- **Maximum principle outside a cube, with decay.** Let `u` be harmonic on the vertices of the
+infinite cluster outside `Q_t(z)` and tend to zero at infinity. If `|u| ≤ m` on the shell
+`S_t(z)`, with `m ≥ 0`, then `|u| ≤ m` outside `Q_t(z)`. -/
 theorem abs_le_of_forall_shellSites_abs_le
     (hharm : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → laplacian ω u x = 0)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0)) {m : ℝ} (hm : 0 ≤ m)
@@ -262,12 +243,11 @@ theorem abs_le_of_forall_shellSites_abs_le
   · exact le_of_forall_shellSites_le (fun x hx hxt => (hharm x hx hxt).le)
       (fun y hy => (le_abs_self _).trans (hshell y hy)) (hlim _ hu0) hx hxt
 
-/-! ### The exterior supremum -/
+/-! ### The supremum outside a cube -/
 
-/-- `M(t) = sup_{V ∖ Q_t(z)} |u|`: the supremum of `|u|` over the sites of the infinite cluster
-outside the closed cube `Q_t(z)` of sup radius `t` about `z`. It is `0` if there are no such
-sites, and it is the least upper bound when `|u|` is bounded there, for instance when `u` tends
-to zero at infinity (`abs_le_exteriorSup`). -/
+/-- `M(t) = sup_{V ∖ Q_t(z)} |u|`, the supremum of `|u|` over the vertices of the infinite
+cluster outside the cube `Q_t(z)`. It is `0` if there are no such vertices, and it is the least
+upper bound when `|u|` is bounded there, for instance when `u` tends to zero at infinity. -/
 noncomputable def exteriorSup (ω : Config d) (z : Site d) (t : ℕ) (u : Site d → ℝ) : ℝ :=
   ⨆ x : {x : Site d // x ∈ infiniteCluster ω ∧ x ∉ latticeCube z t}, |u x|
 
@@ -275,7 +255,7 @@ theorem exteriorSup_nonneg (ω : Config d) (z : Site d) (t : ℕ) (u : Site d �
     0 ≤ exteriorSup ω z t u :=
   Real.iSup_nonneg fun _ => abs_nonneg _
 
-/-- If `|u| ≤ m` at the sites of the infinite cluster outside `Q_t(z)`, with `m ≥ 0`, then
+/-- If `|u| ≤ m` at the vertices of the infinite cluster outside `Q_t(z)`, with `m ≥ 0`, then
 `M(t) ≤ m`. -/
 theorem exteriorSup_le {m : ℝ} (hm : 0 ≤ m)
     (h : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → |u x| ≤ m) :
@@ -283,7 +263,7 @@ theorem exteriorSup_le {m : ℝ} (hm : 0 ≤ m)
   Real.iSup_le (fun x => h x.1 x.2.1 x.2.2) hm
 
 /-- If `u` tends to zero at infinity along the infinite cluster, then `|u x| ≤ M(t)` at every
-site `x` of the infinite cluster outside `Q_t(z)`. -/
+vertex `x` of the infinite cluster outside `Q_t(z)`. -/
 theorem abs_le_exteriorSup (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))
     {x : Site d} (hx : x ∈ infiniteCluster ω) (hxt : x ∉ latticeCube z t) :
     |u x| ≤ exteriorSup ω z t u := by
@@ -301,18 +281,18 @@ theorem exteriorSup_antitone (hu0 : Tendsto (fun x : infiniteCluster ω => u x) 
   fun t _ htt' => exteriorSup_le (exteriorSup_nonneg ω z t u) fun _ hx hxt' =>
     abs_le_exteriorSup hu0 hx fun hxt => hxt' (latticeCube_mono htt' hxt)
 
-/-- **Exterior maximum principle for `M(t)`.** Let `u` be harmonic on the sites of the infinite
-cluster outside `Q_t(z)` and tend to zero at infinity along the infinite cluster. If `|u| ≤ m`
-on the shell `S_t(z)`, with `m ≥ 0`, then `M(t) ≤ m`. -/
+/-- **Maximum principle for `M(t)`.** Let `u` be harmonic on the vertices of the infinite
+cluster outside `Q_t(z)` and tend to zero at infinity. If `|u| ≤ m` on the shell `S_t(z)`, with
+`m ≥ 0`, then `M(t) ≤ m`. -/
 theorem exteriorSup_le_of_forall_shellSites_abs_le
     (hharm : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → laplacian ω u x = 0)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0)) {m : ℝ} (hm : 0 ≤ m)
     (hshell : ∀ y ∈ shellSites ω z t, |u y| ≤ m) : exteriorSup ω z t u ≤ m :=
   exteriorSup_le hm fun _ hx hxt => abs_le_of_forall_shellSites_abs_le hharm hu0 hm hshell hx hxt
 
-/-- **`M(t)` is attained on the shell.** Let `u` be harmonic on the sites of the infinite cluster
+/-- **`M(t)` is attained on the shell.** Let `u` be harmonic on the vertices of the infinite cluster
 outside `Q_t(z)` and tend to zero at infinity. If the shell `S_t(z)` is nonempty, then
-`M(t) ≤ |u y|` at some site `y` of the shell. -/
+`M(t) ≤ |u y|` at some vertex `y` of the shell. -/
 theorem exists_mem_shellSites_exteriorSup_le
     (hharm : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → laplacian ω u x = 0)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))
@@ -321,9 +301,9 @@ theorem exists_mem_shellSites_exteriorSup_le
   obtain ⟨y, hy, hmax⟩ := Finset.exists_max_image _ (fun y => |u y|) hne
   exact ⟨y, hy, exteriorSup_le_of_forall_shellSites_abs_le hharm hu0 (abs_nonneg _) hmax⟩
 
-/-- **`M(t)` is attained on the next shell.** Let `u` be harmonic on the sites of the infinite
+/-- **`M(t)` is attained on the next shell.** Let `u` be harmonic on the vertices of the infinite
 cluster outside `Q_{t+1}(z)` and tend to zero at infinity. If `M(t) > 0`, then
-`M(t) ≤ |u y|` at some site `y` of the shell `S_{t+1}(z)`, which lies outside `Q_t(z)`. -/
+`M(t) ≤ |u y|` at some vertex `y` of the shell `S_{t+1}(z)`, which lies outside `Q_t(z)`. -/
 theorem exists_mem_shellSites_succ_exteriorSup_le
     (hharm : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z (t + 1) → laplacian ω u x = 0)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))

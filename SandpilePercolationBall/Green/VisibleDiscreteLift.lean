@@ -3,25 +3,11 @@ import SandpilePercolationBall.Green.VisibleDiscrete
 import SandpilePercolationBall.Green.MixedKernelGradient
 
 /-!
-# Two dipoles paired with harmonic functions: the lift estimates
+# Two pairs tested against harmonic functions
 
-Section 4.3 of the proof ("Seeing one or two changes"), the ingredients of the upper bound
-`M(f) ≤ C N` for `f = a₁ b₁ + a₂ b₂`. Write `D_i h = h x_i - h y_i`, `ξ_i = Φ x_i - Φ y_i` for a
-coordinate lift `Φ`, `B₁ = ∑ a_i ξ_i` and `s = |x₂ - x₁|`.
-
-* `exists_abs_sub_le_drop`: `(dif)` in the form
-  `|D_i h| ≤ C (|ξ_i| / ρ + T₀² / ρ^{2 - 1/16}) N_ρ(h)` for `h` harmonic on `V ∩ B_ρ(x_i)`,
-  `ρ ≥ T₀`, at a center with good scales.
-* `IsLift.mono_const`: lifts with constant `C` are lifts with any larger constant.
-* `IsLift.isCoordinateLift_one`: the lifts of the coordinates by lifts of degree `j ≥ 1` form a
-  coordinate lift.
-* `abs_sum_mul_bondDiff_liftOf_le`: for the lift `Q = liftOf L 2 P` at `x₁` of a harmonic
-  polynomial `P = P₀ + P₁ + P₂` of degree at most two,
-  `|∑ a_i D_i Q| ≤ |B₁| ‖P₁‖ + 2 ‖P₂‖ (K₀ + 1) (s ∑ |a_i ξ_i| + T₀² ∑ |a_i|)`,
-  `K₀ = 4 C³ + 8 C² + C + 1`. The constant part does not see the dipoles, the linear part lifts
-  to `⟪A, Φ⟫` up to a constant (so `∑ a_i D_i = ⟪A, B₁⟫`), and the quadratic part is
-  `2 ‖P₂‖` times the lift of `X ↦ ⟪X, H X⟫ / 2` with `H` in the trace-free unit ball
-  (`exists_eq_smul_quadraticPoly`), whose drops are estimated in `JetsLift`.
+Estimates used to bound `testNorm` for `f = a₁ b₁ + a₂ b₂`, as in Lemma 4.3: a form of Lemma 2.4,
+the fact that lifts of the coordinates give harmonic coordinates, and a bound for `∑ a_i D_i Q`
+when `Q = liftOf L 2 P` is the lift of a harmonic polynomial `P` of degree at most two.
 -/
 
 open InnerProductSpace Finset
@@ -30,13 +16,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### `(dif)` with the drop -/
+/-! ### An estimate for drops -/
 
-/-- **`(dif)` with the drop.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`, `C₀`
-and `Cg`, with the following property. Let `g` be a normalized Green function with `(dg)` beyond
-the thresholds `T`, let `x` be a site of the infinite cluster all of whose scales `s ≥ T₀ ≥ T₁`
-are good, and let `Φ` be a coordinate lift. For `h` harmonic on `V ∩ B_ρ(x)`, `ρ ≥ T₀`, and every
-site `y` of the infinite cluster at distance at most one from `x`,
+/-- **A form of Lemma 2.4.** Let `g` be a normalized Green function satisfying (2.4), let all
+scales `≥ T₀` be good at `x`, and let `Φ` be the harmonic coordinates. For `h` harmonic on
+`V ∩ B_ρ(x)`, `ρ ≥ T₀`, with `N_ρ(h)` the maximum of `|h|` there, and every vertex `y` of the
+infinite cluster at distance at most one from `x`,
 `|h x - h y| ≤ C (|Φ x - Φ y| / ρ + T₀² / ρ^{2 - 1/16}) N_ρ(h)`. -/
 theorem exists_abs_sub_le_drop {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -103,7 +88,7 @@ theorem mono_const (hL : IsLift ω z T₀ C j L) (hT₀ : 0 < T₀) {C' : ℝ} (
       Real.rpow_nonneg (div_nonneg hr0.le (hr0.le.trans hrs)) _
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC hrs') ballSup_nonneg
 
-/-- The lifts of the coordinates by lifts of degree `j ≥ 1` form a coordinate lift. -/
+/-- The lifts of the coordinates, of degree `j ≥ 1`, give harmonic coordinates. -/
 theorem isCoordinateLift_one (hL : IsLift ω z T₀ C j L) (hj : 1 ≤ j) (hT₀ : 0 < T₀) :
     IsCoordinateLift ω z (coordinateLift (L 1)) := by
   have hL₁ := hL.isHomLift 1 hj
@@ -119,8 +104,8 @@ theorem isCoordinateLift_one (hL : IsLift ω z T₀ C j L) (hj : 1 ≤ j) (hT₀
     exact h
 
 /-- **The lift of a polynomial of degree at most two.** If `P₁ = ⟪A, ·⟫` and `P₂ = μ Q_H` for
-`Q_H = quadraticPoly H`, then `liftOf L 2 P = P₀ + ⟪A, Φ_L⟫ + μ L₂ Q_H`, where `Φ_L` is the
-coordinate lift built from `L`. -/
+`Q_H = quadraticPoly H`, then `liftOf L 2 P = P₀ + ⟪A, Φ_L⟫ + μ L₂ Q_H`, where `Φ_L` are the
+harmonic coordinates built from `L`. -/
 theorem liftOf_two_apply (hL : IsLift ω z T₀ C j L) (P : harmonicPolys d 2) {A : Space d}
     (hA : homComponentLinearMap d 2 1 P = innerPoly A) {μ : ℝ}
     {H : Matrix (Fin d) (Fin d) ℝ} (hμ : homComponentLinearMap d 2 2 P = μ • quadraticPoly H)
@@ -133,17 +118,16 @@ theorem liftOf_two_apply (hL : IsLift ω z T₀ C j L) (P : harmonicPolys d 2) {
 
 end IsLift
 
-/-! ### Pairing two dipoles with a lift of degree two -/
+/-! ### Two pairs and a lift of degree two -/
 
 /-- `s^{1 - 1/8} ≤ s` for `s ≥ 1`. -/
 private theorem rpow_seven_eighths_le {s : ℝ} (hs : 1 ≤ s) : s ^ ((1 : ℝ) - 1 / 8) ≤ s := by
   calc s ^ ((1 : ℝ) - 1 / 8) ≤ s ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hs (by norm_num)
     _ = s := Real.rpow_one s
 
-/-- **Pairing two dipoles with a lift of degree two.** Let `L` lift the harmonic polynomials of
-degree at most two at `x₁` and `L'` (degree two), `L''` (degree one) at `x₂`, all beyond
-`1 < T₀ ≤ s` with constant `C`, where `|x₂ - x₁| ≤ s`. Let `Φ` be a coordinate lift whose drops
-`ξ_i` are those of the coordinate lift built from `L`. For every harmonic polynomial `P` of degree
+/-- **Two pairs and a lift of degree two.** Let `L` lift the harmonic polynomials of degree at
+most two at `x₁`, and let `L'` and `L''`, of degrees two and one, be the lifts at `x₂`, all beyond
+`1 < T₀ ≤ s` with constant `C`, where `|x₂ - x₁| ≤ s`. For every harmonic polynomial `P` of degree
 at most two, with `B₁ = a₁ ξ₁ + a₂ ξ₂` and `K₀ = 4 C³ + 8 C² + C + 1`,
 `|∑ a_i D_i (liftOf L 2 P)| ≤ |B₁| ‖P₁‖ + 2 ‖P₂‖ (K₀ + 1) (s ∑ |a_i ξ_i| + T₀² ∑ |a_i|)`. -/
 theorem abs_sum_mul_bondDiff_liftOf_le {ω : Config d} {b : Fin 2 → Bond d} (c : Fin 2 → ℝ)

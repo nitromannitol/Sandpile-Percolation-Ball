@@ -1,26 +1,16 @@
 import SandpilePercolationBall.Percolation.RegularTileScale
 
 /-!
-# Regular tiles: `(dg)` and good scales at all large scales
+# (2.4) and good scales at all large scales on a regular tile
 
-A regular tile of side `l` passes the tile tests at all the scales `2^j l`, so it is also regular
-as a tile of side `l_j = 2^j l`. Using for each pole the least `j` such that the pole lies in the
-cube `Q_{l_j^B}(c)`, and the threshold `l_j^μ` there, `(dg)` holds beyond these thresholds on the
-whole space (`IsRegularTile.hasGreenAsymptotics_all`). The thresholds are at most `l_j^μ` on
-`Q_{l_j^B}(c)`. Hence for every center `z ∈ Q_N(c)` with `2 N ≤ l^B` and every scale `s ≥ 10 l^μ`,
-with no upper bound on `s`, there is a level `j` with `10 l_j^μ ≤ s` and `N + 10 s ≤ l_j^B`, and
-the scale `s` is good at `z` (`IsRegularTile.isGoodScale_of_le`).
+A regular tile of side `l` passes the tile tests at all the scales `2^j l`, so it is also regular as
+a tile of side `l_j = 2^j l`. Hence (2.4) holds beyond a minimal scale which is at most `l_j^μ` on
+`Q_{l_j^B}(c)`, and every scale `s ≥ 10 l^μ` is good at every vertex of `Q_N(c)`, `2 N ≤ l^B`.
 
 ## Main definitions
 
-* `regularTileThresholdAll P l c T`: the thresholds `l_j^μ` on `Q_{l_j^B}(c)` for the least `j`,
-  and `T` elsewhere.
-
-## Main statements
-
-* `IsRegularTile.two_pow_mul_side`: a regular tile of side `l` is regular of side `2^j l`.
-* `IsRegularTile.hasGreenAsymptotics_all`: `(dg)` beyond the thresholds `regularTileThresholdAll`.
-* `IsRegularTile.isGoodScale_of_le`: good scales at all scales `s ≥ 10 l^μ`.
+* `regularTileThresholdAll P l c T`: `l_j^μ` on `Q_{l_j^B}(c)` for the least such `j`, and `T`
+  elsewhere.
 -/
 
 namespace SandpileBall
@@ -36,14 +26,14 @@ theorem IsRegularTile.two_pow_mul_side {P : TileParams d} {l : ℕ} {c : Site d}
   exact hreg (i + j)
 
 open Classical in
-/-- The thresholds `l_j^μ`, `l_j = 2^j l`, at the poles of the cube `Q_{l_j^B}(c)` for the least
-such `j`, and `T` at the other poles. -/
+/-- `l_j^μ`, `l_j = 2^j l`, on the cube `Q_{l_j^B}(c)` for the least such `j`, and `T`
+elsewhere. -/
 noncomputable def regularTileThresholdAll (P : TileParams d) (l : ℕ) (c : Site d)
     (T : Site d → ℝ) (y : Site d) : ℝ :=
   if h : ∃ j : ℕ, y ∈ latticeCube c ((2 ^ j * l) ^ P.B) then
     ((2 ^ Nat.find h * l : ℕ) : ℝ) ^ P.μ else T y
 
-/-- On the cube `Q_{l_j^B}(c)` the thresholds are at most `l_j^μ`. -/
+/-- `regularTileThresholdAll` is at most `l_j^μ`, `l_j = 2^j l`, on the cube `Q_{l_j^B}(c)`. -/
 private lemma regularTileThresholdAll_le {P : TileParams d} {l : ℕ} {c y : Site d}
     {T : Site d → ℝ} (hμ : 0 ≤ P.μ) {j : ℕ} (hy : y ∈ latticeCube c ((2 ^ j * l) ^ P.B)) :
     regularTileThresholdAll P l c T y ≤ ((2 ^ j * l : ℕ) : ℝ) ^ P.μ := by
@@ -54,10 +44,9 @@ private lemma regularTileThresholdAll_le {P : TileParams d} {l : ℕ} {c y : Sit
     Nat.mul_le_mul_right l (Nat.pow_le_pow_right two_pos (Nat.find_min' h hy))
   exact Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast hle) hμ
 
-/-- **`(dg)` at all scales on a regular tile.** Let `d ≥ 2`, `l, B ≥ 2`, `0 ≤ μ`, `2 μ ≤ B` and
-`C_g ≥ 0`. If `ω` is regular at the center `c` from the scale `l` and `g` is a normalized Green
-function of `ω` satisfying `(dg)` with constant `C_g` beyond some thresholds `T`, then `g`
-satisfies `(dg)` with the constant `C_g (1 + 4 (3 √d)^{d - 3/2})` beyond the thresholds
+/-- **(2.4) at all scales on a regular tile.** If `ω` is regular at the center `c` from the scale
+`l` and the normalized Green function `g` satisfies (2.4) with constant `C_g` beyond a minimal
+scale `T`, then `g` satisfies (2.4) with constant `C_g (1 + 4 (3 √d)^{d - 3/2})` beyond
 `regularTileThresholdAll`. -/
 theorem IsRegularTile.hasGreenAsymptotics_all (hd : 2 ≤ d) {P : TileParams d} {l : ℕ}
     {c : Site d} {ω : Config d} (hreg : IsRegularTile P l c ω) (hl : 2 ≤ l) (hB : 2 ≤ P.B)
@@ -85,7 +74,7 @@ theorem IsRegularTile.hasGreenAsymptotics_all (hd : 2 ≤ d) {P : TileParams d} 
     rw [heq] at hTy
     exact hreg.hasGreenAsymptotics hd hl hB hμ hμB hCg hg hT y hyV x hxV hxy hTy
 
-/-- A site within distance `10 s` of a center `z` of `Q_N(c)` lies in `Q_M(c)` when
+/-- A vertex within distance `10 s` of a vertex `z` of `Q_N(c)` lies in `Q_M(c)` when
 `N + 10 s ≤ M`. -/
 private lemma mem_latticeCube_of_dist_le {c z y : Site d} {N M : ℕ} (hz : z ∈ latticeCube c N)
     {s : ℝ} (hNM : (N : ℝ) + 10 * s ≤ (M : ℝ))
@@ -98,8 +87,8 @@ private lemma mem_latticeCube_of_dist_le {c z y : Site d} {N M : ℕ} (hz : z �
   have h₄ : |(y i : ℝ) - c i| ≤ (M : ℝ) := by linarith
   exact_mod_cast h₄
 
-/-- The scale arithmetic: for `2 N ≤ l^B` and `s ≥ 10 l^μ` there is a level `j` with
-`10 l_j^μ ≤ s` and `N + 10 s ≤ l_j^B`, where `l_j = 2^j l`. -/
+/-- For `2 N ≤ l^B` and `s ≥ 10 l^μ` there is `j` with `10 l_j^μ ≤ s` and `N + 10 s ≤ l_j^B`,
+where `l_j = 2^j l`. -/
 private lemma exists_level (l B N : ℕ) (μ s : ℝ) (hl : 400 ≤ l) (hB : 2 ≤ B)
     (hμB : 2 * μ ≤ B) (hN : 2 * N ≤ l ^ B) (hs : 10 * (l : ℝ) ^ μ ≤ s) :
     ∃ j : ℕ, 10 * ((2 ^ j * l : ℕ) : ℝ) ^ μ ≤ s ∧ (N : ℝ) + 10 * s ≤ ((2 ^ j * l : ℕ) : ℝ) ^ B := by
@@ -170,10 +159,10 @@ private lemma exists_level (l B N : ℕ) (μ s : ℝ) (hl : 400 ≤ l) (hB : 2 �
   have h₅ : s ^ 2 = s * s := sq s
   linarith
 
-/-- **Good scales at all large scales on a regular tile.** Let `ω` be regular at the center `c`
-from the scale `l ≥ 400`, with `B ≥ 2`, `0 ≤ μ` and `2 μ ≤ B`. For every center `z` in a cube
-`Q_N(c)` with `2 N ≤ l^B` and every scale `s ≥ 10 l^μ` (with no upper bound), the scale `s` is
-good at `z` for the thresholds `regularTileThresholdAll P l c T`. -/
+/-- **Good scales on a regular tile.** Let `ω` be regular at the center `c` from the scale
+`l ≥ 400`, with `B ≥ 2`, `0 ≤ μ` and `2 μ ≤ B`. For every vertex `z` in a cube `Q_N(c)` with
+`2 N ≤ l^B`, every scale `s ≥ 10 l^μ` is good at `z` for `regularTileThresholdAll P l c T`, with no
+upper bound on `s`. -/
 theorem IsRegularTile.isGoodScale_of_le {P : TileParams d} {l : ℕ} {c : Site d}
     {ω : Config d} (hreg : IsRegularTile P l c ω) (hl : 400 ≤ l) (hB : 2 ≤ P.B) (hμ : 0 ≤ P.μ)
     (hμB : 2 * P.μ ≤ P.B) (T : Site d → ℝ) {N : ℕ} (hN : 2 * N ≤ l ^ P.B) {z : Site d}

@@ -1,13 +1,12 @@
 import SandpilePercolationBall.Green.VisibleDiscreteTest
 
 /-!
-# The test norm of one or two dipoles: close dipoles and the main bound
+# The test norm of two close pairs, and the bound for two pairs
 
-Continuation of `VisibleDiscreteTest`. For two dipoles at separation `s = |x₂ - x₁|` with
-`4 s < r`, the second-order expansion of a harmonic function at `x₁` on the scale `r` bounds the
-pairing (`abs_sum_mul_bondDiff_le_of_lt`); with the bound for `r ≤ 4 s` this gives the test norm
-bound `exists_testNorm_dipoleCharge_le` and its absorbed form
-`exists_testNorm_dipoleCharge_le_jetsNorm`.
+For `4 s < r`, `s = |x₂ - x₁|`, the pairing with a harmonic function is bounded through its
+second-order approximation at `x₁` on the scale `r`. With the case `r ≤ 4 s` from
+`VisibleDiscreteTest` this gives `exists_testNorm_dipoleCharge_le` and
+`exists_testNorm_dipoleCharge_le_jetsNorm`, which are forms of Lemma 4.3.
 -/
 
 open InnerProductSpace Finset
@@ -16,12 +15,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Two close dipoles.** Let `L` lift the harmonic polynomials of degree at most two at `x₁`,
-`L'` (degree two) and `L''` (degree one) at `x₂`, all beyond `1 < T₀` with constant `C`, and let
-`(dif)` hold at `x_i` with constant `Cd`. Let `T₀ ≤ s = |x₂ - x₁|` and `4 s < r`, and let `Φ` be a
-coordinate lift with the drops of the coordinate lift built from `L`. For `h` harmonic on
-`V ∩ B_r(x₁)` with `N_r(h) ≤ 1`, `|∑ a_i D_i h|` is at most
-`(C² + 2 C² (K₀ + 1) + 27 Cd C) E` with `K₀ = 4 C³ + 8 C² + C + 1` and
+/-- **Two close pairs.** Let `L` lift the harmonic polynomials of degree at most two at `x₁`,
+and let `L'` and `L''`, of degrees two and one, be the lifts at `x₂`, all beyond `1 < T₀` with
+constant `C`, and let the estimate of `exists_abs_sub_le_drop` hold at `x_i` with constant `Cd`.
+Let `T₀ ≤ s = |x₂ - x₁|` and `4 s < r`. For `h` harmonic on `V ∩ B_r(x₁)` with `N_r(h) ≤ 1`,
+`|∑ a_i D_i h|` is at most `(C² + 2 C² (K₀ + 1) + 27 Cd C) E` with `K₀ = 4 C³ + 8 C² + C + 1` and
 `E = |B₁| / r + s ∑ |a_i ξ_i| / r² + T₀² (1 + s r^{-15/16}) ∑ |a_i| / r²`. -/
 theorem abs_sum_mul_bondDiff_le_of_lt {ω : Config d} {b : Fin 2 → Bond d} (c : Fin 2 → ℝ)
     {T₀ C Cd r : ℝ} {L L' L'' : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}
@@ -62,7 +60,7 @@ theorem abs_sum_mul_bondDiff_le_of_lt {ω : Config d} {b : Fin 2 → Bond d} (c 
   have hTr : T₀ ≤ r := by linarith
   have hp : 0 < r ^ ((15 : ℝ) / 16) := Real.rpow_pos_of_pos hr _
   have hK : 0 ≤ K := by positivity
-  -- `(ad)` of order two at `x₁` on the scale `r`, and norm equivalence
+  -- a form of (2.7) of order two at `x₁` on the scale `r`, and equivalence of norms
   obtain ⟨P, hP₁, hP₂⟩ := hL.exists_ballSup_sub_le r hTr h hh
   have hnorm := hL.sum_pow_mul_polyNorm_le r hTr P
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one] at hnorm
@@ -183,12 +181,9 @@ theorem abs_sum_mul_bondDiff_le_of_lt {ω : Config d} {b : Fin 2 → Bond d} (c 
 
 /-! ### The test norm -/
 
-/-- **The test norm of two dipoles.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`,
-`C₀` and `Cg`, with the following property. Let `g` be a normalized Green function with `(dg)`
-beyond the thresholds `T`, let `b_i = (x_i, k_i)`, `i = 1, 2`, be bonds with both endpoints in the
-infinite cluster, all scales `s ≥ T₀ ≥ T₁` being good at `x_i`, let `Φ` be a coordinate lift,
-`ξ_i = Φ x_i - Φ y_i`, `B₁ = a₁ ξ₁ + a₂ ξ₂` and `s = |x₂ - x₁| ≥ T₀`. If `r ≥ T₀` and the balls
-`B_r(x_i)` lie in `B_R(o)`, then the test norm of `f = a₁ b₁ + a₂ b₂` at scale `R` about `o` is
+/-- **The test norm of two pairs.** Let `g` be a normalized Green function satisfying (2.4), let
+all scales `≥ T₀` be good at `x₁` and `x₂`, and let `s = |x₂ - x₁| ≥ T₀`. If `r ≥ T₀` and the
+balls `B_r(x_i)` lie in `B_R(o)`, then `f = a₁ b₁ + a₂ b₂` satisfies
 `M_R(f) ≤ C (|B₁| / r + s ∑ |a_i ξ_i| / r² + T₀² (1 + s r^{-15/16}) ∑ |a_i| / r²)`. -/
 theorem exists_testNorm_dipoleCharge_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
@@ -235,7 +230,7 @@ theorem exists_testNorm_dipoleCharge_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
       (div_nonneg (mul_nonneg (mul_nonneg (sq_nonneg _) (add_nonneg zero_le_one
         (div_nonneg dist_nonneg (Real.rpow_nonneg hr.le _))))
         (Finset.sum_nonneg fun i _ => abs_nonneg _)) (sq_nonneg r))
-  -- `(dif)` at the initial sites
+  -- the drop estimate at `x₁` and `x₂`
   have hD : ∀ i ρ (u : Site d → ℝ), T₀ ≤ ρ →
       (∀ w ∈ clusterBall ω (b i).1 ρ, laplacian ω u w = 0) →
       |bondDiff u (b i)| ≤
@@ -285,10 +280,9 @@ theorem exists_testNorm_dipoleCharge_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
       (mul_le_mul_of_nonneg_right ?_ hE)
     linarith
 
-/-- **The test norm of two dipoles, absorbed.** In the setting of
-`exists_testNorm_dipoleCharge_le`, if moreover `T₀² (1 + s r^{-15/16}) ≤ s |ξ_i|` for both `i`,
-then `M_R(f) ≤ C N` for the size `N = |B₁| / r + s (|a₁ ξ₁| + |a₂ ξ₂|) / r²` of the jets at scale
-`r` (`jetsNorm`). -/
+/-- **The test norm bounded by `jetsNorm`.** In the setting of `exists_testNorm_dipoleCharge_le`,
+if moreover `T₀² (1 + s r^{-15/16}) ≤ s |ξ_i|` for both `i`, then `M_R(f) ≤ C N`, where
+`N = |B₁| / r + s (|a₁ ξ₁| + |a₂ ξ₂|) / r²` is `jetsNorm` at scale `r`. -/
 theorem exists_testNorm_dipoleCharge_le_jetsNorm {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

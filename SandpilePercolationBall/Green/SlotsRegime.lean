@@ -2,34 +2,16 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import SandpilePercolationBall.LinearAlgebra.BlockWalksParams
 
 /-!
-# The exponents of the slot layout
+# The exponents for the points grouped in blocks
 
-Section 5 of the proof, paragraph "Choice of positions and conditioning": with
-`k = slotCount d D M`, `l = slotSpacing d C_* D M` (display `(k)`), block spacing
-`σ = D^{0.52}`, moves of size `ρ = √d D^{0.16}` (the diagonal of a cube of side `D^{0.16}`),
-the radius `s = D^{0.74} = D^{37/50}` of `(localgrad)` and the mesh side `N = ⌊D^{0.22} / 8⌋`,
-the following hold for all large `D`, uniformly over the band of `M` (`exists_slot_regime`):
-
-* `k ≥ 2`, `k ≤ log D` and `D^{0.2} < l`;
-* `N ≥ 1` and `J = N² ≥ D^{0.44} / 256`: `J ≍ D^{0.44}` blocks;
-* `2 σ N ≤ s / 4` (the anchors lie in `B_{s/3}`) and `2 σ N + (k - 1) l + ρ < s / 2` (the moved
-  slots lie in `B_{s/2}`);
-* `2 ((k - 1) l + 2 ρ) ≤ σ` (slots of distinct blocks are `σ / 2`-separated);
-* `8 ρ ≤ l` and `4 ρ ≤ δ₀ l` (moves change distances by at most `l / 4` and directions by at
-  most `δ₀`), and `Λ ≤ l` for a fixed `Λ`;
-* `4 N ≤ D` (so `log (4 N) ≤ log D` in the row sums);
-* for `0 ≤ P ≤ (log D)^{C_P}`: `P² ≤ l^{1/256}`, `P² ≤ 3 l / 4` and `Λ' P^{d + 3} ≤ D^{3/40}` for a
-  fixed `Λ'`. The first is the condition `T₀² ≤ l^{1/256}` under which the error of `(mixed)` is
-  below the main term, the second makes `(mixed)` applicable at separation `≥ 3 l / 4`, and the
-  third makes the error of `(localgrad)` at most `c |g₁| / 2`.
+With `k = slotCount d D M`, `l = slotSpacing d C_* D M`, block spacing `σ = D^{0.52}`, moves of size
+`ρ = √d D^{0.16}`, the radius `s = D^{37/50}` and the mesh side `N = ⌊D^{0.22} / 8⌋`, the
+inequalities between these quantities that the geometry, the kernel bounds and the row sums require
+hold for all large `D`, uniformly over the range of `M`.
 
 ## Main definitions
 
 * `SandpileBall.blockMeshSide D = ⌊D^{0.22} / 8⌋`.
-
-## Main statements
-
-* `SandpileBall.exists_slot_regime`: the exponent bookkeeping.
 -/
 
 open Real Filter
@@ -63,14 +45,10 @@ lemma eventually_mul_log_rpow_le {A : ℝ} (hA : 0 ≤ A) (r : ℝ) {ε : ℝ} (
         linarith
     _ = D ^ ε := one_mul _
 
-/-- **The slot regime.** Let `d ≥ 1`, `C ≥ 0`, `C_* ≥ 1`, `δ₀ > 0`, `Λ' ≥ 0` and `Λ`, `C_P`
-real. There is `D₀ ≥ 1` such that for `D ≥ D₀` and every `M ≥ 1` in the band
-`100 d log D - C log log D ≤ log M ≤ (log D)^{1.9} + C log log D`, with `k = slotCount d D M`,
-`l = slotSpacing d C_* D M`, `N = blockMeshSide D`, `σ = D^{0.52}`, `ρ = √d D^{0.16}` and
-`s = D^{37/50}`: `k ≥ 2`, `D^{0.2} < l`, `N ≥ 1`, `D^{0.44} / 256 ≤ N²`, `2 σ N ≤ s / 4`,
-`2 σ N + (k - 1) l + ρ < s / 2`, `2 ((k - 1) l + 2 ρ) ≤ σ`, `8 ρ ≤ l`, `4 ρ ≤ δ₀ l`, `Λ ≤ l`,
-`k ≤ log D`, `4 N ≤ D`, and for every `0 ≤ P ≤ (log D)^{C_P}`: `P² ≤ l^{1/256}`, `P² ≤ 3 l / 4`
-and `Λ' P^{d + 3} ≤ D^{3/40}`. -/
+/-- **The inequalities between the exponents.** Let `d ≥ 1`, `C ≥ 0`, `C_* ≥ 1`, `δ₀ > 0`,
+`Λ' ≥ 0` and `Λ`, `C_P` real. There is `D₀ ≥ 1` such that for `D ≥ D₀` and every `M ≥ 1` with
+`100 d log D - C log log D ≤ log M ≤ (log D)^{1.9} + C log log D`, the listed inequalities hold,
+also for every `0 ≤ P ≤ (log D)^{C_P}`. -/
 theorem exists_slot_regime {d : ℕ} (hd : 1 ≤ d) {C Cstar Cp δ₀ Λ Λ' : ℝ} (hC : 0 ≤ C)
     (hCstar : 1 ≤ Cstar) (hδ₀ : 0 < δ₀) (hΛ' : 0 ≤ Λ') :
     ∃ D₀ : ℝ, 1 ≤ D₀ ∧ ∀ D ≥ D₀, ∀ M : ℝ, 1 ≤ M →
@@ -116,7 +94,7 @@ theorem exists_slot_regime {d : ℕ} (hd : 1 ≤ d) {C Cstar Cp δ₀ Λ Λ' : �
   set k : ℝ := (slotCount d D M : ℝ) with hkdef
   set l : ℝ := (slotSpacing d Cstar D M : ℝ) with hldef
   set N := blockMeshSide D with hN
-  -- the number of slots
+  -- the number of points in a block
   have hk2' : (2 : ℝ) ≤ k := by rw [hkdef]; exact_mod_cast hk2
   have hlog2 : 1 / 2 ≤ log k := by
     have h₁ := Real.one_sub_inv_le_log_of_pos (x := 2) two_pos

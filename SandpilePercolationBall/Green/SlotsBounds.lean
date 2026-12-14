@@ -2,37 +2,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import SandpilePercolationBall.Green.SlotsPlacement
 
 /-!
-# The slot bounds `(slots)`
+# Kernel bounds and signs for points grouped in blocks
 
-Section 5 of the proof, display `(slots)`. Let the positions be indexed by blocks and slots,
-`i = (b, m)`, with points `x i` and lift increments `ξ i` in a real inner product space. Suppose:
-
-* (neighbourhood) every `ξ i` lies in a set `S` with `|ζ| ≤ C_ξ` on `S`,
-  `⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫ ≥ c > 0` for `ζ, ζ' ∈ S` and unit `w` with `|w - n₀| ≤ δ₀`, and
-  `⟪ζ, v⟫`, `⟪ζ, ĝ⟫` (`ĝ = g₁ / |g₁|`) are each `≥ c` on `S` or each `≤ -c` on `S`;
-* (geometry) two distinct slots of one block are at distance `r ∈ [r₁, r₂]`, in a direction
-  within `δ₀` of `n₀` or of `-n₀`;
-* (mixed) `|K i j - (⟪ξ_i, ξ_j⟫ - d ⟪ξ_i, ν⟫ ⟪ξ_j, ν⟫) / (A₀ r^d)| ≤ C_m r^{-d - 1/128}` for such
-  pairs, `ν = (x_i - x_j) / r`, with `2 A₀ C_m ≤ c r₁^{1/128}`;
-* (localgrad) `|U i - ⟪g₁, ξ i⟫| ≤ ε_U ≤ c |g₁| / 2`, and `V i = ⟪v, ξ i⟫`.
-
-Then within each block (`slots_bounds_of_dist`):
-`c / (2 A₀) r₂^{-d} ≤ K_ij ≤ ((1 + d) C_ξ² + c / 2) / A₀ r₁^{-d}`, `U` and `V` have constant
-signs, `c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|` and `c ≤ |V i| ≤ C_ξ |v|`. The quadratic form is
-even in `w`, so the condition near `n₀` gives it near `-n₀`. The error of `(mixed)` is at most
-half the main term once `T₀² ≤ l^{1/256}` and `l` is large (`mul_sq_le_rpow_of_sq_le`).
-
-For the moved slots of `SandpileBall.slotPoint` with `8 ρ ≤ l` and `4 ρ ≤ δ₀ l`, the geometry
-holds with `r₁ = 3 l / 4`, `r₂ = k l` (`slots_bounds`): this is `(slots)`,
-`c' (k l)^{-d} ≤ K_ij ≤ C' l^{-d}`, in the form of the hypotheses of
+The points `x i` are indexed by `i = (b, m)`, point `m` of block `b`, and `ξ i` are increments
+of the harmonic coordinates. The increments lie in a set `S` on which the quadratic form
+`⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫` is bounded below for unit `w` near `n₀`, and two points of one block
+are separated in a direction close to `±n₀`. Assume that the kernel `K i j` satisfies a form of
+(5.2) within a block, and that the numbers `U i` are close to `⟪g₁, ξ i⟫` for a fixed vector
+`g₁`. Then, for `V i = ⟪v, ξ i⟫`, the kernel is positive within each block with two-sided bounds of
+order `r^{-d}`, and `U` and `V` have constant signs and are comparable to `|g₁|` and `1`. This is
+`SandpileBall.slots_bounds_of_dist`, and `SandpileBall.slots_bounds` applies it to the points
+`SandpileBall.slotPoint` after each has been moved a little. These are hypotheses of
 `SandpileBall.norm_blockExpect_exp_walk_phase_le`.
-
-## Main statements
-
-* `SandpileBall.kernel_bounds_of_abs_sub_le`: the numeric core of the kernel bounds.
-* `SandpileBall.mul_sq_le_rpow_of_sq_le`: the error against the main term.
-* `SandpileBall.sign_bounds_of_abs_sub_mul_le`: constant signs.
-* `SandpileBall.slots_bounds_of_dist`, `SandpileBall.slots_bounds`: the bounds `(slots)`.
 -/
 
 open RealInnerProductSpace
@@ -90,10 +71,9 @@ theorem kernel_bounds_of_abs_sub_le {d : ℕ} {K Q A₀ Cm c CQ r r₁ r₂ : �
       _ = (CQ + c / 2) / A₀ / r ^ d := by rw [he]; field_simp
       _ ≤ (CQ + c / 2) / A₀ / r₁ ^ d := by gcongr
 
-/-- **The error of `(mixed)` against the main term.** Let `A₀, c, l > 0` and `C ≥ 0`. If
-`T₀² ≤ l^{1/256}`, `l / 2 ≤ r₁` and `(4 A₀ C / c)^{256} ≤ l`, then
-`2 A₀ (C T₀²) ≤ c r₁^{1/128}`: the error `C T₀² r^{-d - 1/128}` of `(mixed)` is at most half of
-`c / (A₀ r^d)` for `r ≥ r₁`. -/
+/-- **The error against the main term.** If `T₀² ≤ l^{1/256}`, `l / 2 ≤ r₁` and
+`(4 A₀ C / c)^{256} ≤ l`, then `2 A₀ (C T₀²) ≤ c r₁^{1/128}`: the error `C T₀² r^{-d - 1/128}` is
+at most half of `c / (A₀ r^d)` for `r ≥ r₁`. -/
 theorem mul_sq_le_rpow_of_sq_le {A₀ C c T₀ l r₁ : ℝ} (hA₀ : 0 < A₀) (hc : 0 < c) (hC : 0 ≤ C)
     (hl : 0 < l) (hT : T₀ ^ 2 ≤ l ^ (1 / 256 : ℝ)) (hr₁ : l / 2 ≤ r₁)
     (hlarge : (4 * A₀ * C / c) ^ 256 ≤ l) :
@@ -215,16 +195,14 @@ lemma abs_inner_inv_norm_smul_le (g ζ : E) : |⟪ζ, ‖g‖⁻¹ • g⟫| ≤
   · have := abs_real_inner_le_norm ζ (‖g‖⁻¹ • g)
     rwa [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hg), mul_one] at this
 
-/-- **The bounds `(slots)`.** Let the positions `i = (b, m)` (block `b`, slot `m`) have points
-`x i` and lift increments `ξ i ∈ S`, where `|ζ| ≤ C_ξ` on `S`,
-`c ≤ ⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫` for `ζ, ζ' ∈ S` and unit `w` with `|w - n₀| ≤ δ₀`, and each of
-`⟪ζ, v⟫`, `⟪ζ, g₁ / |g₁|⟫` is `≥ c` on all of `S` or `≤ -c` on all of `S`. Suppose that two
-distinct slots of one block are at distance `r ∈ [r₁, r₂]`, `r₁ > 0`, in a direction within `δ₀`
-of `n₀` or of `-n₀`, that `K` satisfies `(mixed)` for them with error `C_m r^{-d - 1/128}`, where
-`2 A₀ C_m ≤ c r₁^{1/128}`, and that `|U i - ⟪g₁, ξ i⟫| ≤ ε_U ≤ c |g₁| / 2` and `V i = ⟪v, ξ i⟫`.
-Then `U` and `V` have constant signs on each block, `c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|`,
-`c ≤ |V i| ≤ C_ξ |v|`, and for distinct slots of one block
-`c / (2 A₀) r₂^{-d} ≤ K_ij ≤ ((1 + d) C_ξ² + c / 2) / A₀ r₁^{-d}`. -/
+/-- **Kernel bounds and signs within a block.** Suppose that `ξ i ∈ S`, where `|ζ| ≤ C_ξ` on `S`,
+`c ≤ ⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫` for `ζ, ζ' ∈ S` and unit `w` near `n₀`, and each of `⟪ζ, v⟫`,
+`⟪ζ, g₁ / |g₁|⟫` is `≥ c` on all of `S` or `≤ -c` on all of `S`. Suppose that two distinct points of
+one block are at distance `r ∈ [r₁, r₂]` in a direction within `δ₀` of `±n₀`, that `K` satisfies a
+form of (5.2) for them with an error constant small compared with `r₁^{1/128}`, and that `U i` is
+close to `⟪g₁, ξ i⟫` and `V i = ⟪v, ξ i⟫`. Then `U` and `V` have constant signs on each block, with
+`c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|` and `c ≤ |V i| ≤ C_ξ |v|`, and `K_ij` within a block lies
+between constant multiples of `r₂^{-d}` and `r₁^{-d}`. -/
 theorem slots_bounds_of_dist {β γ : Type*} {d : ℕ} {x ξ : β × γ → E}
     {K : β × γ → β × γ → ℝ} {U V : β × γ → ℝ} {S : Set E} {n₀ v g₁ : E}
     {A₀ Cm c Cξ δ₀ r₁ r₂ εU : ℝ} (hA₀ : 0 < A₀) (hc : 0 < c) (hr₁ : 0 < r₁)
@@ -289,12 +267,9 @@ theorem slots_bounds_of_dist {β γ : Type*} {d : ℕ} {x ξ : β × γ → E}
 
 variable {J k d : ℕ}
 
-/-- **The bounds `(slots)` for the moved slots.** Let `y` be the slots of
-`SandpileBall.slotPoint` along the unit normal `n₀`, each moved by at most `ρ`, with `0 < l`,
-`8 ρ ≤ l` and `4 ρ ≤ δ₀ l`. Under the hypotheses of `slots_bounds_of_dist` on `S`, `(mixed)`,
-`U` and `V`, with `2 A₀ C_m ≤ c (3 l / 4)^{1/128}`: `U`, `V` have constant signs on each block,
-`c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|`, `c ≤ |V i| ≤ C_ξ |v|`, and for distinct slots of one
-block `c / (2 A₀) (k l)^{-d} ≤ K_ij ≤ ((1 + d) C_ξ² + c / 2) / A₀ (3 l / 4)^{-d}`. -/
+/-- **Kernel bounds and signs for the moved points.** The conclusions of `slots_bounds_of_dist` for
+the points of `SandpileBall.slotPoint`, each moved by at most `ρ` with `8 ρ ≤ l` and `4 ρ ≤ δ₀ l`.
+Here `r₁ = 3 l / 4` and `r₂ = k l`. -/
 theorem slots_bounds {x₀ e₁ e₂ n₀ v g₁ : E} {σ l ρ : ℝ} {N : ℕ} {y ξ : Fin J × Fin k → E}
     {K : Fin J × Fin k → Fin J × Fin k → ℝ} {U V : Fin J × Fin k → ℝ} {S : Set E}
     {A₀ Cm c Cξ δ₀ εU : ℝ} (hn₀ : ‖n₀‖ = 1) (hl : 0 < l) (hρl : 8 * ρ ≤ l)

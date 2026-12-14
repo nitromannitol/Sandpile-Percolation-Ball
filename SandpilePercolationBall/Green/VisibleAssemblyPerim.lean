@@ -1,24 +1,18 @@
 import SandpilePercolationBall.Green.VisibleAssemblyPerimSetup
 
 /-!
-# Visibility of one and two letters in a switching setup
+# Detection of one and two candidate bonds
 
-The hypotheses (a) of the counting lemma used by the perimeter bound, `VisibleSingle` and
-`VisiblePair` with `ε₀ = perimEps d` and `a₀ = 2d + 3/2`, for a switching setup compatible with
-the observations of Section 4.3 (`PerimSetup.VisibleSetup`), with tile side `l` large and
-spacing `K` large.
+A `PerimSetup` consists of positions, candidate bonds at each position, called letters in the
+code, and observations of functions near each position. This file verifies the hypotheses
+`VisibleSingle` and `VisiblePair` of the counting argument for a `PerimSetup.VisibleSetup`, with
+`ε₀ = perimEps d`, `a₀ = 2d + 3/2`, large tile side `l` and large spacing `K`.
 
-* One letter (`PerimSetup.exists_visibleSingle`): the observed potential of a good letter is
-  at least `c₁ l^{2-d} |ξ| / l > 0` at its own position
-  (`exists_rpow_mul_testNorm_le_obsNorm_single`), and decays at the other positions
-  (`VisibleSetup.obsNorm_le_perimEps`).
-* Two letters (`PerimSetup.exists_visiblePair`): for letters `b₁ ≠ b₂` of one class at the
-  position `o`, at separation `s ≥ l^α / 2` (`LettersSeparated`), the observed potential of
-  `α b₁ + β b₂` in `ω₁` is at least `c₁ l^{2-d} N(α, β)` at `o`
-  (`exists_rpow_mul_testNorm_le_obsNorm_pair`), which vanishes only for `α = β = 0`; this gives
-  the independence, and the decay follows as for one letter. The letter `b₂` is good for `ω₂` but
-  closed in `ω₁`; that its endpoints lie in the infinite cluster of `ω₁` and that its drop for the
-  coordinate lifts of `ω₁` is at least `l^{-α/4}` is the hypothesis `ClosedLetterInCluster`.
+For one good candidate bond, the observed potential is nonzero at its own position and decays at
+the others. For two bonds `b₁`, `b₂` at separation at least `l^α / 2`, the observed potential of
+`α b₁ + β b₂` is at least `c₁ l^{2-d} 𝔪`, and `𝔪` vanishes only if `α = β = 0`. That the bond
+`b₂`, closed in `ω₁`, has its endpoints in the infinite cluster of `ω₁` and a large enough drop
+there is the hypothesis `ClosedLetterInCluster`.
 -/
 
 namespace SandpileBall
@@ -27,15 +21,15 @@ variable {d : ℕ}
 
 namespace PerimSetup
 
-/-- Distinct letters of one class at a position have base points at distance at least
+/-- Distinct candidate bonds of one class at a position have base points at distance at least
 `l^α / 2`. -/
 def LettersSeparated (S : PerimSetup d) (α : ℝ) : Prop :=
   ∀ o κ k k', k ≠ k' → (S.l : ℝ) ^ α ≤
     2 * dist (toEuclidean (S.letter o κ k).1) (toEuclidean (S.letter o κ k').1)
 
-/-- In the setting of `VisiblePair`, the letter `b₂`, good for `ω₂` and closed in `ω₁`, has both
-endpoints in the infinite cluster of `ω₁`, and drop at least `l^{-α/4}` for every coordinate lift
-of `ω₁`. -/
+/-- In the setting of `VisiblePair`, the bond `b₂`, good for `ω₂` and closed in `ω₁`, has both
+endpoints in the infinite cluster of `ω₁`, and drop at least `l^{-α/4}` for the harmonic
+coordinates of `ω₁`. -/
 def ClosedLetterInCluster (S : PerimSetup d) (α : ℝ) : Prop :=
   ∀ (ω₁ ω₂ : Config d) (P : Finset (Site d × Fin S.L)) (u₂ : Site d → ℝ)
     (π : Site d × Fin S.L) (k₁ k₂ : Fin S.q), ω₁ ∈ S.greenSet → ω₂ ∈ S.greenSet →
@@ -63,12 +57,9 @@ private lemma le_div_ten_of_sq_le {T₀ κ₁ l : ℝ} (hl : 100 * κ₁ + 10 �
   have h₃ : T₀ * T₀ ≤ κ₁ * l := by rw [← sq]; exact hT
   linarith
 
-/-- **(a) of the counting lemma for one letter.** Let `d ≥ 2`, `a, θ > 0`, `C₀`, `Cg` and `R` be
-given. There are `T₁` and `K₀` such that for all `κ₁ > 0`, `K₁`, `μ` and `α ≥ 0` with
-`μ + α/4 < 1/32` there is `l₀` with the following property: every switching setup with
-normalization `a`, compatible with the observations of Section 4.3 with initial scale
-`T₀ ≥ T₁`, spacing `K ≥ K₀` and tile side `l ≥ l₀`, satisfies `VisibleSingle` with
-`ε₀ = perimEps d` and `a₀ = 2d + 3/2`. -/
+/-- **Detection of one candidate bond.** A `PerimSetup` compatible with the observations, in the
+sense of `VisibleSetup`, with large initial scale, spacing and tile side, satisfies
+`VisibleSingle` with `ε₀ = perimEps d` and `a₀ = 2d + 3/2` when `μ + α/4 < 1/32`. -/
 theorem exists_visibleSingle {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ T₁ K₀ : ℝ, ∀ κ₁ K₁ μ α : ℝ, 0 < κ₁ → 0 ≤ α → μ + α / 4 < 1 / 32 → ∃ l₀ : ℝ,
       ∀ (S : PerimSetup d) (V : S.VisibleSetup θ C₀ Cg R κ₁ K₁ μ α), S.a = a → T₁ ≤ V.T₀ →
@@ -130,7 +121,7 @@ theorem exists_visibleSingle {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 <
     rw [← hpot, ← hcolfun]
     exact V.vecNorm_obs ω hω o' _
   refine ⟨fun h0 => ?_, fun π' hπ' hne => ?_⟩
-  · -- the own observation is nonzero
+  · -- the observation at its own position is nonzero
     have h1 := hcolN π.1
     have hv0 : vecNorm (0 : Fin S.bsz → ℝ) = 0 := by simp [vecNorm]
     rw [h0, hv0] at h1
@@ -164,14 +155,10 @@ theorem exists_visibleSingle {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 <
       (sum_dipoleCharge_eq_zero ![1] hxS hyS) (hvis.2 b.1 l Sf (by simp) (hxS 0) (hyS 0))
     exact (mul_le_mul_of_nonneg_left hdec V.ν_pos.le).trans_eq (by ring)
 
-/-- **(a) of the counting lemma for two letters.** Let `d ≥ 2`, `a, θ > 0`, `C₀`, `Cg` and `R`
-be given. There is `K₀` such that for all `0 < κ₁ ≤ 1`, `K₁`, and exponents with
-`0 < η ≤ 1/17`, `0 ≤ μ ≤ α/4`, `α > 0` and `μ + η + α/4 < 1/32` there are `T₁` and `l₀` with the
-following property: every switching setup with normalization `a`, compatible with the
-observations of Section 4.3 with initial scale `T₀ ≥ T₁`, spacing `K ≥ K₀` and tile side
-`l ≥ l₀`, whose letters of one class at a position are at distance at least `l^α / 2`, and in
-which a letter closed in `ω₁` but good for `ω₂` is seen by `ω₁` (`ClosedLetterInCluster`),
-satisfies `VisiblePair` with `ε₀ = perimEps d` and `a₀ = 2d + 3/2`. -/
+/-- **Detection of two candidate bonds.** A `PerimSetup` as for one bond, whose candidate bonds
+of one class at a position are at distance at least `l^α / 2` and which satisfies
+`ClosedLetterInCluster`, satisfies `VisiblePair` with `ε₀ = perimEps d` and `a₀ = 2d + 3/2` when
+`0 ≤ μ ≤ α/4` and `μ + η + α/4 < 1/32`. -/
 theorem exists_visiblePair {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ K₀ : ℝ, ∀ κ₁ K₁ μ η α : ℝ, 0 < κ₁ → κ₁ ≤ 1 → 0 < η → η ≤ 1 / 17 → 0 ≤ μ → μ ≤ α / 4 →
       0 < α → μ + η + α / 4 < 1 / 32 → ∃ T₁ l₀ : ℝ,

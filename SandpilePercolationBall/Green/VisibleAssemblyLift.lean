@@ -2,33 +2,17 @@ import SandpilePercolationBall.Green.Observation
 import SandpilePercolationBall.Lifts.LiftLiouville
 
 /-!
-# Observations against lifts are observations against rescaled harmonic polynomials
+# Comparing harmonic functions on a ball with harmonic polynomials
 
-Section 4.3 of the proof ("Seeing one or two changes"), the space comparison. The observation
-`O h` at the occupied sites `S = V ∩ B_s(o)` of an observation ball is `h - a` on `S` for some
-`a` in the space `A_j` of functions harmonic on `V` with growth `O(s^j)`
-(`exists_mem_observe_eq_sub`). By Liouville, `a` is the lift of a harmonic polynomial `P` of
-degree at most `j`, and the lift error of `IsLift` at scale `s` is at most
-`C ∑_k ‖P_k‖ s^{k - 1/8}`. In the rescaled variable `X = (x - o) / l`, `l ≥ s`, the polynomial
-is `q(X) = P(l X)`, again a harmonic polynomial of degree at most `j`, and
-`∑_k l^k ‖P_k‖ ≤ C_j sup_{B_l} |P| ≤ C_j ‖q‖` with `‖q‖ = sup_{B̄₁} |q|` (`polyNorm`). Hence
-(`IsLift.exists_abs_sub_le_polyNorm`)
-
-  `|a(x) - q((x - o) / l)| ≤ C C_j s^{-1/8} ‖q‖` on `V ∩ B_s(o)`,
-
-a relative error which is small at large scales.
+On `S = V ∩ B_s(o)` the residual of the observation of `h` is `h - a` for some `a` in the space
+`A_j` of harmonic functions on `V` of growth `O(s^j)`. By `IsLift`, `a` is close to the lift of a
+harmonic polynomial `P` of degree at most `j`. For `l ≥ s` and `q(X) = P(l X)` this gives
+`|a(x) - q((x - o) / l)| ≤ C C_j s^{-1/8} ‖q‖` on `V ∩ B_s(o)`, where `‖q‖ = sup_{B̄₁} |q|` and
+`C_j = polyScaleConst d j`.
 
 ## Main definitions
 
-* `polyScaleConst d j`: the constant `C_j = ∑_{k ≤ j} (k!)⁻¹ C(d, k)` of
-  `sum_pow_mul_polyNorm_le`.
-
-## Main statements
-
-* `exists_mem_harmonicPolys_eq_comp_smul`: `X ↦ P(l X)` is a harmonic polynomial of degree at
-  most `j`.
-* `IsLift.exists_abs_sub_le_polyNorm`: the transfer from `A_j` to rescaled polynomials.
-* `exists_mem_observe_eq_sub`: the observation residual is `h - a` on `S` for some `a ∈ A`.
+* `polyScaleConst d j`: the constant `C_j = ∑_{k ≤ j} (k!)⁻¹ C(d, k)`.
 -/
 
 open Metric
@@ -56,10 +40,11 @@ theorem exists_mem_harmonicPolys_eq_comp_smul {P : Space d → ℝ} (hP : P ∈ 
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Pi.smul_apply, smul_eq_mul, homComponent_smul_apply]
 
-/-- **The space comparison at one observation ball.** Let `L` lift the harmonic polynomials of
-degree at most `j` at `o` beyond `T₀ > 0` with constant `C`, and let `T₀ ≤ s ≤ l`. For every
-`f ∈ A_j` there is a harmonic polynomial `q` of degree at most `j` with
-`|f(x) - q((x - o) / l)| ≤ C C_j s^{-1/8} ‖q‖` on `V ∩ B_s(o)`, where `‖q‖ = sup_{B̄₁} |q|`. -/
+/-- **Comparison on one ball.** Let `L` lift the harmonic polynomials of degree at most `j` at
+`o` beyond `T₀ > 0` with constant `C`, and let `T₀ ≤ s ≤ l`. For every `f ∈ A_j` there is a
+harmonic polynomial `q` of degree at most `j` with `|f(x) - q((x - o) / l)| ≤ C C_j s^{-1/8} ‖q‖`
+on `V ∩ B_s(o)`, where `‖q‖ = sup_{B̄₁} |q|` and
+`C_j = polyScaleConst d j`. -/
 theorem IsLift.exists_abs_sub_le_polyNorm {ω : Config d} {o : Site d} {T₀ C : ℝ}
     {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)} (hL : IsLift ω o T₀ C j L)
     (hT₀ : 0 < T₀) {s l : ℝ} (hs : T₀ ≤ s) (hsl : s ≤ l) {f : Site d → ℝ}

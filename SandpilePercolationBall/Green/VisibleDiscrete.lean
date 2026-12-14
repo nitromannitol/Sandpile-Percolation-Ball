@@ -3,30 +3,14 @@ import SandpilePercolationBall.Green.Flip
 import SandpilePercolationBall.Continuum.DipoleHessian
 
 /-!
-# Seeing one or two dipoles: charges, potentials and the size of the jets
+# Charges carried by pairs, their potentials and `jetsNorm`
 
-Section 4.3 of the proof ("Seeing one or two changes"). Let `b_i = (x_i, k_i)`, `i < n`, be bonds
-with dipoles `δ_{x_i} - δ_{y_i}`, `y_i = x_i + e_{k_i}`, and let `a_i ∈ ℝ`. Write
-`f = ∑_i a_i (δ_{x_i} - δ_{y_i})` (`dipoleCharge`) and
-`G f = ∑_i a_i (g(·, x_i) - g(·, y_i))` (`dipolePotential`) for its potential under a Green
-function `g`. For a function `Φ : ℤ^d → ℝ^d` (a coordinate lift) the drop of `b_i` is
-`ξ_i = Φ x_i - Φ y_i` (`liftDiff`). For a pair of dipoles with moments `A_i = a_i ξ_i` at
-separation `s = |x₂ - x₁|`, the size of the jets at scale `l` is
-`N = |A₁ + A₂| / l + s (|A₁| + |A₂|) / l²` (`jetsNorm`).
-
-* Pairing: `∑_{y ∈ S} u(y) f(y) = ∑_i a_i D_i u` with `D_i u = u x_i - u y_i`, when `S` contains
-  the endpoints (`sum_mul_dipoleCharge`); in particular `G f = ∑_{y ∈ S} g(·, y) f(y)`
-  (`sum_green_mul_dipoleCharge`), and for a Green function symmetric on `V`,
-  `G f(x) = ∑_i a_i D_i g(·, x)` (`dipolePotential_eq_sum_bondDiff`).
-* Scaling: the dipole field with pole `z` and moment `A`,
-  `A · ∇_z Γ(|X - z|) = κ ⟪A, X - z⟫ / |X - z|^d` (`dipoleHessianKernel d a z A 0`), satisfies
-  `l^{d-2} κ ⟪A, x - y⟫ / |x - y|^d = κ ⟪A / l, X - Z⟫ / |X - Z|^d` with `X = (x - o) / l`,
-  `Z = (y - o) / l` (`rpow_mul_dipoleHessianKernel_eq`).
-* Normalization: with `σ = s / l`, `B₁ = (A₁ + A₂) / (l N)` and `w = σ A₂ / (l N)`,
-  `|B₁| + |σ B₁ - w| + |w| = 1` (`norm_add_norm_add_norm_eq_one`), and the two-pole kernel
-  `K(X) = B₁ · ∇Γ(X - z) + w · (∇Γ(X - z - σ n) - ∇Γ(X - z)) / σ` satisfies
-  `N K(X) = (A₁ / l) · ∇Γ(X - z) + (A₂ / l) · ∇Γ(X - z - σ n)` (`mul_twoPole_eq`).
-* `sum_abs_le_jetsNorm`: `|a₁| + |a₂| ≤ l² N / (s m)` when `|ξ_i| ≥ m > 0` and `s > 0`.
+Let `b_i = (x_i, k_i)`, `i < n`, be bonds with `y_i = x_i + e_{k_i}`, and `a_i ∈ ℝ`. This file
+defines the charge `f = ∑_i a_i (δ_{x_i} - δ_{y_i})`, called `dipoleCharge`, its potential
+`G f = ∑_i a_i (g(·, x_i) - g(·, y_i))` and the drop `ξ_i = Φ x_i - Φ y_i`. With `A_i = a_i ξ_i` and
+`s = |x₂ - x₁|`, `jetsNorm` is the quantity `𝔪(f) = |A₁ + A₂| / l + s (|A₁| + |A₂|) / l²` of
+Definition 4.2. The file also shows how the dipole field `-A · ∇Γ` scales, and writes
+`-∑_i (A_i / l) · ∇Γ(X - z_i)` as `𝔪(f)` times a normalized pair kernel.
 -/
 
 open InnerProductSpace Finset
@@ -37,11 +21,11 @@ variable {d : ℕ}
 
 /-! ### Charges, potentials and drops -/
 
-/-- The drop `ξ_e = Φ x - Φ (x + e_k)` of a vector function across the bond `e = (x, k)`. -/
+/-- The drop `ξ_e = Φ x - Φ (x + e_k)` of a vector function across the pair `e = (x, k)`. -/
 def liftDiff (Φ : Site d → Space d) (e : Bond d) : Space d :=
   Φ e.1 - Φ (e.1 + unitVec e.2)
 
-/-- The charge `f = ∑_i a_i (δ_{x_i} - δ_{x_i + e_{k_i}})` of finitely many dipoles. -/
+/-- The charge `f = ∑_i a_i (δ_{x_i} - δ_{x_i + e_{k_i}})` carried by finitely many pairs. -/
 noncomputable def dipoleCharge {n : ℕ} (b : Fin n → Bond d) (c : Fin n → ℝ) : Site d → ℝ :=
   fun y => ∑ i, c i * bondDipole (b i) y
 
@@ -106,10 +90,10 @@ theorem rpow_mul_dipoleHessianKernel_eq (a : ℝ) {l : ℝ} (hl : 0 < l) (o y x 
     rw [inv_pow]
     field_simp
 
-/-! ### The size of the jets -/
+/-! ### The quantity `jetsNorm` -/
 
-/-- **The size of the jets** `N = |A₁ + A₂| / l + s (|A₁| + |A₂|) / l²` of two dipole moments
-`A_i` at separation `s`, at scale `l`. -/
+/-- **The quantity `𝔪(f)` of Definition 4.2**, `|A₁ + A₂| / l + s (|A₁| + |A₂|) / l²`, for two
+vectors `A_i` at separation `s` and scale `l`. -/
 noncomputable def jetsNorm (l s : ℝ) (A₁ A₂ : Space d) : ℝ :=
   ‖A₁ + A₂‖ / l + s * (‖A₁‖ + ‖A₂‖) / l ^ 2
 
@@ -130,8 +114,8 @@ theorem norm_div_le_jetsNorm {l s : ℝ} (hs : 0 ≤ s) (A₁ A₂ : Space d) :
   have : 0 ≤ s * (‖A₁‖ + ‖A₂‖) / l ^ 2 := by positivity
   linarith
 
-/-- If `|ξ_i| ≥ m > 0` and `s > 0`, then `|a₁| + |a₂| ≤ l² N / (s m)` for the jets of the
-moments `A_i = a_i ξ_i`. -/
+/-- If `|ξ_i| ≥ m > 0` and `s > 0`, then `|a₁| + |a₂| ≤ l² N / (s m)`, where `N` is `jetsNorm` of
+the vectors `a_i ξ_i`. -/
 theorem sum_abs_le_jetsNorm {l s m a₁ a₂ : ℝ} (hl : 0 < l) (hs : 0 < s) (hm : 0 < m)
     {ξ₁ ξ₂ : Space d} (hξ₁ : m ≤ ‖ξ₁‖) (hξ₂ : m ≤ ‖ξ₂‖) :
     |a₁| + |a₂| ≤ l ^ 2 * jetsNorm l s (a₁ • ξ₁) (a₂ • ξ₂) / (s * m) := by
@@ -142,16 +126,16 @@ theorem sum_abs_le_jetsNorm {l s m a₁ a₂ : ℝ} (hl : 0 < l) (hs : 0 < s) (h
   have h₂ : |a₂| * m ≤ |a₂| * ‖ξ₂‖ := mul_le_mul_of_nonneg_left hξ₂ (abs_nonneg _)
   nlinarith
 
-/-- For a single dipole, `|a₁| ≤ l N / m` when `|ξ₁| ≥ m > 0`, `N = |a₁ ξ₁| / l`. -/
+/-- For one pair, `|a₁| ≤ l N / m` when `|ξ₁| ≥ m > 0` and `N = |a₁ ξ₁| / l`. -/
 theorem abs_le_jetsNorm_single {l m a₁ : ℝ} (hl : 0 < l) (hm : 0 < m) {ξ₁ : Space d}
     (hξ₁ : m ≤ ‖ξ₁‖) : |a₁| ≤ l * jetsNorm l 0 (a₁ • ξ₁) 0 / m := by
   simp only [jetsNorm, add_zero, norm_zero, zero_mul, zero_div, norm_smul, Real.norm_eq_abs]
   rw [le_div_iff₀ hm, mul_div_cancel₀ _ hl.ne']
   exact mul_le_mul_of_nonneg_left hξ₁ (abs_nonneg _)
 
-/-! ### The normalized two-pole kernel -/
+/-! ### The normalized pair kernel -/
 
-/-- **Normalization of the two-pole parameters.** With `N = jetsNorm l s A₁ A₂ > 0`, `σ = s / l`,
+/-- **Normalization of the kernel parameters.** With `N = jetsNorm l s A₁ A₂ > 0`, `σ = s / l`,
 `B₁ = (A₁ + A₂) / (l N)` and `w = σ A₂ / (l N)`, `|B₁| + |σ B₁ - w| + |w| = 1`. -/
 theorem norm_add_norm_add_norm_eq_one {l s : ℝ} (hl : 0 < l) (hs : 0 ≤ s) {A₁ A₂ : Space d}
     (hN : 0 < jetsNorm l s A₁ A₂) :
@@ -170,11 +154,11 @@ theorem norm_add_norm_add_norm_eq_one {l s : ℝ} (hl : 0 < l) (hs : 0 ≤ s) {A
   field_simp
   ring
 
-/-- **The two-pole kernel.** With the normalized parameters `B₁ = (A₁ + A₂) / (l N)`,
+/-- **The pair kernel.** With the normalized parameters `B₁ = (A₁ + A₂) / (l N)`,
 `w = σ A₂ / (l N)`, `σ = s / l > 0`, the kernel
-`K(X) = B₁ · ∇Γ(X - z) + w · (∇Γ(X - z - σ n) - ∇Γ(X - z)) / σ` satisfies
-`N K(X) = (A₁ / l) · ∇Γ(X - z) + (A₂ / l) · ∇Γ(X - z - σ n)`, where
-`A · ∇Γ(X - z) = dipoleHessianKernel d a z A 0 X`. -/
+`K(X) = -B₁ · ∇Γ(X - z) - w · (∇Γ(X - z - σ n) - ∇Γ(X - z)) / σ` satisfies
+`N K(X) = -(A₁ / l) · ∇Γ(X - z) - (A₂ / l) · ∇Γ(X - z - σ n)`, where
+`-A · ∇Γ(X - z) = dipoleHessianKernel d a z A 0 X`. -/
 theorem mul_twoPole_eq (a : ℝ) {l s : ℝ} (hl : 0 < l) (hs : 0 < s) {A₁ A₂ : Space d}
     (hN : 0 < jetsNorm l s A₁ A₂) (z n X : Space d) :
     jetsNorm l s A₁ A₂ *

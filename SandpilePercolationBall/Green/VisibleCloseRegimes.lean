@@ -1,29 +1,14 @@
 import SandpilePercolationBall.Green.VisibleCloseRate
 
 /-!
-# The field approximation of `(visible)` in both regimes
+# The field of two pairs at separation at least `l^α / 2`
 
-Section 4.3 of the proof ("Seeing one or two changes"): two dipoles at the bonds
-`b_i = (x_i, k_i)` with drops `ξ_i`, at separation `s = |x₂ - x₁| ≥ l^α / 2`, seen from a site `x`
-with `|x - x_i| ≥ κ₁ l / 2`. With `X = (x - o) / l`, `z_i = (x_i - o) / l` and `N` the size of the
-jets of the moments `a_i ξ_i`, for `l ≥ 1`, `0 < κ₁ ≤ 1`, `T₀² ≤ κ₁ l`, `T₀ ≤ s`,
-`T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`, `0 ≤ η ≤ 1/17` and `0 ≤ μ ≤ α/4`:
-
-`|l^{d-2} G f(x) - N K(X)| ≤ ε(l) N`, `ε(l) = C (1 + K₁²) κ₁^{-(d+2)}
-  (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`,
-
-with `K` the normalized pair kernel. The rate `ε(l)` tends to zero when `η > 0`, `α > 0` and
-`μ + η + α/4 < 1/32`. The two cases are:
-
-* the close regime `64 s ≤ κ₁ l^{1-η}`: `exists_abs_rpow_mul_dipolePotential_sub_le_close`;
-* the separated regime `64 s > κ₁ l^{1-η}`: `exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm`,
-  whose error `C κ₁^{1-d-1/32} T₀ (l / s) l^{-1/32} N / l^{-α/4}` is at most
-  `64 C (1 + K₁²) κ₁^{-(d+2)} l^{μ + η + α/4 - 1/32} N` since `l / s < 64 l^η / κ₁`.
-
-## Main results
-
-* `exists_abs_rpow_mul_dipolePotential_sub_le_of_le`: the estimate with the two-pole field.
-* `exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le_of_le`: the estimate with `N K(X)`.
+For two pairs at separation `s ≥ l^α / 2` and `|x - x_i| ≥ κ₁ l / 2`,
+`|l^{d-2} G f(x) - N K(X)| ≤ ε(l) N` with
+`ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`, where
+`X = (x - o) / l`, `N` is `jetsNorm` and `K` is the normalized pair kernel. The rate tends to zero
+when `η, α > 0` and `μ + η + α/4 < 1/32`. The case `64 s ≤ κ₁ l^{1-η}` is in `VisibleCloseRate`,
+and the case `64 s > κ₁ l^{1-η}` follows from the estimate in `VisibleDiscreteField`.
 -/
 
 open InnerProductSpace Finset
@@ -32,7 +17,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The separated-regime error when `κ₁ l^{1-η} < 64 s`: for `T₀ ≤ K₁ l^μ` and `0 < κ₁ ≤ 1`,
+/-- The error for distant pairs when `κ₁ l^{1-η} < 64 s`: for `T₀ ≤ K₁ l^μ` and `0 < κ₁ ≤ 1`,
 `κ₁^{1-d-1/32} T₀ (l / s) l^{-1/32} / l^{-α/4}` is at most
 `64 (1 + K₁²) κ₁^{-(d+2)} l^{μ + η + α/4 - 1/32}`. -/
 private theorem separatedError_le {l κ₁ K₁ T₀ s μ η α : ℝ} (hl : 0 < l) (hκ₁ : 0 < κ₁)
@@ -80,15 +65,12 @@ private theorem separatedError_le {l κ₁ K₁ T₀ s μ η α : ℝ} (hl : 0 <
         rw [hpow]
         ring
 
-/-- **Two dipoles at separation `s ≥ l^α / 2`.** There are `C` and `T₁ ≥ 2`, depending only on
-`d`, `a`, `θ`, `C₀` and `Cg`, with the following property, under the hypotheses of
-`exists_abs_dipolePotential_sub_le_close`. Let `l ≥ 1`, `0 < κ₁ ≤ 1`, `T₀² ≤ κ₁ l`,
-`0 ≤ η ≤ 1/17`, `0 ≤ μ ≤ α/4`, `T₀ ≤ K₁ l^μ` and `|ξ_i| ≥ l^{-α/4}`, and let `s = |x₂ - x₁|`
-satisfy `T₀ ≤ s` and `l^α ≤ 2 s`. For every site `x` of the infinite cluster with
-`|x - x_i| ≥ κ₁ l / 2`, with `X = (x - o) / l`, `z_i = (x_i - o) / l` and `N` the size of the
-jets of the moments `a_i ξ_i`,
-`|l^{d-2} G f(x) - ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ ε(l) N` with
-`ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`. -/
+/-- **Two pairs at separation `s ≥ l^α / 2`.** Under the hypotheses of
+`exists_abs_dipolePotential_sub_le_close`, let `T₀² ≤ κ₁ l`, `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`,
+`T₀ ≤ s = |x₂ - x₁|`, `l^α ≤ 2 s`, `0 ≤ η ≤ 1/17` and `0 ≤ μ ≤ α/4`. Then for
+`|x - x_i| ≥ κ₁ l / 2`, with `X = (x - o) / l`, `z_i = (x_i - o) / l` and
+`N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`, `|l^{d-2} G f(x) + ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ ε(l) N`
+with `ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le_of_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -169,10 +151,10 @@ theorem exists_abs_rpow_mul_dipolePotential_sub_le_of_le {a θ : ℝ} (hd : 2 �
         rw [e]
         exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (add_nonneg h₁ h₂)) hN
 
-/-- **Two dipoles at separation `s ≥ l^α / 2`, in pair-kernel form.** Under the hypotheses of
-`exists_abs_rpow_mul_dipolePotential_sub_le_of_le`, with `X = (x - o) / l` and the pair kernel
-`K` with parameters `z = (x₁ - o) / l`, `n = (x₂ - x₁) / s`, `σ = s / l`,
-`B₁ = (a₁ ξ₁ + a₂ ξ₂) / (l N)`, `w = σ a₂ ξ₂ / (l N)`, where `N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`:
+/-- **Two pairs at separation `s ≥ l^α / 2` and the pair kernel.** Under the hypotheses of
+`exists_abs_rpow_mul_dipolePotential_sub_le_of_le`, with `N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)` and
+the pair kernel `K` with parameters `z = (x₁ - o) / l`, `n = (x₂ - x₁) / s`, `σ = s / l`,
+`B₁ = (a₁ ξ₁ + a₂ ξ₂) / (l N)`, `w = σ a₂ ξ₂ / (l N)`,
 `|l^{d-2} G f(x) - N K(X)| ≤ ε(l) N` with
 `ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le_of_le {a θ : ℝ}

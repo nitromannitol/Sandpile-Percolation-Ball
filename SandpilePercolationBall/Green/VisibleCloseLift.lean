@@ -1,22 +1,14 @@
 import SandpilePercolationBall.Green.VisibleDiscreteLift
 
 /-!
-# Lifts of second-order jets paired with two close dipoles
+# Lifts of quadratic polynomials paired with two close pairs
 
-Section 4.3 of the proof ("Seeing one or two changes"), close dipoles. Let `L` lift the harmonic
-polynomials of degree at most two at a center `x₁`. For a constant `c₀`, a vector `G`, a scalar
-`t ≥ 0` and a trace-free symmetric matrix `H` of operator norm at most one, the lift of the jet
-`Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2` is
-`v = c₀ + ⟪G, Φ_L⟫ + t Q_H` (`jetLift`), where `Φ_L` is the coordinate lift built from `L` and
-`Q_H = L₂ (quadraticPoly H)`. It is harmonic on the infinite cluster (`laplacian_jetLift`).
-
-* `abs_jetLift_sub_le`: on `V ∩ B_ρ(x₁)`, `ρ ≥ T₀`, the lift is within
-  `C |G| ρ^{7/8} + t C ρ^{15/8} / 2` of the jet at `y - x₁`.
-* `abs_sum_mul_bondDiff_jetLift_sub_le`: for two bonds `b_i = (x_i, k_i)` with drops `ξ_i`, at
-  separation `s = |x₂ - x₁| ≥ T₀`, the pairing `∑ a_i D_i v` is
-  `⟪G, B₁⟫ + t a₂ ⟪ξ₂, H (x₂ - x₁)⟫`, `B₁ = ∑ a_i ξ_i`, up to
-  `t (K₀ + 1) (s^{7/8} ∑ |a_i ξ_i| + T₀² ∑ |a_i|)`, `K₀ = 4 C³ + 8 C² + C + 1`.
-* `jetLift_errors_le`: for the jet of `Γ(|x - ·|)` the lift errors are `O(ρ^{7/8} / r^{d-1})`.
+Let `L` lift the harmonic polynomials of degree at most two at `x₁`. For a constant `c₀`, a vector
+`G`, a scalar `t ≥ 0` and a trace-free symmetric matrix `H` of operator norm at most one, let `v`
+be the lift of `Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2`, called `jetLift`. Then `v` is harmonic on the
+infinite cluster and close to the polynomial on balls. For two pairs with `|x₂ - x₁| = s` and
+`B₁ = ∑ a_i ξ_i`, the sum `∑ a_i D_i v` equals `⟪G, B₁⟫ + t a₂ ⟪ξ₂, H (x₂ - x₁)⟫` up to a small
+error.
 -/
 
 open InnerProductSpace Finset
@@ -25,15 +17,15 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The lift `c₀ + ⟪G, Φ_L⟫ + t Q_H` of the jet `Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2`, where `Φ_L`
-is the coordinate lift built from `L₁` and `Q_H = L₂ (quadraticPoly H)`. -/
+/-- The lift `c₀ + ⟪G, Φ_L⟫ + t Q_H` of `Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2`, where `Φ_L` are the
+harmonic coordinates built from `L₁` and `Q_H = L₂ (quadraticPoly H)`. -/
 noncomputable def jetLift (L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)) (c₀ : ℝ)
     (G : Space d) (t : ℝ) (H : Matrix (Fin d) (Fin d) ℝ) (y : Site d) : ℝ :=
   c₀ + ⟪G, coordinateLift (L 1) y⟫_ℝ + t * L 2 (quadraticPoly H) y
 
 variable {ω : Config d} {T₀ C : ℝ} {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}
 
-/-- The lift of a jet is harmonic on the infinite cluster. -/
+/-- `jetLift` is harmonic on the infinite cluster. -/
 theorem laplacian_jetLift {x₁ : Site d} (hL : IsLift ω x₁ T₀ C 2 L) (c₀ : ℝ) (G : Space d)
     (t : ℝ) (H : Matrix (Fin d) (Fin d) ℝ) {y : Site d} (hy : y ∈ infiniteCluster ω) :
     laplacian ω (jetLift L c₀ G t H) y = 0 := by
@@ -46,8 +38,8 @@ theorem laplacian_jetLift {x₁ : Site d} (hL : IsLift ω x₁ T₀ C 2 L) (c₀
     (hL.isHomLift 2 le_rfl).laplacian_eq_zero _ y hy]
   simp
 
-/-- **The lift error of a jet.** On `V ∩ B_ρ(x₁)`, `ρ ≥ T₀`, the lift `v` of the jet
-`Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2` satisfies
+/-- **The error of the lift.** Let `H` be trace-free of norm at most one and `t ≥ 0`. On
+`V ∩ B_ρ(x₁)`, `ρ ≥ T₀`, the lift `v` of `Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2` satisfies
 `|v(y) - (c₀ + ⟪G, y - x₁⟫ + t ⟪y - x₁, H (y - x₁)⟫ / 2)| ≤ C |G| ρ^{7/8} + t C ρ^{15/8} / 2`. -/
 theorem abs_jetLift_sub_le {x₁ : Site d} (hL : IsLift ω x₁ T₀ C 2 L) {ρ : ℝ} (hρ : T₀ ≤ ρ)
     {y : Site d} (hy : y ∈ clusterBall ω x₁ ρ) (c₀ : ℝ) (G : Space d) {t : ℝ} (ht : 0 ≤ t)
@@ -110,11 +102,9 @@ private theorem abs_add_mul_le_core {a₀ a₁ D₀ D₁ C K T σ n₀ n₁ : �
   have := abs_add_le (a₀ * D₀) (a₁ * D₁)
   nlinarith
 
-/-- **Two close dipoles paired with the lift of a jet.** Let `L` lift the harmonic polynomials of
-degree at most two at `x₁`, `L'` (degree two) and `L''` (degree one) at `x₂`, all beyond
-`1 < T₀ ≤ s = |x₂ - x₁|` with constant `C`. Let `Φ` be a coordinate lift with the drops `ξ_i` of
-the coordinate lift built from `L`, `B₁ = a₁ ξ₁ + a₂ ξ₂`, `t ≥ 0` and `H` trace-free symmetric of
-operator norm at most one. For the lift `v` of the jet `Y ↦ c₀ + ⟪G, Y⟫ + t ⟪Y, H Y⟫ / 2`,
+/-- **Two close pairs and the lift of a quadratic polynomial.** Let `L` lift the harmonic
+polynomials of degree at most two at `x₁`, and let the lifts at `x₂` of degrees two and one be
+`L'` and `L''`, with `T₀ ≤ s = |x₂ - x₁|` and constant `C`. Then
 `|∑ a_i D_i v - (⟪G, B₁⟫ + t a₂ ⟪ξ₂, H (x₂ - x₁)⟫)| ≤
   t (K₀ + 1) (s^{7/8} ∑ |a_i ξ_i| + T₀² ∑ |a_i|)` with `K₀ = 4 C³ + 8 C² + C + 1`. -/
 theorem abs_sum_mul_bondDiff_jetLift_sub_le {b : Fin 2 → Bond d} (c : Fin 2 → ℝ)
@@ -182,8 +172,8 @@ theorem div_pow_mul_le_div_pow_sub_one {κ r R : ℝ} (hd : 1 ≤ d) (hκ : 0 �
   rw [e]
   exact div_le_div_of_nonneg_left hκ (pow_pos hr _) (pow_le_pow_left₀ hr.le hrR _)
 
-/-- The lift errors of the jet of `Γ(|x - ·|)` at `x₁`, whose gradient has size `κ R / R^d`
-and whose Hessian has size `κ (d + 1) / R^d`, `R = |x - x₁|`: for `0 ≤ ρ ≤ r ≤ R`,
+/-- The lift errors for the Taylor polynomial of `Γ(|x - ·|)` at `x₁`, whose gradient has size
+`κ R / R^d` and whose Hessian has size `κ (d + 1) / R^d`, `R = |x - x₁|`: for `0 ≤ ρ ≤ r ≤ R`,
 `C (κ R / R^d) ρ^{7/8} + (κ (d + 1) / R^d) (C / 2) ρ^{15/8}` is at most
 `C κ (1 + (d + 1) / 2) ρ^{7/8} / r^{d-1}`. -/
 theorem jetLift_errors_le {κ r R ρ C : ℝ} (hd : 1 ≤ d) (hκ : 0 ≤ κ) (hC : 0 ≤ C)

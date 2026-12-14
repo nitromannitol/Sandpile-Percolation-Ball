@@ -3,42 +3,21 @@ import SandpilePercolationBall.Green.SlotsRowSums
 import SandpilePercolationBall.Green.SlotsRegime
 
 /-!
-# The bounds `(slots)` for all large `D`
+# Kernel bounds, signs and row sums for all large `D`
 
-Section 5 of the proof, paragraph "Choice of positions and conditioning", assembled in the
-source's regime. Fix the constants: `A₀ = d ω_d a` and `C_mix` of `(mixed)`, `C_U` of
-`(localgrad)`, and `c, C_ξ, δ₀` of the chosen neighbourhood `S` of lift increments (Section 5,
-"A supply of bonds"). For `D` large and `M` in the band, take `k = slotCount d D M`,
-`l = slotSpacing d C_* D M`, `J ≤ N²` blocks with `N = blockMeshSide D ≥ D^{0.22} / 16`, the
-slots `SandpileBall.slotPoint` with block spacing `σ = D^{0.52}` along the unit normal `n₀`, each
-moved by at most `√d D^{0.16}`. Suppose `(mixed)` with error `C_mix T₀² r^{-d - 1/128}` within
-the blocks, `0 ≤ T₀ ≤ P ≤ (log D)^{C_P}`, `(localgrad)` with error `C_U P^{d+1} D^{-3/40} W` and
-`|g₁| ≥ W / (C_U P²)`, and `|K i j| ≤ P' (d₀ ∨ |y i - y j|)^{-d}` between blocks. Then
-(`exists_slots_bounds`):
-
-* the moved slots are distinct, lie in `B_{s/2}(x₀)`, `s = D^{37/50}`, and two slots of one block
-  are at distance at least `T₀²` (so `(mixed)` applies);
-* `(slots)`: `U`, `V` have constant signs on each block, `c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c/2) |g₁|`,
-  `c ≤ |V i| ≤ C_ξ |v|`, and `c / (2 A₀) (k l)^{-d} ≤ K_ij ≤ C₀ = C' (3 l / 4)^{-d}` within a block;
-* the row sums of `|t i K i j|` between blocks are at most
-  `ε = P' k 2^d 6^d (2 + 2 log D) D^{-0.52 d}`, and all off-diagonal row sums at most
-  `(k - 1) C₀ + ε`;
-
-which are the hypotheses on the kernel and the arrays of
-`SandpileBall.norm_blockExpect_exp_walk_phase_le`; moreover `N² ≥ D^{0.44} / 256`.
-
-## Main statements
-
-* `SandpileBall.mul_rpow_neg_mul_le`: the error of `(localgrad)` against `c |g₁| / 2`.
-* `SandpileBall.exists_slots_bounds`: the bounds `(slots)` and the row sums for large `D`.
+This file combines the choice of exponents, the geometry of the points `SandpileBall.slotPoint`,
+`SandpileBall.slots_bounds` and the row sums. For all large `D`, with `k = slotCount d D M` points
+per block, spacing `l = slotSpacing d C_* D M` and at most `N²` blocks, `N = blockMeshSide D`,
+each point moved by at most `√d D^{0.16}`, one obtains the bounds on the kernel and on the numbers
+`U` and `V` within each block, and bounds on the row sums of the kernel between blocks. These are
+hypotheses of `SandpileBall.norm_blockExpect_exp_walk_phase_le`.
 -/
 
 open Finset Real RealInnerProductSpace
 
 namespace SandpileBall
 
-/-- **The error of `(localgrad)`.** Let `C_U, P, c, D' > 0`, `W ≥ 0`, `W / (C_U P²) ≤ G` and
-`(2 C_U² / c) P^{d+3} ≤ D'`. Then `C_U P^{d+1} D'⁻¹ W ≤ c G / 2`. -/
+/-- If `W / (C_U P²) ≤ G` and `(2 C_U² / c) P^{d+3} ≤ D'`, then `C_U P^{d+1} D'⁻¹ W ≤ c G / 2`. -/
 lemma mul_rpow_neg_mul_le {d : ℕ} {CU P W G c D' : ℝ} (hCU : 0 < CU) (hP : 0 < P) (hW : 0 ≤ W)
     (hc : 0 < c) (hD' : 0 < D') (hG : W / (CU * P ^ 2) ≤ G)
     (h : 2 * CU ^ 2 / c * P ^ (d + 3) ≤ D') :
@@ -63,21 +42,13 @@ lemma mul_rpow_neg_mul_le {d : ℕ} {CU P W G c D' : ℝ} (hCU : 0 < CU) (hP : 0
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **The bounds `(slots)` for large `D`.** Let `E` have dimension `d ≥ 1`, and let `C ≥ 0`,
-`C_* ≥ 1`, `A₀ > 0`, `C_mix ≥ 0`, `C_U > 0`, `c > 0`, `δ₀ > 0`, `C_ξ`, `C_P` be fixed. There is
-`D₀` such that for `D ≥ D₀` and `M ≥ 1` in the band, with `k = slotCount d D M`,
-`l = slotSpacing d C_* D M` and `N = blockMeshSide D`: `N² ≥ D^{0.44} / 256`, and for `J ≤ N²`
-blocks whose slots `y` are those of `slotPoint` (spacing `D^{0.52}`, normal `n₀`) moved by at most
-`√d D^{0.16}`, under the hypotheses on `S`, `(mixed)` within blocks with error
-`C_mix T₀² r^{-d - 1/128}`, `0 ≤ T₀ ≤ P ≤ (log D)^{C_P}`, `0 < P`, `(localgrad)` with error
-`C_U P^{d+1} D^{-3/40} W` and `|g₁| ≥ W / (C_U P²)`, `V i = ⟪v, ξ i⟫`, `|t i| ≤ 1` and
-`|K i j| ≤ P' (d₀ ∨ |y i - y j|)^{-d}` between blocks: the slots are distinct and lie in
-`B_{D^{37/50}/2}(x₀)`, slots of one block are at distance `≥ T₀²`, `U` and `V` have constant signs
-on each block, `c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|`, `c ≤ |V i| ≤ C_ξ |v|`,
-`c / (2 A₀) (k l)^{-d} ≤ K_ij ≤ C₀ = ((1 + d) C_ξ² + c / 2) / A₀ (3 l / 4)^{-d}` within blocks,
-the row sums of `|t i K i j|` between blocks are at most
-`ε = P' k 2^d 6^d (2 + 2 log D) (D^{0.52})^{-d}`, and all off-diagonal ones at most
-`(k - 1) C₀ + ε`. -/
+/-- **Kernel bounds, signs and row sums for large `D`.** There is `D₀` such that for `D ≥ D₀` and
+`M` in the range of `exists_slot_regime`, the number `N = blockMeshSide D` satisfies
+`N² ≥ D^{0.44} / 256`, and for `J ≤ N²` blocks whose points are those of `slotPoint` moved by at
+most `√d D^{0.16}`: under a form of (5.2) within blocks, an approximation `U i ≈ ⟪g₁, ξ i⟫` and a
+decay bound for `K` between blocks, the points are distinct and lie in `B_{D^{37/50}/2}(x₀)`, `U`
+and `V` have constant signs on each block, the kernel has two-sided bounds within blocks, and its
+off-diagonal row sums are bounded. -/
 theorem exists_slots_bounds {d : ℕ} (hd : 1 ≤ d) (hdim : Module.finrank ℝ E = d)
     {C Cstar Cp A₀ Cmix CU c Cξ δ₀ : ℝ} (hC : 0 ≤ C) (hCstar : 1 ≤ Cstar) (hA₀ : 0 < A₀)
     (hCmix : 0 ≤ Cmix) (hCU : 0 < CU) (hc : 0 < c) (hδ₀ : 0 < δ₀) :

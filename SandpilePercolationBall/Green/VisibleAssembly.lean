@@ -3,33 +3,17 @@ import SandpilePercolationBall.Green.VisibleAssemblyDensity
 import SandpilePercolationBall.Green.VisibleAssemblyLift
 
 /-!
-# The visibility estimate: the observed norm of a field close to a pair kernel
+# A lower bound for the norm of a field close to a pair kernel
 
-Section 4.3 of the proof ("Seeing one or two changes"), the final step of `(visible)`: from the
-field approximation to a lower bound on the observed norm. Let `S = V ∩ B_{l/10}(o)` be the
-occupied sites of the observation ball and `A = A_{d+3}` the harmonic functions of growth
-`O(s^{d+3})`. Suppose that `l^{d-2} u(x)` is within `ε N` of `N K((x - o) / l)` on `S`, where
-`K` is the pair kernel with parameters in the compact set `dipolePairParams d (1/10) R`. Then
-(`exists_mul_rpow_le_obsNorm`) the output norm of the observation of `u` is at least
-`c l^{2-d} N`, once `ε` is small and `l` is large.
+Let `S = V ∩ B_{l/10}(o)`, and let `A = A_{d+3}` consist of the harmonic functions of growth
+`O(s^{d+3})`. Suppose that `l^{d-2} u` is within `ε N` of `N K((· - o) / l)` on `S`, where `K` is
+a pair kernel with parameters in `dipolePairParams d (1/10) R`. Then the norm `obsNorm` of `u`
+on `S`, taken orthogonally to `A`, is at least `c l^{2-d} N` if `ε` is small and `l` is large.
+This is a step towards a form of Lemma 4.6(a).
 
-## Proof
-
-The residual `O u` is `u - a` on `S` for some `a ∈ A` (`exists_mem_observe_eq_sub`). By the space
-comparison (`IsLift.exists_abs_sub_le_polyNorm`) there is a harmonic polynomial `q` of degree at
-most `d + 3` with `|a(x) - q(X)| ≤ C C_j (l/10)^{-1/8} ‖q‖`, `X = (x - o) / l`, `‖q‖` the
-supremum on the closed unit ball. The continuum bound with the size of the polynomial
-(`exists_ball_le_abs_dipolePairKernel_sub_polyNorm`), applied to `l^{d-2} q / N`, gives a ball
-`B_δ(Y) ⊆ B_{1/10}` on which `|N K - l^{d-2} q| ≥ c₀ (N + l^{d-2} ‖q‖)`. There
-`l^{d-2} |u - a| ≥ c₀ (N + l^{d-2} ‖q‖) - ε N - l^{d-2} (c₀/2) ‖q‖ ≥ c₀ N / 2` for `ε ≤ c₀/4`
-and `l` large: the case `‖q‖ ≫ N` is absorbed by the factor `1 + ‖q‖` of the continuum bound.
-By the density estimate at scale `l` (`exists_mul_le_sum_of_hasDensityAt`), the ball carries at
-least `κ l^d` sites of `V`, so `∑_S |O u|² ≥ κ l^d (c₀ N l^{2-d} / 2)²`, and the output norm
-`((l/10)^{-d} ∑_S |O u|²)^{1/2}` is at least `κ^{1/2} (c₀/2) l^{2-d} N`.
-
-## Main statements
-
-* `exists_mul_rpow_le_obsNorm`: the observed norm of a field close to `N K` is `≥ c l^{2-d} N`.
+The proof writes the residual as `u - a` with `a ∈ A`, replaces `a` by a harmonic polynomial of
+degree at most `d + 3`, uses that `N K` stays away from that polynomial on a ball, and counts the
+vertices of `V` in the ball by a form of Lemma 2.1(c).
 -/
 
 open Metric Filter Topology
@@ -38,9 +22,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Scalar core: if `|t U - N K| ≤ (c₀/4) N`, `|A - Q| ≤ (c₀/2) p` and
-`c₀ (1 + (t / N) p) ≤ |K - (t / N) Q|` with `c₀, N, t > 0`, `p ≥ 0`, then
-`c₀ N / 2 ≤ t |U - A|`. -/
+/-- If `|t U - N K| ≤ (c₀/4) N`, `|A - Q| ≤ (c₀/2) p` and `c₀ (1 + (t / N) p) ≤ |K - (t / N) Q|`
+with `c₀, N, t > 0`, `p ≥ 0`, then `c₀ N / 2 ≤ t |U - A|`. -/
 private lemma half_mul_le_abs_sub {c₀ N t p U A K Q : ℝ} (hc₀ : 0 < c₀) (hN : 0 < N)
     (ht : 0 < t) (hp : 0 ≤ p) (h₁ : |t * U - N * K| ≤ c₀ / 4 * N)
     (h₂ : |A - Q| ≤ c₀ / 2 * p) (h₃ : c₀ * (1 + t / N * p) ≤ |K - t / N * Q|) :
@@ -65,15 +48,10 @@ private lemma half_mul_le_abs_sub {c₀ N t p U A K Q : ℝ} (hc₀ : 0 < c₀) 
   have h₇ : 0 < c₀ * N := mul_pos hc₀ hN
   linarith
 
-/-- **The observed norm of a field close to a pair kernel** (the final step of `(visible)`). Let
-`d ≥ 2`, `a ≠ 0`, `θ > 0`, `C₀`, `R` and the lift constant `C_L` be given. There are `c, ε > 0`
-and `l₀` with the following property. Let `l ≥ l₀`, let `L` lift the harmonic polynomials of
-degree at most `d + 3` at the observation center `o` beyond `0 < T₀ ≤ l / 10` with constant
-`C_L`, and let the density estimate hold at `o` at scale `l`. Let `(z, n, σ, B₁, w)` lie in the
-compact parameter set `dipolePairParams d (1/10) R`, `K` the corresponding pair kernel, `N ≥ 0`,
-and let `|l^{d-2} u(x) - N K((x - o) / l)| ≤ ε N` on `V ∩ B_{l/10}(o)`. Then the output norm of
-the observation of `u` on `V ∩ B_{l/10}(o)`, projected off `A_{d+3}`, is at least
-`c l^{2-d} N`. -/
+/-- **A field close to a pair kernel.** If `|l^{d-2} u(x) - N K((x - o) / l)| ≤ ε N` on
+`V ∩ B_{l/10}(o)`, then the norm `obsNorm` of `u`, taken orthogonally to `A_{d+3}`, is at least
+`c l^{2-d} N`, for small `ε` and large `l`. It assumes lifts of the harmonic polynomials at `o`
+and the density of `V` at scale `l`. -/
 theorem exists_mul_rpow_le_obsNorm {a θ : ℝ} (hd : 2 ≤ d) (ha : a ≠ 0) (hθ : 0 < θ)
     (C₀ R CL : ℝ) :
     ∃ c ε l₀ : ℝ, 0 < c ∧ 0 < ε ∧ ∀ (ω : Config d) (o : Site d) (l T₀ : ℝ)
@@ -158,7 +136,7 @@ theorem exists_mul_rpow_le_obsNorm {a θ : ℝ} (hd : 2 ≤ d) (ha : a ≠ 0) (h
     have h₆ : 0 ≤ c₀ * N / 2 * l ^ (2 - (d : ℝ)) := by positivity
     calc (c₀ * N / 2 * l ^ (2 - (d : ℝ))) ^ 2 ≤ |u x - a' x| ^ 2 := pow_le_pow_left₀ h₆ h₅ 2
       _ = (u x - a' x) ^ 2 := sq_abs _
-  -- counting the sites of the ball
+  -- counting the vertices of the ball
   have hsum := hdens ω o l hl₁ hD Y hYn S (fun x => (u x - a' x) ^ 2) _ (sq_nonneg _)
     (fun x _ => sq_nonneg _) key
   have hobs2 : ∑ x : S, observe S A u x ^ 2 = ∑ x ∈ S, (u x - a' x) ^ 2 := by

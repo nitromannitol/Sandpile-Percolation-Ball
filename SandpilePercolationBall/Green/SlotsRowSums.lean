@@ -2,34 +2,15 @@ import SandpilePercolationBall.Green.SlotsPlacement
 import SandpilePercolationBall.Green.MultiFlipPacking
 
 /-!
-# Row sums of the kernel on the selected positions
+# Row sums of the kernel on the points grouped in blocks
 
-Section 5 of the proof, end of the paragraph "Choice of positions and conditioning". The
-selected positions are the moved slots `y` of `SandpileBall.slotPoint`: `J ≤ N²` blocks anchored
-on a mesh of spacing `σ`, `k` slots per block spaced `l` apart, each moved by at most `ρ`, in a
-real inner product space of dimension `n`. Suppose the kernel is bounded between blocks by the
-mesh kernel, `|K i j| ≤ P (d₀ ∨ |y i - y j|)^{-n}`, and `2 ((k - 1) l + 2 ρ) ≤ σ`.
-
-* *Between blocks.* Two slots of distinct blocks `b ≠ b'` are at distance at least half the
-  distance of the anchors, which is at least `σ`. So the row sum of `|K|` over the other blocks is
-  at most `P k 2^n` times the row sum of the mesh kernel of the anchors, which packing
-  (`SandpileBall.sum_meshKernel_le`, with diameter `4 σ N`) bounds by
-  `6^n (2 + 2 log (4 N)) σ^{-n}` (`sum_abs_mul_kernel_block_ne_le`). In the regime
-  `σ = D^{0.52}`, `N ≤ D^{0.22}`, `k ≤ log D` this is `O(P (log D)² D^{-0.52 n})`; the factor `k`
-  counts the slots of each block.
-* *Within a block.* If `|K i j| ≤ C₀` for distinct slots of one block (for instance
-  `C₀ = C' l^{-d}` from `(slots)`), the whole off-diagonal row sum is at most `(k - 1) C₀` plus
-  the row sum between blocks (`sum_abs_mul_kernel_erase_le`).
-
-The rows carry a factor `t i` with `|t i| ≤ 1`, as in
-`SandpileBall.norm_blockExpect_exp_walk_phase_le`.
-
-## Main statements
-
-* `SandpileBall.meshKernel_le_of_block_ne`: the kernel between blocks against the anchors.
-* `SandpileBall.sum_abs_mul_kernel_block_ne_le`: the row sums between blocks.
-* `SandpileBall.sum_abs_mul_kernel_erase_le`: the whole off-diagonal row sums.
-* `SandpileBall.slots_row_sums`: both, in the form used by the cancellation bound.
+Let `y` be the points of `SandpileBall.slotPoint`, in `J ≤ N²` blocks of `k` points, each moved by
+at most `ρ`, in a space of dimension `n`, and suppose that `2 ((k - 1) l + 2 ρ) ≤ σ` and
+`|K i j| ≤ P (d₀ ∨ |y i - y j|)^{-n}` between blocks. Points of distinct blocks are at least half
+as far apart as the anchors of the blocks, so the packing bound `SandpileBall.sum_meshKernel_le`
+bounds the row sums between blocks by `P k 2^n 6^n (2 + 2 log (4 N)) σ^{-n}`. If `|K i j| ≤ C₀` for
+distinct points of one block, the whole off-diagonal row sum is at most `(k - 1) C₀` plus this
+bound. The rows carry factors `t i` with `|t i| ≤ 1`.
 -/
 
 open Finset RealInnerProductSpace
@@ -39,8 +20,8 @@ namespace SandpileBall
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {x₀ e₁ e₂ n : E} {σ l ρ d₀ : ℝ} {N J k : ℕ}
 
-/-- **The kernel between blocks.** If each slot is moved by at most `ρ` and
-`2 ((k - 1) l + 2 ρ) ≤ σ`, then for slots `i, j` of distinct blocks the mesh kernel of the slots
+/-- **The kernel between blocks.** If each point is moved by at most `ρ` and
+`2 ((k - 1) l + 2 ρ) ≤ σ`, then for points `i, j` of distinct blocks the mesh kernel of the points
 is at most `2^p` times the mesh kernel of the anchors with spacing `σ`. -/
 theorem meshKernel_le_of_block_ne (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (he : ⟪e₁, e₂⟫ = 0)
     (hn : ‖n‖ = 1) (hσ : 0 < σ) (hl : 0 ≤ l) (hkσ : 2 * ((k - 1) * l + 2 * ρ) ≤ σ)
@@ -69,9 +50,9 @@ lemma sum_prod_fst_eq (f : Fin J → ℝ) : ∑ j : Fin J × Fin k, f j.1 = k * 
 
 variable [FiniteDimensional ℝ E] {p : ℕ}
 
-/-- **Row sums between blocks.** Let `E` have dimension `p`, let each slot of the blocks
+/-- **Row sums between blocks.** Let `E` have dimension `p`, let each point of the blocks
 `b < J ≤ N²`, `N ≥ 1`, be moved by at most `ρ`, with `2 ((k - 1) l + 2 ρ) ≤ σ`, and let
-`|K i j| ≤ P (d₀ ∨ |y i - y j|)^{-p}` for slots of distinct blocks. If `|t i| ≤ 1`, then
+`|K i j| ≤ P (d₀ ∨ |y i - y j|)^{-p}` for points of distinct blocks. If `|t i| ≤ 1`, then
 `∑_{j ∉ block of i} |t i K i j| ≤ P k 2^p 6^p (2 + 2 log (4 N)) σ^{-p}`. -/
 theorem sum_abs_mul_kernel_block_ne_le (hdim : Module.finrank ℝ E = p) (he₁ : ‖e₁‖ = 1)
     (he₂ : ‖e₂‖ = 1) (he : ⟪e₁, e₂⟫ = 0) (hn : ‖n‖ = 1) (hσ : 0 < σ) (hl : 0 ≤ l) (hN : 1 ≤ N)
@@ -164,10 +145,10 @@ theorem sum_abs_mul_kernel_erase_le {t : Fin J × Fin k → ℝ}
     exact mem_filter.2 ⟨mem_univ _, (mem_filter.1 hj).2⟩
   linarith
 
-/-- **Row sums on the selected positions.** Under the hypotheses of
-`sum_abs_mul_kernel_block_ne_le`, if moreover `|K (b, c) (b, c')| ≤ C₀` for `c ≠ c'` with
-`C₀ ≥ 0`, then with `ε = P k 2^p 6^p (2 + 2 log (4 N)) σ^{-p}` the row sums of `|t i K i j|` over
-the other blocks are at most `ε`, and the whole off-diagonal row sums at most `(k - 1) C₀ + ε`. -/
+/-- **Row sums.** Under the hypotheses of `sum_abs_mul_kernel_block_ne_le`, if moreover
+`|K (b, c) (b, c')| ≤ C₀` for `c ≠ c'` with `C₀ ≥ 0`, then with
+`ε = P k 2^p 6^p (2 + 2 log (4 N)) σ^{-p}` the row sums of `|t i K i j|` over the other blocks are
+at most `ε`, and the whole off-diagonal row sums at most `(k - 1) C₀ + ε`. -/
 theorem slots_row_sums (hdim : Module.finrank ℝ E = p) (he₁ : ‖e₁‖ = 1)
     (he₂ : ‖e₂‖ = 1) (he : ⟪e₁, e₂⟫ = 0) (hn : ‖n‖ = 1) (hσ : 0 < σ) (hl : 0 ≤ l) (hN : 1 ≤ N)
     (hJ : J ≤ N * N) (hkσ : 2 * ((k - 1) * l + 2 * ρ) ≤ σ) {y : Fin J × Fin k → E}

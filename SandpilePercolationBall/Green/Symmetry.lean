@@ -3,53 +3,23 @@ import SandpilePercolationBall.Lifts.Energy
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 
 /-!
-# Symmetry of the normalized Green function
+# Symmetry of the Green function
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`
-(`IsNormalizedGreenFunction`). We show that `g` is symmetric on `V`, in dimension `d ≥ 2`.
+The symmetry `g(x, y) = g(y, x)` of Lemma 2.3, for the Green function `g` of the infinite cluster
+`V` normalized at infinity by `Γ`, in dimension `d ≥ 2`.
 
-*Killed potentials.* On a finite set `D ⊆ V`, the *killed potential* `G_D f` of a charge `f`
-vanishes off `D` and has Laplacian `f` on `D`. The Laplacian with zero exterior values is a
-symmetric operator: `∑_D u · L v = ∑_D v · L u` for `u`, `v` vanishing off `D`, since both sides
-are the bond form of `u` and `v` (summation by parts). Hence `⟨h, G_D f⟩ = ⟨f, G_D h⟩` on `D`,
-and the killed Green function is symmetric.
-
-*Convergence.* If `L F = f` on `V` and `F → 0` at infinity along `V`, then `F - G_D f` is
-harmonic on `D` and equals `F` on the exit set of `D`, so by the maximum principle it is at most
-`sup |F|` over the exit set. Along the balls of `V` this tends to zero, and `G_D f → F`.
-
-*Reciprocity.* If moreover `L H = h` on `V` and `H → 0` at infinity, with `f`, `h` finitely
-supported in `V`, then `⟨h, F⟩ = ⟨f, H⟩` as the limit of `⟨h, G_D f⟩ = ⟨f, G_D h⟩`.
-
-*Dipoles.* For `d ≥ 2`, the potential `g(·, x) - g(·, x')` of the dipole `δ_x - δ_{x'}` tends to
-zero at infinity, since `Γ(|z - x|) - Γ(|z - x'|) → 0`. Reciprocity for dipoles says that the
-skew part `s(x, y) = g(x, y) - g(y, x)` satisfies `s(x, y) = s(x, z) - s(y, z)` for all `z ∈ V`.
-
-*Symmetry.* If also `g(x, z) - Γ(|x - z|) → 0` as the pole `z` goes to infinity, then
-`s(x, z) → 0` as `z → ∞`, so `s(x, y) = 0`. This convergence in the pole follows from the bound
-`(dg)` of `HasGreenAsymptotics`, as soon as the thresholds `T(z)` are sublinear in `|z|`, which is
-the case when they are polylogarithmic in boxes. In particular, almost surely every normalized
-Green function is symmetric.
+On a finite set `D ⊆ V`, the potential `G_D f` of a charge `f` vanishes off `D` and solves
+`-Δ G_D f = f` on `D`, and summation by parts gives `⟨h, G_D f⟩ = ⟨f, G_D h⟩`. If `-Δ F = f` on
+`V` and `F → 0` at infinity, then `G_D f → F` as `D` increases along the balls of `V`, so the same
+reciprocity holds for the potentials of the charges `δ_x - δ_{x'}` on `V`. It says that
+`s(x, y) = g(x, y) - g(y, x)` satisfies `s(x, y) = s(x, z) - s(y, z)`. Hence `s = 0` if
+`g(x, z) - Γ(|x - z|) → 0` as `z` goes to infinity. This follows from (2.4) when the minimal scale
+is sublinear in `|z|`.
 
 ## Main definitions
 
-* `killedPotential ω D f`: the killed potential of `f` on `D`.
-* `killedGreen ω D x y`: the killed Green function of `D`.
-
-## Main statements
-
-* `sum_mul_laplacian_comm`, `sum_mul_killedPotential_comm`, `killedGreen_comm`: symmetry of the
-  killed Laplacian, of killed potentials and of the killed Green function.
-* `abs_sub_killedPotential_le`, `tendsto_killedPotential_clusterBall`: killed potentials converge
-  to potentials vanishing at infinity.
-* `sum_mul_eq_sum_mul_of_tendsto_zero`: reciprocity for potentials vanishing at infinity.
-* `IsNormalizedGreenFunction.dipole_symm`: reciprocity for dipoles.
-* `IsNormalizedGreenFunction.symm`: `g(x, y) = g(y, x)` on `V`, given the normalization at
-  infinity in the pole.
-* `HasGreenAsymptotics.tendsto_pole`, `eventually_le_dist_of_le_log_rpow`: the normalization in
-  the pole from `(dg)` with polylogarithmic thresholds.
-* `IsNormalizedGreenFunction.symm_of_hasGreenAsymptotics`, `ae_isNormalizedGreenFunction_symm`:
-  symmetry under `(dg)` with polylogarithmic thresholds, and almost surely.
+* `killedPotential ω D f`: the potential `G_D f`.
+* `killedGreen ω D x y`: the Green function of `D` with zero values on `∂D`.
 -/
 
 open MeasureTheory Filter Topology
@@ -58,15 +28,14 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Killed potentials on a finite set -/
+/-! ### Potentials with zero boundary values on a finite set -/
 
 section Killed
 
 variable {D : Finset (Site d)}
 
-/-- **Symmetry of the killed Laplacian.** For real functions `u` and `v` vanishing off a finite
-set `D`, `∑_{z ∈ D} u z · L v z = ∑_{z ∈ D} v z · L u z`. Both sides are the bond form of `u` and
-`v` over the open bonds with lower endpoint in `D` or in its exit set. -/
+/-- **Summation by parts.** For real functions `u` and `v` vanishing off a finite set `D`,
+`∑_{z ∈ D} u z · Δ v z = ∑_{z ∈ D} v z · Δ u z`. -/
 theorem sum_mul_laplacian_comm {u v : Site d → ℝ} (hu : ∀ x, x ∉ D → u x = 0)
     (hv : ∀ x, x ∉ D → v x = 0) :
     ∑ z ∈ D, u z * laplacian ω v z = ∑ z ∈ D, v z * laplacian ω u z := by
@@ -90,9 +59,9 @@ theorem sum_mul_laplacian_comm {u v : Site d → ℝ} (hu : ∀ x, x ∉ D → u
   rw [hsum u v hu, hsum v u hv, bondForm_comm]
 
 open Classical in
-/-- The killed potential of a charge `f` on a finite set `D`: the real function vanishing off
-`D` whose Laplacian equals `f` on `D`. When `D` is a set of sites of the infinite cluster, this
-function exists and is unique (`laplacian_killedPotential`, `eq_killedPotential`); otherwise the
+/-- The potential of a charge `f` on a finite set `D` with zero boundary values: the real
+function `u` vanishing off `D` with `-Δ u = f` on `D`. It exists and is unique when `D` consists
+of vertices of the infinite cluster, see `laplacian_killedPotential` and `eq_killedPotential`. The
 definition returns `0` if there is no such function. -/
 noncomputable def killedPotential (ω : Config d) (D : Finset (Site d)) (f : Site d → ℝ) :
     Site d → ℝ :=
@@ -100,7 +69,7 @@ noncomputable def killedPotential (ω : Config d) (D : Finset (Site d)) (f : Sit
     h.choose
   else 0
 
-/-- The killed potential vanishes off `D`. -/
+/-- The potential `G_D f` vanishes off `D`. -/
 theorem killedPotential_eq_zero_of_notMem (f : Site d → ℝ) {x : Site d} (hx : x ∉ D) :
     killedPotential ω D f x = 0 := by
   unfold killedPotential
@@ -108,7 +77,7 @@ theorem killedPotential_eq_zero_of_notMem (f : Site d → ℝ) {x : Site d} (hx 
   · exact h.choose_spec.1 x hx
   · rfl
 
-/-- The Laplacian of the killed potential of `f` on `D` is `f` on `D`. -/
+/-- For `D` in the infinite cluster, `-Δ G_D f = f` on `D`. -/
 theorem laplacian_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℝ) {x : Site d} (hx : x ∈ D) :
     laplacian ω (killedPotential ω D f) x = f x := by
@@ -118,15 +87,15 @@ theorem laplacian_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster �
   split_ifs
   exact h.choose_spec.2 x hx
 
-/-- **Characterization of the killed potential.** A real function vanishing off `D` whose
-Laplacian is `f` on `D` is the killed potential of `f` on `D`. -/
+/-- **Uniqueness.** For `D` in the infinite cluster, a real function `u` vanishing off `D` with
+`-Δ u = f` on `D` is `G_D f`. -/
 theorem eq_killedPotential (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}
     (hu : ∀ x, x ∉ D → u x = 0) (hL : ∀ x ∈ D, laplacian ω u x = f x) :
     u = killedPotential ω D f :=
   eq_of_laplacian_eq hD hu (fun _ hx => killedPotential_eq_zero_of_notMem f hx)
     fun x hx => by rw [hL x hx, laplacian_killedPotential hD f hx]
 
-/-- **Reciprocity for killed potentials.** On a finite set `D` of sites of the infinite cluster,
+/-- **Reciprocity on a finite set.** For a finite set `D` of vertices of the infinite cluster,
 `∑_{z ∈ D} h z · G_D f z = ∑_{z ∈ D} f z · G_D h z`. -/
 theorem sum_mul_killedPotential_comm (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f h : Site d → ℝ) :
@@ -140,13 +109,13 @@ theorem sum_mul_killedPotential_comm (hD : (D : Set (Site d)) ⊆ infiniteCluste
     _ = ∑ z ∈ D, f z * killedPotential ω D h z :=
         Finset.sum_congr rfl fun z hz => by rw [laplacian_killedPotential hD f hz, mul_comm]
 
-/-- The killed Green function of a finite set `D`: `killedGreen ω D x y` is the value at `x` of
-the killed potential on `D` of the unit charge at `y`. -/
+/-- The Green function of a finite set `D` with zero boundary values: `killedGreen ω D x y` is
+the value at `x` of the potential on `D` of the unit charge at `y`. -/
 noncomputable def killedGreen (ω : Config d) (D : Finset (Site d)) (x y : Site d) : ℝ :=
   killedPotential ω D (fun z => if z = y then 1 else 0) x
 
-/-- **Symmetry of the killed Green function.** On a finite set `D` of sites of the infinite
-cluster, `killedGreen ω D x y = killedGreen ω D y x`. -/
+/-- **Symmetry of the Green function of a finite set.** For a finite set `D` of vertices of the
+infinite cluster, `killedGreen ω D x y = killedGreen ω D y x`. -/
 theorem killedGreen_comm (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (x y : Site d) :
     killedGreen ω D x y = killedGreen ω D y x := by
   have hsum : ∀ (w : Site d → ℝ) (b : Site d), (∀ z, z ∉ D → w z = 0) →
@@ -162,10 +131,9 @@ theorem killedGreen_comm (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (x y :
   rwa [hsum _ x fun z hz => killedPotential_eq_zero_of_notMem _ hz,
     hsum _ y fun z hz => killedPotential_eq_zero_of_notMem _ hz] at h
 
-/-- **Approximation by killed potentials.** Let `D` be a finite set of sites of the infinite
-cluster, and `F` a function with `L F = f` on `D` and `|F| ≤ M` on the exit set of `D`. Then the
-killed potential of `f` on `D` lies within `M` of `F` on `D`: the difference is harmonic on `D`
-and equals `F` on the exit set. -/
+/-- **Approximation from finite sets.** Let `D` be a finite set of vertices of the infinite
+cluster, and `F` a function with `-Δ F = f` on `D` and `|F| ≤ M` on `∂D`. Then `G_D f` lies
+within `M` of `F` on `D`. -/
 theorem abs_sub_killedPotential_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {f F : Site d → ℝ} {M : ℝ} (hF : ∀ z ∈ D, laplacian ω F z = f z)
     (hM : ∀ z ∈ exitSet ω D, |F z| ≤ M) {x : Site d} (hx : x ∈ D) :
@@ -192,8 +160,8 @@ end Killed
 
 section Reciprocity
 
-/-- A property holding at all but finitely many sites of the infinite cluster holds at all its
-sites beyond some distance from a given site. -/
+/-- A property holding at all but finitely many vertices of the infinite cluster holds at all its
+vertices beyond some distance from a given vertex. -/
 lemma exists_forall_le_dist_of_eventually {P : infiniteCluster ω → Prop}
     (h : ∀ᶠ z in cofinite, P z) (o : Site d) :
     ∃ R : ℝ, ∀ z : infiniteCluster ω,
@@ -206,10 +174,9 @@ lemma exists_forall_le_dist_of_eventually {P : infiniteCluster ω → Prop}
   have := hM ⟨z, hP, rfl⟩
   linarith
 
-/-- **Convergence of killed potentials.** Let `L F = f` on the infinite cluster, with `F → 0` at
-infinity along the infinite cluster. Then at every site of the infinite cluster, the killed
-potentials of `f` on the balls of the infinite cluster about any center converge to `F` as the
-radius tends to infinity. -/
+/-- **Convergence from finite sets.** Let `-Δ F = f` on the infinite cluster, with `F → 0` at
+infinity. Then at every vertex of the infinite cluster, the potentials of `f` on the balls of the
+cluster about any center converge to `F` as the radius tends to infinity. -/
 theorem tendsto_killedPotential_clusterBall {f F : Site d → ℝ}
     (hF : ∀ z ∈ infiniteCluster ω, laplacian ω F z = f z)
     (hF0 : Tendsto (fun z : infiniteCluster ω => F z) cofinite (𝓝 0)) (o : Site d)
@@ -232,10 +199,9 @@ theorem tendsto_killedPotential_clusterBall {f F : Site d → ℝ}
   · have hzV := coe_exitSet_subset_infiniteCluster (coe_clusterBall_subset o R) hz
     exact (hR₀ ⟨z, hzV⟩ (hR₀R.trans (le_dist_of_mem_exitSet_clusterBall hz))).le
 
-/-- **Reciprocity.** Let `f` and `h` vanish off a finite set `S` of sites of the infinite
-cluster, and let `F`, `H` satisfy `L F = f`, `L H = h` on the infinite cluster and tend to zero
-at infinity along it. Then `∑_{z ∈ S} h z · F z = ∑_{z ∈ S} f z · H z`. Both sides are limits of
-the corresponding pairings of killed potentials on balls, which agree. -/
+/-- **Reciprocity.** Let `f` and `h` vanish off a finite set `S` of vertices of the infinite
+cluster, and let `F`, `H` satisfy `-Δ F = f`, `-Δ H = h` on the infinite cluster and tend to zero
+at infinity. Then `∑_{z ∈ S} h z · F z = ∑_{z ∈ S} f z · H z`. -/
 theorem sum_mul_eq_sum_mul_of_tendsto_zero {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f h F H : Site d → ℝ}
     (hf : ∀ z, z ∉ S → f z = 0) (hh : ∀ z, z ∉ S → h z = 0)
@@ -265,14 +231,14 @@ theorem sum_mul_eq_sum_mul_of_tendsto_zero {S : Finset (Site d)}
 
 end Reciprocity
 
-/-! ### Dipoles -/
+/-! ### Potentials of two point charges -/
 
 section Dipole
 
 variable {a : ℝ} {g : Site d → Site d → ℝ}
 
-/-- The potential `g(·, x) - g(·, x')` of a dipole tends to zero at infinity along the infinite
-cluster, in dimension `d ≥ 2`. -/
+/-- The potential `g(·, x) - g(·, x')` of the charge `δ_x - δ_{x'}` tends to zero at infinity, in
+dimension `d ≥ 2`. -/
 theorem IsNormalizedGreenFunction.tendsto_sub (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) {x x' : Site d} (hx : x ∈ infiniteCluster ω)
     (hx' : x' ∈ infiniteCluster ω) :
@@ -281,8 +247,9 @@ theorem IsNormalizedGreenFunction.tendsto_sub (hd : 2 ≤ d)
   rw [sub_zero, add_zero] at h
   exact h.congr fun z => by ring
 
-/-- **Reciprocity for dipoles.** In dimension `d ≥ 2`, for sites `x, x', y, y'` of the infinite
-cluster, `⟨δ_y - δ_{y'}, g (δ_x - δ_{x'})⟩ = ⟨δ_x - δ_{x'}, g (δ_y - δ_{y'})⟩`. -/
+/-- **Reciprocity for the charges `δ_x - δ_{x'}`.** In dimension `d ≥ 2`, for vertices
+`x, x', y, y'` of the infinite cluster,
+`⟨δ_y - δ_{y'}, g (δ_x - δ_{x'})⟩ = ⟨δ_x - δ_{x'}, g (δ_y - δ_{y'})⟩`. -/
 theorem IsNormalizedGreenFunction.dipole_symm (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) {x x' y y' : Site d}
     (hx : x ∈ infiniteCluster ω) (hx' : x' ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω)
@@ -337,20 +304,20 @@ lemma infinite_infiniteCluster {x : Site d} (hx : x ∈ infiniteCluster ω) :
   rw [hcl]
   exact hx
 
-/-- **Symmetry of the normalized Green function.** In dimension `d ≥ 2`, let `g` be the Green
-function of the infinite cluster normalized at infinity by `Γ`, and assume the normalization
-also holds in the pole: `g(x, y) - Γ(|x - y|) → 0` as `y → ∞` in the infinite cluster. Then
-`g(x, y) = g(y, x)` for all sites `x`, `y` of the infinite cluster.
+/-- **Symmetry of the Green function.** In dimension `d ≥ 2`, let `g` be the Green function of
+the infinite cluster normalized at infinity by `Γ`, and assume that also
+`g(x, y) - Γ(|x - y|) → 0` as `y → ∞` in the infinite cluster. Then `g(x, y) = g(y, x)` for all
+vertices `x`, `y` of the infinite cluster.
 
-By reciprocity for dipoles, the skew part `s(x, y) = g(x, y) - g(y, x)` satisfies
-`s(x, y) = s(x, z) - s(y, z)` for every `z`, and the right side tends to zero as `z → ∞`. -/
+The difference `s(x, y) = g(x, y) - g(y, x)` satisfies `s(x, y) = s(x, z) - s(y, z)` for every
+`z`, and the right side tends to zero as `z → ∞`. -/
 theorem IsNormalizedGreenFunction.symm (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hpole : ∀ x ∈ infiniteCluster ω, Tendsto (fun y : infiniteCluster ω =>
         g x y - fundamentalSolution d a (dist (toEuclidean x) (toEuclidean (y : Site d))))
       cofinite (𝓝 0))
     {x y : Site d} (hx : x ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω) :
     g x y = g y x := by
-  -- The skew part `s(x, z)` tends to zero as `z → ∞`.
+  -- `s(x, z)` tends to zero as `z → ∞`.
   have hskew : ∀ b ∈ infiniteCluster ω,
       Tendsto (fun z : infiniteCluster ω => g b z - g z b) cofinite (𝓝 0) := by
     intro b hb
@@ -369,8 +336,8 @@ theorem IsNormalizedGreenFunction.symm (hd : 2 ≤ d) (hg : IsNormalizedGreenFun
   rw [sub_zero] at hlim
   exact sub_eq_zero.1 (tendsto_nhds_unique (tendsto_const_nhds.congr hconst) hlim)
 
-/-- Under the bound `(dg)`, `g(x, y) - Γ(|x - y|) → 0` as the pole `y` goes to infinity in the
-infinite cluster, provided the thresholds are eventually below the distance to `x`. -/
+/-- Under the bound (2.4), `g(x, y) - Γ(|x - y|) → 0` as `y` goes to infinity in the infinite
+cluster, provided the minimal scale is eventually below the distance to `x`. -/
 theorem HasGreenAsymptotics.tendsto_pole (hd : 2 ≤ d) (h : HasGreenAsymptotics d a C ω g T)
     {x : Site d} (hx : x ∈ infiniteCluster ω)
     (hT : ∀ᶠ y : Site d in cofinite, T y ≤ dist (toEuclidean x) (toEuclidean y)) :
@@ -396,9 +363,9 @@ theorem HasGreenAsymptotics.tendsto_pole (hd : 2 ≤ d) (h : HasGreenAsymptotics
     show -((d : ℝ) - 3 / 2) = 2 - (d : ℝ) - 1 / 2 by ring]
   exact h y y.2 x hx hxy hyT
 
-/-- Thresholds that are polylogarithmic in boxes are eventually below the distance to a fixed
-site: if, for all large `l`, `T(y) ≤ (log l)^{C₁}` whenever `|y|_∞ ≤ l`, then
-`T(y) ≤ |x - y|` for all but finitely many sites `y`. -/
+/-- A minimal scale that is polylogarithmic in boxes is eventually below the distance to a fixed
+vertex: if, for all large `l`, `T(y) ≤ (log l)^{C₁}` whenever `|y|_∞ ≤ l`, then
+`T(y) ≤ |x - y|` for all but finitely many `y`. -/
 theorem eventually_le_dist_of_le_log_rpow
     (hT : ∀ᶠ l : ℕ in atTop, ∀ y : Site d, (∀ i, (|y i| : ℝ) ≤ l) → T y ≤ Real.log l ^ C₁)
     (x : Site d) : ∀ᶠ y : Site d in cofinite, T y ≤ dist (toEuclidean x) (toEuclidean y) := by
@@ -413,7 +380,7 @@ theorem eventually_le_dist_of_le_log_rpow
       linarith [le_abs_self (Real.log t ^ C₁)]
     exact tendsto_natCast_atTop_atTop.eventually h
   obtain ⟨L, hL⟩ := eventually_atTop.1 (hT.and hlog)
-  -- Beyond distance `L` from `x`, the threshold is below the distance.
+  -- Beyond distance `L` from `x`, the minimal scale is below the distance.
   refine eventually_cofinite.2 ((finite_setOf_dist_le x L).subset fun y hy => ?_)
   by_contra hfar
   apply hy
@@ -440,9 +407,8 @@ theorem eventually_le_dist_of_le_log_rpow
   rw [dist_comm]
   linarith
 
-/-- **Symmetry under `(dg)`.** In dimension `d ≥ 2`, a normalized Green function satisfying the
-bound `(dg)` beyond thresholds that are polylogarithmic in boxes is symmetric on the infinite
-cluster. -/
+/-- **Symmetry under (2.4).** In dimension `d ≥ 2`, a normalized Green function satisfying (2.4)
+beyond a minimal scale that is polylogarithmic in boxes is symmetric on the infinite cluster. -/
 theorem IsNormalizedGreenFunction.symm_of_hasGreenAsymptotics (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) (h : HasGreenAsymptotics d a C ω g T)
     (hT : ∀ᶠ l : ℕ in atTop, ∀ y : Site d, (∀ i, (|y i| : ℝ) ≤ l) → T y ≤ Real.log l ^ C₁)
@@ -450,10 +416,9 @@ theorem IsNormalizedGreenFunction.symm_of_hasGreenAsymptotics (hd : 2 ≤ d)
     g x y = g y x :=
   hg.symm hd (fun b hb => h.tendsto_pole hd hb (eventually_le_dist_of_le_log_rpow hT b)) hx hy
 
-/-- **Almost sure symmetry of the normalized Green function.** Given the Green function estimate
-of Dario and Gu in dimension `d ≥ 2`, almost surely every Green function of the infinite cluster
-normalized at infinity by `Γ` (for the conductivity `a = θκ`) is symmetric on the infinite
-cluster. -/
+/-- **Almost sure symmetry.** Given the Green function estimate of Dario and Gu in dimension
+`d ≥ 2`, almost surely every Green function of the infinite cluster normalized at infinity by
+`Γ`, with `a = θκ`, is symmetric on the infinite cluster. -/
 theorem ae_isNormalizedGreenFunction_symm (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hgreen : GreenFunctionEstimate d p κ) :
     ∀ᵐ ω ∂(percolation d p), ∀ g : Site d → Site d → ℝ,

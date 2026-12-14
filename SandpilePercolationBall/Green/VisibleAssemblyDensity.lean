@@ -1,20 +1,13 @@
 import SandpilePercolationBall.Lifts.LiftNormEquiv
 
 /-!
-# Weighted counting of infinite-cluster sites at a good scale
+# Weighted counting of vertices of the infinite cluster
 
-At a scale `l` where the density estimate `HasDensityAt ω θ 10 C₀ z l` holds, the rescaled ball
-`B_δ(Y) ⊆ B_10` contains at least `κ l^d` sites of the infinite cluster, with `κ` depending only on
-`d`, `θ` and `δ`, once `l` is large in terms of `d`, `θ`, `C₀` and `δ`. The statement is in
-weighted form: if `w ≥ 0` on a finite set `F` containing these sites and `w ≥ m` at them, then
-`∑_F w ≥ κ l^d m`.
-
-The proof tests the density estimate against the tent function `X ↦ max (δ - |X - Y|) 0`, which is
-`1`-Lipschitz, bounded by `δ`, and satisfies `∫_{B_δ(Y)} φ ≥ (δ / 2) |B_{δ/2}|`.
-
-## Main results
-
-* `exists_mul_le_sum_of_hasDensityAt`: the weighted counting estimate.
+If the density estimate `HasDensityAt ω θ 10 C₀ z l` holds, a form of Lemma 2.1(c), and `l` is
+large, then a rescaled ball `B_δ(Y) ⊆ B_10` contains at least `κ l^d` vertices of the infinite
+cluster. The statement is weighted: if `w ≥ 0` on a finite set `F` containing these vertices and
+`w ≥ m` at them, then `∑_F w ≥ κ l^d m`. The proof tests the density estimate against a tent
+function.
 -/
 
 open MeasureTheory Metric
@@ -77,10 +70,10 @@ private lemma integral_densityTent_ge {ρ : ℝ} (hρ : 0 < ρ) (c : Space d) :
         setIntegral_mono_set hint (ae_of_all _ fun X => densityTent_nonneg c ρ X)
           hsub.eventuallyLE
 
-/-- **Weighted counting at a good scale.** At a scale `l` where the density estimate holds at `z`,
-every rescaled ball `B_δ(Y)` inside the ball of radius `10` carries at least `κ l^d` sites of the
-infinite cluster, in the weighted form: if `w ≥ 0` on a finite set `F` containing these sites
-and `w ≥ m` at them, then `∑_F w ≥ κ l^d m`. -/
+/-- **Weighted counting.** For `δ > 0` and large `l`, if the density estimate holds at `z` at scale
+`l`, then every rescaled ball `B_δ(Y)` inside the ball of radius `10` has the following property: if
+`w ≥ 0` on a finite set `F` containing the vertices of the infinite cluster in it and `w ≥ m` at
+them, then `∑_F w ≥ κ l^d m`. -/
 theorem exists_mul_le_sum_of_hasDensityAt {θ : ℝ} (hθ : 0 < θ) (C₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ κ l₁ : ℝ, 0 < κ ∧ 0 < l₁ ∧ ∀ (ω : Config d) (z : Site d) (l : ℝ), l₁ ≤ l →
       HasDensityAt ω θ 10 C₀ z l → ∀ Y : Space d, ‖Y‖ + δ ≤ 10 →

@@ -3,22 +3,15 @@ import SandpilePercolationBall.Green.VisibleCloseScalar
 import SandpilePercolationBall.Green.VisibleDiscreteKernel
 
 /-!
-# The close regime of the field approximation, with explicit rate
+# The field of two close pairs, with an explicit rate
 
-Section 4.3 of the proof ("Seeing one or two changes"), the close regime of `(visible)`: two
-dipoles at separation `s = |x₂ - x₁|` with `l^α / 2 ≤ s` and `64 s ≤ κ₁ l^{1-η}`, seen from a site
-`x` with `|x - x₁| ≥ κ₁ l / 2`. With `X = (x - o) / l`, `z_i = (x_i - o) / l`, the moments
-`A_i = a_i ξ_i` and `N = jetsNorm l s A₁ A₂` the size of their jets, if `T₀ ≤ s`,
-`T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`, `l ≥ 1`, `0 < κ₁ ≤ 1`, `0 ≤ η ≤ 1/17` and `0 ≤ μ ≤ α/4`:
+Take two pairs at separation `l^α / 2 ≤ s ≤ κ₁ l^{1-η} / 64` and a point `x` with
+`|x - x₁| ≥ κ₁ l / 2`. Let `X = (x - o) / l`, `z_i = (x_i - o) / l`, `A_i = a_i ξ_i`, and let `N` be
+`jetsNorm`, the quantity `𝔪(f)` of Definition 4.2. Then `l^{d-2} G f(x)` is within `ε(l) N` of
+`-∑_i (A_i / l) · ∇Γ(X - z_i)`, and of `N K(X)` for the normalized pair kernel `K`, where
+`ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8})`.
 
-* `exists_abs_rpow_mul_dipolePotential_sub_le_close`:
-  `|l^{d-2} G f(x) - ∑_i (A_i / l) · ∇Γ(X - z_i)| ≤ ε(l) N` with
-  `ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8})`, which tends to zero when `η, α > 0`;
-* `exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le_close`: the same with the
-  normalized pair kernel, `|l^{d-2} G f(x) - N K(X)| ≤ ε(l) N`.
-
-This is `exists_abs_dipolePotential_sub_le_close` at the scales `r = κ₁ l / 2` and
-`ρ = κ₁ l^{1-η} / 8`, with the scalar estimate `closeError_le`.
+This is `exists_abs_dipolePotential_sub_le_close` at the radii `κ₁ l / 2` and `κ₁ l^{1-η} / 8`.
 -/
 
 open InnerProductSpace Finset
@@ -27,14 +20,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Two close dipoles with explicit rate.** There are `C` and `T₁ ≥ 2`, depending only on `d`,
-`a`, `θ`, `C₀` and `Cg`, with the following property, under the hypotheses of
-`exists_abs_dipolePotential_sub_le_close`. Let `l ≥ 1`, `0 < κ₁ ≤ 1`, `0 ≤ η ≤ 1/17`,
-`0 ≤ μ ≤ α/4`, `T₀ ≤ K₁ l^μ` and `|ξ_i| ≥ l^{-α/4}`, and let the separation `s = |x₂ - x₁|`
-satisfy `T₀ ≤ s`, `l^α ≤ 2 s` and `64 s ≤ κ₁ l^{1-η}`. For every site `x` of the infinite
-cluster with `|x - x₁| ≥ κ₁ l / 2`, with `X = (x - o) / l`, `z_i = (x_i - o) / l` and `N` the size
-of the jets of the moments `a_i ξ_i`,
-`|l^{d-2} G f(x) - ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤
+/-- **Two close pairs with an explicit rate.** Under the hypotheses of
+`exists_abs_dipolePotential_sub_le_close`, let `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`,
+`T₀ ≤ s = |x₂ - x₁|`, `l^α ≤ 2 s`, `64 s ≤ κ₁ l^{1-η}`, `0 ≤ η ≤ 1/17` and `0 ≤ μ ≤ α/4`. Then for
+`|x - x₁| ≥ κ₁ l / 2`, with `X = (x - o) / l`, `z_i = (x_i - o) / l` and
+`N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`,
+`|l^{d-2} G f(x) + ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤
   C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8}) N`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
@@ -72,7 +63,7 @@ theorem exists_abs_rpow_mul_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 �
     linarith
   have hraw := hK ω g T hg hG hsymm b c T₀ hT₀ hgood hx hy z Φ hΦ (κ₁ * l / 2)
     (κ₁ * l ^ (1 - η) / 8) hTs (by linarith) hρr x hxV (by linarith)
-  -- the size of the jets controls the moments
+  -- `N` controls the vectors `a_i ξ_i`
   have hm : 0 < l ^ (-(α / 4)) := Real.rpow_pos_of_pos hl0 _
   have hBN : ‖∑ i, c i • liftDiff Φ (b i)‖ ≤
       l * jetsNorm l s (c 0 • liftDiff Φ (b 0)) (c 1 • liftDiff Φ (b 1)) := by
@@ -107,10 +98,10 @@ theorem exists_abs_rpow_mul_dipolePotential_sub_le_close {a θ : ℝ} (hd : 2 �
   refine (mul_le_mul_of_nonneg_left hclose hC).trans (le_of_eq ?_)
   ring
 
-/-- **Two close dipoles in pair-kernel form.** Under the hypotheses of
-`exists_abs_rpow_mul_dipolePotential_sub_le_close`, with `X = (x - o) / l` and the pair kernel
-`K` with parameters `z = (x₁ - o) / l`, `n = (x₂ - x₁) / s`, `σ = s / l`,
-`B₁ = (a₁ ξ₁ + a₂ ξ₂) / (l N)`, `w = σ a₂ ξ₂ / (l N)`, where `N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`:
+/-- **Two close pairs and the pair kernel.** Under the hypotheses of
+`exists_abs_rpow_mul_dipolePotential_sub_le_close`, with `N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)` and
+the pair kernel `K` with parameters `z = (x₁ - o) / l`, `n = (x₂ - x₁) / s`, `σ = s / l`,
+`B₁ = (a₁ ξ₁ + a₂ ξ₂) / (l N)`, `w = σ a₂ ξ₂ / (l N)`,
 `|l^{d-2} G f(x) - N K(X)| ≤ C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8}) N`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le_close {a θ : ℝ}
     (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :

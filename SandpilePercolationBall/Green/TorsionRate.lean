@@ -2,46 +2,17 @@ import SandpilePercolationBall.Green.TorsionRateComparison
 import SandpilePercolationBall.Shape.TorsionEstimateSequence
 
 /-!
-# The torsion function of large balls at a power rate
+# The torsion function of large balls
 
-Display `(torsion)` of the linear estimates, in deterministic form with a power rate. Let `V` be
-the infinite cluster, `g` its normalized Green function for the conductivity `a = θ κ`, with the
-bound `(dg)` beyond the thresholds `T`, and let `τ_D` be the torsion function of
-`D = V ∩ B_l(z)` (zero exterior solution of `L τ = 1` on `D`). If the thresholds are at most
-`l^{1/(4d)}` on `D` and the cluster has density `θ` at the center `z` and scale `l` in the sense
-of `HasDensityAt`, then for `l ≥ 9` and all `x ∈ V`,
-`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - 1/(16 d)}`,
-with `C` depending only on `d`, `θ`, `κ`, the constant of `(dg)` and the density constant.
+A form of Lemma 2.7 with explicit exponents. Let `τ_D` be the torsion function of
+`D = V ∩ B_l(z)`: `-Δ τ_D = 1` on `D` and `τ_D = 0` off `D`. Suppose that the Green function
+satisfies (2.4), that the minimal scale is at most `l^{1/(4d)}` on `D` and that the cluster has
+density `θ` at the center `z` and scale `l` in the sense of `HasDensityAt`. Then for `l ≥ 9`,
+`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - 1/(16 d)}` on `V`.
 
-## Proof
-
-Take unit charges on `D` and their Green potential `P = ∑_{y ∈ D} g_l(·, y)`, so that `L P = 1`
-on `D`. Cut the kernel off at the scaled radius `ε = l^{-δ}`, `δ = 1/(16 d)`.
-
-* Away from the cutoff, `(dg)` costs `O(l^{-1/2} ε^{3/2 - d})`; up to the cutoff, the lattice
-  shells cost `O(ε^{3/2})`; near the poles, the bound on `g` in the threshold balls costs
-  `O(l^{-2} t^{2d} + l^{-1} t^d)` for thresholds `t = l^{1/(4d)}`
-  (`exists_abs_sum_shiftedGreen_sub_le`).
-* The Lipschitz norm of the truncated kernel is `O(ε^{1-d})`, so the density estimate costs
-  `O(ε^{1-d} l^{-1/8})` (`abs_inv_pow_mul_sum_truncated_sub_integral_le`).
-* The continuum truncation costs `θ ∫_{B̄_ε} |Γ| = O(ε)`, and the Newtonian potential of
-  `θ 1_{B_1}` is `c + (1 - |X|²) / (2 d κ)` on the closed unit ball
-  (`newtonPotential_indicator_ball_of_norm_le`).
-* The truncated potential is Lipschitz with constant `O(ε^{1-d})`, so at the exit sites of `D`,
-  within `1 / l` of the unit sphere in scaled coordinates, it is within `O(ε^{1-d} / l)` of `c`.
-  The constant is matched on the stencil by the maximum principle
-  (`abs_torsion_clusterBall_sub_le_of_potential`).
-
-All errors are `O(l^{-δ})`.
-
-## Main statements
-
-* `exists_abs_torsion_clusterBall_sub_le_of_truncation`: the estimate with explicit errors, for
-  any truncation radius `ε` and threshold bound `t`.
-* `exists_abs_torsion_clusterBall_sub_le_rpow`: the power rate `l^{2 - 1/(16 d)}` for thresholds
-  at most `l^{1/(4d)}`, at scales `l ≥ 9`.
-* `exists_rate_abs_torsion_clusterBall_sub_le`: the same with unspecified exponents `δ, μ > 0`.
-* `exists_torsion_clusterBall_le_mul_sq_of_hasDensityAt`: the upper bound `τ_D ≤ C l²`.
+The proof compares the Green potential of unit charges on `D` with the Newtonian potential of
+`θ 1_{B_1}`, after truncating the kernel at the scaled radius `ε = l^{-1/(16 d)}`, and finds the
+constant term by the maximum principle.
 -/
 
 open MeasureTheory Metric Real
@@ -79,21 +50,17 @@ private lemma integral_abs_indicator_ball {θ : ℝ} (hθ : 0 < θ) :
   rw [h, integral_indicator measurableSet_ball, setIntegral_const, smul_eq_mul, unitBallVolume,
     measureReal_def, mul_comm]
 
-/-- Scalar identity for the projection error: `(1 / l) / (d ω a ε^{d-1}) · θ ω = 1 / (d κ ε^{d-1}
+/-- Scalar identity for the boundary error: `(1 / l) / (d ω a ε^{d-1}) · θ ω = 1 / (d κ ε^{d-1}
 l)` with `a = θ κ`. -/
 private lemma projection_error_eq {θ κ ω l E : ℝ} {d : ℕ} (hθ : 0 < θ) (hκ : 0 < κ) (hω : 0 < ω)
     (hl : 0 < l) (hE : 0 < E) (hd : (0 : ℝ) < d) :
     l⁻¹ / (d * ω * (θ * κ) * E) * (θ * ω) = 1 / (d * κ * E * l) := by
   field_simp
 
-/-- **Torsion of a ball, with explicit errors.** Let `d ≥ 2`, `θ, κ > 0`, `a = θ κ`. There are
-constants `C', B, A ≥ 0`, depending only on `d`, `θ`, `κ` and the constant `C_g` of `(dg)`, with
-the following property. Let `g` be the normalized Green function for the conductivity `a` with
-`(dg)` beyond the thresholds `T`, let `l ≥ 1`, `0 < ε ≤ 1` (the truncation radius),
-`1 ≤ t ≤ ε l` and `3 ≤ ε l`. Suppose that `T ≤ t` on `D = V ∩ B_l(z)` and that the cluster has
-density `θ` at the center `z` and scale `l` with radius `K ≥ 2` and constant `C₀`. Then for every
-`x ∈ V`, `|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ (2 (E + A ε) + 1 / (d κ ε^{d-1} l)) l²`,
-where `E` is the error of `exists_abs_inv_sq_mul_sum_shiftedGreen_sub_integral_le`. -/
+/-- **The torsion function of a ball, with explicit errors.** A bound for
+`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)|` on `V`, where `D = V ∩ B_l(z)`, in terms of a radius
+`ε` at which the kernel is truncated and a bound `t` for the minimal scale on `D`. It assumes
+(2.4) and density `θ` of the cluster at the center `z` and scale `l`. -/
 theorem exists_abs_torsion_clusterBall_sub_le_of_truncation (hd : 2 ≤ d) {θ κ : ℝ}
     (hθ : 0 < θ) (hκ : 0 < κ) (Cg : ℝ) :
     ∃ C' B A : ℝ, 0 ≤ C' ∧ 0 ≤ B ∧ 0 ≤ A ∧
@@ -172,7 +139,7 @@ theorem exists_abs_torsion_clusterBall_sub_le_of_truncation (hd : 2 ≤ d) {θ �
     intro X hX
     rw [hN, hσ_def, newtonPotential_indicator_ball_of_norm_le hd ha θ hX, hcs, ha_def]
     field_simp
-  -- the comparison at observation sites within `2 l` of the center
+  -- the comparison at vertices within `2 l` of the center
   have hcomp : ∀ w ∈ infiniteCluster ω, dist (toEuclidean w) (toEuclidean z) ≤ 2 * l →
       |l⁻¹ ^ 2 * P w - I (l⁻¹ • (toEuclidean w - toEuclidean z))| ≤ E :=
     fun w hw hwz => hgreen ω g T hg hasym z l t ε θ K C₀ hl hε hε₁ ht htε h3 hK hT hdens w hw hwz
@@ -193,7 +160,7 @@ theorem exists_abs_torsion_clusterBall_sub_le_of_truncation (hd : 2 ≤ d) {θ �
       (cs + (1 - (l⁻¹ * dist (toEuclidean w) (toEuclidean z)) ^ 2) / (2 * d * κ))
     rw [abs_sub_comm (I _)] at h₃
     linarith
-  · -- on the exit set of `D`
+  · -- on `∂D`
     intro y hy
     have hyV : y ∈ infiniteCluster ω := coe_exitSet_subset_infiniteCluster hDV hy
     have hy₁ : dist (toEuclidean y) (toEuclidean z) < l + 1 :=
@@ -235,7 +202,7 @@ theorem exists_abs_torsion_clusterBall_sub_le_of_truncation (hd : 2 ≤ d) {θ �
     rw [abs_sub_comm] at h₂
     linarith
 
-/-! ### Exponent bookkeeping -/
+/-! ### The exponents -/
 
 section Scalar
 
@@ -250,7 +217,7 @@ private lemma rpow_neg_pow_eq (hl : 0 < l) (hd : 1 ≤ d) :
   rw [← rpow_natCast, ← rpow_mul hl.le, Nat.cast_sub hd, Nat.cast_one, ← rpow_neg hl.le]
   ring_nf
 
-/-- The error of `(dg)` away from the cutoff, `(2l + 3)^d l^{-2} c (ε l)^{3/2 - d}` with
+/-- The error of (2.4) away from the cutoff, `(2l + 3)^d l^{-2} c (ε l)^{3/2 - d}` with
 `ε = l^{-δ}`, is at most `3^d c l^{-δ}` when `δ d = 1/16`. -/
 private lemma far_error_le (hl : 3 ≤ l) (hδ : 0 < δ) (hδd : δ * d = 1 / 16) {c : ℝ}
     (hc : 0 ≤ c) :
@@ -283,8 +250,8 @@ private lemma shell_error_le (hl : 1 ≤ l) (hδ : 0 < δ) {B : ℝ} (hB : 0 ≤
   rw [← rpow_mul (by positivity)]
   exact mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_le hl (by linarith)) hB
 
-/-- The error near the poles, `(2t + 3)^d l^{-2} (C' (1 + t)^d + |s|)` with `t = l^μ`,
-`μ d = 1/4` and `|s| ≤ l / c`, is at most `(5^d 2^d C' + 5^d / c) l^{-δ}` for `δ ≤ 3/4`. -/
+/-- The error near `x`, `(2t + 3)^d l^{-2} (C' (1 + t)^d + |s|)` with `t = l^μ`, `μ d = 1/4` and
+`|s| ≤ l / c`, is at most `(5^d 2^d C' + 5^d / c) l^{-δ}` for `δ ≤ 3/4`. -/
 private lemma near_error_le (hl : 1 ≤ l) (hδ : δ ≤ 3 / 4) {μ : ℝ} (hμ : 0 ≤ μ)
     (hμd : μ * d = 1 / 4) {C' c s : ℝ} (hC' : 0 ≤ C') (hc : 0 < c) (hs : |s| ≤ l / c) :
     (2 * l ^ μ + 3) ^ d * (l⁻¹ ^ 2 * (C' * (1 + l ^ μ) ^ d + |s|)) ≤
@@ -365,7 +332,7 @@ private lemma density_error_le (hd : 2 ≤ d) (hl : 1 ≤ l) (hδ : 0 < δ) (hδ
     _ ≤ |C₀| * (1 / (d * ω * a) + 2 * A + 2 * |G|) * l ^ (-δ) :=
         mul_le_mul_of_nonneg_left hFl (by positivity)
 
-/-- The projection error `1 / (k ε^{d-1} l)` with `ε = l^{-δ}` and `δ d = 1/16` is at most
+/-- The boundary error `1 / (k ε^{d-1} l)` with `ε = l^{-δ}` and `δ d = 1/16` is at most
 `l^{-δ} / k`. -/
 private lemma projection_error_le (hd : 1 ≤ d) (hl : 1 ≤ l) (hδd : δ * d = 1 / 16) {k : ℝ}
     (hk : 0 < k) : 1 / (k * (l ^ (-δ)) ^ (d - 1) * l) ≤ 1 / k * l ^ (-δ) := by
@@ -404,13 +371,10 @@ end Scalar
 
 /-! ### The torsion estimate at a power rate -/
 
-/-- **`(torsion)` with a power rate.** Let `d ≥ 2` and `θ, κ > 0`. There is a constant `C ≥ 0`,
-depending only on `d`, `θ`, `κ`, the constant `C_g` of `(dg)` and the density constant `C₀`, with
-the following property. Let `g` be the normalized Green function for the conductivity `θ κ`
-with `(dg)` beyond the thresholds `T`. Let `z` be a site and `l ≥ 9` a scale such that the
-thresholds are at most `l^{1/(4d)}` on `D = V ∩ B_l(z)` and the cluster has density `θ` at the
-center `z` and scale `l` with radius `K ≥ 2` and constant `C₀`. Then for every `x ∈ V`,
-`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - 1/(16 d)}`. -/
+/-- **A form of Lemma 2.7.** Suppose that `g` satisfies (2.4), that the minimal scale is at most
+`l^{1/(4d)}` on `D = V ∩ B_l(z)`, `l ≥ 9`, and that the cluster has density `θ` at the center `z`
+and scale `l`. Then `|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - 1/(16 d)}` for every
+`x ∈ V`. -/
 theorem exists_abs_torsion_clusterBall_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) (Cg C₀ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -493,12 +457,10 @@ theorem exists_abs_torsion_clusterBall_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} 
         rw [mul_assoc, ← rpow_two, ← rpow_add hl0, hδ_def]
         ring_nf
 
-/-- **`(torsion)` with a power rate, exponents unspecified.** There are exponents `δ, μ > 0`
-and constants `C ≥ 0`, `l₁ ≥ 1`, depending only on `d`, `θ`, `κ`, `C_g` and `C₀`, such that
-`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - δ}` for all `x ∈ V`, whenever `l ≥ l₁`,
-the thresholds are at most `l^μ` on `D = V ∩ B_l(z)` and the cluster has density `θ` at the
-center `z` and scale `l` with radius `K ≥ 2` and constant `C₀`. One may take `δ = 1/(16 d)`,
-`μ = 1/(4 d)` and `l₁ = 9` (`exists_abs_torsion_clusterBall_sub_le_rpow`). -/
+/-- **A form of Lemma 2.7, exponents unspecified.** There are `δ, μ > 0` such that
+`|τ_D(x) - max(0, l² - |x - z|²) / (2 d κ)| ≤ C l^{2 - δ}` on `V` for large `l`, whenever the
+minimal scale is at most `l^μ` on `D = V ∩ B_l(z)` and the cluster has density `θ` at the center
+`z` and scale `l`. -/
 theorem exists_rate_abs_torsion_clusterBall_sub_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) (Cg C₀ : ℝ) :
     ∃ δ μ C l₁ : ℝ, 0 < δ ∧ 0 < μ ∧ 0 ≤ C ∧ 1 ≤ l₁ ∧
@@ -513,9 +475,8 @@ theorem exists_rate_abs_torsion_clusterBall_sub_le (hd : 2 ≤ d) {θ κ : ℝ} 
   have hd₀ : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   exact ⟨1 / (16 * d), 1 / (4 * d), C, 9, by positivity, by positivity, hC, by norm_num, h⟩
 
-/-- **Upper bound for the torsion function.** Under the hypotheses of
-`exists_abs_torsion_clusterBall_sub_le_rpow`, `τ_D ≤ C l²` everywhere, with `C ≥ 0` depending
-only on `d`, `θ`, `κ`, `C_g` and `C₀`. -/
+/-- **Upper bound for the torsion function.** `τ_D ≤ C l²`, under the hypotheses of
+`exists_abs_torsion_clusterBall_sub_le_rpow`. -/
 theorem exists_torsion_clusterBall_le_mul_sq_of_hasDensityAt (hd : 2 ≤ d) {θ κ : ℝ}
     (hθ : 0 < θ) (hκ : 0 < κ) (Cg C₀ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

@@ -1,27 +1,11 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# The scalar error bound of the close regime
+# The error bound for close pairs
 
-Let `d ≥ 2`, `l ≥ 1`, `0 < κ₁ ≤ 1`, `0 ≤ η ≤ 1/17`, `0 ≤ μ ≤ α/4`, and write `r = κ₁ l / 2`,
-`ρ = κ₁ l^{1-η} / 8`. Suppose `1 ≤ T₀ ≤ s`, `l^α ≤ 2 s`, `64 s ≤ κ₁ l^{1-η}`, `T₀ ≤ K₁ l^μ`, and
-that the nonnegative quantities `B, S₁, S₀` satisfy `B ≤ l N`, `s S₁ ≤ l² N` and
-`S₀ ≤ l² N / (s l^{-α/4})`. With
-`F = B / ρ + s S₁ / ρ² + T₀² (1 + s / ρ^{15/16}) S₀ / ρ²`,
-the scaled error of the close regime
-`l^{d-2} ((r^{3/2-d} + ρ³ / r^{d+1} + ρ^{7/8} / r^{d-1}) F + (s^{7/8} S₁ + T₀² S₀) / r^d
-  + s² S₁ / r^{d+1})`
-is at most `2^{d+9} (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8}) N` (`closeError_le`).
-
-The proof bounds `F ≤ 4 (1 + K₁²) (l/ρ)² N = 256 (1 + K₁²) κ₁^{-2} l^{2η} N`, and then each of
-the five terms by a multiple of `2^d (1 + K₁²) κ₁^{-(d+2)} N` times `l^{-η}` or `l^{-α/8}`, using
-`l^{d-2} r^{3/2-d} ≤ 2^d κ₁^{-d} l^{-3η}`, `ρ^{7/8} ≤ l^{1-3η}`,
-`s^{7/8} S₁ + T₀² S₀ ≤ 2 (1 + K₁²) l^{2-α/8} N` and `s² S₁ ≤ κ₁ l^{3-η} N / 64`.
-
-## Main statements
-
-* `closeError_le`: the scaled error of the close regime is at most
-  `2^{d+9} (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8}) N`.
+With `r = κ₁ l / 2` and `ρ = κ₁ l^{1-η} / 8`, the error in
+`exists_abs_dipolePotential_sub_le_close`, multiplied by `l^{d-2}`, is at most
+`2^{d+9} (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8}) N`. This is `closeError_le`.
 -/
 
 namespace SandpileBall
@@ -234,7 +218,7 @@ private lemma visCloseScalar_X5_le {l s κ₁ K₁ P S₁ N : ℝ} (hl : 0 < l) 
         mul_le_mul_of_nonneg_right hK (by positivity)
     _ = (1 + K₁ ^ 2) * κ₁ * l ^ 3 * N := by ring
 
-/-- The assembly of the five terms, in terms of the factors already bounded. -/
+/-- The sum of the five terms, in terms of the factors already bounded. -/
 private lemma visCloseScalar_assemble {e : ℕ} {l κ₁ K₁ P Q r ρ A₁ R₇ X₄ X₅ F N : ℝ}
     (hl : 0 < l) (hκ₁ : 0 < κ₁) (hκ₁1 : κ₁ ≤ 1) (hP : 0 < P) (hQ : 0 < Q) (hN : 0 ≤ N)
     (hr : r = κ₁ * l / 2) (hρ : ρ = κ₁ * (l / P) / 8) (hF0 : 0 ≤ F)
@@ -302,7 +286,7 @@ private lemma visCloseScalar_assemble {e : ℕ} {l κ₁ K₁ P Q r ρ A₁ R₇
   rw [hsplit, hrhs]
   linarith
 
-/-- **The error of the close regime.** Let `d ≥ 2`, `l ≥ 1`, `0 < κ₁ ≤ 1`, `0 ≤ η ≤ 1/17`,
+/-- **The error for close pairs.** Let `d ≥ 2`, `l ≥ 1`, `0 < κ₁ ≤ 1`, `0 ≤ η ≤ 1/17`,
 `0 ≤ μ ≤ α/4`, and write `r = κ₁ l / 2`, `ρ = κ₁ l^{1-η} / 8`. Suppose `1 ≤ T₀ ≤ s`,
 `l^α ≤ 2 s`, `64 s ≤ κ₁ l^{1-η}`, `T₀ ≤ K₁ l^μ`, `0 ≤ B ≤ l N`, `0 ≤ S₁` with `s S₁ ≤ l² N`,
 and `0 ≤ S₀ ≤ l² N / (s l^{-α/4})`. Then, with

@@ -1,28 +1,11 @@
 import SandpilePercolationBall.Continuum.VisibleBound
 
 /-!
-# Uniform visibility of the pair kernel, with the size of the polynomial
+# The distance from the pair kernel to harmonic polynomials
 
-The visibility bound `exists_ball_le_abs_dipolePairKernel_sub_harmonicPolys` gives a lower bound
-`c₀` for `|K - q|` on a ball of radius `δ`, uniformly in `q`. Here the bound is made proportional
-to the size of `q`: for every parameter and every `q` in a finite-dimensional space, there is a
-ball of radius `δ` on which `|K - q| ≥ c₀ (1 + ν(q))`, for any seminorm-like functional `ν`.
-
-## Main results
-
-* `polyNorm_zero`, `polyNorm_add_le`, `polyNorm_smul`: the sup norm `polyNorm` on the unit ball
-  is subadditive and absolutely homogeneous on continuous functions.
-* `exists_forall_ball_le_abs_sub_mul_of_isCompact`: the uniform distance from a
-  finite-dimensional space, with the size `ν(q)` of the element.
-* `exists_ball_le_abs_dipolePairKernel_sub_polyNorm`: the case of the pair kernel and the harmonic
-  polynomials of degree at most `j`, with `ν = polyNorm`.
-
-## Proof
-
-The proof of `exists_forall_ball_le_abs_sub_of_isCompact` gives
-`c₀ ≤ s⁻¹ |K p - q|` with `s = max(1, |v|)`, `v` the coordinates of `q` in a basis `(b_i)`.
-Since `q = ∑ v_i b_i`, `ν(q) ≤ ∑ |v_i| ν(b_i) ≤ |v| C` with `C = ∑ ν(b_i)`, hence
-`1 + ν(q) ≤ (1 + C) s`.
+`exists_ball_le_abs_dipolePairKernel_sub_harmonicPolys` gives `c₀ > 0` with `|K - q| ≥ c₀` on a
+ball of radius `δ`, uniformly over the harmonic polynomials `q`. Here the lower bound is improved
+to `c₀ (1 + ‖q‖)`, where `‖q‖`, called `polyNorm`, is the supremum of `|q|` on the unit ball.
 -/
 
 open Set Metric
@@ -80,12 +63,12 @@ private theorem functional_sum_le {E : Type*} (V : Submodule ℝ (E → ℝ)) (�
     exact (hνadd _ (V.smul_mem _ (hf a)) _ hmem).trans
       (add_le_add (hνsmul _ _ (hf a)) ih)
 
-/-- **Uniform distance from a finite-dimensional space, with the size of the element.** Let `P`
-be compact, `U` open, `K` jointly continuous at the points of `P × U`, and `V` a
-finite-dimensional space of continuous functions none of which, except `0`, vanishes identically
-on `U`. Let `ν ≥ 0` on `V` be subadditive and satisfy `ν(t q) ≤ |t| ν(q)`. If no `K p`, `p ∈ P`,
-agrees on `U` with an element of `V`, then there are `c₀ > 0` and `δ > 0` such that for all
-`p ∈ P` and `q ∈ V`, `|K p - q| ≥ c₀ (1 + ν(q))` on some ball of radius `δ` contained in `U`. -/
+/-- **Uniform distance from a finite-dimensional space.** Let `P` be compact, `U` open, `K`
+jointly continuous at the points of `P × U`, and `V` a finite-dimensional space of continuous
+functions none of which, except `0`, vanishes identically on `U`. Let `ν ≥ 0` on `V` be
+subadditive with `ν(t q) ≤ |t| ν(q)`. If no `K p`, `p ∈ P`, agrees on `U` with an element of `V`,
+then there are `c₀ > 0` and `δ > 0` such that for all `p ∈ P` and `q ∈ V`,
+`|K p - q| ≥ c₀ (1 + ν(q))` on some ball of radius `δ` contained in `U`. -/
 theorem exists_forall_ball_le_abs_sub_mul_of_isCompact {T E : Type*} [TopologicalSpace T]
     [PseudoMetricSpace E] {P : Set T} (hP : IsCompact P) {U : Set E} (hU : IsOpen U)
     {K : T → E → ℝ} (hK : ∀ p ∈ P, ∀ X ∈ U, ContinuousAt (Function.uncurry K) (p, X))
@@ -188,11 +171,10 @@ theorem exists_forall_ball_le_abs_sub_mul_of_isCompact {T E : Type*} [Topologica
 
 /-! ### The pair kernel -/
 
-/-- **Uniform visibility of the pair kernel, with the size of the polynomial.** Let `d ≥ 2`,
-`a ≠ 0`, `ρ > 0`, `R` and `j` be given. There are `c₀ > 0` and `0 < δ ≤ ρ` such that for all
-parameters in `dipolePairParams d ρ R` and every harmonic polynomial `q` of degree at most `j`,
-there is a ball of radius `δ` contained in `B_ρ(0)` on which
-`|K - q| ≥ c₀ (1 + ‖q‖)`, where `‖q‖ = sup_{|X| ≤ 1} |q(X)|`. -/
+/-- **The pair kernel stays away from harmonic polynomials.** Let `d ≥ 2`, `a ≠ 0` and `ρ > 0`.
+There are `c₀ > 0` and `0 < δ ≤ ρ` such that for all parameters in `dipolePairParams d ρ R` and
+every harmonic polynomial `q` of degree at most `j`, `|K - q| ≥ c₀ (1 + ‖q‖)` on some ball of
+radius `δ` contained in `B_ρ(0)`, where `‖q‖ = sup_{|X| ≤ 1} |q(X)|`. -/
 theorem exists_ball_le_abs_dipolePairKernel_sub_polyNorm {a : ℝ} (hd : 2 ≤ d) (ha : a ≠ 0)
     {ρ : ℝ} (hρ : 0 < ρ) (R : ℝ) (j : ℕ) :
     ∃ c₀ > 0, ∃ δ > 0, δ ≤ ρ ∧ ∀ (z n : Space d) (σ : ℝ) (B₁ w : Space d),

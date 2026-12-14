@@ -2,31 +2,16 @@ import SandpilePercolationBall.Green.VisibleDiscrete
 import SandpilePercolationBall.Green.MixedKernelGradient
 
 /-!
-# The field of one or two separated dipoles
+# The field of one or two distant pairs
 
-Section 4.3 of the proof ("Seeing one or two changes"), the field of `f = ∑_i a_i b_i` seen from
-far away. Let `g` be a normalized Green function, symmetric on the infinite cluster `V`, with
-`(dg)` beyond the thresholds `T`, and let `b_i = (x_i, k_i)` be bonds with both endpoints in `V`
-and all scales `s ≥ T₀` good at `x_i`. Let `Φ` be a coordinate lift and `ξ_i = Φ x_i - Φ y_i`.
-
-* `exists_abs_dipolePotential_sub_le`: for `r ≥ T₀²` and `x ∈ V` with `|x - x_i| ≥ r / 2`,
-  `|G f(x) - ∑_i (a_i ξ_i) · ∇Γ(x - x_i)| ≤ C T₀ r^{1 - d - 1/32} ∑_i |a_i|`, where
-  `A · ∇Γ(x - y) = κ ⟪A, x - y⟫ / |x - y|^d`. By symmetry `G f(x) = ∑_i a_i D_i g(·, x)`, and
-  each term is the gradient estimate `exists_abs_bondDiff_green_sub_le`.
-* `exists_abs_rpow_mul_dipolePotential_sub_le`: the same in the scaled variables
-  `X = (x - o) / l`, `z_i = (x_i - o) / l`: `l^{d-2} G f(x)` is within
-  `C T₀ r^{1 - d - 1/32} l^{d-2} ∑ |a_i|` of `∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)`.
-* `exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm` (two dipoles at separation `s > 0`) and
-  `exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm_single` (one dipole): with `r = κ₁ l`,
-  `|ξ_i| ≥ m > 0` and `N` the size of the jets (`jetsNorm`), the error is at most
-  `C κ₁^{1 - d - 1/32} T₀ (l / s) l^{-1/32} N / m`, resp. `C κ₁^{1 - d - 1/32} T₀ l^{-1/32} N / m`.
-* `exists_abs_rpow_mul_dipolePotential_sub_le_rpow`: in the separated regime
-  `s ≥ l^{1 - ε'}`, with `T₀ ≤ K₁ l^μ` and `|ξ_i| ≥ l^{-α/4}`, the error is at most
-  `ε(l) N` with `ε(l) = C κ₁^{1 - d - 1/32} K₁ l^{μ + ε' + α/4 - 1/32}`, which tends to zero when
-  `μ + ε' + α/4 < 1/32`.
-
-Since `N K(X) = ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)` for the normalized two-pole kernel `K`
-(`mul_twoPole_eq`), these are the estimates `|l^{d-2} G f(x) - N K((x - o) / l)| ≤ ε(l) N`.
+Let `g` be a normalized Green function, symmetric on the infinite cluster and satisfying (2.4), let
+`f = ∑_i a_i b_i` be a charge carried by pairs, and `ξ_i` the drops of the harmonic coordinates. Far
+from the pairs, `G f(x)` is close to `-∑_i (a_i ξ_i) · ∇Γ(x - x_i)`, where
+`∇Γ(y) = -y / (d ω_d a |y|^d)`. This follows from the gradient estimate
+`exists_abs_bondDiff_green_sub_le`. The file gives scaled forms with errors in terms of `jetsNorm`,
+the quantity `𝔪(f)` of Definition 4.2. When `s = |x₂ - x₁| ≥ l^{1 - ε'}`, `T₀ ≤ K₁ l^μ` and
+`|ξ_i| ≥ l^{-α/4}`, the error for `l^{d-2} G f` is at most
+`C κ₁^{1 - d - 1/32} K₁ l^{μ + ε' + α/4 - 1/32} 𝔪(f)`.
 -/
 
 open InnerProductSpace Finset
@@ -35,13 +20,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The field of finitely many dipoles.** There are `C` and `T₁ ≥ 2`, depending only on `d`,
-`a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be a normalized Green function,
-symmetric on the infinite cluster, with `(dg)` beyond the thresholds `T`; let `b_i = (x_i, k_i)`
-be bonds with both endpoints in the infinite cluster, all scales `s ≥ T₀ ≥ T₁` being good at
-`x_i`; let `Φ` be a coordinate lift and `ξ_i = Φ x_i - Φ y_i`. For `r ≥ T₀²` and every site `x`
-of the infinite cluster with `|x - x_i| ≥ r / 2` for all `i`,
-`|G f(x) - ∑_i (a_i ξ_i) · ∇Γ(x - x_i)| ≤ C T₀ r^{1 - d - 1/32} ∑_i |a_i|`. -/
+/-- **The field of finitely many pairs.** Let `g` be a normalized Green function, symmetric on the
+infinite cluster, satisfying (2.4), and let all scales `≥ T₀` be good at the points `x_i`. For
+`r ≥ T₀²` and every vertex `x` of the infinite cluster with `|x - x_i| ≥ r / 2` for all `i`,
+`|G f(x) + ∑_i (a_i ξ_i) · ∇Γ(x - x_i)| ≤ C T₀ r^{1 - d - 1/32} ∑_i |a_i|`. -/
 theorem exists_abs_dipolePotential_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -79,10 +61,9 @@ theorem exists_abs_dipolePotential_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < 
         mul_le_mul_of_nonneg_left hi (abs_nonneg _)
     _ = C * T₀ * r ^ (1 - (d : ℝ) - 1 / 32) * |c i| := by ring
 
-/-- **The scaled field of finitely many dipoles.** Under the hypotheses of
-`exists_abs_dipolePotential_sub_le`, for a center `o` and a scale `l > 0`, with
-`X = (x - o) / l` and `z_i = (x_i - o) / l`,
-`|l^{d-2} G f(x) - ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ C T₀ r^{1 - d - 1/32} l^{d-2} ∑_i |a_i|`. -/
+/-- **The scaled field of finitely many pairs.** Under the hypotheses of
+`exists_abs_dipolePotential_sub_le`, with `X = (x - o) / l` and `z_i = (x_i - o) / l`,
+`|l^{d-2} G f(x) + ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ C T₀ r^{1 - d - 1/32} l^{d-2} ∑_i |a_i|`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -112,7 +93,7 @@ theorem exists_abs_rpow_mul_dipolePotential_sub_le {a θ : ℝ} (hd : 2 ≤ d) (
         mul_le_mul_of_nonneg_left hK' hlp.le
     _ = C * T₀ * r ^ (1 - (d : ℝ) - 1 / 32) * l ^ ((d : ℝ) - 2) * ∑ i, |c i| := by ring
 
-/-! ### The separated regime -/
+/-! ### Distant pairs -/
 
 /-- `(κ₁ l)^{1 - d - 1/32} l^{d-2} l = κ₁^{1 - d - 1/32} l^{-1/32}` for `κ₁, l > 0`. -/
 private theorem rpow_mul_rpow_mul_eq {κ₁ l : ℝ} (hκ₁ : 0 < κ₁) (hl : 0 < l) :
@@ -127,12 +108,10 @@ private theorem rpow_mul_rpow_mul_eq {κ₁ l : ℝ} (hκ₁ : 0 < κ₁) (hl : 
   congr 1
   ring
 
-/-- **Two separated dipoles.** There are `C` and `T₁ ≥ 2` with the following property, under the
-hypotheses of `exists_abs_dipolePotential_sub_le` for two bonds at separation
-`s = |x₂ - x₁| > 0`. Let `l, κ₁ > 0` with `T₀² ≤ κ₁ l`, let `|ξ_i| ≥ m > 0`, and let `x` be a site
-of the infinite cluster with `|x - x_i| ≥ κ₁ l / 2`. With `X = (x - o) / l`, `z_i = (x_i - o) / l`
-and `N` the size of the jets of the moments `a_i ξ_i`,
-`|l^{d-2} G f(x) - ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤
+/-- **Two distant pairs.** Under the hypotheses of `exists_abs_dipolePotential_sub_le`, let
+`s = |x₂ - x₁| > 0`, `T₀² ≤ κ₁ l`, `|ξ_i| ≥ m > 0` and `|x - x_i| ≥ κ₁ l / 2`. With
+`N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`,
+`|l^{d-2} G f(x) + ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤
   C κ₁^{1 - d - 1/32} T₀ (l / s) l^{-1/32} N / m`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm {a θ : ℝ} (hd : 2 ≤ d)
     (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
@@ -180,11 +159,9 @@ theorem exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm {a θ : ℝ} (hd : 2
         rw [hpow]
         ring
 
-/-- **One dipole.** There are `C` and `T₁ ≥ 2` with the following property, under the hypotheses
-of `exists_abs_dipolePotential_sub_le` for one bond `b = (x₁, k₁)`. Let `l, κ₁ > 0` with
-`T₀² ≤ κ₁ l`, let `|ξ₁| ≥ m > 0`, and let `x` be a site of the infinite cluster with
-`|x - x₁| ≥ κ₁ l / 2`. With `X = (x - o) / l`, `z₁ = (x₁ - o) / l` and `N = |a₁ ξ₁| / l`,
-`|l^{d-2} G f(x) - (a₁ ξ₁ / l) · ∇Γ(X - z₁)| ≤ C κ₁^{1 - d - 1/32} T₀ l^{-1/32} N / m`. -/
+/-- **One pair.** Under the hypotheses of `exists_abs_dipolePotential_sub_le`, let `T₀² ≤ κ₁ l`,
+`|ξ₁| ≥ m > 0` and `|x - x₁| ≥ κ₁ l / 2`. With `N = |a₁ ξ₁| / l`,
+`|l^{d-2} G f(x) + (a₁ ξ₁ / l) · ∇Γ(X - z₁)| ≤ C κ₁^{1 - d - 1/32} T₀ l^{-1/32} N / m`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm_single {a θ : ℝ} (hd : 2 ≤ d)
     (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -249,11 +226,10 @@ private theorem error_le_rpow {T₀ K₁ l s μ ε' α : ℝ} (hl : 0 < l) (hT�
         congr 2
         ring
 
-/-- **The separated regime with explicit rate.** There is `C` with the following property, in
-the setting of `exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm`. If `T₀ ≤ K₁ l^μ`,
-`|ξ_i| ≥ l^{-α/4}` and `s = |x₂ - x₁| ≥ l^{1 - ε'}`, then
-`|l^{d-2} G f(x) - ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ ε(l) N` with
-`ε(l) = C κ₁^{1 - d - 1/32} K₁ l^{μ + ε' + α/4 - 1/32}`. -/
+/-- **Distant pairs with an explicit rate.** In the setting of
+`exists_abs_rpow_mul_dipolePotential_sub_le_jetsNorm`, if `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}` and
+`s = |x₂ - x₁| ≥ l^{1 - ε'}`, then `|l^{d-2} G f(x) + ∑_i (a_i ξ_i / l) · ∇Γ(X - z_i)| ≤ ε(l) N`
+with `ε(l) = C κ₁^{1 - d - 1/32} K₁ l^{μ + ε' + α/4 - 1/32}`. -/
 theorem exists_abs_rpow_mul_dipolePotential_sub_le_rpow {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

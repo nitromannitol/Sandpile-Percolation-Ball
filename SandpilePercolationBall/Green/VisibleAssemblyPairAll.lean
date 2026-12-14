@@ -3,22 +3,13 @@ import SandpilePercolationBall.Green.VisibleAssemblySingle
 import SandpilePercolationBall.Green.VisibleCloseRegimes
 
 /-!
-# The visibility estimate for two dipoles at all separations `s ≥ l^α / 2`
+# Lemma 4.6(a) for pairs at separation `s ≥ l^α / 2`
 
-Section 4.3 of the proof ("Seeing one or two changes"), two dipoles at separation
-`s = |x₂ - x₁| ≥ l^α / 2`. The field `l^{d-2} G f` is within
-`ε(l) N`, `ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8} + l^{μ + η + α/4 - 1/32})`, of `N K`
-on the observation ball (`exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le_of_le`),
-and `ε(l) → 0` when `η, α > 0` and `μ + η + α/4 < 1/32`. This discharges the field hypothesis of
-`exists_rpow_mul_testNorm_le_obsNorm_of_field`.
-
-The conditions `T₀ ≤ s` and `T₀² (1 + s l^{-15/16}) ≤ s |ξ_i|` of that theorem follow for `l`
-large from `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}` and `2 s ≥ l^α` when `μ ≤ α/4`.
-
-## Main statements
-
-* `exists_rpow_mul_testNorm_le_obsNorm_pair`: `(visible)` for two dipoles at separation
-  `s ≥ l^α / 2`.
+A form of Lemma 4.6(a) for a charge `f = a₁ b₁ + a₂ b₂` with `s = |x₂ - x₁| ≥ l^α / 2`. Let
+`𝔪(f)` be the quantity of Definition 4.2, which is `jetsNorm` in the code. On the observation
+ball, `l^{d-2} G f` is close to `𝔪(f)` times the normalized pair kernel, with a relative error
+that tends to zero when `μ + η + α/4 < 1/32`. The lower bound for the norm `obsNorm` of `G f`
+then follows from `exists_rpow_mul_testNorm_le_obsNorm_of_field`.
 -/
 
 open Filter Topology
@@ -27,9 +18,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The scalar absorption: `T₀ ≤ s` and `T₀² (1 + s l^{-15/16}) ≤ s m` when `T₀ ≤ K₁ l^μ`,
-`m ≥ l^{-α/4}`, `2 s ≥ l^α`, `1 ≤ T₀`, `1 ≤ l`, `0 ≤ α` and the two powers
-`4 K₁² l^{2μ - 3α/4}`, `2 K₁² l^{2μ + α/4 - 15/16}` are at most one. -/
+/-- `T₀ ≤ s` and `T₀² (1 + s l^{-15/16}) ≤ s m` when `T₀ ≤ K₁ l^μ`, `m ≥ l^{-α/4}`,
+`2 s ≥ l^α`, `1 ≤ T₀`, `1 ≤ l`, `0 ≤ α` and the two numbers `4 K₁² l^{2μ - 3α/4}`,
+`2 K₁² l^{2μ + α/4 - 15/16}` are at most one. -/
 private lemma le_and_absorb {l T₀ K₁ μ α s m : ℝ} (hl : 1 ≤ l) (hT₀ : 1 ≤ T₀) (hα : 0 ≤ α)
     (hTμ : T₀ ≤ K₁ * l ^ μ) (hm : l ^ (-(α / 4)) ≤ m) (hs : l ^ α ≤ 2 * s)
     (h₁ : 4 * K₁ ^ 2 * l ^ (μ + μ - 3 * α / 4) ≤ 1)
@@ -93,19 +84,12 @@ private lemma le_and_absorb {l T₀ K₁ μ α s m : ℝ} (hl : 1 ≤ l) (hT₀ 
           ring
       _ ≤ s * m := by linarith
 
-/-- **(visible) for two dipoles at separation `s ≥ l^α / 2`.** Let `d ≥ 2`, `a, θ > 0`, `C₀`,
-`Cg` and `R` be given. There is `c₁ > 0` such that for all `0 < κ₁ ≤ 1`, `K₁`, and exponents
-with `0 < η ≤ 1/17`, `0 ≤ μ ≤ α/4`, `α > 0` and `μ + η + α/4 < 1/32` there are `T₁` and `l₀`
-with the following property. Let `g` be a normalized Green function, symmetric on the infinite
-cluster, with `(dg)` beyond the thresholds `T`, let `b_i = (x_i, k_i)`, `i = 1, 2`, be bonds
-with both endpoints in the infinite cluster, all scales `s ≥ T₀ ≥ T₁` being good at `x_i` and at
-the observation center `o`, and let `Φ` be a coordinate lift, `ξ_i = Φ x_i - Φ y_i`. Let
-`l ≥ l₀`, `T₀² ≤ κ₁ l`, `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`, `l^α ≤ 2 s`, `s = |x₂ - x₁| ≤ R l`,
-`(1/10 + κ₁/2) l ≤ |x_i - o|` and `|x₁ - o| ≤ R l`. Then the observed norm of `G f`,
-`f = a₁ b₁ + a₂ b₂`, on `V ∩ B_{l/10}(o)`, projected off `A_{d+3}`, is at least `c₁ l^{2-d} N`,
-`N = jetsNorm l s (a₁ ξ₁) (a₂ ξ₂)`; and at least `c₁ l^{2-d} M_R(f)` for the test norm at any
-center `c` with `B_l(x_i) ⊆ B_R(c)`, the observed function being written
-`x ↦ ∑_{y ∈ S} g(x, y) f(y)` for any finite `S` containing the endpoints. -/
+/-- **A form of Lemma 4.6(a) for pairs at separation `s ≥ l^α / 2`.** Let `T₀ ≤ K₁ l^μ` and
+`|ξ_i| ≥ l^{-α/4}` with `0 ≤ μ ≤ α/4`, `0 < η ≤ 1/17` and `μ + η + α/4 < 1/32`. Let `T₀² ≤ κ₁ l`,
+`s ≤ R l`, `|x_i - o| ≥ (1/10 + κ₁/2) l` and `|x₁ - o| ≤ R l`, and let `l` be large. Then the norm
+`obsNorm` of `G f` on `V ∩ B_{l/10}(o)`, taken orthogonally to `A_{d+3}`, is at least
+`c₁ l^{2-d} 𝔪(f)`, and at least `c₁ l^{2-d}` times the test norm `M_{R_t}(f)` on any ball
+`B_{R_t}(c)` containing the `l`-neighborhoods of both bonds. -/
 theorem exists_rpow_mul_testNorm_le_obsNorm_pair {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ κ₁ K₁ μ η α : ℝ, 0 < κ₁ → κ₁ ≤ 1 → 0 < η → η ≤ 1 / 17 → 0 ≤ μ →

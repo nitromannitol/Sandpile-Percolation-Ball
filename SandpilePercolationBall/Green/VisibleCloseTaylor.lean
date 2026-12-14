@@ -3,33 +3,13 @@ import SandpilePercolationBall.Green.MixedKernelGamma
 import SandpilePercolationBall.LinearAlgebra.JetsTraceFree
 
 /-!
-# Second-order expansion of `Γ(|X - ·|)` in the pole, and its Hessian matrix
+# Second-order expansion of `Γ(|X - w|)` in `w`
 
-Write `Γ(r) = fundamentalSolution d a r` for the radial fundamental solution of `-a Δ` in `ℝ^d`,
-`d ≥ 2`, `κ = 1 / (d ω_d a)`, and `Y = X - z`. The Hessian of `w ↦ Γ(|X - w|)` at `w = z` is
-the matrix `κ (d Y Yᵀ / |Y|^{d+2} - I / |Y|^d)` (`poleHessian`): its bilinear form is the Hessian
-term `dipoleDerivKernel`, it is symmetric and trace-free, and its operator norm is at most
-`κ (d + 1) / |Y|^d`. In particular, rescaled by any `t ≥ κ (d + 1) / |Y|^d`, it lies in the
-trace-free unit ball.
-
-## Main statements
-
-* `inner_toEuclideanLin_poleHessian`: `⟪u, H v⟫ = dipoleDerivKernel d a z u v X`.
-* `inv_smul_poleHessian_mem_traceFreeUnitBall`: `t⁻¹ H ∈ traceFreeUnitBall d` for
-  `t ≥ κ (d + 1) / |Y|^d`, `t > 0`.
-* `exists_abs_fundamentalSolution_norm_sub_sub_sub_le`: for `|W - z| ≤ |X - z| / 4`,
-  `Γ(|X - W|) = Γ(|X - z|) + h · ∇_z Γ + (h ⊗ h) : D_z² Γ / 2 + O(|h|³ / |X - z|^{d+1})`,
-  `h = W - z`.
-* `exists_abs_dipoleKernel_sub_sub_le`: the dipole field with moment `A` and pole `W` is the one
-  with pole `z` plus the Hessian term along `W - z`, up to `O(|A| |W - z|² / |X - z|^{d+1})`.
-
-## Proof
-
-The second-order expansion is the Taylor estimate for harmonic functions
-(`HarmonicOnNhd.abs_sub_taylorPoly_le`, order `2`) applied to `w ↦ Γ(|X - w|) - Γ(|X - z|)` on the
-ball of radius `|X - z| / 2` around `z`, where its oscillation is at most
-`2^{d-2} |X - z|^{2-d} / (d ω_d a)`; its first two Taylor terms are `dipoleKernel` and
-`dipoleDerivKernel / 2`. The dipole expansion is `exists_abs_dipole_sub_sub_le` rewritten.
+Let `Γ` be the fundamental solution of `-a Δ` in `ℝ^d`, `d ≥ 2`, `κ = 1 / (d ω_d a)` and
+`Y = X - z`. The Hessian of `w ↦ Γ(|X - w|)` at `z` is `κ (d Y Yᵀ / |Y|^{d+2} - I / |Y|^d)`, called
+`poleHessian`. It is symmetric, trace-free and of operator norm at most `κ (d + 1) / |Y|^d`. The
+file gives the second-order Taylor expansion of `w ↦ Γ(|X - w|)` at `z`, and the first-order
+expansion of the dipole field `-A · ∇Γ` in its center.
 -/
 
 open Metric InnerProductSpace Matrix WithLp
@@ -38,7 +18,7 @@ namespace SandpileBall
 
 variable {d : ℕ} {a : ℝ}
 
-/-! ### The Hessian matrix in the pole -/
+/-! ### The Hessian matrix -/
 
 /-- The Hessian matrix `κ (d Y Yᵀ / |Y|^{d+2} - I / |Y|^d)`, `Y = X - z`, `κ = 1 / (d ω_d a)`, of
 `w ↦ Γ(|X - w|)` at `w = z`. -/
@@ -52,8 +32,8 @@ theorem poleHessian_isSymm (z X : Space d) : (poleHessian d a z X).IsSymm := by
   unfold poleHessian IsSymm
   simp only [transpose_sub, transpose_smul, transpose_vecMulVec, transpose_one]
 
-/-- `poleHessian` is trace-free: `κ (d |Y|² / |Y|^{d+2} - d / |Y|^d) = 0` (both terms vanish
-when `Y = 0`). -/
+/-- `poleHessian` is trace-free: `κ (d |Y|² / |Y|^{d+2} - d / |Y|^d) = 0`, and both terms vanish
+when `Y = 0`. -/
 theorem poleHessian_trace (z X : Space d) : (poleHessian d a z X).trace = 0 := by
   have hY : ofLp (X - z) ⬝ᵥ ofLp (X - z) = ‖X - z‖ ^ 2 := by
     rw [← real_inner_eq_ofLp_dotProduct, real_inner_self_eq_norm_sq]
@@ -125,7 +105,7 @@ theorem inv_smul_poleHessian_mem_traceFreeUnitBall (ha : 0 < a) {z X : Space d} 
     _ ≤ t⁻¹ * (t * ‖v‖) := by gcongr
     _ = ‖v‖ := by field_simp
 
-/-! ### The oscillation of `Γ(|X - ·|)` near a point away from the pole -/
+/-! ### The oscillation of `Γ(|X - ·|)` away from `X` -/
 
 /-- On the ball of radius `|X - z| / 2` around `z ≠ X`, the function `w ↦ Γ(|X - w|)` differs
 from its value at `z` by at most `2^{d-2} |X - z|^{2-d} / (d ω_d a)`. -/
@@ -169,9 +149,10 @@ private theorem harmonicOnNhd_fundamentalSolution_norm_sub_sub_half_ball (hd : 2
     linarith
   exact ((harmonicOnNhd_fundamentalSolution_norm_sub hd X) w hwX).sub (harmonicAt_const _)
 
-/-! ### Expansions in the pole -/
+/-! ### Expansions in `w` -/
 
-/-- Second-order Taylor expansion of `w ↦ Γ(|X - w|)` at `z`, away from the pole. -/
+/-- Second-order Taylor expansion of `w ↦ Γ(|X - w|)` at `z ≠ X`, with error
+`O(|W - z|³ / |X - z|^{d+1})` for `|W - z| ≤ |X - z| / 4`. -/
 theorem exists_abs_fundamentalSolution_norm_sub_sub_sub_le (hd : 2 ≤ d) (ha : 0 < a) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ X z W : Space d, z ≠ X → ‖W - z‖ ≤ ‖X - z‖ / 4 →
       |fundamentalSolution d a ‖X - W‖ - fundamentalSolution d a ‖X - z‖ -
@@ -215,7 +196,8 @@ theorem exists_abs_fundamentalSolution_norm_sub_sub_sub_le (hd : 2 ≤ d) (ha : 
   field_simp
   ring
 
-/-- First-order expansion of the dipole field in its pole. -/
+/-- First-order expansion of the dipole field in its center, with error
+`O(|A| |W - z|² / |X - z|^{d+1})` for `|W - z| ≤ |X - z| / 4`. -/
 theorem exists_abs_dipoleKernel_sub_sub_le (hd : 2 ≤ d) (ha : 0 < a) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ X z W A : Space d, z ≠ X → ‖W - z‖ ≤ ‖X - z‖ / 4 →
       |dipoleKernel d a W A X - dipoleKernel d a z A X - dipoleDerivKernel d a z A (W - z) X| ≤

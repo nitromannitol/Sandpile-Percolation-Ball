@@ -4,22 +4,14 @@ import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 
 /-!
-# Green potentials of unit charges on balls, with explicit errors
+# Green potentials of unit charges on balls
 
-Two deterministic steps of the torsion estimate `(torsion)` with a rate. Let `V` be the infinite
-cluster, `D = V ∩ B_l(z)` and `g_l = shiftedGreen d a l g` the Green function at scale `l`.
-
-* `exists_abs_inv_sq_mul_sum_shiftedGreen_sub_integral_le`: for `x ∈ V` with `|x - z| ≤ 2 l`
-  and `X = (x - z) / l`, the scaled Green potential `l^{-2} ∑_{y ∈ D} g_l(x, y)` of the unit
-  charges on `D` is within an explicit error of `θ ∫_{B_1} Γ_ε(X - Y) dY`, where `Γ_ε` is the
-  kernel truncated at the scaled radius `ε`. The error is the sum of the error of
-  `exists_abs_sum_shiftedGreen_sub_le` (the bound `(dg)` away from the poles, lattice shells, and
-  the bound on `g` in the threshold balls) and of the density step
-  `abs_inv_pow_mul_sum_truncated_sub_integral_le`.
-* `abs_torsion_clusterBall_sub_le_of_potential`: matching the constant on the stencil by the
-  maximum principle. If `L P = 1` on `D`, `l^{-2} P` is within `e` of
-  `c + (1 - |X|²) / k` on `D` and within `e'` of `c` on the exit set of `D`, then
-  `|τ_D - max(0, l² - |· - z|²) / k| ≤ (e + e') l²` on `V`.
+Two steps of the torsion estimate of Lemma 2.7. Let `D = V ∩ B_l(z)`, `X = (x - z) / l` and
+`g_l = shiftedGreen d a l g`. The first compares `l^{-2} ∑_{y ∈ D} g_l(x, y)` with
+`θ ∫_{B_1} Γ_ε(X - Y) dY`, where `Γ_ε` is the kernel truncated at the scaled radius `ε`. The
+second is a maximum principle: if `-Δ P = 1` on `D`, and `l^{-2} P` is close to
+`c + (1 - |X|²) / k` on `D` and to `c` on `∂D`, then `l^{-2} τ_D` is close to
+`max(0, 1 - |X|²) / k`.
 -/
 
 open MeasureTheory Metric Real
@@ -30,16 +22,10 @@ variable {d : ℕ} {a : ℝ}
 
 /-! ### The scaled Green potential of the unit charges -/
 
-/-- **Green potential of the unit charges on a ball, with explicit errors.** In dimension
-`d ≥ 2` with `a > 0` there are constants `C', B ≥ 0`, depending only on `d`, `a` and the constant
-`C_g` of `(dg)`, with the following property. Let `g` be the normalized Green function with `(dg)`
-beyond the thresholds `T`, let `l ≥ 1`, `0 < ε ≤ 1`, `1 ≤ t ≤ ε l`, `3 ≤ ε l`, suppose that
-`T ≤ t` on `D = V ∩ B_l(z)` and that the cluster has density `θ` at the center `z` and scale `l`
-with radius `K ≥ 2` and constant `C₀`. Then for `x ∈ V` with `|x - z| ≤ 2 l`, writing
-`X = (x - z) / l`, `|l^{-2} ∑_{y ∈ D} g_l(x, y) - θ ∫_{B_1} Γ_ε(X - Y) dY|` is at most
-`(2l + 3)^d l^{-2} |C_g| (ε l)^{3/2 - d} + B ε^{3/2}
-+ (2t + 3)^d l^{-2} (C' (1 + t)^d + 1_{d=2} |log l| / (2π a))
-+ |C₀| (1 / (d ω_d a ε^{d-1}) + 2 (|Γ(ε)| + |Γ(4)|)) l^{-1/8}`. -/
+/-- **The Green potential of unit charges on a ball.** For `x ∈ V` with `|x - z| ≤ 2 l`, a bound
+for `|l^{-2} ∑_{y ∈ D} g_l(x, y) - θ ∫_{B_1} Γ_ε(X - Y) dY|`, where `D = V ∩ B_l(z)`, in terms of
+the truncation radius `ε` and a bound `t` for the minimal scale on `D`. It assumes (2.4) and
+density `θ` of the cluster at the center `z` and scale `l`. -/
 theorem exists_abs_inv_sq_mul_sum_shiftedGreen_sub_integral_le (hd : 2 ≤ d) (ha : 0 < a)
     (Cg : ℝ) :
     ∃ C' B : ℝ, 0 ≤ C' ∧ 0 ≤ B ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -116,11 +102,10 @@ private lemma abs_sub_div_le_of_abs_le {l r k P c τ H e e' : ℝ} (hl : 0 < l)
   rw [e₁]
   exact add_le_add this hH
 
-/-- **Matching the constant on the stencil by the maximum principle.** Let `D = V ∩ B_l(z)`,
-`l > 0`, `k > 0`, and let `P` satisfy `L P = 1` on `D`. Suppose that
-`|l^{-2} P(x) - (c + (1 - |x - z|² / l²) / k)| ≤ e` on `D` and `|l^{-2} P(y) - c| ≤ e'` on the
-exit set of `D`, with `e, e' ≥ 0`. Then for every `x ∈ V`,
-`|τ_D(x) - max(0, l² - |x - z|²) / k| ≤ (e + e') l²`. -/
+/-- **The constant term, by the maximum principle.** Let `D = V ∩ B_l(z)`, `l > 0`, and let
+`-Δ P = 1` on `D`. Suppose that `|l^{-2} P(x) - (c + (1 - |x - z|² / l²) / k)| ≤ e` on `D` and
+`|l^{-2} P(y) - c| ≤ e'` on `∂D`. Then `|τ_D(x) - max(0, l² - |x - z|²) / k| ≤ (e + e') l²` for
+every `x ∈ V`. -/
 theorem abs_torsion_clusterBall_sub_le_of_potential {ω : Config d} {z : Site d}
     {l k c e e' : ℝ} (hl : 0 < l) (he : 0 ≤ e) (he' : 0 ≤ e') {P : Site d → ℝ}
     (hLP : ∀ x ∈ clusterBall ω z l, laplacian ω P x = 1)

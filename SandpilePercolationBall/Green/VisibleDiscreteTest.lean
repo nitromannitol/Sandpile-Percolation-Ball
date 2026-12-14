@@ -1,34 +1,17 @@
 import SandpilePercolationBall.Green.VisibleDiscreteLift
 
 /-!
-# The test norm of one or two dipoles
+# The test norm of one or two pairs
 
-Section 4.3 of the proof ("Seeing one or two changes"), the upper half of `M(f) ≍ N`. Let
-`f = a₁ b₁ + a₂ b₂` be the charge of two dipoles at the bonds `b_i = (x_i, k_i)` with both
-endpoints in the infinite cluster `V`, all scales `s ≥ T₀` being good at `x_i`. Let `Φ` be a
-coordinate lift, `ξ_i = Φ x_i - Φ y_i`, `B₁ = a₁ ξ₁ + a₂ ξ₂` and `s = |x₂ - x₁| ≥ T₀`. If the balls
-`B_r(x_i)`, `r ≥ T₀`, lie in `B_R(o)`, then (`exists_testNorm_dipoleCharge_le`)
+A form of Lemma 4.3 for `f = a₁ b₁ + a₂ b₂` with pairs `b_i = (x_i, k_i)` in the infinite cluster.
+Let `s = |x₂ - x₁|`, `B₁ = a₁ ξ₁ + a₂ ξ₂`, and let `M_R(f)`, called `testNorm`, be the supremum of
+the pairing of `f` with the harmonic functions bounded by one on `V ∩ B_R(o)`. If the balls
+`B_r(x_i)`, `r ≥ T₀`, lie in `B_R(o)`, then
+`M_R(f) ≤ C (|B₁| / r + s ∑ |a_i ξ_i| / r² + T₀² (1 + s r^{-15/16}) ∑ |a_i| / r²)`.
 
-  `M_R(f) ≤ C (|B₁| / r + s ∑ |a_i ξ_i| / r² + T₀² (1 + s r^{-15/16}) ∑ |a_i| / r²)`.
-
-When `T₀² (1 + s r^{-15/16}) ≤ s |ξ_i|` (for instance `T₀ ≍ l^μ`, `r ≍ l`, `s ≥ l^α / 2` and
-`|ξ_i| ≥ l^{-α/4}` with `μ` small after `α`), the last term is absorbed and `M_R(f) ≤ 2 C N` for the
-size `N = |B₁| / r + s ∑ |a_i ξ_i| / r²` of the jets (`exists_testNorm_dipoleCharge_le_jetsNorm`).
-These two bounds, and the case `4 s < r` below, are in `VisibleDiscreteTestClose`. For one dipole,
-`M_R(a₁ b₁) ≤ C (|a₁ ξ₁| / r + T₀² |a₁| / r^{2 - 1/16})` (`exists_testNorm_dipoleCharge_le_single`).
-
-## Proof
-
-Let `h` be harmonic on `V ∩ B_R(o)` with `N_R(h) ≤ 1`; the pairing is `∑ a_i D_i h`.
-
-* If `r ≤ 4 s`, `(dif)` at each `x_i` on the scale `r` gives
-  `|D_i h| ≤ C (|ξ_i| / r + T₀² / r^{2 - 1/16})`, and `1 / r ≤ 4 s / r²`
-  (`abs_sum_mul_bondDiff_le_of_le`).
-* If `4 s < r`, the approximation property `(ad)` of order two at `x₁` on the scale `r` writes
-  `h = liftOf L 2 P + u` with `r ‖P₁‖ + r² ‖P₂‖ ≤ C²` (norm equivalence) and
-  `N_{3s}(u) ≤ C (3s / r)^{3 - 1/16}` around `x₁`. The pairing with the lift is
-  `abs_sum_mul_bondDiff_liftOf_le`; the remainder is estimated by `(dif)` at `x_i` on the
-  scale `2 s`, since `B_{2s}(x_i) ⊆ B_{3s}(x₁)` (`abs_sum_mul_bondDiff_le_of_lt`).
+For `r ≤ 4 s` this follows from a form of Lemma 2.4 at each `x_i`. For `4 s < r` one approximates a
+harmonic function at `x₁` by the lift of a polynomial of degree two, by a form of (2.7). This file
+has the case `r ≤ 4 s` and the bound for one pair. `VisibleDiscreteTestClose` has the rest.
 -/
 
 open InnerProductSpace Finset
@@ -110,10 +93,11 @@ theorem remainder_rpow_bound {s r T₀ X : ℝ} (hs : 0 < s) (hsr : 4 * s < r) (
   rw [add_mul]
   linarith
 
-/-! ### The two regimes -/
+/-! ### Distant pairs -/
 
-/-- **Two distant dipoles.** If `(dif)` holds at `x_i` with constant `Cd` and `T₀ ≤ r ≤ 4 s`,
-`s = |x₂ - x₁|`, then for `h` harmonic on `V ∩ B_r(x_i)` with `N_r(h) ≤ 1` around both `x_i`,
+/-- **Two distant pairs.** If the estimate of `exists_abs_sub_le_drop` holds at `x_i` with
+constant `Cd` and `T₀ ≤ r ≤ 4 s`, `s = |x₂ - x₁|`, then for `h` harmonic on `V ∩ B_r(x_i)` with
+`N_r(h) ≤ 1` around both `x_i`,
 `|∑ a_i D_i h| ≤ 4 Cd (|B₁| / r + s ∑ |a_i ξ_i| / r² + T₀² (1 + s r^{-15/16}) ∑ |a_i| / r²)`. -/
 theorem abs_sum_mul_bondDiff_le_of_le {ω : Config d} {b : Fin 2 → Bond d} (c : Fin 2 → ℝ)
     {T₀ Cd r : ℝ} {Φ : Site d → Space d} (hCd : 0 ≤ Cd)
@@ -177,14 +161,11 @@ theorem abs_sum_mul_bondDiff_le_of_le {ω : Config d} {b : Fin 2 → Bond d} (c 
   rw [this]
   linarith
 
-/-! ### One dipole -/
+/-! ### One pair -/
 
-/-- **The test norm of one dipole.** There are `C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`,
-`C₀` and `Cg`, with the following property. Let `g` be a normalized Green function with `(dg)`
-beyond the thresholds `T`, let `b = (x₁, k₁)` be a bond with both endpoints in the infinite
-cluster, all scales `s ≥ T₀ ≥ T₁` being good at `x₁`, let `Φ` be a coordinate lift and
-`ξ₁ = Φ x₁ - Φ y₁`. If `r ≥ T₀` and `B_r(x₁) ⊆ B_R(o)`, then the test norm of `f = a₁ b` is
-`M_R(f) ≤ C (|a₁ ξ₁| / r + T₀² |a₁| / r^{2 - 1/16})`. -/
+/-- **The test norm of one pair.** Let `g` be a normalized Green function satisfying (2.4), let
+all scales `≥ T₀` be good at `x₁`, and let `f = a₁ b` with `b = (x₁, k₁)`. If `r ≥ T₀` and
+`B_r(x₁) ⊆ B_R(o)`, then `M_R(f) ≤ C (|a₁ ξ₁| / r + T₀² |a₁| / r^{2 - 1/16})`. -/
 theorem exists_testNorm_dipoleCharge_le_single {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

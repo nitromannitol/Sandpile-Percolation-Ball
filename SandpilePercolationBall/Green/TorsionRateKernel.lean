@@ -4,19 +4,13 @@ import SandpilePercolationBall.Green.PotentialLimitContinuum
 import SandpilePercolationBall.Continuum.NewtonSmall
 
 /-!
-# The truncated kernel at a power rate
+# The truncated kernel
 
-Two quantitative ingredients of the torsion estimate `(torsion)` with a rate, where the kernel
-`Γ` is truncated at a scaled radius `ε` (`truncatedFundamentalSolution`).
-
-* `exists_setIntegral_closedBall_abs_fundamentalSolution_le`: `∫_{B̄_ε} |Γ| ≤ A ε` for
-  `0 < ε ≤ 1`. Indeed `|Γ(ρ)| ≤ A ρ^{1-d}` for `0 < ρ ≤ 1`, and
-  `∫_{B_{2ε}} |Z|^{1-d} dZ = 2 d ω_d ε` in polar coordinates.
-* `abs_inv_pow_mul_sum_truncated_sub_integral_le`: the density estimate `(ii)` applied to the
-  truncated kernel. For `|X| ≤ 2`, the Riemann sum of `Y ↦ Γ_ε(X - Y)` over the rescaled sites of
-  `V ∩ B_l(z)` is within `|C₀| (L + B) l^{-1/8}` of `θ ∫_{B_1} Γ_ε(X - ·)`, where
-  `L + B = 1 / (d ω_d a ε^{d-1}) + 2 (|Γ(ε)| + |Γ(4)|)` is the Lipschitz norm of the test
-  `Y ↦ Γ(clamp(|X - Y|, ε, 4)) χ(Y)`, with the Lipschitz cutoff `χ(Y) = clamp(2 - |Y|, 0, 1)`.
+Two estimates for Lemma 2.7, where `Γ` is truncated at a scaled radius `ε`, see
+`truncatedFundamentalSolution`. The first is `∫_{B̄_ε} |Γ| ≤ A ε` for `0 < ε ≤ 1`. The second
+applies a form of Lemma 2.1(c) to the truncated kernel: for `|X| ≤ 2`, its sum over the rescaled
+vertices of `V ∩ B_l(z)` is close to `θ ∫_{B_1} Γ_ε(X - Y) dY`, with an error of order
+`ε^{1-d} l^{-1/8}`.
 -/
 
 open MeasureTheory Filter Topology Metric Real
@@ -27,8 +21,7 @@ variable {d : ℕ} {a : ℝ}
 
 /-! ### The singularity of `Γ` -/
 
-/-- The radial profile vanishes at the origin (by the conventions `log 0 = 0` and
-`0 ^ x = 0` for `x ≠ 0`). -/
+/-- The radial profile vanishes at the origin, by the conventions `log 0 = 0` and `0 ^ x = 0`. -/
 lemma fundamentalSolution_zero_radius (a : ℝ) : fundamentalSolution d a 0 = 0 := by
   rcases eq_or_ne d 2 with rfl | hd
   · rw [fundamentalSolution_two, log_zero, neg_zero, zero_div]
@@ -36,8 +29,8 @@ lemma fundamentalSolution_zero_radius (a : ℝ) : fundamentalSolution d a 0 = 0 
     intro h
     exact hd (by exact_mod_cast (by linarith : (d : ℝ) = 2))
 
-/-- **Size of `Γ` near the origin, integrable form.** For `d ≥ 2` and `a > 0` there is `A ≥ 0`
-with `|Γ(ρ)| ≤ A (ρ^{d-1})⁻¹` for all `0 < ρ ≤ 1`. -/
+/-- **Size of `Γ` near the origin.** For `d ≥ 2` and `a > 0` there is `A ≥ 0` with
+`|Γ(ρ)| ≤ A (ρ^{d-1})⁻¹` for all `0 < ρ ≤ 1`. -/
 theorem exists_abs_fundamentalSolution_le_inv_pow (hd : 2 ≤ d) (ha : 0 < a) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1 →
       |fundamentalSolution d a ρ| ≤ A * (ρ ^ (d - 1))⁻¹ := by

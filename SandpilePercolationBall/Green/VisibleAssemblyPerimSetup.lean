@@ -4,31 +4,26 @@ import SandpilePercolationBall.Green.ObservationDecay
 import SandpilePercolationBall.Percolation.PerimFrameBound
 
 /-!
-# Visibility in a switching setup: compatibility and decay
+# Observations at positions, and their decay
 
-The switching argument of the perimeter bound uses observations at positions (`PerimSetup`).
-Here we record what Section 4.3 of the proof requires of them (`PerimSetup.VisibleSetup`): the
-observation at a position is, up to a fixed factor, the observed norm on the ball
-`V ∩ B_{l/10}` about a center, projected off `A_{d+3}`; positions are these centers in units
-`K l`; at a regular position `(dg)` holds and all scales `≥ T₀` are good near the center; the
-letters lie at distance between `(1/10 + κ₁/2) l` and `R l` from the center; good letters have
-drops at least `l^{-α/4}`.
+`PerimSetup.VisibleSetup` states what is required of the observations of a `PerimSetup`. The
+observation at a position is a multiple of the norm `obsNorm` on `V ∩ B_{l/10}` about a center,
+taken orthogonally to `A_{d+3}`. At a regular position (2.4) holds and all scales `≥ T₀` are good
+near the center. The candidate bonds lie at distance of order `l` from the center, and the good
+ones have drops at least `l^{-α/4}`.
 
-On a regular tile of side `l` the requirement at a regular position holds with `T₀ = 10 l^μ`
-(`IsRegularTile.hasGreenAsymptotics_and_isGoodScale`).
-
-The decay at another position (`VisibleSetup.obsNorm_le_perimEps`) is condition (a) of the
-counting lemma with `ε₀ = perimEps d` and `a₀ = 2d + 3/2`, for spacing
-`K ≥ max (2 decaySpacing, 9R + 4)`, given the visibility at the own position.
+On a regular tile of side `l` the condition at a regular position holds with `T₀ = 10 l^μ`. If
+the observed norm of a neutral charge is large at its own position, then at another position it is
+smaller by the factor `ε₀ (1 + |pos o - pos o'|)^{-(2d+3/2)}`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Dipole charges -/
+/-! ### Charges carried by pairs -/
 
-/-- The charge of finitely many dipoles vanishes off a set containing the endpoints. -/
+/-- The charge of finitely many pairs vanishes off a set containing the endpoints. -/
 theorem dipoleCharge_eq_zero_of_notMem {n : ℕ} {b : Fin n → Bond d} (c : Fin n → ℝ)
     {S : Finset (Site d)} (hx : ∀ i, (b i).1 ∈ S) (hy : ∀ i, (b i).1 + unitVec (b i).2 ∈ S)
     {y : Site d} (hyS : y ∉ S) : dipoleCharge b c y = 0 := by
@@ -37,7 +32,7 @@ theorem dipoleCharge_eq_zero_of_notMem {n : ℕ} {b : Fin n → Bond d} (c : Fin
   have h₂ : y ≠ (b i).1 + unitVec (b i).2 := fun h => hyS (h ▸ hy i)
   simp [bondDipole, dipole, h₁, h₂]
 
-/-- The charge of finitely many dipoles is neutral. -/
+/-- The charge of finitely many pairs is neutral. -/
 theorem sum_dipoleCharge_eq_zero {n : ℕ} {b : Fin n → Bond d} (c : Fin n → ℝ)
     {S : Finset (Site d)} (hx : ∀ i, (b i).1 ∈ S) (hy : ∀ i, (b i).1 + unitVec (b i).2 ∈ S) :
     ∑ y ∈ S, dipoleCharge b c y = 0 := by
@@ -46,12 +41,10 @@ theorem sum_dipoleCharge_eq_zero {n : ℕ} {b : Fin n → Bond d} (c : Fin n →
 
 /-! ### Regular tiles -/
 
-/-- **`(dg)` and good scales from a regular tile.** Let `ω` be regular at the center `c` from the
-scale `l ≥ 400`, with `B ≥ 2`, `0 ≤ μ`, `2μ ≤ B` and `C_g ≥ 0`, and let `g` be a normalized Green
-function with `(dg)` beyond some thresholds `T`. Then `g` satisfies `(dg)` with the constant
-`C_g (1 + 4 (3 √d)^{d - 3/2})` beyond the thresholds `regularTileThresholdAll`, and for these
-thresholds every scale `s ≥ 10 l^μ` is good at every site of a set contained in `Q_N(c)`,
-`2 N ≤ l^B`. -/
+/-- **(2.4) and good scales on a regular tile.** Let `ω` be regular at the center `c` from the
+scale `l`, and let the normalized Green function `g` satisfy (2.4) beyond a minimal scale `T`.
+Then `g` satisfies (2.4) with a larger constant beyond `regularTileThresholdAll`, and every scale
+`s ≥ 10 l^μ` is good at every vertex of a set `U ⊆ Q_N(c)`, `2 N ≤ l^B`. -/
 theorem IsRegularTile.hasGreenAsymptotics_and_isGoodScale (hd : 2 ≤ d) {P : TileParams d}
     {l : ℕ} {c : Site d} {ω : Config d} (hreg : IsRegularTile P l c ω) (hl : 400 ≤ l)
     (hB : 2 ≤ P.B) (hμ : 0 ≤ P.μ) (hμB : 2 * P.μ ≤ P.B) (hCg : 0 ≤ P.Cg)
@@ -66,10 +59,9 @@ theorem IsRegularTile.hasGreenAsymptotics_and_isGoodScale (hd : 2 ≤ d) {P : Ti
 
 namespace PerimSetup
 
-/-- **Compatibility of a switching setup with the observations of Section 4.3**, for the
-density `θ` with constant `C₀`, the constant `Cg` of `(dg)`, the enlargement `R`, the margin
-`κ₁`, the initial scale `T₀ ≤ K₁ l^μ` with `T₀² ≤ κ₁ l`, `l` the tile side, and drops at least
-`l^{-α/4}`. -/
+/-- **Compatibility of a `PerimSetup` with the observations.** The data are the density `θ` with
+constant `C₀`, the constant `Cg` of (2.4), the radius `R`, the margin `κ₁`, an initial scale
+`T₀ ≤ K₁ l^μ` with `T₀² ≤ κ₁ l`, where `l` is the tile side, and drops at least `l^{-α/4}`. -/
 structure VisibleSetup (S : PerimSetup d) (θ C₀ Cg R κ₁ K₁ μ α : ℝ) where
   /-- The observation center of a position. -/
   ctr : Site d → Site d
@@ -88,13 +80,13 @@ structure VisibleSetup (S : PerimSetup d) (θ C₀ Cg R κ₁ K₁ μ α : ℝ) 
   /-- The Green functions are symmetric on the infinite cluster. -/
   green_symm : ∀ ω ∈ S.greenSet, ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω,
     S.green ω x y = S.green ω y x
-  /-- At a regular position, `(dg)` holds and all scales `≥ T₀` are good within `R l` of the
+  /-- At a regular position, (2.4) holds and all scales `≥ T₀` are good within `R l` of the
   center. -/
   reg_good : ∀ ω ∈ S.greenSet, ∀ o, S.reg o ω → ∃ T : Site d → ℝ,
     HasGreenAsymptotics d S.a Cg ω (S.green ω) T ∧
       ∀ x : Site d, dist (toEuclidean x) (toEuclidean (ctr o)) ≤ R * S.l →
         ∀ s ≥ T₀, IsGoodScale ω θ C₀ T x s
-  /-- The letters lie at distance between `(1/10 + κ₁/2) l` and `R l` from the center. -/
+  /-- The candidate bonds lie at distance between `(1/10 + κ₁/2) l` and `R l` from the center. -/
   letter_dist : ∀ o κ k, (1 / 10 + κ₁ / 2) * (S.l : ℝ) ≤
       dist (toEuclidean (S.letter o κ k).1) (toEuclidean (ctr o)) ∧
     dist (toEuclidean (S.letter o κ k).1) (toEuclidean (ctr o)) ≤ R * S.l
@@ -102,19 +94,18 @@ structure VisibleSetup (S : PerimSetup d) (θ C₀ Cg R κ₁ K₁ μ α : ℝ) 
   pos_eq : ∀ o, S.pos o = ((K * S.l)⁻¹ : ℝ) • toEuclidean (ctr o)
   sq_le : T₀ ^ 2 ≤ κ₁ * S.l
   le_rpow : T₀ ≤ K₁ * (S.l : ℝ) ^ μ
-  /-- Good letters have drops at least `l^{-α/4}` for every coordinate lift. -/
+  /-- Good candidate bonds have drops at least `l^{-α/4}` for every choice of harmonic
+  coordinates. -/
   drop : ∀ ω ∈ S.greenSet, ∀ (u : Site d → ℝ) (o : Site d) (b : Bond d),
     S.IsGoodLetter ω u o b → ∀ (z : Site d) (Φ : Site d → Space d), IsCoordinateLift ω z Φ →
       (S.l : ℝ) ^ (-(α / 4)) ≤ ‖liftDiff Φ b‖
 
 variable {S : PerimSetup d} {θ C₀ Cg R κ₁ K₁ μ α : ℝ}
 
-/-- **Condition (a) of the counting lemma at another position.** Let the positions `o, o'` be
-separated, `o'` regular for `ω`, and let `f` be a neutral charge supported in a finite set
-`S ⊆ V ∩ B_{R_t}(c)` with `|c - ctr o| ≤ R l` and `R_t ≤ (2R + 1) l`. If the observed norm of
-`G f` at `o` is at least `c₁ l^{2-d} M_{R_t}(f)` and `K ≥ max (2 decaySpacing, 9R + 4)`, then the
-observed norm at `o'` is at most `ε₀ (1 + |pos o - pos o'|)^{-(2d+3/2)}` times the one at `o`,
-with `ε₀ = perimEps d`. -/
+/-- **Decay at another position.** Let the positions `o, o'` be separated, `o'` regular for `ω`,
+and let `f` be a neutral charge near the center of `o`. If the observed norm of `G f` at `o` is
+at least `c₁ l^{2-d} M_{R_t}(f)` and the spacing `K` is large, then the observed norm at `o'` is at
+most `ε₀ (1 + |pos o - pos o'|)^{-(2d+3/2)}` times the one at `o`, with `ε₀ = perimEps d`. -/
 theorem VisibleSetup.obsNorm_le_perimEps (V : S.VisibleSetup θ C₀ Cg R κ₁ K₁ μ α)
     (hd : 2 ≤ d) (ha : 0 < S.a) {CL TL : ℝ}
     (hLift : ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
