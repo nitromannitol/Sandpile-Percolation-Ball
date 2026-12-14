@@ -233,7 +233,11 @@ Proved so far, without `sorry` and with only the standard axioms:
   quadratics; the critical set of a weak solution carries no forcing; averages over cells and
   rounding with a common offset; no nonzero dipole plus trace-free Hessian kernel agrees with a
   harmonic polynomial on an open set (`Continuum/`).
-* **Tests at the actual phases (Section 3.3), in part.** Phase shifts by harmonic functions;
+* **Tests at the actual phases (Section 3.3), in part.** Statements of Propositions `row` and
+  `test` and of the median claim (`LocalDensity/Props.lean`); the bounded forcing density of
+  every scaled limit, and a rational gap point with a harmonic quadratic and a nondegenerate
+  gradient where the density is not constant; stationary thresholds with an integrable `d`-th
+  moment for the torsion bound and the lift approximations; phase shifts by harmonic functions;
   lower bounds for heights of burnable configurations; membership in the failed test event from
   a stencil bound; the Lipschitz bound `(lip)` for slopes of supports through harmonic
   measure; the slope volume count of maximizers through the ergodic theorem
