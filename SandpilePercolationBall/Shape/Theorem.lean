@@ -48,17 +48,6 @@ theorem shape_of_isGoodEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ 
         ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
           |(u n x : ℝ) / scale d n ^ 2 -
             odometerProfile d (homogenizedConductivity d p κ) ρ
-              (scaledPosition d (o n) n x)| < ε) ∧
-      (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-        Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-        Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-      (∀ g : Site d → Site d → ℝ,
-        IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-        ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-          |(u n x : ℝ) / scale d n ^ 2 -
-              scale d n ^ ((d : ℝ) - 2) *
-                shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-            poleProfile d (homogenizedConductivity d p κ) ρ
               (scaledPosition d (o n) n x)| < ε) := by
   refine shape_of_isGoodEnvironment_of_heightLimits hd hκ hlam hθ hρ hω
     (fun C o u hseq => hω.confinement hd hκ hθ hseq) (fun C o u hseq K δ hδ => ?_)

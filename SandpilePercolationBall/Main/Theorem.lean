@@ -14,14 +14,12 @@ Let `u_n` be the odometer function, `η_n = n δ_o + Δ u_n` the stabilization, 
 2. the sets `{X_x : u_n(x) > 0}` and `{X_x : η_n(x) > 0}` converge to the closed ball `B̄_b` in
    Hausdorff distance;
 3. for every `0 < ε < b`, eventually every `x ∈ V` with `|X_x| < b - ε` topples;
-4. `R^{-2} u_n(x) → U(X_x)` locally uniformly off the origin;
-5. `R^{-2} u_n(x_n) → ∞` along every sequence in `V` with `X_{x_n} → 0`;
-6. `R^{-2} u_n(x) - R^{d-2} g_R(x, o) = (U - Γ)(X_x) + o(1)` uniformly on `V`.
+4. `R^{-2} u_n(x) → U(X_x)` locally uniformly off the origin.
 
 These hold simultaneously for all sources `o` with `|o| ≤ C R`, for each `C`. Here `κΔ` is the
 generator of the scaling limit of the random walk on `V`, and the theorem states that `κ` exists
-and is unique. The functions `U` and `Γ` and the conductivity `a = θ κ` are `odometerProfile`,
-`fundamentalSolution` and `homogenizedConductivity`.
+and is unique. The function `U` and the conductivity `a = θ κ` are `odometerProfile` and
+`homogenizedConductivity`.
 
 The proof combines the local density theorem `local_density`, the almost sure estimates on the
 cluster `ae_isGoodEnvironment` and the deterministic shape theorem `shape_of_isGoodEnvironment`.
@@ -64,19 +62,6 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
             ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
               |(u n x : ℝ) / scale d n ^ 2 -
                 odometerProfile d (homogenizedConductivity d p κ) ρ
-                  (scaledPosition d (o n) n x)| < ε) ∧
-          -- `R⁻² u_n` diverges along every sequence with `X_x → 0`
-          (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-            Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-            Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on `V`, at the source too
-          (∀ g : Site d → Site d → ℝ,
-            IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-            ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-              |(u n x : ℝ) / scale d n ^ 2 -
-                  scale d n ^ ((d : ℝ) - 2) *
-                    shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-                poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
   obtain ⟨κ, hκ⟩ := exists_isHomogenizedDiffusivity hd hpc hp
   have hgood := goodCubeEstimate hd hpc

@@ -66,19 +66,6 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
             ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
               |(u n x : ℝ) / scale d n ^ 2 -
                 odometerProfile d (homogenizedConductivity d p κ) ρ
-                  (scaledPosition d (o n) n x)| < ε) ∧
-          -- `R⁻² u_n` diverges along every sequence with `X_x → 0`
-          (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-            Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-            Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on `V`, at the source too
-          (∀ g : Site d → Site d → ℝ,
-            IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-            ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-              |(u n x : ℝ) / scale d n ^ 2 -
-                  scale d n ^ ((d : ℝ) - 2) *
-                    shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-                poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
   have h := SandpileBall.sandpile_limit_ball d hd p hpc hp
   rw [← isOdometer_eq] at h

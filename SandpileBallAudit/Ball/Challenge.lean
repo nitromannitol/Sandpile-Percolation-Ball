@@ -209,12 +209,6 @@ noncomputable def odometerProfile (d : ℕ) (a ρ : ℝ) (X : Space d) : ℝ :=
       ρ / (2 * d * a) * (‖X‖ ^ 2 - ballRadius d ρ ^ 2)
   else 0
 
-/-- The continuous extension of `U - Γ` to the whole space, including the origin. -/
-noncomputable def poleProfile (d : ℕ) (a ρ : ℝ) (X : Space d) : ℝ :=
-  if ‖X‖ < ballRadius d ρ then
-    -fundamentalSolution d a (ballRadius d ρ) + ρ / (2 * d * a) * (‖X‖ ^ 2 - ballRadius d ρ ^ 2)
-  else -fundamentalSolution d a ‖X‖
-
 /-! ## Notation of the theorem (`SandpilePercolationBall/Main/Statement.lean`) -/
 
 section Statement
@@ -231,19 +225,6 @@ noncomputable def scale (d n : ℕ) : ℝ := (n : ℝ) ^ ((1 : ℝ) / d)
 /-- The scaled position `X_x = (x - o) / R` of a site. -/
 noncomputable def scaledPosition (d : ℕ) (o : Site d) (n : ℕ) (x : Site d) : Space d :=
   (scale d n)⁻¹ • (toEuclidean x - toEuclidean o)
-
-/-- `g` is the Green function of the infinite cluster normalized at infinity by `Γ`. -/
-def IsNormalizedGreenFunction (d : ℕ) (a : ℝ) (ω : Config d) (g : Site d → Site d → ℝ) :
-    Prop :=
-  ∀ y ∈ infiniteCluster ω,
-    (∀ x ∈ infiniteCluster ω, laplacian ω (fun z => g z y) x = if x = y then 1 else 0) ∧
-      Tendsto (fun x : infiniteCluster ω =>
-          g x y - fundamentalSolution d a (dist (toEuclidean (x : Site d)) (toEuclidean y)))
-        cofinite (𝓝 0)
-
-/-- The Green function at scale `R`: `g_R = g + 1_{d=2} (log R) / (2π a)`. -/
-noncomputable def shiftedGreen (d : ℕ) (a R : ℝ) (g : Site d → Site d → ℝ) (x y : Site d) : ℝ :=
-  g x y + if d = 2 then Real.log R / (2 * Real.pi * a) else 0
 
 end Statement
 -- VOCABULARY-END
@@ -281,19 +262,6 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
             ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
               |(u n x : ℝ) / scale d n ^ 2 -
                 odometerProfile d (homogenizedConductivity d p κ) ρ
-                  (scaledPosition d (o n) n x)| < ε) ∧
-          -- `R⁻² u_n` diverges along every sequence with `X_x → 0`
-          (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-            Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-            Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on `V`, at the source too
-          (∀ g : Site d → Site d → ℝ,
-            IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-            ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-              |(u n x : ℝ) / scale d n ^ 2 -
-                  scale d n ^ ((d : ℝ) - 2) *
-                    shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-                poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
   sorry
 

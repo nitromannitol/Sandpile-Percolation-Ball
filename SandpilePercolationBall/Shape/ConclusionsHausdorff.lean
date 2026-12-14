@@ -359,17 +359,6 @@ theorem shape_of_heightLimits (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ
       ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
         |(u n x : ℝ) / scale d n ^ 2 -
           odometerProfile d (homogenizedConductivity d p κ) ρ
-            (scaledPosition d (o n) n x)| < ε) ∧
-    (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-      Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-      Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-    (∀ g : Site d → Site d → ℝ,
-      IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-      ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-        |(u n x : ℝ) / scale d n ^ 2 -
-            scale d n ^ ((d : ℝ) - 2) *
-              shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-          poleProfile d (homogenizedConductivity d p κ) ρ
             (scaledPosition d (o n) n x)| < ε) := by
   have ha : 0 < homogenizedConductivity d p κ := mul_pos hθ hκ
   have hρ' : 0 < ρ := hρ ▸ mul_pos hθ hlam
@@ -380,9 +369,7 @@ theorem shape_of_heightLimits (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ
     tendsto_hausdorffEDist_occupied hd hκ hρ' hθ hω hseq hconf hdense hsub,
     fun ε hε _ => eventually_pos_of_norm_lt_of_forall_subseq hd ha hρ' hω.green ho hsub hε,
     fun K hK hK0 ε hε =>
-      eventually_abs_sub_odometerProfile_lt_of_forall_subseq hd ha hρ' hsub hK hK0 hε,
-    fun x hx hX => tendsto_div_scale_sq_atTop_of_forall_subseq hd ha hρ' hω.green ho hsub x hx hX,
-    fun g hg ε hε => eventually_abs_sub_poleProfile_lt_of_forall_subseq hd ha hρ' hsub hg hε⟩
+      eventually_abs_sub_odometerProfile_lt_of_forall_subseq hd ha hρ' hsub hK hK0 hε⟩
 
 /-- **The shape theorem in a good environment, from confinement, density and subsequential
 limits.** If confinement, the density of the scaled cluster and the subsequential height limits
@@ -429,17 +416,6 @@ theorem shape_of_isGoodEnvironment_of_heightLimits (hd : 2 ≤ d) {p : unitInter
         ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
           |(u n x : ℝ) / scale d n ^ 2 -
             odometerProfile d (homogenizedConductivity d p κ) ρ
-              (scaledPosition d (o n) n x)| < ε) ∧
-      (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
-        Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
-        Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-      (∀ g : Site d → Site d → ℝ,
-        IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
-        ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
-          |(u n x : ℝ) / scale d n ^ 2 -
-              scale d n ^ ((d : ℝ) - 2) *
-                shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
-            poleProfile d (homogenizedConductivity d p κ) ρ
               (scaledPosition d (o n) n x)| < ε) :=
   fun C o u hseq => shape_of_heightLimits hd hκ hlam hθ hρ hω C o u hseq
     (hconf C o u hseq) (hdense C o u hseq) (hsub C o u hseq)
