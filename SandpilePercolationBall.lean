@@ -107,3 +107,4 @@ import SandpilePercolationBall.LocalDensity.TaylorPoint
 import SandpilePercolationBall.LocalDensity.StationaryThreshold
 import SandpilePercolationBall.LocalDensity.Props
 import SandpilePercolationBall.Combinatorics.PathPieces
+import SandpilePercolationBall.LocalDensity.HeavyPath
