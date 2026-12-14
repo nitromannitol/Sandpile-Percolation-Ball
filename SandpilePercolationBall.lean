@@ -138,3 +138,4 @@ import SandpilePercolationBall.Green.ObservationDecay
 import SandpilePercolationBall.LocalDensity.UniqueOriginal
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementMixed
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementRates
+import SandpilePercolationBall.LocalDensity.ForcingLowerLimit
