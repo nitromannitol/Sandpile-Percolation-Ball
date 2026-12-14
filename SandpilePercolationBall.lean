@@ -165,3 +165,4 @@ import SandpilePercolationBall.LocalDensity.PassRegularPass
 import SandpilePercolationBall.LocalDensity.RowRep
 import SandpilePercolationBall.Green.VisibleAssemblyPerim
 import SandpilePercolationBall.Percolation.PerimInputsVisible
+import SandpilePercolationBall.LocalDensity.RegularityBandProb
