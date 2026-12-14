@@ -34,3 +34,5 @@ import SandpilePercolationBall.Green.PotentialLimit
 import SandpilePercolationBall.Continuum.HarmonicEstimatesPolynomial
 import SandpilePercolationBall.Shape.RepresentationPole
 import SandpilePercolationBall.Shape.Representation
+import SandpilePercolationBall.Shape.LimitLemmas
+import SandpilePercolationBall.Shape.LimitLemmasDensity
