@@ -187,8 +187,8 @@ Proved so far, without `sorry` and with only the standard axioms:
   cluster density estimate: convergence of the rescaled counting measure of the cluster to `θ`
   times Lebesgue measure, uniformly over centers at distance `O(s)` at scale `s`, also for counts
   in balls; the same with error `O(s^{-1/8})` for Lipschitz tests, at every center above a
-  threshold that is polylogarithmic in polynomial boxes. The pointwise ergodic theorem for cube averages of shifts of an integrable function of
-  the configuration.
+  threshold that is polylogarithmic in polynomial boxes. The pointwise ergodic theorem for cube
+  averages of shifts of an integrable function of the configuration.
 * **Green functions.** Maximum principle on the cluster; uniqueness and almost sure existence of
   the normalized Green function; representation of finitely supported functions as Green
   potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one;
@@ -201,6 +201,12 @@ Proved so far, without `sorry` and with only the standard axioms:
   subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
   indicators of `Λ`, their consistency under restriction, Fourier uniqueness and Lévy continuity
   on tori, and the equidistribution of the fractional parts of `c + tφ`.
+* **Choosing one scalar (Section 3.2), in part.** Annealed laws of rescaled phase potentials,
+  their tightness and the weak equations of their limits; medians of anchored values along
+  subsequences; a compact family of limit profiles with many designated points when the limit
+  law is not constant; the cell lemma, valid row choices and their count; the comparison of
+  child potentials with the Laplacian coefficients of their cells; the forcing of every limit
+  is at least half the density, so `lam ≥ 1/2`.
 * **Linear algebra and counting (Sections 4.1 and 4.4).** One-sided spectral sparsification;
   the counting bound `(id)` for words determined by deletion relations; exponential bounds on
   the number of lattice animals and of lattice paths of bounded total length.
@@ -249,20 +255,33 @@ Proved so far, without `sorry` and with only the standard axioms:
 * **Where a compact potential can be nonzero (Section 4), in part.** Edge isoperimetry and
   diameter bounds; connectivity of minimal cuts and their count; flow decompositions; the
   exponential form of the deletion counting bound; the drop identity for closing a bond with a
-  bypass; sparse failures of local tests along large connected sets of tiles.
+  bypass; sparse failures of local tests along large connected sets of tiles; regular tiles
+  and their failure probabilities; observation and test norms, and the decay of distant
+  observations; the jets inequality for one or two dipoles; the continuum visibility bound
+  (the field of one or two normalized dipoles stays away from every harmonic polynomial on a
+  ball of fixed radius), the test norm bound by the jets quantity, and the field of well
+  separated dipoles as a multiple of the continuum kernel.
 * **Cancellation (Section 5), in part.** Iterated twin differences and the bound on
   characteristic functions of phases with small mixed interactions across blocks of Bernoulli
   bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion; the reveal
   of retained candidate bonds and expectations as averages over their bits; mixed kernels of
-  the Green function; the local gradient near a signal witness.
+  the Green function; the local gradient near a signal witness; the supply of bonds with
+  bypasses and lift drops in prescribed open sets; blocks of slots with their sign, size,
+  kernel and row sum bounds; killed quantities; the second reference and changes of many
+  bonds; endpoint replacement in the mixed difference of a block.
 * **First moments (Section 6), in part.** Small-interval bounds from characteristic function
   bounds; cosine kernels on compact groups; the doubling index for families of norms; shells
   bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
-  potentials in failing layers; heavy current paths through failing layers; the signal
-  witness found by a doubling search; local pattern tests.
+  potentials in failing layers; heavy current paths through failing layers; flux choices
+  along them and the uniqueness of the original after a deletion; the passing layer estimate
+  `(pass)`, given that a deletion never leaves two originals; the determinant lower bound; the
+  signal witness found by a doubling search; the cut identity; exceptional patterns, the
+  stationary marking and the induction proving `(protect)`, given the base and induction
+  failure bounds; local pattern tests.
 * **Simultaneous tests (Section 7), in part.** The majorant of a failed local test by a neutral
   trigonometric polynomial with controlled coefficients, and measurability of test events;
-  recursive sparse patterns, lists of positions and the entropy bound for labelled lists.
+  recursive sparse patterns, lists of positions and the entropy bound for labelled lists;
+  nested annuli, simultaneous norms, a doubling-free index and the signal witness it gives.
 * **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
 
 ## Building
