@@ -166,7 +166,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- A bounded measurable density with compact support is integrable. -/
-theorem integrable_of_abs_le_of_hasCompactSupport {σ : E → ℝ} (hσ : AEStronglyMeasurable σ μ)
+theorem integrable_of_aestronglyMeasurable_of_abs_le {σ : E → ℝ} (hσ : AEStronglyMeasurable σ μ)
     {C : ℝ} (hσb : ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) [IsFiniteMeasureOnCompacts μ] :
     Integrable σ μ := by
   rw [← integrableOn_iff_integrable_of_support_subset (subset_tsupport σ)]
@@ -322,7 +322,7 @@ theorem hasFDerivAt_integral_smul_regularizedFundamentalSolution (hd : 2 ≤ d) 
       hσc
   have hintG : Integrable (fun Y => σ Y • gradRegularizedFundamentalSolution d a ε (X - Y)) μ :=
     integrable_smul_comp_sub hgc.locallyIntegrable hσ hσb hσc X
-  have hσi := integrable_of_abs_le_of_hasCompactSupport hσ hσb hσc
+  have hσi := integrable_of_aestronglyMeasurable_of_abs_le hσ hσb hσc
   have h := hasFDerivAt_integral_of_dominated_of_fderiv_le (μ := μ) (x₀ := X)
     (F := fun X Y => σ Y • regularizedFundamentalSolution d a ε (X - Y))
     (F' := fun X Y => σ Y • innerSL ℝ (gradRegularizedFundamentalSolution d a ε (X - Y)))
@@ -351,7 +351,7 @@ theorem continuous_integral_smul_gradRegularizedFundamentalSolution (hd : 1 ≤ 
     (hσb : ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) :
     Continuous fun X => ∫ Y, σ Y • gradRegularizedFundamentalSolution d a ε (X - Y) ∂μ := by
   have hgc := continuous_gradRegularizedFundamentalSolution (E := E) hd ha hε
-  have hσi := integrable_of_abs_le_of_hasCompactSupport hσ hσb hσc
+  have hσi := integrable_of_aestronglyMeasurable_of_abs_le hσ hσb hσc
   refine continuous_of_dominated
     (bound := fun Y => (d * unitBallVolume d * a * ε ^ (d - 1))⁻¹ * ‖σ Y‖)
     (fun X => hσ.smul (hgc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable)

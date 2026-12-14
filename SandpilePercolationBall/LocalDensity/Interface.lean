@@ -2,6 +2,7 @@ import SandpilePercolationBall.Sandpile.Growth
 import SandpilePercolationBall.Probability.TorusHaar
 import SandpilePercolationBall.Percolation.ErgodicMaximal
 import SandpilePercolationBall.Green.Normalized
+import SandpilePercolationBall.Percolation.LaplacianMap
 
 /-!
 # Basic objects of the local density argument
@@ -213,15 +214,6 @@ theorem coe_eq_iff_exists_int_sub_fracRep {a : ℝ} {r : UnitAddCircle} :
     (a : UnitAddCircle) = r ↔ ∃ k : ℤ, a - fracRep r = k := by
   conv_lhs => rw [← coe_fracRep r]
   exact coe_eq_coe_iff_exists_int
-
-/-- The Laplacian commutes with additive group homomorphisms. -/
-theorem map_laplacian {G H : Type*} [AddCommGroup G] [AddCommGroup H] (φ : G →+ H)
-    (ω : Config d) (h : Site d → G) (x : Site d) :
-    φ (laplacian ω h x) = laplacian ω (fun y => φ (h y)) x := by
-  unfold laplacian
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  split_ifs <;> simp
 
 /-- The Laplacian commutes with the projection `ℝ → 𝕋`. -/
 theorem coe_laplacian (ω : Config d) (h : Site d → ℝ) (x : Site d) :

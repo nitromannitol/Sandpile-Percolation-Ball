@@ -1,4 +1,5 @@
 import SandpilePercolationBall.Lifts.LiftLiouville
+import SandpilePercolationBall.Percolation.LaplacianMap
 
 /-!
 # The coordinate lift
@@ -51,16 +52,6 @@ noncomputable def coordPoly (i : Fin d) : homHarmonicPolys d 1 :=
 @[simp]
 theorem coordPoly_apply (i : Fin d) (X : Space d) : (coordPoly i : Space d → ℝ) X = X i :=
   rfl
-
-/-- The graph Laplacian commutes with additive maps. -/
-theorem map_laplacian {G H F : Type*} [AddCommGroup G] [AddCommGroup H] [FunLike F G H]
-    [AddMonoidHomClass F G H] (φ : F) (ω : Config d) (h : Site d → G) (x : Site d) :
-    φ (laplacian ω h x) = laplacian ω (fun y => φ (h y)) x := by
-  unfold laplacian
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_add]
-  congr 1 <;> split_ifs <;> simp
 
 /-- The coordinates of the graph Laplacian of a vector-valued function are the graph Laplacians
 of its coordinates. -/

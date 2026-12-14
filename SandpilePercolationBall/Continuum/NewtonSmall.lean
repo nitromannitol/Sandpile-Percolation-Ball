@@ -186,7 +186,8 @@ theorem norm_fderiv_newtonPotential_le (hd : 2 ≤ d) (ha : 0 < a) {h : Space d 
     (hmass : ∫ Y, |h Y| ≤ ε * M * volume.real (ball X₀ ρ)) (X : Space d) :
     ‖fderiv ℝ (newtonPotential d a h) X‖ ≤ 2 / a * M * ρ * ε ^ (1 / (d : ℝ)) := by
   have hc := hasCompactSupport_of_support_subset hsupp
-  have hhi := integrable_of_abs_le_of_hasCompactSupport (μ := volume) hh.aestronglyMeasurable hM hc
+  have hhi :=
+    integrable_of_aestronglyMeasurable_of_abs_le (μ := volume) hh.aestronglyMeasurable hM hc
   rw [fderiv_newtonPotential hd ha hh ⟨M, hM⟩ hc X, innerSL_apply_norm]
   refine (norm_integral_smul_gradFundamentalSolution_le hd ha hhi (by positivity) hM
     (mass_le_of_le (by omega) hρ hε hmass) X).trans_eq ?_
@@ -332,7 +333,8 @@ theorem abs_newtonPotential_two_sub_le (ha : 0 < a) {h : Space 2 → ℝ} (hh : 
       M * s ^ 2 * (2 + (log (2 * ρ) - log s)) / (2 * a) := by
   have := nontrivial_space (d := 2) (by norm_num)
   have hc := hasCompactSupport_of_support_subset hsupp
-  have hhi := integrable_of_abs_le_of_hasCompactSupport (μ := volume) hh.aestronglyMeasurable hM hc
+  have hhi :=
+    integrable_of_aestronglyMeasurable_of_abs_le (μ := volume) hh.aestronglyMeasurable hM hc
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
   have hρ : 0 < 2 * ρ := hs.trans_le hsρ
   have hL : 0 ≤ log (2 * ρ) - log s := sub_nonneg.2 (log_le_log hs hsρ)
@@ -463,7 +465,8 @@ theorem osc_newtonPotential_le (hd : 2 ≤ d) (ha : 0 < a) {h : Space d → ℝ}
     |newtonPotential d a h X - newtonPotential d a h X'| ≤
       4 / a * M * ρ ^ 2 * smallChargeModulus d ε := by
   have hc := hasCompactSupport_of_support_subset hsupp
-  have hhi := integrable_of_abs_le_of_hasCompactSupport (μ := volume) hh.aestronglyMeasurable hM hc
+  have hhi :=
+    integrable_of_aestronglyMeasurable_of_abs_le (μ := volume) hh.aestronglyMeasurable hM hc
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
   have hmass' := mass_le_of_le (by omega) hρ hε hmass
   set s := ε ^ (1 / (d : ℝ)) * ρ with hsdef
