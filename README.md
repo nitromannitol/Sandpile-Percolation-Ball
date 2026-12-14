@@ -283,8 +283,8 @@ omitted.
 
 Percolation-Cluster-Homogenization itself contains modules copied from
 [formal-math](https://github.com/anthropics/formal-math), [openai/math](https://github.com/openai/math),
-Lattice-High-Contrast-Homogenization (all three under the Apache License 2.0) and Leonardo Bonanno's
-[lean-formalizations](https://github.com/leobon12/lean-formalizations), and Lattice-Probability
+Lattice-High-Contrast-Homogenization and Leonardo Bonanno's
+[lean-formalizations](https://github.com/leobon12/lean-formalizations) (all four under the Apache License 2.0), and Lattice-Probability
 contains files adapted from other repositories. [`vendor/README.md`](vendor/README.md) lists them,
 with their licences.
 

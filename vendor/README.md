@@ -40,8 +40,7 @@ Percolation-Cluster-Homogenization itself contains copies of code from other rep
   kept in that directory.
 * `Vendor/BonannoPerc/`: from Leonardo Bonanno's
   [lean-formalizations](https://github.com/leobon12/lean-formalizations/tree/31e748330ee154d5f41537c4b01f71b8a5510c2d),
-  `LQGMetric/Perc/`. That repository does not state a licence, and none is claimed here for these
-  modules.
+  `LQGMetric/Perc/`, Apache License 2.0; its `LICENSE` is kept in that directory.
 
 Lattice-Probability likewise contains files adapted from other repositories; they are listed in
 `lattice-probability/NOTICE`.
