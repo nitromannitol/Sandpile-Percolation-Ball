@@ -68,3 +68,4 @@ import SandpilePercolationBall.LocalDensity.Anchor
 import SandpilePercolationBall.LinearAlgebra.WalkExpansion
 import SandpilePercolationBall.Green.SymmetryInput
 import SandpilePercolationBall.LocalDensity.SupportLipschitz
+import SandpilePercolationBall.LocalDensity.TestMembership
