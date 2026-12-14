@@ -145,3 +145,4 @@ import SandpilePercolationBall.LocalDensity.SimulNormsSignal
 import SandpilePercolationBall.LocalDensity.SimulNormsScale
 import SandpilePercolationBall.Percolation.BondSupplyCompact
 import SandpilePercolationBall.Continuum.VisibleBound
+import SandpilePercolationBall.LocalDensity.PassLayerIterate
