@@ -184,3 +184,4 @@ import SandpilePercolationBall.Percolation.GoodCubeGeometry
 import SandpilePercolationBall.Percolation.GoodCubeTail
 import SandpilePercolationBall.Walk.LocalLimit
 import SandpilePercolationBall.Walk.DiffusivityUnique
+import SandpilePercolationBall.Walk.DiffusivityOfHeatKernel
