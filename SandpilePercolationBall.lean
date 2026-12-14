@@ -177,3 +177,4 @@ import SandpilePercolationBall.LocalDensity.MassMomentProof
 import SandpilePercolationBall.Percolation.PerimConcreteMain
 import SandpilePercolationBall.LocalDensity.ListMajFinal
 import SandpilePercolationBall.LocalDensity.Final
+import SandpilePercolationBall.LocalDensity.ProtectStep
