@@ -3,32 +3,19 @@ import SandpilePercolationBall.Green.VisibleDiscreteKernel
 import SandpilePercolationBall.Green.VisibleDiscreteTestClose
 
 /-!
-# The visibility estimate for one or two dipoles
+# Detection of one or two charges
 
-Section 4.3 of the proof ("Seeing one or two changes"), the estimate `(visible)`
-`|O G f| ≥ c l^{2-d} M(f)` for `f = a₁ b₁ + a₂ b₂`, two dipoles at the bonds `b_i = (x_i, k_i)`.
-Write `ξ_i = Φ x_i - Φ y_i` for the drops of a coordinate lift, `s = |x₂ - x₁|`, and
-`N = |a₁ ξ₁ + a₂ ξ₂| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²` for the size of the jets (`jetsNorm`).
+A form of Lemma 4.6(a) for a charge `f = a₁ b₁ + a₂ b₂` carried by one or two pairs
+`b_i = (x_i, k_i)`. Let `ξ_i = Φ x_i - Φ y_i` be the drops of the harmonic coordinates, let
+`s = |x₂ - x₁|`, and let `jetsNorm` be the quantity
+`𝔪(f) = |a₁ ξ₁ + a₂ ξ₂| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²` of Definition 4.2. The norm `obsNorm`
+of `G f` on `V ∩ B_{l/10}(o)`, taken orthogonally to the lifts of the harmonic polynomials of
+degree at most `d + 3`, is at least `c₁ l^{2-d} 𝔪(f)`. With `a₂ = 0` this covers one pair.
 
-* `exists_rpow_mul_testNorm_le_obsNorm_of_field`: if the field `G f` is within `ε N` of `N K`
-  on the observation ball, `K` the normalized pair kernel, then the observed norm of `G f` is at
-  least `c₁ l^{2-d} N`, and at least `c₁ l^{2-d} M_R(f)` since `M_R(f) ≤ C N`
-  (`exists_testNorm_dipoleCharge_le_jetsNorm`, scale `r = l`). The field approximation is a
-  hypothesis here: it holds in the separated regime by
-  `exists_abs_rpow_mul_dipolePotential_sub_dipolePairKernel_le`, and the close regime
-  `s < l^{1 - ε'}` supplies it in the same form.
-* `exists_rpow_mul_testNorm_le_obsNorm_separated`: the separated regime `s ≥ l^{1 - ε'}`, with
-  `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}` and `μ + ε' + α/4 < 1/32`, without further hypothesis.
-
-The conclusions have the form `c₁ l^{2-d} M_R(f) ≤ own` of the hypothesis `hvis` of
-`obsNorm_le_decay` (condition (a) of the counting lemma), the observed function being
-`x ↦ ∑_{y ∈ S} g(x, y) f(y)` for any finite `S` containing the endpoints. The jets bound
-`c₁ l^{2-d} N ≤ own` gives injectivity: the observation vanishes only if `N = 0`, that is
-`a₁ ξ₁ = a₂ ξ₂ = 0` (`eq_zero_of_jetsNorm_eq_zero`). With `a₂ = 0` it covers one dipole.
-
-All scales `s ≥ T₀` are assumed good at the initial sites and at the observation center; on a
-regular tile this holds with `T₀ = 10 l^μ` for the thresholds `regularTileThresholdAll`
-(`IsRegularTile.isGoodScale_of_le`, `IsRegularTile.hasGreenAsymptotics_all`).
+The proof compares `l^{d-2} G f` near `o` with the normalized pair kernel, the potential of the
+two dipoles in the continuum. `exists_rpow_mul_testNorm_le_obsNorm_of_field` deduces the bound
+from this comparison, and `exists_rpow_mul_testNorm_le_obsNorm_separated` gives the bound when
+`s ≥ l^{1 - ε'}`.
 -/
 
 open Filter Topology
@@ -37,9 +24,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The parameters of the normalized two-dipole kernel lie in the compact parameter set when
-both poles are at distance at least `l / 10` from the observation center, the first one and the
-separation `s > 0` at most `R l`, and the size of the jets is positive. -/
+/-- The parameters of the normalized pair kernel lie in its compact parameter set. -/
 private lemma mem_dipolePairParams_of_dist {l R : ℝ} (hl : 0 < l) {o p₁ p₂ A₁ A₂ : Space d}
     (hs : 0 < dist p₂ p₁) (hsR : dist p₂ p₁ ≤ R * l) (h₁ : l / 10 ≤ dist p₁ o)
     (h₁R : dist p₁ o ≤ R * l) (h₂ : l / 10 ≤ dist p₂ o)
@@ -62,19 +47,10 @@ private lemma mem_dipolePairParams_of_dist {l R : ℝ} (hl : 0 < l) {o p₁ p₂
   · rw [inv_smul_sub_add_smul_smul_sub hs.ne', hnorm, le_inv_mul_iff₀ hl]
     linarith
 
-/-- **(visible) from the field approximation.** Let `d ≥ 2`, `a, θ > 0`, `C₀`, `Cg` and `R` be
-given. There are `c₁, ε > 0`, `T₁` and `l₀` with the following property. Let `g` be a normalized
-Green function with `(dg)` beyond the thresholds `T`, let `b_i = (x_i, k_i)`, `i = 1, 2`, be bonds
-with both endpoints in the infinite cluster, all scales `s ≥ T₀ ≥ T₁` being good at `x_i` and at
-the observation center `o`, and let `Φ` be a coordinate lift, `ξ_i = Φ x_i - Φ y_i`. Let
-`l ≥ l₀`, `T₀ ≤ l / 10`, `T₀ ≤ s = |x₂ - x₁| ≤ R l`, `l / 10 ≤ |x_i - o|`, `|x₁ - o| ≤ R l`, and
-`T₀² (1 + s l^{-15/16}) ≤ s |ξ_i|`. If `|l^{d-2} G f(x) - N K((x - o) / l)| ≤ ε N` on
-`V ∩ B_{l/10}(o)` for the normalized pair kernel `K` (parameters `z = (x₁ - o) / l`,
-`n = (x₂ - x₁) / s`, `σ = s / l`, `B₁ = (a₁ ξ₁ + a₂ ξ₂) / (l N)`, `w = σ a₂ ξ₂ / (l N)`), then
-the observed norm of `G f` on `V ∩ B_{l/10}(o)`, projected off `A_{d+3}`, is at least
-`c₁ l^{2-d} N`; and at least `c₁ l^{2-d} M_R(f)` for the test norm at any center `c` with
-`B_l(x_i) ⊆ B_R(c)`, the observed function being written `x ↦ ∑_{y ∈ S} g(x, y) f(y)` for any
-finite `S` containing the endpoints. -/
+/-- **Lemma 4.6(a) from a comparison with the continuum.** If `l^{d-2} G f` is within `ε 𝔪(f)`
+of `𝔪(f)` times the normalized pair kernel on `V ∩ B_{l/10}(o)`, then the norm
+`obsNorm` of `G f` is at least `c₁ l^{2-d} 𝔪(f)`, and at least `c₁ l^{2-d}` times the test
+norm `M_R(f)`. -/
 theorem exists_rpow_mul_testNorm_le_obsNorm_of_field {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ c₁ ε T₁ l₀ : ℝ, 0 < c₁ ∧ 0 < ε ∧
@@ -151,14 +127,8 @@ theorem exists_rpow_mul_testNorm_le_obsNorm_of_field {a θ : ℝ} (hd : 2 ≤ d)
           mul_le_mul_of_nonneg_right hc' (mul_nonneg hlp.le hN0)
       _ = c * l ^ (2 - (d : ℝ)) * N := by ring
 
-/-- **(visible) in the separated regime.** Let `d ≥ 2`, `a, θ > 0`, `C₀`, `Cg` and `R` be given.
-There are `c₁ > 0` and `T₁` such that for all `κ₁ > 0`, `K₁`, and exponents with
-`μ + ε' + α/4 < 1/32` there is `l₀` with the following property. With `g`, `b_i`, `Φ`, `o` and
-`T₀` as in the previous statement, and `g` moreover symmetric on the infinite cluster, let
-`l ≥ l₀`, `T₀² ≤ κ₁ l`, `T₀ ≤ K₁ l^μ`, `|ξ_i| ≥ l^{-α/4}`, `l^{1 - ε'} ≤ s`, `T₀ ≤ s ≤ R l`,
-`(1/10 + κ₁/2) l ≤ |x_i - o|`, `|x₁ - o| ≤ R l` and `T₀² (1 + s l^{-15/16}) ≤ s |ξ_i|`. Then the
-observed norm of `G f` on `V ∩ B_{l/10}(o)` is at least `c₁ l^{2-d} N` and at least
-`c₁ l^{2-d} M_R(f)` for the test norm at any center `c` with `B_l(x_i) ⊆ B_R(c)`. -/
+/-- **Lemma 4.6(a) for distant pairs.** When `s ≥ l^{1 - ε'}`, the norm `obsNorm` of `G f` is
+at least `c₁ l^{2-d} 𝔪(f)`, and at least `c₁ l^{2-d}` times the test norm `M_R(f)`. -/
 theorem exists_rpow_mul_testNorm_le_obsNorm_separated {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg R : ℝ) :
     ∃ c₁ T₁ : ℝ, 0 < c₁ ∧ ∀ κ₁ K₁ μ ε' α : ℝ, 0 < κ₁ → μ + ε' + α / 4 < 1 / 32 → ∃ l₀ : ℝ,
