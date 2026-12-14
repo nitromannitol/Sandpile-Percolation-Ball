@@ -172,6 +172,12 @@ Proved so far, without `sorry` and with only the standard axioms:
   `u + s/(2d+1)` where it is positive off the source (`Sandpile/OneStep.lean`); the torsion
   function of finite parts of the cluster, and the growth estimate `(7)` by repeated doubling,
   deterministically from torsion bounds on balls (`Sandpile/Torsion.lean`, `Sandpile/Growth.lean`).
+* **Shape in a good environment (Section 1).** Almost every configuration is good
+  (`ae_isGoodEnvironment`); in a good environment, the torsion estimate `(10)` on balls of the
+  cluster uniformly over centers and radii above polylogarithmic thresholds, the growth estimate
+  `(7)` for positive odometers, the Green representation `(conv)` of the odometer, the bounds
+  on the pole term near and far from the source, and the hypotheses of the local density theorem
+  for `-u_n` on fired balls (`Shape/`).
 * **Percolation.** From the good-cube estimate: measurability of cube events, translation
   invariance, almost sure existence and uniqueness of the infinite cluster, `θ(p) > 0`. From the
   cluster density estimate: convergence of the rescaled counting measure of the cluster to `θ`
