@@ -32,3 +32,5 @@ import SandpilePercolationBall.Shape.Environment
 import SandpilePercolationBall.Shape.Theorem
 import SandpilePercolationBall.Green.PotentialLimit
 import SandpilePercolationBall.Continuum.HarmonicEstimatesPolynomial
+import SandpilePercolationBall.Shape.RepresentationPole
+import SandpilePercolationBall.Shape.Representation
