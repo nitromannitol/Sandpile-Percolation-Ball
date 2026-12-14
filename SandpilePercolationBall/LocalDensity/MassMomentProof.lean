@@ -75,7 +75,7 @@ private theorem massMoment_pass_exponents (hd : 2 ≤ d) :
   · nlinarith
 
 /-- **The estimate (massmoment), given the regularity of the reveal.** Let `d ≥ 2`, `p < 1`, and
-assume the good-cube, cluster-density and Green-function estimates with `κ > 0`, so that
+assume the good-cube and Green-function estimates with `κ > 0` and the density tail, so that
 `a = θ(p) κ > 0`. Assume the regularity of the reveal (`RevealRegularityInput`) for the
 conductivity `a`, supply data `sd`, bypass length `B` and constants `θ > 0`, `C₀`, `C_g`,
 `C_P > 0`. Then (massmoment) holds with `C = 6 d 5^d + 1` and `c = 1/2`: for `D` large, every
@@ -85,7 +85,7 @@ lift at the origin is at most `e^{-C D^d}` in absolute value is at most
 `e^{-(log D)^{1.8} / 2}`. -/
 theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
     (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {sd : SupplyData d} {B : ℕ} {θ C₀ Cg CP : ℝ}
     (hθ : 0 < θ) (hCP : 0 < CP) {Reg : ℕ → Set (Config d)}
     (hReg : RevealRegularityInput p (homogenizedConductivity d p κ) sd B θ C₀ Cg CP Reg) :
@@ -222,13 +222,14 @@ theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
         linarith [hnum.2.2.2.2.2.2.2]
 
 /-- **Regularity of the reveal from the regularity events of the cancellation estimate.** For
-`d ≥ 2`, `p < 1`, `κ > 0` and the cited estimates, there are supply data `sd`, a bypass length
-`B`, a constant `C_g` and an exponent `K ≥ 1` such that the regularity events `cancelReg` of
-scale `D` about the origin, for the first coordinate direction, give the regularity of the
-reveal with `θ = θ(p)`, `C₀` the density constant at radius `10` and `P_D = (log D)^K`. -/
+`d ≥ 2`, `p < 1`, `κ > 0`, the good-cube and Green function estimates and the density tail,
+there are supply data `sd`, a bypass length `B`, a constant `C_g` and an exponent `K ≥ 1` such
+that the regularity events `cancelReg` of scale `D` about the origin, for the first coordinate
+direction, give the regularity of the reveal with `θ = θ(p)`, `C₀` the density constant at
+radius `10` and `P_D = (log D)^K`. -/
 theorem exists_revealRegularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ (sd : SupplyData d) (B : ℕ) (Cg : ℝ) (K : ℕ), 1 ≤ K ∧
       ∃ Reg : ℕ → Set (Config d), RevealRegularityInput p (homogenizedConductivity d p κ) sd B
         (percolationProbability d p) (densityConstant d 10) Cg K Reg := by
@@ -243,14 +244,14 @@ theorem exists_revealRegularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
     have h := regular_of_mem_cancelReg hω rd hD ho hω₀ (Fin.ext hdir) hB hg
     exact_mod_cast h
 
-/-- **The estimate (massmoment).** Let `d ≥ 2`, `p < 1`, and assume the good-cube,
-cluster-density and Green-function estimates with `κ > 0`. Then (massmoment) holds with
+/-- **The estimate (massmoment).** Let `d ≥ 2`, `p < 1`, and assume the good-cube and
+Green-function estimates with `κ > 0` and the density tail. Then (massmoment) holds with
 `C = 6 d 5^d + 1` and `c = 1/2`: for `D` large, every neutral integer charge `f` in `Q_{D/4}(0)`
 and every coordinate `i`, the probability that `supp f ⊆ V`, that `f` is not a compact charge and
 that the moment of `f` against a coordinate lift at the origin is at most `e^{-C D^d}` in
 absolute value is at most `e^{-(log D)^{1.8} / 2}`. -/
 theorem massMomentInput (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) : MassMomentInput d p := by
   obtain ⟨sd, B, Cg, K, hK, Reg, hReg⟩ :=
     exists_revealRegularityInput_cancelReg hd hp₁ hκ hgood hdens hgreen

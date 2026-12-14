@@ -238,12 +238,12 @@ theorem listGoodNullMeasurable_of {Γ : ListEnv d}
     (nullMeasurableSet_tangentClause hae _ _ _ _ _ _ _ _ _)
 
 /-- **Null measurability of the list events of the cancellation regularity events** (S4(b)).
-Let `d ≥ 2`, `0 < p < 1` with the published estimates for the diffusivity `κ > 0`, and let the
-events `E_m` be measurable. Then the list events of the environment with conductivity `θ(p) κ`,
-the regularity events `cancelReg` in the direction `e₁` with bypass length `B`, and the data
-`A, K, E` are null measurable. -/
+Let `d ≥ 2`, `0 < p < 1` with the good-cube and Green function estimates for the diffusivity
+`κ > 0` and the density tail, and let the events `E_m` be measurable. Then the list events of the
+environment with conductivity `θ(p) κ`, the regularity events `cancelReg` in the direction `e₁`
+with bypass length `B`, and the data `A, K, E` are null measurable. -/
 theorem listGoodNullMeasurable (hd : 2 ≤ d) (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ} {E : ℕ → Set (Config d)}
     (hE : ∀ m, MeasurableSet (E m)) (sd : SupplyData d) (B : ℕ) (Cg : ℝ)
     (M : Site d → Config d → ℝ) (K' : ℕ) :

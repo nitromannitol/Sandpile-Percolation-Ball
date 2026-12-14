@@ -224,13 +224,13 @@ theorem exists_measure_not_greenScaleAt_le {p : unitInterval} {Cg c : ℝ} (hCg 
 
 /-! ### Good scales at all large scales -/
 
-/-- **Good scales at all large scales.** Given the density estimate of Dario and Gu in dimension
-`d ≥ 2` and random scales `M(y)` with `ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`, there are `A, b > 0`
+/-- **Good scales at all large scales.** Given the density tail in dimension `d ≥ 2` and random
+scales `M(y)` with `ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`, there are `A, b > 0`
 such that for every center `x` and every `S ≥ 1`, the outer probability that some scale `s ≥ S`
 is not good at `x` (for the density `θ(p)`, the constant `densityConstant d 10` and the Green
 thresholds `max (M(y), 1)`) is at most `A exp(-S^b / A)`. -/
 theorem exists_measure_not_isGoodScale_le (hd : 2 ≤ d) {p : unitInterval}
-    (hdens : ClusterDensityEstimate d p) {Cg c : ℝ} (hCg : 0 < Cg)
+    (hdens : DensityTail d p) {Cg c : ℝ} (hCg : 0 < Cg)
     (hc : 0 < c) {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg)) :
@@ -238,7 +238,7 @@ theorem exists_measure_not_isGoodScale_le (hd : 2 ≤ d) {p : unitInterval}
       percolation d p {ω | ∃ s ≥ S, ¬ IsGoodScale ω (percolationProbability d p)
           (densityConstant d 10) (fun y => max (M y ω) 1) x s} ≤
         ENNReal.ofReal (A * Real.exp (-(S ^ b) / A)) := by
-  obtain ⟨A₁, c₁, hA₁, hc₁, h₁⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
+  obtain ⟨A₁, c₁, hA₁, hc₁, h₁⟩ := measureReal_exists_not_hasDensityAt_le (by omega) hdens 10
   obtain ⟨A₂, hA₂, h₂⟩ := exists_measure_not_greenScaleAt_le hCg hc hM
   obtain ⟨A, b, hA, hb, h⟩ :=
     (StretchedExpBound.exp_neg_rpow hA₁ hc₁).add (StretchedExpBound.exp_neg_rpow hA₂ hc)

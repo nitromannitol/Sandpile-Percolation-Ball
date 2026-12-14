@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 /-!
 # Published inputs from Dario and Gu
 
-The proof of the main theorem uses three results of P. Dario and C. Gu, *Quantitative
+The proof of the main theorem uses two results of P. Dario and C. Gu, *Quantitative
 homogenization of the parabolic and elliptic Green's functions on percolation clusters*,
 Ann. Probab. 49 (2021), arXiv:1909.10439v4. This file states them, as faithfully as possible, for
 Bernoulli bond percolation (conductances in `{0, 1}`, so `λ = 1` in their notation). The main
@@ -13,9 +13,13 @@ theorem takes them as hypotheses.
 
 * `GoodCubeEstimate d p`: Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) (due to
   Penrose and Pisztora).
-* `ClusterDensityEstimate d p`: Proposition A.1, estimate (A.1), with the notation `O_s` of (1.22).
 * `GreenFunctionEstimate d p κ`: Theorem 2, estimates (1.10)–(1.11), with the homogenized
   Green function `ḡ` of (1.9) and `σ̄² = 2κ`.
+
+The density of the infinite cluster in triadic cubes (`clusterDensity`), whose concentration is
+Proposition A.1 of Dario and Gu, is defined here as well. The proof needs only a stretched
+exponential tail for it, which is proved from `GoodCubeEstimate`
+(`Percolation/DensityTailProof.lean`).
 
 Cubes follow Dario and Gu: the cube of center `z` and size `N` is `ℤ^d ∩ (z + [-N, N]^d)`,
 and the triadic cube `□_m(z)` is `ℤ^d ∩ (z + (-3^m/2, 3^m/2)^d)` for `z ∈ 3^m ℤ^d`.
@@ -70,17 +74,6 @@ def triadicCube (m : ℕ) (z : Site d) : Set (Site d) := {x | ∀ i, 2 * |x i - 
 /-- The density `|C∞ ∩ □_m(z)| / |□_m(z)|` of the infinite cluster in a triadic cube. -/
 noncomputable def clusterDensity (ω : Config d) (m : ℕ) (z : Site d) : ℝ :=
   ((infiniteCluster ω ∩ triadicCube m z).ncard : ℝ) / (3 : ℝ) ^ (d * m)
-
-/-- Dario–Gu, Proposition A.1, estimate (A.1): there is `C(d, p) < ∞` such that for every
-triadic cube `□` of size `3^m`,
-`| |C∞ ∩ □| / |□| - θ(p) | ≤ O_s(C 3^{-dm/2})` with `s = 2(d-1)/(3d² + 2d - 1)`.
-Here `X ≤ O_s(θ)` means `E[exp((X/θ)_+^s)] ≤ 2` (Dario–Gu (1.22)). -/
-def ClusterDensityEstimate (d : ℕ) (p : unitInterval) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ) (z : Site d), (∀ i, (3 : ℤ) ^ m ∣ z i) →
-    ∫⁻ ω, ENNReal.ofReal (Real.exp
-        ((|clusterDensity ω m z - percolationProbability d p| /
-            (C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)))) ^
-          ((2 * ((d : ℝ) - 1)) / (3 * (d : ℝ) ^ 2 + 2 * d - 1)))) ∂(percolation d p) ≤ 2
 
 /-- The homogenized Green function `ḡ` of Dario–Gu (1.9), with diffusivity `σ̄² = 2κ` and
 density `θ = θ(p)`:

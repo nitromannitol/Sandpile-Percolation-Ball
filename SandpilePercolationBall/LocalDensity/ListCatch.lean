@@ -155,13 +155,13 @@ noncomputable def listEnvOf (hd : 2 ≤ d) (p : unitInterval) (κ : ℝ)
   ⟨homogenizedConductivity d p κ, Reg, B, κ, A, K, E, ⟨1, by omega⟩⟩
 
 /-- **Violations are caught by list events, from the inputs.** Let `d ≥ 2`, `0 < p < 1` with the
-published estimates for the diffusivity `κ > 0`. Assume the failure bounds of (protect) for the
-second coordinate, Proposition `row` with `A, K, E`, the tangent estimate, and the majorants on
-the list events with their null measurability. Then violations of Proposition `test` are caught
-by list events, for the conductivity `θ(p) κ`. -/
+good-cube and Green function estimates for the diffusivity `κ > 0` and the density tail. Assume
+the failure bounds of (protect) for the second coordinate, Proposition `row` with `A, K, E`, the
+tangent estimate, and the majorants on the list events with their null measurability. Then
+violations of Proposition `test` are caught by list events, for the conductivity `θ(p) κ`. -/
 theorem listCatch_of_inputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
     {E : ℕ → Set (Config d)} {Reg : ℕ → Site d → Set (Config d)} {B : ℕ}
     (hprotect : ProtectFailureInput d p A K E ⟨1, by omega⟩) (hrow : RowProperty d p A K E)
     (htan : TangentEventually d p κ)
@@ -179,14 +179,14 @@ theorem listCatch_of_inputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : 
     (listErgodicCount (by omega) hae hprotect hrow.measurableSet hrow.tendsto) htan hmaj hmeas
 
 /-- **Proposition `test` from its inputs and the remaining parts of the catching.** Let `d ≥ 2`,
-`0 < p < 1` with the published estimates for the diffusivity `κ > 0`. Assume (cancel) for
-(finiteF) with the conductivity `θ(p) κ`, the regularity events `Reg` and the bypass length `B`;
-the failure bounds of (protect) for the second coordinate; regularity; Proposition `row` with
-`A, K, E`; the tangent estimate; and the majorants on the list events with their null
-measurability. Then Proposition `test` holds. -/
+`0 < p < 1` with the good-cube and Green function estimates for the diffusivity `κ > 0` and the
+density tail. Assume (cancel) for (finiteF) with the conductivity `θ(p) κ`, the regularity
+events `Reg` and the bypass length `B`; the failure bounds of (protect) for the second
+coordinate; regularity; Proposition `row` with `A, K, E`; the tangent estimate; and the majorants
+on the list events with their null measurability. Then Proposition `test` holds. -/
 theorem prop_test_of_listInputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
     {E : ℕ → Set (Config d)} {Reg : ℕ → Site d → Set (Config d)} {B : ℕ}
     (hcancel : CancelFiniteInput d p (homogenizedConductivity d p κ) Reg B)
     (hprotect : ProtectFailureInput d p A K E ⟨1, by omega⟩) (hreg : RegularityInput d p Reg)

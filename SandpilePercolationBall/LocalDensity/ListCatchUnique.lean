@@ -27,11 +27,12 @@ lemma overwrite_eq_piecewise (ω : Config d) (S : Finset (Bond d)) (x : S → Bo
   by_cases hb : b ∈ S <;> simp [Finset.piecewise, hb]
 
 /-- **Lifts on all finite modifications.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0`, and assume the
-published estimates. Almost surely, on every configuration obtained from `ω` by overwriting
-finitely many bonds, coordinate lifts exist and are unique up to constants. -/
+good-cube and Green function estimates and the density tail. Almost surely, on every
+configuration obtained from `ω` by overwriting finitely many bonds, coordinate lifts exist and
+are unique up to constants. -/
 theorem liftsUniqueOnOverwrite (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     LiftsUniqueOnOverwrite d p := by
   classical
   have h := ae_forall_piecewise_mem hp₀ hp₁

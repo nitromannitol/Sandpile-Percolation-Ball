@@ -30,7 +30,8 @@ The differences in display `(tangent)` of the linear estimates (LE7) for the tan
 ## Main results
 
 * `exists_abs_tangentSolution_sub_sub_fderiv_le`: the differences, deterministically.
-* `tangentEventually`: `TangentEventually d p κ` from the published estimates.
+* `tangentEventually`: `TangentEventually d p κ` from the good-cube and Green function estimates
+  and the density tail.
 -/
 
 open MeasureTheory Filter Topology
@@ -137,11 +138,11 @@ private lemma goodScaleThreshold_ceil_le_rpow {C₁ R A μ : ℝ} (hA : 1 ≤ A)
         ring
 
 /-- **The tangent estimate, almost surely for all large scales** (LE7). Let `d ≥ 2`, `κ > 0`, and
-assume the published estimates: good cubes, the density of the cluster, and the Green function
-estimate for the diffusivity `κ`. Then `TangentEventually d p κ` holds, with the exponent
+assume the good-cube estimate, the density tail, and the Green function estimate for the
+diffusivity `κ`. Then `TangentEventually d p κ` holds, with the exponent
 `γ = 1/(64 d)`. -/
 theorem tangentEventually (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) : TangentEventually d p κ := by
   have hd0 : d ≠ 0 := by omega
   have hθ := percolationProbability_pos (by omega) hgood

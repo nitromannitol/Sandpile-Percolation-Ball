@@ -352,7 +352,7 @@ theorem nonempty_inter_of_lt_measure {p : unitInterval} {F D : Set (Config d)}
 
 /-- The drop events are null measurable. -/
 theorem nullMeasurableSet_dropEvent (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) {U : Set (Space d)}
     (hU : MeasurableSet U) : NullMeasurableSet (dropEvent i U) (percolation d p) := by
   have hm := (aemeasurable_liftDrop p (ae_coordinateLiftsUnique hd hκ hgood hdens hgreen)
@@ -368,7 +368,7 @@ infinite cluster, the drop lies within `ρ` of `a`, and `(0, i)` has a bypass of
 `B`, has positive probability. -/
 theorem exists_measure_dropEvent_hasBypass_pos (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}
     {a : Space d} (ha : a ∈ dropSupport p i) {ρ : ℝ} (hρ : 0 < ρ) (hρa : ρ ≤ ‖a‖) :
     ∃ B : ℕ, 0 < percolation d p (dropEvent i (ball a ρ) ∩ {ω | HasBypass ω (0, i) B}) := by
   by_contra hcon

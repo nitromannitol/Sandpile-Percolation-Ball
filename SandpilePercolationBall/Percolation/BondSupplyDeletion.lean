@@ -114,7 +114,7 @@ across which the drop of the coordinate lift is nonzero has a bypass: the endpoi
 joined by an open path avoiding `e`. -/
 theorem ae_exists_hasBypass_of_liftDrop_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∀ᵐ ω ∂percolation d p, ∀ e : Bond d, ω e = true → e.1 ∈ infiniteCluster ω →
       liftDrop ω e ≠ 0 → ∃ B : ℕ, HasBypass ω e B := by
   have hθ := percolationProbability_pos (by omega) hgood

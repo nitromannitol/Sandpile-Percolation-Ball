@@ -77,8 +77,8 @@ theorem eventually_passGood_subset (hd : 2 ≤ d) {p : unitInterval} {a : ℝ} (
   exact hdet P γ βₑ _ D _ _ k hPa hPC hρ hℓ h₇ hk h₈ h₁ h₃ h₄ h₅ ω hω
 
 /-- **The irregular configurations are rare.** In dimension `d ≥ 2`, for `p < 1` and `κ > 0`,
-under the good-cube, cluster-density and Green function estimates of Dario and Gu, there are a
-constant `C_g > 0` and Green scales `M(y)`, with tails `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` and
+under the good-cube and Green function estimates of Dario and Gu and the density tail, there are
+a constant `C_g > 0` and Green scales `M(y)`, with tails `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` and
 such that almost surely a normalized Green function exists and every one satisfies `(dg)` with
 constant `C_g` beyond the thresholds `max (M(y), 1)`, with the following property. For
 `0 < τ < γ` and `8 τ < α₁`, for `D` large, uniformly in the center `z`, the charge and the poles:
@@ -88,7 +88,7 @@ configurations `passGood p a C_g M P.Φ P.z τ α₁ D`, bypass radius `⌊D^{α
 `ℙ(irregular P γ D) ≤ exp(-(log D)²)`. -/
 theorem eventually_measureReal_irregular_le (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ (Cg c : ℝ) (M : Site d → Config d → ℝ), 0 < Cg ∧ 0 < c ∧
       (∀ (y : Site d) (R : ℝ), 0 ≤ R →
         (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg)) ∧
@@ -127,8 +127,8 @@ theorem eventually_measureReal_irregular_le (hd : 2 ≤ d) {p : unitInterval} {�
   exact (hprob P.Φ hΦ P.z (2 * D) _ _ _ h₂.le).trans htail
 
 /-- **Some layer passes for the Green potential, with the regularity at scale `D`.** Let `d ≥ 2`,
-`p < 1`, `κ > 0`, and assume the good-cube, cluster-density and Green function estimates of Dario
-and Gu. Let `0 < γ < 1/10`, `γ (d - 1) < β₀`, `2 d α < 2/5`, and `0 < τ < γ`, `α₁ < α` with
+`p < 1`, `κ > 0`, and assume the good-cube and Green function estimates of Dario and Gu and the
+density tail. Let `0 < γ < 1/10`, `γ (d - 1) < β₀`, `2 d α < 2/5`, and `0 < τ < γ`, `α₁ < α` with
 `8 (τ + β₀) < α₁`. There are `C_g > 0` and Green scales `M(y)` (those of Dario and Gu) such that
 for `D` large the following holds, uniformly in the center `z` and the poles. Let the data `P`
 of the layer argument have conductivity `a = θ κ`, constant `C_g` of `(dg)`, good configurations
@@ -140,7 +140,7 @@ is the Green function normalized at infinity, `u` is not finitely supported on t
 cluster, and every layer fails, is at most `exp(-(1/2) (log D)²) + exp(-(log D)²)`. -/
 theorem exists_passing_layer_green_regular (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     {γ β₀ α τ α₁ : ℝ} (hγ : 0 < γ) (hγ₁ : γ < 1 / 10) (hβ : γ * (d - 1) < β₀)
     (hα : 2 * d * α < 2 / 5) (hτ : 0 < τ) (hτγ : τ < γ) (hα₁ : α₁ < α)
     (hτβ : 8 * (τ + β₀) < α₁) :

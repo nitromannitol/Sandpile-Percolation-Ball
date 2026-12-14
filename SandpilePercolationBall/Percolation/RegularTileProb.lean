@@ -5,10 +5,10 @@ import SandpilePercolationBall.Percolation.SparseFailures
 /-!
 # Regular tiles: failure probability of the tile tests
 
-Under the good-cube estimate, the density estimate of Dario and Gu, for `p < 1`, and given random
-Green scales `M(y)` with stretched exponential tails such that almost surely every configuration
-has a normalized Green function and all of them satisfy `(dg)` beyond `max (M(y), 1)`, the tile
-test at scale `s ≥ 1` fails with probability at most `C exp(-s^c / C)`, uniformly in the center.
+Under the good-cube estimate, the density tail, for `p < 1`, and given random Green scales `M(y)`
+with stretched exponential tails such that almost surely every configuration has a normalized
+Green function and all of them satisfy `(dg)` beyond `max (M(y), 1)`, the tile test at scale
+`s ≥ 1` fails with probability at most `C exp(-s^c / C)`, uniformly in the center.
 
 ## Proof
 
@@ -111,14 +111,14 @@ theorem measure_not_goodCompletion_le {P : TileParams d} {s : ℕ} {c : Site d} 
         rw [sum_const, nsmul_eq_mul, hcard]
 
 /-- **Failure probability of the tile tests.** Let `d ≥ 2`, assume the good-cube estimate, the
-density estimate of Dario and Gu and `p < 1`. Let the parameters have `B ≥ 1`, `μ > 0`,
+density tail and `p < 1`. Let the parameters have `B ≥ 1`, `μ > 0`,
 `θ = θ(p)` and `C₀` at least the density constant for the radius `10`. Suppose that the Green
 scales satisfy `ℙ(M(y) ≥ R) ≤ C_M exp(-R^{c_M} / C_M)` and that almost surely a normalized Green
 function exists and every normalized Green function satisfies `(dg)` with constant `C_g` beyond
 `max (M(y), 1)`. Then there are `C, c > 0` such that for every scale `s ≥ 1` and every center
 `z`, the tile test fails with probability at most `C exp(-s^c / C)`. -/
 theorem exists_measureReal_not_tileTest_le (hd : 2 ≤ d) (hp : GoodCubeEstimate d p)
-    (hp₁ : (p : ℝ) < 1) (hdens : ClusterDensityEstimate d p) {P : TileParams d} (hB : 1 ≤ P.B)
+    (hp₁ : (p : ℝ) < 1) (hdens : DensityTail d p) {P : TileParams d} (hB : 1 ≤ P.B)
     (hμ : 0 < P.μ) (hθ : P.θ = percolationProbability d p)
     (hC₀ : densityConstant d 10 ≤ P.C₀) {CM cM : ℝ} (hCM : 0 < CM) (hcM : 0 < cM)
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
@@ -130,7 +130,7 @@ theorem exists_measureReal_not_tileTest_le (hd : 2 ≤ d) (hp : GoodCubeEstimate
       (percolation d p).real {ω | ¬ tileTest P s z ω} ≤ C * Real.exp (-((s : ℝ) ^ c) / C) := by
   obtain ⟨A₁, hA₁, hlab⟩ := exists_measure_localLabel_notMem_le hp
   obtain ⟨A₂, hA₂, hconn⟩ := exists_measureReal_le_connThreshold_le hp
-  obtain ⟨A₃, c₃, hA₃, hc₃, hden⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
+  obtain ⟨A₃, c₃, hA₃, hc₃, hden⟩ := measureReal_exists_not_hasDensityAt_le (by omega) hdens 10
   simp only [Nat.cast_ofNat] at hden
   have hae' := hae.and (ae_forall_eventually_isPreGoodCube hp)
   have hp₀ : 0 < 1 - (p : ℝ) := by linarith
@@ -253,7 +253,7 @@ tiles of side `l` and centers `l • τ` are measurable, have probability at mos
 `C exp(-(2^j l)^c / C)` and are determined by the bonds within sup-distance `C (2^j l)^C` of the
 center, for some `C ≥ 1` and `c > 0`. -/
 theorem exists_isSparseFailureFamily_tileTest (hd : 2 ≤ d) (hp : GoodCubeEstimate d p)
-    (hp₁ : (p : ℝ) < 1) (hdens : ClusterDensityEstimate d p) {P : TileParams d} (hB : 1 ≤ P.B)
+    (hp₁ : (p : ℝ) < 1) (hdens : DensityTail d p) {P : TileParams d} (hB : 1 ≤ P.B)
     (hμ : 0 < P.μ) (hθ : P.θ = percolationProbability d p)
     (hC₀ : densityConstant d 10 ≤ P.C₀) {CM cM : ℝ} (hCM : 0 < CM) (hcM : 0 < cM)
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →

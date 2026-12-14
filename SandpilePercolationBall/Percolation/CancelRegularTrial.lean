@@ -57,15 +57,15 @@ private lemma eventually_le_of_tendsto_zero_trial {f : ℝ → ℝ} (hf : Tendst
   ((tendsto_order.1 hf).2 m hm).mono fun _ h => h.le
 
 /-- **The local trials succeed with positive probability.** In dimension `d ≥ 2`, with
-`θ(p) > 0` and `a > 0`, assume the good-cube and density estimates, and random Green scales
-`M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function
-exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Let `m` be the
+`θ(p) > 0` and `a > 0`, assume the good-cube estimate and the density tail, and random Green
+scales `M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green
+function exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Let `m` be the
 probability of the supply event with the ball `B(ζ, ρ)` and let `ε > 0`. Then for all large `n`
 and every site `x`, the local test of radius `n` at `x` with the ball `B(ζ, ρ + ε)` passes with
 probability at least `m / 2`. -/
 theorem exists_measureReal_localSupplyTest_ge (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))

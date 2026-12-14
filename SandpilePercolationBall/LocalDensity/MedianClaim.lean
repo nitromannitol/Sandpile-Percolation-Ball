@@ -5,8 +5,8 @@ import SandpilePercolationBall.LocalDensity.Assembly
 /-!
 # The claim (median)
 
-Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube, cluster density and Green
-function estimates, and the row property with constants `A`, `K`. Then there is `lam ≥ 1/2` such
+Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and Green function estimates, the
+density tail, and the row property with constants `A`, `K`. Then there is `lam ≥ 1/2` such
 that `MedianLimit d p lam` holds: along a sequence of radii `m_j → ∞`, for every `η > 0` the
 annealed probability of the test event `max_{D_{m_j}} |v_{m_j} - lam τ_{D_{m_j}}| > η m_j²` tends to
 `0`.
@@ -37,11 +37,11 @@ variable {d : ℕ}
 
 /-- The Green function and density inputs hold almost surely, with `θ = θ(p)`. -/
 private lemma ae_hasGreenInput_and_hasDensityInput (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
-    (hdensity : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∀ᵐ ω ∂percolation d p, HasGreenInput d (percolationProbability d p * κ) ω ∧
       HasDensityInput d (percolationProbability d p) ω := by
   obtain ⟨C, C₁, hC, hC₁, hG⟩ := ae_hasGreenAsymptotics hd hgreen
-  obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold hd hdensity
+  obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold (by omega) hdensity
   filter_upwards [hG, hD] with ω hGω hDω
   exact ⟨⟨C, C₁, hC, hC₁, hGω⟩, ⟨C₂, hC₂, hDω⟩⟩
 
@@ -51,7 +51,7 @@ theorem, assume that for every median subsequence `S` with parent law limit `Q =
 in `B₁`, where `θ = θ(p)`. Then there is `lam ≥ 1/2` with `MedianLimit d p lam`. -/
 theorem exists_median_limit_of_forcing (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdensity : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {K : ℕ}
+    (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {K : ℕ}
     (hforcing : ∀ S : MedianSubseq d p K,
       ∀ᵐ W ∂(S.Q : Measure C(closedBall (0 : Space d) 1, ℝ)),
         ∀ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)),
@@ -74,12 +74,12 @@ theorem exists_median_limit_of_forcing (hd : 2 ≤ d) {p : unitInterval} {κ : �
     one_half_le_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW,
     medianLimit_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW⟩
 
-/-- **The claim (median).** Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube,
-cluster density and Green function estimates, and the row property with constants `A`, `K`.
+/-- **The claim (median).** Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and
+Green function estimates, the density tail, and the row property with constants `A`, `K`.
 Then there is `lam ≥ 1/2` with `MedianLimit d p lam`. -/
 theorem exists_median_limit (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdensity : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
+    (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
     {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K E) :
     ∃ lam : ℝ, 1 / 2 ≤ lam ∧ MedianLimit d p lam := by
   have hθ : 0 < percolationProbability d p := percolationProbability_pos (by omega) hgood

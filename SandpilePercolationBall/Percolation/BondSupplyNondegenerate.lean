@@ -34,7 +34,7 @@ variable {d : ℕ}
 /-- **The supports are permuted with the coordinates.** If `a ∈ 𝔖_i` and `σ` is a permutation of
 the coordinates, then `σ a ∈ 𝔖_{σ i}`. -/
 theorem mem_dropSupport_permSpace (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) (σ : Equiv.Perm (Fin d)) {i : Fin d} {a : Space d}
     (ha : a ∈ dropSupport p i) : permSpace σ a ∈ dropSupport p (σ i) := by
   intro ε hε
@@ -77,7 +77,7 @@ theorem mem_dropSupport_permSpace (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (
 `exists_mem_dropSupport_inner_ne_zero`, and a permutation of the coordinates moves a nonzero
 support point of any orientation into `𝔖_i`. -/
 theorem exists_mem_dropSupport_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) :
     ∃ a ∈ dropSupport p i, a ≠ 0 := by
   classical
@@ -103,7 +103,7 @@ private theorem exists_ball_ne_zero {X : Type*} [PseudoMetricSpace X] {f : X →
 `⟪u, b⟫ ≠ 0`. -/
 theorem exists_mem_dropSupport_inner_ne_zero_of_ne (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
     {u : Space d} (hu : u ≠ 0) : ∃ b ∈ dropSupport p i, ⟪u, b⟫_ℝ ≠ 0 := by
   obtain ⟨a₁, ha₁, ha₁0⟩ := exists_mem_dropSupport_ne_zero hd hκ hgood hdens hgreen i
   obtain ⟨j, a₂, ha₂, hua₂⟩ := exists_mem_dropSupport_inner_ne_zero hd hκ hgood hdens hgreen hu
@@ -121,7 +121,7 @@ theorem exists_mem_dropSupport_inner_ne_zero_of_ne (hd : 2 ≤ d) {p : unitInter
 `ξ ∈ 𝔖_i` with `⟪v, ξ⟫ ≠ 0` and `⟪w, ξ⟫ ≠ 0`. -/
 theorem exists_mem_dropSupport_inner_ne_zero_and (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
     {v w : Space d} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ ξ ∈ dropSupport p i, ⟪v, ξ⟫_ℝ ≠ 0 ∧ ⟪w, ξ⟫_ℝ ≠ 0 := by
   obtain ⟨b, hb, hvb⟩ :=
@@ -166,7 +166,7 @@ theorem supplyEvent_mono {i : Fin d} {U U' : Set (Space d)} {B B' : ℕ} (hU : U
 /-- Near a nonzero support point, the supply event has positive probability for some `B`. -/
 theorem exists_measure_supplyEvent_pos (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}
     {a : Space d} (ha : a ∈ dropSupport p i) {ρ : ℝ} (hρ : 0 < ρ) (hρa : ρ ≤ ‖a‖) :
     ∃ B : ℕ, 0 < percolation d p (supplyEvent i (ball a ρ) B) := by
   obtain ⟨B, hB⟩ := exists_measure_dropEvent_hasBypass_pos hd hp₁ hκ hgood hdens hgreen ha hρ hρa
@@ -178,7 +178,7 @@ cluster, the bond has a bypass of length at most `B`, and the drop `ξ` across i
 `⟪v, ξ⟫ ≠ 0` and `⟪w, ξ⟫ ≠ 0`. -/
 theorem exists_measure_supplyEvent_inner_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
     {v w : Space d} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ B : ℕ, 0 < percolation d p
       (supplyEvent i {ξ | ⟪v, ξ⟫_ℝ ≠ 0 ∧ ⟪w, ξ⟫_ℝ ≠ 0} B) := by

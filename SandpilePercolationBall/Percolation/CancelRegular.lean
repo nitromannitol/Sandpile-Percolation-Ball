@@ -24,7 +24,8 @@ The failure probability is bounded by a union bound over
   probability at most `exp(-(log D)^8) / Z`.
 * `exists_regularityInput_cancelReg`: the regularity input for `cancelReg`.
 * `exists_measureReal_compl_cancelReg_le`: the failure bound for fixed `D` and `o'`.
-* `exists_regularityInput_cancelReg_of_estimates`: the same under the estimates of Dario and Gu.
+* `exists_regularityInput_cancelReg_of_estimates`: the same under the good-cube and Green function
+  estimates of Dario and Gu and the density tail.
 -/
 
 open MeasureTheory Filter Metric
@@ -33,14 +34,15 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Band regularity fails rarely, with room.** In dimension `d ≥ 2`, assume the good-cube and
-density estimates, and random Green scales `M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such
-that almost surely a normalized Green function exists and every one satisfies `(dg)` beyond the
-thresholds `max (M(y), 1)`. For every exponent `K` large enough and every `Z ≥ 1`, for all large
-`D` and every centre `o'`, `Z` times the outer probability that a configuration is not
+/-- **Band regularity fails rarely, with room.** In dimension `d ≥ 2`, assume the good-cube
+estimate and the density tail, and random Green scales `M(y)` with
+`ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
+and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. For every exponent `K`
+large enough and every `Z ≥ 1`, for all large `D` and every centre `o'`, `Z` times the outer
+probability that a configuration is not
 band-regular about `o'` is at most `exp(-(log D)^8)`. -/
 theorem exists_eventually_mul_measureReal_not_isBandRegular_le (hd : 2 ≤ d) {p : unitInterval}
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ}
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p) {a Cg c : ℝ}
     (hCg : 0 < Cg) (hc : 0 < c) {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))
@@ -100,16 +102,16 @@ theorem exists_eventually_mul_measureReal_not_isBandRegular_le (hd : 2 ≤ d) {p
     h₃ (Z * A₂ * Real.exp (-(S ^ b) / (Z * A₂))), h₃ (Z * A₃ * Real.exp (-(S ^ c) / (Z * A₃)))]
 
 /-- **The regularity input for the events of Sections 5 and 7.** In dimension `d ≥ 2`, with
-`θ(p) > 0` and `a > 0`, assume the good-cube and density estimates, random Green scales `M(y)`
-with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function
-exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`, and that almost
-surely every normalized Green function is symmetric on the infinite cluster. Let `sd` be supply
-data whose neighbourhoods `B(ζ_b, r_b)` have supply events of positive probability for the
+`θ(p) > 0` and `a > 0`, assume the good-cube estimate and the density tail, random Green scales
+`M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green
+function exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`, and that
+almost surely every normalized Green function is symmetric on the infinite cluster. Let `sd` be
+supply data whose neighbourhoods `B(ζ_b, r_b)` have supply events of positive probability for the
 orientation `i` and the bypass bound `B`. Then for every exponent `K` large enough the events
 `cancelReg p a C_g M K sd i B` satisfy the regularity input. -/
 theorem exists_regularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))
@@ -197,14 +199,14 @@ theorem exists_regularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
   · exact hreg.band.mono fun D hD o' ω hω => hD o' ω (cancelReg_subset_regBand hω)
 
 /-- **The failure bound for fixed scale and centre.** In dimension `d ≥ 2`, with `θ(p) > 0` and
-`a > 0`, under the good-cube and density estimates, Green scales `M(y)` as in `(dg)`, almost sure
-symmetry of the normalized Green functions on the infinite cluster, and supply data whose
-neighbourhoods have supply events of positive probability: for every exponent `K` large enough,
-for all large `D` and every centre `o'`, the regularity event at scale `D` about `o'` fails with
-probability at most `exp(-(log D)^8)`. -/
+`a > 0`, under the good-cube estimate and the density tail, Green scales `M(y)` as in `(dg)`,
+almost sure symmetry of the normalized Green functions on the infinite cluster, and supply data
+whose neighbourhoods have supply events of positive probability: for every exponent `K` large
+enough, for all large `D` and every centre `o'`, the regularity event at scale `D` about `o'`
+fails with probability at most `exp(-(log D)^8)`. -/
 theorem exists_measureReal_compl_cancelReg_le (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))
@@ -222,15 +224,15 @@ theorem exists_measureReal_compl_cancelReg_le (hd : 2 ≤ d) {p : unitInterval}
     exists_regularityInput_cancelReg hd hθ hgood hdens ha hCg hc hM hMae hsymm sd i B hsupp
   exact ⟨K₀, fun K hK => (h K hK).measureReal_compl_le⟩
 
-/-- **The regularity input under the estimates of Dario and Gu.** In dimension `d ≥ 2`, with
-`θ(p) > 0` and `κ > 0`, under the good-cube, density and Green function estimates, let `sd` be
-supply data whose neighbourhoods have supply events of positive probability for the orientation
-`i` and the bypass bound `B`. Then there are a constant `C_g` and random Green scales `M(y)` such
-that, for the conductivity `a = θ(p) κ` and every exponent `K` large enough, the events
-`cancelReg p a C_g M K sd i B` satisfy the regularity input. -/
+/-- **The regularity input under the cited estimates.** In dimension `d ≥ 2`, with `θ(p) > 0` and
+`κ > 0`, under the good-cube and Green function estimates of Dario and Gu and the density tail,
+let `sd` be supply data whose neighbourhoods have supply events of positive probability for the
+orientation `i` and the bypass bound `B`. Then there are a constant `C_g` and random Green scales
+`M(y)` such that, for the conductivity `a = θ(p) κ` and every exponent `K` large enough, the
+events `cancelReg p a C_g M K sd i B` satisfy the regularity input. -/
 theorem exists_regularityInput_cancelReg_of_estimates (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     (sd : SupplyData d) (i : Fin d) (B : ℕ)
     (hsupp : ∀ b, 0 < percolation d p (supplyEvent i (ball (sd.ζ b) (sd.r b)) B)) :
     ∃ (Cg : ℝ) (M : Site d → Config d → ℝ) (K₀ : ℕ), ∀ K : ℕ, K₀ ≤ K →

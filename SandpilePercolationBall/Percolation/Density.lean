@@ -1,6 +1,6 @@
 import SandpilePercolationBall.Percolation.Uniqueness
 import SandpilePercolationBall.Percolation.RiemannSum
-import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
+import SandpilePercolationBall.Percolation.DensityTail
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -11,28 +11,27 @@ The occupied counting measure of the infinite cluster `C∞`, rescaled by `s^{-d
 converges almost surely to `θ(p)` times Lebesgue measure, uniformly over the centers in a ball of
 radius `C s`. This is input (ii) of Section 2 of the manuscript.
 
-The proof combines the estimate of Dario and Gu on the density of `C∞` in triadic cubes
-(`ClusterDensityEstimate`) with the Borel–Cantelli lemma, and then applies the deterministic
-results of `Percolation/RiemannSum.lean`.
+The proof combines the tail bound on the density of `C∞` in triadic cubes (`DensityTail`) with
+the Borel–Cantelli lemma, and then applies the deterministic results of
+`Percolation/RiemannSum.lean`.
 
 * The event `{x ∈ C∞}` is measurable: the cluster of `x` is infinite if and only if, for every
   `N`, an open path inside the cube of size `N + 1` joins `x` to a site outside the cube of size
   `N`, and each of these events only depends on finitely many bonds. Hence the density of `C∞` in
   a triadic cube is a random variable.
-* By the Markov inequality applied to `exp((|density - θ| / (C 3^{-dm/2}))^σ)`, the density in a
-  triadic cube of level `m` deviates from `θ` by more than `C 3^{-dm/2} t` with probability at
-  most `2 exp(-t^σ)`. Take `t_m = ((d log 3 + 1) m)^{1/σ}`. The cubes `□_m(3^m k)` with
-  `|k|_∞ ≤ K 3^m` are `(2K 3^m + 1)^d ≤ (2K + 1)^d 3^{dm}` in number, so the probability that one
-  of them deviates is at most `2 (2K + 1)^d e^{-m}`, which is summable. By Borel–Cantelli, almost
-  surely all of them are within `δ_m = C 3^{-dm/2} t_m → 0` of `θ` for `m` large; intersecting
-  over `K ∈ ℕ`, the density of `C∞` converges in the sense of `HasTriadicDensity`.
-
-For `d = 1` the exponent `σ = 2(d-1)/(3d² + 2d - 1)` vanishes and the hypothesis
-`ClusterDensityEstimate` reads `e ≤ 2`; it is contradictory, and the statements hold vacuously.
+* By the density tail, the density in a triadic cube of level `m` deviates from `θ` by more than
+  `3^{-(m+1)/4}` with probability at most `A exp(-3^{cm} / A)`. The cubes `□_m(3^m (k + z))` with
+  `|k|_∞ ≤ a 3^m + b` are `O(3^{dm})` in number, and this power of `3^m` is absorbed by the
+  stretched exponential (`exists_measure_biUnion_le`). For `a = K` and `b = 0` the probability
+  that one of them deviates is summable in `m`. By Borel–Cantelli, almost surely all of them are
+  within `3^{-(m+1)/4} → 0` of `θ` for `m` large; intersecting over `K ∈ ℕ`, the density of `C∞`
+  converges in the sense of `HasTriadicDensity`.
 
 ## Main statements
 
 * `measurableSet_mem_infiniteCluster`: `{ω | x ∈ C∞(ω)}` is measurable.
+* `exists_measure_biUnion_le`: under the density tail, one of the triadic cubes of level `m` in a
+  box of side `O(3^m)` deviates with probability at most `A exp(-3^{cm} / A)`.
 * `ae_hasTriadicDensity`: almost surely the densities of `C∞` in triadic cubes converge to `θ`.
 * `ae_tendsto_sum_infiniteCluster`: almost surely, for every continuous compactly supported `φ`,
   `s^{-d} ∑_{x ∈ C∞} φ((x - c)/s) → θ ∫ φ`, uniformly over `|c| ≤ C s`.
@@ -120,208 +119,198 @@ theorem measurable_clusterDensity (m : ℕ) (z : Site d) :
   simp only [Set.indicator_apply, Pi.one_apply]
   exact Measurable.ite (measurableSet_mem_infiniteCluster y) measurable_const measurable_const
 
-/-! ### Deviations of the density -/
+/-! ### Stretched exponential tails -/
 
-/-- Markov inequality for a stretched exponential moment: if
-`E[exp((|Y| / a)^σ)] ≤ 2`, then `ℙ(|Y| > a t) ≤ 2 exp(-t^σ)`. -/
-lemma measure_mul_lt_abs_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {Y : Ω → ℝ}
-    (hY : Measurable Y) {a σ t : ℝ} (ha : 0 < a) (hσ : 0 ≤ σ) (ht : 0 ≤ t)
-    (h : ∫⁻ ω, ENNReal.ofReal (Real.exp ((|Y ω| / a) ^ σ)) ∂μ ≤ 2) :
-    μ {ω | a * t < |Y ω|} ≤ ENNReal.ofReal (2 * Real.exp (-(t ^ σ))) := by
-  have hf : AEMeasurable (fun ω => ENNReal.ofReal (Real.exp ((|Y ω| / a) ^ σ))) μ := by
-    fun_prop
-  have hε0 : ENNReal.ofReal (Real.exp (t ^ σ)) ≠ 0 := by
-    rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-    exact Real.exp_pos _
-  calc μ {ω | a * t < |Y ω|}
-      ≤ μ {ω | ENNReal.ofReal (Real.exp (t ^ σ)) ≤
-          ENNReal.ofReal (Real.exp ((|Y ω| / a) ^ σ))} := by
-        refine measure_mono fun ω hω => ?_
-        simp only [Set.mem_ofPred_eq] at hω ⊢
-        refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (Real.rpow_le_rpow ht ?_ hσ))
-        rw [le_div_iff₀ ha]
-        linarith
-    _ ≤ (∫⁻ ω, ENNReal.ofReal (Real.exp ((|Y ω| / a) ^ σ)) ∂μ) /
-          ENNReal.ofReal (Real.exp (t ^ σ)) :=
-        meas_ge_le_lintegral_div hf hε0 ENNReal.ofReal_ne_top
-    _ ≤ 2 / ENNReal.ofReal (Real.exp (t ^ σ)) := ENNReal.div_le_div_right h _
-    _ = ENNReal.ofReal (2 * Real.exp (-(t ^ σ))) := by
-        rw [Real.exp_neg, ← div_eq_mul_inv, ENNReal.ofReal_div_of_pos (Real.exp_pos _),
-          ENNReal.ofReal_ofNat]
-
-/-- The bound `(2K 3^m + 1)^d · 2 exp(-(d log 3 + 1) m) ≤ 2 (2K + 1)^d e^{-m}`. -/
-lemma card_mul_exp_le (K m : ℕ) :
-    ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d * (2 * Real.exp (-((d * Real.log 3 + 1) * m))) ≤
-      2 * (2 * K + 1) ^ d * Real.exp (m * (-1)) := by
-  have h3 : (3 : ℝ) ^ (m * d) = Real.exp ((m * d : ℕ) * Real.log 3) := by
-    rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
-  have h₁ : ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ≤ (2 * K + 1) * 3 ^ m := by
-    push_cast
-    have : (1 : ℝ) ≤ 3 ^ m := one_le_pow₀ (by norm_num)
-    linarith
-  have h₂ : ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d ≤
-      (2 * K + 1) ^ d * Real.exp ((m * d : ℕ) * Real.log 3) := by
-    rw [← h3, pow_mul, ← mul_pow]
-    exact pow_le_pow_left₀ (by positivity) h₁ d
-  have e : Real.exp ((m * d : ℕ) * Real.log 3) * Real.exp (-((d * Real.log 3 + 1) * m)) =
-      Real.exp (m * (-1)) := by
+/-- A power is absorbed by a stretched exponential:
+`x^n exp(-x/A) ≤ (2A)^n n! exp(-x/(2A))`. -/
+lemma pow_mul_exp_neg_div_le {x A : ℝ} (hx : 0 ≤ x) (hA : 0 < A) (n : ℕ) :
+    x ^ n * Real.exp (-(x / A)) ≤ (2 * A) ^ n * n.factorial * Real.exp (-(x / (2 * A))) := by
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  have h := Real.pow_div_factorial_le_exp (x := x / (2 * A)) (by positivity) n
+  rw [div_le_iff₀ hf] at h
+  have h₂ : x ^ n = (2 * A) ^ n * (x / (2 * A)) ^ n := by
+    rw [← mul_pow, mul_div_cancel₀ _ (by positivity)]
+  have h₃ : Real.exp (x / (2 * A)) * Real.exp (-(x / A)) = Real.exp (-(x / (2 * A))) := by
     rw [← Real.exp_add]
-    push_cast
-    ring_nf
-  calc ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d * (2 * Real.exp (-((d * Real.log 3 + 1) * m)))
-      ≤ (2 * K + 1) ^ d * Real.exp ((m * d : ℕ) * Real.log 3) *
-          (2 * Real.exp (-((d * Real.log 3 + 1) * m))) :=
-        mul_le_mul_of_nonneg_right h₂ (by positivity)
-    _ = 2 * (2 * K + 1) ^ d * Real.exp (m * (-1)) := by
-        rw [← e]
+    congr 1
+    field_simp
+    ring
+  calc x ^ n * Real.exp (-(x / A)) = (2 * A) ^ n * (x / (2 * A)) ^ n * Real.exp (-(x / A)) := by
+        rw [h₂]
+    _ ≤ (2 * A) ^ n * (Real.exp (x / (2 * A)) * n.factorial) * Real.exp (-(x / A)) := by
+        gcongr
+    _ = (2 * A) ^ n * n.factorial * Real.exp (-(x / (2 * A))) := by
+        rw [← h₃]
         ring
 
-/-- **Borel–Cantelli.** Under the moment bound of Dario and Gu with exponent `σ > 0`, for every
-`K`, almost surely for all large `m`, every triadic cube `□_m(3^m k)` with `|k|_∞ ≤ K 3^m` has
-density within `C 3^{-dm/2} ((d log 3 + 1) m)^{1/σ}` of `θ`. -/
-theorem ae_eventually_abs_clusterDensity_sub_le {p : unitInterval} {C σ : ℝ} (hC : 0 < C)
-    (hσ : 0 < σ)
+/-- The bounds `exp(-3^{cm} / A)` are summable over the levels `m`. -/
+lemma summable_exp_neg_three_rpow {c A : ℝ} (hc : 0 < c) (hA : 0 < A) :
+    Summable fun m : ℕ => Real.exp (-((3 : ℝ) ^ (c * m)) / A) := by
+  have hlog : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  set γ := Real.log 3 * c with hγ
+  have hγ0 : 0 < γ := by positivity
+  refine Summable.of_nonneg_of_le (fun m => (Real.exp_pos _).le) (fun m => ?_)
+    (Real.summable_exp_nat_mul_iff.2 (neg_lt_zero.2 (div_pos hγ0 hA)))
+  rw [Real.exp_le_exp]
+  have h₁ : (3 : ℝ) ^ (c * m) = Real.exp (γ * m) := by
+    rw [Real.rpow_def_of_pos (by norm_num), hγ, mul_assoc]
+  have h₂ := Real.add_one_le_exp (γ * m)
+  have h₃ : (m : ℝ) * γ ≤ (3 : ℝ) ^ (c * m) := by
+    rw [h₁]
+    linarith
+  rw [neg_div, show (m : ℝ) * -(γ / A) = -((m * γ) / A) by ring]
+  exact neg_le_neg (div_le_div_of_nonneg_right h₃ hA.le)
+
+/-! ### Deviations of the density -/
+
+section Deviations
+
+variable {p : unitInterval}
+
+/-- **Union bound over a box of triadic cubes.** Assume that every triadic cube `□_m(z)` has
+density further than `3^{-(m+1)/4}` from `θ(p)` with probability at most `A exp(-3^{cm} / A)`.
+Then for all `a, b ∈ ℕ` there is `A' > 0` such that, at every level `m` and for every shift `z`,
+one of the `(2(a 3^m + b) + 1)^d` cubes `□_m(3^m (k + z))` with `|k|_∞ ≤ a 3^m + b` deviates with
+probability at most `A' exp(-3^{cm} / A')`: the number of cubes is absorbed by the stretched
+exponential. -/
+theorem exists_measure_biUnion_le {A c : ℝ} (hA : 0 < A) (hc : 0 < c)
     (h : ∀ (m : ℕ) (z : Site d), (∀ i, (3 : ℤ) ^ m ∣ z i) →
-      ∫⁻ ω, ENNReal.ofReal (Real.exp
-        ((|clusterDensity ω m z - percolationProbability d p| /
-            (C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)))) ^ σ)) ∂(percolation d p) ≤ 2)
-    (K : ℕ) :
+      percolation d p {ω | ((3 : ℝ) ^ (m + 1)) ^ (-(1 / 4 : ℝ)) <
+          |clusterDensity ω m z - percolationProbability d p|} ≤
+        ENNReal.ofReal (A * Real.exp (-((3 : ℝ) ^ (c * m)) / A)))
+    (a b : ℕ) :
+    ∃ A' : ℝ, 0 < A' ∧ ∀ (m : ℕ) (z : Site d),
+      percolation d p (⋃ k ∈ indexBox (d := d) ((a * 3 ^ m + b : ℕ) : ℤ),
+        {ω | ((3 : ℝ) ^ (m + 1)) ^ (-(1 / 4 : ℝ)) <
+          |clusterDensity ω m (fun i => 3 ^ m * (k i + z i)) - percolationProbability d p|}) ≤
+        ENNReal.ofReal (A' * Real.exp (-((3 : ℝ) ^ (c * m)) / A')) := by
+  set n := ⌈(d : ℝ) / c⌉₊ with hn
+  set B := (2 * a + 2 * b + 1 : ℝ) ^ d * (A * ((2 * A) ^ n * n.factorial)) with hB
+  have hB0 : 0 < B := by positivity
+  refine ⟨max B (2 * A), lt_max_of_lt_right (by positivity), fun m z => ?_⟩
+  refine (measure_biUnion_finset_le _ _).trans ?_
+  refine (Finset.sum_le_sum fun k _ => h m _ fun i => Dvd.intro _ rfl).trans ?_
+  rw [Finset.sum_const, card_indexBox, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+    ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  set x := (3 : ℝ) ^ (c * m) with hx
+  have hx0 : 0 ≤ x := by positivity
+  -- The number of cubes is at most `(2a + 2b + 1)^d x^n`.
+  have hcard : (((2 * (a * 3 ^ m + b) + 1) ^ d : ℕ) : ℝ) ≤ (2 * a + 2 * b + 1) ^ d * x ^ n := by
+    have h3 : (1 : ℝ) ≤ 3 ^ m := one_le_pow₀ (by norm_num)
+    have h₁ : (2 * (a * 3 ^ m + b) + 1 : ℝ) ≤ (2 * a + 2 * b + 1) * 3 ^ m := by
+      have : (0 : ℝ) ≤ b := b.cast_nonneg
+      nlinarith
+    have h₂ : ((3 : ℝ) ^ m) ^ d ≤ x ^ n := by
+      have hdn : (d : ℝ) ≤ c * n := by
+        have := Nat.le_ceil ((d : ℝ) / c)
+        rw [← hn, div_le_iff₀ hc] at this
+        linarith
+      have e₁ : ((3 : ℝ) ^ m) ^ d = (3 : ℝ) ^ ((m : ℝ) * d) := by
+        rw [Real.rpow_mul (by norm_num), Real.rpow_natCast, Real.rpow_natCast]
+      rw [e₁, hx, ← Real.rpow_mul_natCast (by norm_num)]
+      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+      calc (m : ℝ) * d ≤ m * (c * n) := mul_le_mul_of_nonneg_left hdn m.cast_nonneg
+        _ = c * m * n := by ring
+    calc (((2 * (a * 3 ^ m + b) + 1) ^ d : ℕ) : ℝ) = (2 * (a * 3 ^ m + b) + 1 : ℝ) ^ d := by
+          norm_cast
+      _ ≤ ((2 * a + 2 * b + 1) * 3 ^ m) ^ d := pow_le_pow_left₀ (by positivity) h₁ d
+      _ = (2 * a + 2 * b + 1) ^ d * ((3 : ℝ) ^ m) ^ d := mul_pow _ _ _
+      _ ≤ (2 * a + 2 * b + 1) ^ d * x ^ n := by gcongr
+  have hab := pow_mul_exp_neg_div_le hx0 hA n
+  have hmono : Real.exp (-(x / (2 * A))) ≤ Real.exp (-x / max B (2 * A)) := by
+    rw [Real.exp_le_exp, neg_div, neg_le_neg_iff]
+    exact div_le_div_of_nonneg_left hx0 (by positivity) (le_max_right _ _)
+  calc (((2 * (a * 3 ^ m + b) + 1) ^ d : ℕ) : ℝ) * (A * Real.exp (-x / A))
+      ≤ (2 * a + 2 * b + 1) ^ d * x ^ n * (A * Real.exp (-x / A)) :=
+        mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = (2 * a + 2 * b + 1) ^ d * A * (x ^ n * Real.exp (-(x / A))) := by
+        rw [neg_div]
+        ring
+    _ ≤ (2 * a + 2 * b + 1) ^ d * A *
+          ((2 * A) ^ n * n.factorial * Real.exp (-(x / (2 * A)))) := by gcongr
+    _ = B * Real.exp (-(x / (2 * A))) := by
+        rw [hB]
+        ring
+    _ ≤ max B (2 * A) * Real.exp (-x / max B (2 * A)) :=
+        mul_le_mul (le_max_left _ _) hmono (Real.exp_pos _).le (by positivity)
+
+/-- **Borel–Cantelli.** Under the density tail, for every `K`, almost surely for all large `m`,
+every triadic cube `□_m(3^m k)` with `|k|_∞ ≤ K 3^m` has density within `3^{-(m+1)/4}` of
+`θ`. -/
+theorem ae_eventually_abs_clusterDensity_sub_le (hdens : DensityTail d p) (K : ℕ) :
     ∀ᵐ ω ∂(percolation d p), ∀ᶠ m in atTop, ∀ k : Site d, (∀ i, |k i| ≤ K * 3 ^ m) →
       |clusterDensity ω m (fun i => 3 ^ m * k i) - percolationProbability d p| ≤
-        C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)) * (((d : ℝ) * Real.log 3 + 1) * m) ^ σ⁻¹ := by
-  set θ := percolationProbability d p
-  set A : ℝ := (d : ℝ) * Real.log 3 + 1 with hA
-  have hA0 : 0 < A := by
-    have : 0 ≤ (d : ℝ) * Real.log 3 := mul_nonneg d.cast_nonneg (Real.log_nonneg (by norm_num))
-    linarith
-  -- The bad events.
-  set B : ℕ → Set (Config d) := fun m => ⋃ k ∈ indexBox (d := d) ((K * 3 ^ m : ℕ) : ℤ),
-    {ω | C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)) * (A * m) ^ σ⁻¹ <
-      |clusterDensity ω m (fun i => 3 ^ m * k i) - θ|} with hB
-  have hBm : ∀ m : ℕ, percolation d p (B m) ≤ ENNReal.ofReal
-      (((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d * (2 * Real.exp (-(A * m)))) := by
-    intro m
-    refine (measure_biUnion_finset_le _ _).trans ?_
-    have hterm : ∀ k : Site d, percolation d p {ω | C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)) *
-        (A * m) ^ σ⁻¹ < |clusterDensity ω m (fun i => 3 ^ m * k i) - θ|} ≤
-          ENNReal.ofReal (2 * Real.exp (-(A * m))) := by
-      intro k
-      have hAm : 0 ≤ A * m := by positivity
-      have := measure_mul_lt_abs_le ((measurable_clusterDensity m _).sub_const θ)
-        (by positivity) hσ.le (Real.rpow_nonneg hAm σ⁻¹)
-        (h m (fun i => 3 ^ m * k i) fun i => Dvd.intro _ rfl)
-      rwa [Real.rpow_inv_rpow hAm hσ.ne'] at this
-    refine (Finset.sum_le_sum fun k _ => hterm k).trans_eq ?_
-    rw [Finset.sum_const, card_indexBox, nsmul_eq_mul,
-      ENNReal.ofReal_mul (p := ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d) (by positivity),
-      ← Nat.cast_pow, ENNReal.ofReal_natCast]
-    congr 3
-    ring
-  -- Summability of the probabilities of the bad events.
-  have hsum : Summable fun m : ℕ =>
-      ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d * (2 * Real.exp (-(A * m))) := by
-    refine Summable.of_nonneg_of_le (fun m => by positivity) (fun m => ?_)
-      ((Real.summable_exp_nat_mul_iff.2 (by norm_num : (-1 : ℝ) < 0)).mul_left
-        (2 * (2 * (K : ℝ) + 1) ^ d))
-    exact card_mul_exp_le K m
-  have hfin : ∑' m, percolation d p (B m) ≠ ⊤ := by
+        ((3 : ℝ) ^ (m + 1)) ^ (-(1 / 4 : ℝ)) := by
+  obtain ⟨A, c, hA, hc, h⟩ := hdens
+  obtain ⟨A', hA', hB⟩ := exists_measure_biUnion_le hA hc h K 0
+  have hfin : ∑' m : ℕ, percolation d p (⋃ k ∈ indexBox (d := d) ((K * 3 ^ m + 0 : ℕ) : ℤ),
+      {ω | ((3 : ℝ) ^ (m + 1)) ^ (-(1 / 4 : ℝ)) <
+        |clusterDensity ω m (fun i => 3 ^ m * (k i + (0 : Site d) i)) -
+          percolationProbability d p|}) ≠ ⊤ := by
     refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top
-      (r := ∑' m : ℕ, ((2 * K * 3 ^ m + 1 : ℕ) : ℝ) ^ d * (2 * Real.exp (-(A * m))))) ?_
-    rw [ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity) hsum]
-    exact ENNReal.tsum_le_tsum hBm
+      (r := ∑' m : ℕ, A' * Real.exp (-((3 : ℝ) ^ (c * m)) / A'))) ?_
+    rw [ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity)
+      ((summable_exp_neg_three_rpow hc hA').mul_left A')]
+    exact ENNReal.tsum_le_tsum fun m => hB m 0
   filter_upwards [ae_eventually_notMem hfin] with ω hω
   filter_upwards [hω] with m hm k hk
-  simp only [hB, Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_lt] at hm
+  simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_lt, Pi.zero_apply,
+    add_zero] at hm
   exact hm k (mem_indexBox.2 fun i => by push_cast; exact hk i)
 
-/-- The deviation scale `C 3^{-dm/2} ((d log 3 + 1) m)^{1/σ}` tends to `0`. -/
-lemma tendsto_deviation (hd : 1 ≤ d) (C σ : ℝ) :
-    Tendsto (fun m : ℕ => C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)) *
-      (((d : ℝ) * Real.log 3 + 1) * m) ^ σ⁻¹) atTop (𝓝 0) := by
-  set A : ℝ := (d : ℝ) * Real.log 3 + 1 with hA
-  have hlog : 0 < Real.log 3 := Real.log_pos (by norm_num)
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hA0 : 0 ≤ A := by positivity
-  have hb : 0 < (d : ℝ) * Real.log 3 / 2 := by positivity
-  have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero σ⁻¹ _ hb).comp
-    tendsto_natCast_atTop_atTop).const_mul (C * A ^ σ⁻¹)
-  rw [mul_zero] at hlim
-  refine hlim.congr fun m => ?_
-  simp only [Function.comp_apply]
-  rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 3), Real.mul_rpow hA0 m.cast_nonneg]
-  have e : Real.log 3 * -((d : ℝ) * m / 2) = -((d : ℝ) * Real.log 3 / 2) * m := by ring
-  rw [e]
-  ring
+/-- The tolerance `3^{-(m+1)/4}` tends to `0`. -/
+lemma tendsto_three_pow_rpow_neg :
+    Tendsto (fun m : ℕ => ((3 : ℝ) ^ (m + 1)) ^ (-(1 / 4 : ℝ))) atTop (𝓝 0) :=
+  (tendsto_rpow_neg_atTop (by norm_num)).comp
+    ((tendsto_pow_atTop_atTop_of_one_lt (by norm_num)).comp (tendsto_add_atTop_nat 1))
 
-/-- For `d = 1` the density estimate of Dario and Gu is contradictory: its exponent vanishes and
-it asserts `e ≤ 2`. For `d ≥ 2` the exponent is positive. -/
-lemma clusterDensityExponent_pos {p : unitInterval} (hd : 1 ≤ d)
-    (hdens : ClusterDensityEstimate d p) :
-    0 < (2 * ((d : ℝ) - 1)) / (3 * (d : ℝ) ^ 2 + 2 * d - 1) := by
-  rcases (show d = 1 ∨ 2 ≤ d by omega) with rfl | hd2
-  · exfalso
-    obtain ⟨C, -, h⟩ := hdens
-    have h₀ := h 0 0 fun i => by simp
-    simp only [Nat.cast_one, sub_self, mul_zero, zero_div, Real.rpow_zero, lintegral_const,
-      measure_univ, mul_one] at h₀
-    rw [← ENNReal.ofReal_ofNat, ENNReal.ofReal_le_ofReal_iff (by norm_num)] at h₀
-    have := Real.add_one_lt_exp (one_ne_zero (α := ℝ))
-    linarith
-  · have h2 : (2 : ℝ) ≤ d := by exact_mod_cast hd2
-    have h₁ : 0 < 2 * ((d : ℝ) - 1) := by linarith
-    have h₄ : (2 : ℝ) ^ 2 ≤ (d : ℝ) ^ 2 := pow_le_pow_left₀ (by norm_num) h2 2
-    have h₂ : 0 < 3 * (d : ℝ) ^ 2 + 2 * d - 1 := by linarith
-    exact div_pos h₁ h₂
-
-/-- **Convergence of the densities in triadic cubes.** Under the density estimate of Dario and
-Gu, almost surely the density of `C∞` in the triadic cubes of level `m` converges to `θ(p)`,
-uniformly over the cubes `□_m(3^m k)` with `|k|_∞ ≤ K 3^m`, for every `K`. -/
-theorem ae_hasTriadicDensity {p : unitInterval} (hd : 1 ≤ d)
-    (hdens : ClusterDensityEstimate d p) :
+/-- **Convergence of the densities in triadic cubes.** Under the density tail, almost surely the
+density of `C∞` in the triadic cubes of level `m` converges to `θ(p)`, uniformly over the cubes
+`□_m(3^m k)` with `|k|_∞ ≤ K 3^m`, for every `K`. -/
+theorem ae_hasTriadicDensity (hdens : DensityTail d p) :
     ∀ᵐ ω ∂(percolation d p),
       HasTriadicDensity (infiniteCluster ω) (percolationProbability d p) := by
-  have hσ := clusterDensityExponent_pos hd hdens
-  obtain ⟨C, hC, h⟩ := hdens
-  filter_upwards [ae_all_iff.2 fun K => ae_eventually_abs_clusterDensity_sub_le hC hσ h K]
+  filter_upwards [ae_all_iff.2 fun K => ae_eventually_abs_clusterDensity_sub_le hdens K]
     with ω hω K η hη
-  filter_upwards [hω K, (tendsto_deviation hd C _).eventually (gt_mem_nhds hη)] with m hm hδ k hk
+  filter_upwards [hω K, tendsto_three_pow_rpow_neg.eventually (gt_mem_nhds hη)] with m hm hδ k hk
   exact (hm k hk).trans hδ.le
+
+end Deviations
 
 /-! ### Main statements -/
 
 /-- **Density of the infinite cluster.** Almost surely, for every continuous compactly supported
 `φ` on `ℝ^d` and every `C`, uniformly over the centers `c` with `|c| ≤ C s`,
 `s^{-d} ∑_{x ∈ C∞} φ((x - c) / s) → θ(p) ∫ φ` as `s → ∞`. -/
-theorem ae_tendsto_sum_infiniteCluster {p : unitInterval} (hd : 1 ≤ d)
-    (hdens : ClusterDensityEstimate d p) :
+theorem ae_tendsto_sum_infiniteCluster {p : unitInterval} (hdens : DensityTail d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ φ : Space d → ℝ, Continuous φ → HasCompactSupport φ →
       ∀ C : ℝ, ∀ ε > 0, ∀ᶠ s : ℝ in atTop, ∀ c : Space d, ‖c‖ ≤ C * s →
         |s ^ (-(d : ℝ)) * ∑ᶠ x ∈ infiniteCluster ω, φ (s⁻¹ • (toEuclidean x - c))
           - percolationProbability d p * ∫ X, φ X| ≤ ε := by
-  filter_upwards [ae_hasTriadicDensity hd hdens] with ω hω φ hφ hφs C ε hε
+  filter_upwards [ae_hasTriadicDensity hdens] with ω hω φ hφ hφs C ε hε
   exact hω.eventually_abs_finsum_sub_integral_le hφ hφs C hε
 
 /-- **Number of sites of the infinite cluster in balls.** Almost surely, for every ball
 `B(X, r)` and every `C`, uniformly over the centers `c` with `|c| ≤ C s`,
 `s^{-d} |{x ∈ C∞ : (x - c) / s ∈ B(X, r)}| → θ(p) |B(X, r)|` as `s → ∞`. -/
-theorem ae_tendsto_ncard_ball {p : unitInterval} (hd : 1 ≤ d)
-    (hdens : ClusterDensityEstimate d p) :
+theorem ae_tendsto_ncard_ball {p : unitInterval} (hdens : DensityTail d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ X : Space d, ∀ r > 0, ∀ C : ℝ, ∀ ε > 0, ∀ᶠ s : ℝ in atTop,
       ∀ c : Space d, ‖c‖ ≤ C * s →
         |s ^ (-(d : ℝ)) *
             {x ∈ infiniteCluster ω | s⁻¹ • (toEuclidean x - c) ∈ Metric.ball X r}.ncard
           - percolationProbability d p * (volume (Metric.ball X r)).toReal| ≤ ε := by
-  filter_upwards [ae_hasTriadicDensity hd hdens] with ω hω X r hr C ε hε
+  filter_upwards [ae_hasTriadicDensity hdens] with ω hω X r hr C ε hε
   exact hω.eventually_abs_ncard_ball_sub_le measureReal_nonneg X hr C hε
 
 /-- **The infinite cluster meets every large ball.** If `θ(p) > 0`, almost surely, for every
 `r > 0` and `C`, for all large `s`, every ball of radius `r s` whose center `c` satisfies
 `|c| ≤ C s` contains a site of the infinite cluster. -/
-theorem ae_exists_mem_infiniteCluster_ball {p : unitInterval} (hd : 1 ≤ d)
-    (hdens : ClusterDensityEstimate d p) (hθ : 0 < percolationProbability d p) :
+theorem ae_exists_mem_infiniteCluster_ball {p : unitInterval}
+    (hdens : DensityTail d p) (hθ : 0 < percolationProbability d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ r > 0, ∀ C : ℝ, ∀ᶠ s : ℝ in atTop, ∀ c : Space d,
       ‖c‖ ≤ C * s → ∃ x ∈ infiniteCluster ω, toEuclidean x ∈ Metric.ball c (r * s) := by
-  filter_upwards [ae_tendsto_ncard_ball hd hdens] with ω hω r hr C
+  filter_upwards [ae_tendsto_ncard_ball hdens] with ω hω r hr C
   have hvol : 0 < (volume (Metric.ball (0 : Space d) r)).toReal :=
     ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 hr).ne' measure_ball_lt_top.ne
   have hv : 0 < percolationProbability d p * (volume (Metric.ball (0 : Space d) r)).toReal :=

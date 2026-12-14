@@ -79,7 +79,7 @@ are `ξ₁ ∈ 𝔖_i` within `ε` of `a₁`, `ξ₂` within `ε` of `a₂`, and
 `ξ₁ + t ξ₂ ∈ 𝔖_i`. -/
 theorem exists_perturb_mem_dropSupport (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {i j : Fin d}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {i j : Fin d}
     {a₁ a₂ : Space d} (ha₁ : a₁ ∈ dropSupport p i) (ha₂ : a₂ ∈ dropSupport p j)
     (ha₁0 : a₁ ≠ 0) (ha₂0 : a₂ ≠ 0) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
     ∃ ξ₁ ξ₂ : Space d, ∃ t : ℝ, ξ₁ ∈ dropSupport p i ∧ dist ξ₁ a₁ < ε ∧ dist ξ₂ a₂ < ε ∧

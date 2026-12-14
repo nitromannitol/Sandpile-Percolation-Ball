@@ -23,13 +23,13 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **The local density theorem from (cancel) and (protect).** Let `d ≥ 2`, `p < 1`, `κ` the
-homogenized diffusivity, and assume the cited estimates. Suppose that (cancel) holds in its finite
-form for the regularity events of the cancellation estimate, and that the failure bounds of
-(protect) hold whenever Proposition `row` does. Then the conclusion of the local density theorem
-holds. -/
+homogenized diffusivity, and assume the good-cube and Green function estimates and the density
+tail. Suppose that (cancel) holds in its finite form for the regularity events of the
+cancellation estimate, and that the failure bounds of (protect) hold whenever Proposition `row`
+does. Then the conclusion of the local density theorem holds. -/
 theorem local_density_of_cancel_protect' (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     (hcancel : ∀ (sd : SupplyData d) (B : ℕ) (Cg : ℝ) (M : Site d → Config d → ℝ) (K' : ℕ),
       CancelFiniteInput d p (homogenizedConductivity d p κ)
         (cancelReg p (homogenizedConductivity d p κ) Cg M K' sd ⟨0, by omega⟩ B) B)
@@ -66,7 +66,7 @@ failure bounds of (protect) proved (`protectFailureInput_of_all`): the conclusio
 density theorem follows from the finite form of (cancel) alone. -/
 theorem local_density_of_cancelFinite (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     (hcancel : ∀ (sd : SupplyData d) (B : ℕ) (Cg : ℝ) (M : Site d → Config d → ℝ) (K' : ℕ),
       CancelFiniteInput d p (homogenizedConductivity d p κ)
         (cancelReg p (homogenizedConductivity d p κ) Cg M K' sd ⟨0, by omega⟩ B) B) :

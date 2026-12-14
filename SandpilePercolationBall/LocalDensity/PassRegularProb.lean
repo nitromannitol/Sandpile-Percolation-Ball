@@ -61,16 +61,17 @@ private lemma measureReal_biUnion_boxFinsetAt_le {p : unitInterval} (z : Site d)
   rfl
 
 /-- **The failure probability of the regularity.** In dimension `d ≥ 2`, for `p < 1` and
-`κ > 0`, under the three cited estimates, let `M(y)` be Green scales with tails
-`ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
-and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. There are `A, b > 0` such
+`κ > 0`, under the good-cube and Green function estimates and the density tail, let `M(y)` be
+Green scales with tails `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized
+Green function exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`.
+There are `A, b > 0` such
 that for every lift `Φ` which is almost surely a coordinate lift, every center `z`, box radius
 `R`, lift threshold `T₀ ≥ 1`, cube radius `ρ` and connectivity bound `P_t`, the configurations
 which are not regular have probability at most
 `(2R + 1)^d A (exp(-(P_t + 1) / A) + exp(-T₀^b / A) + exp(-ρ / A))`. -/
 theorem exists_measureReal_not_isPassRegular_le (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     {a Cg c : ℝ} (hCg : 0 < Cg) (hc : 0 < c) {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))

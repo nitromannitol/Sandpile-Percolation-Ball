@@ -7,7 +7,8 @@ import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 # The regularity input
 
 We prove the regularity input of Proposition `test` (`RegularityInput`) for the regularity events
-`regBand` of `LocalDensity/RegularityBand.lean`, under the cited estimates of Dario and Gu.
+`regBand` of `LocalDensity/RegularityBand.lean`, under the good-cube and Green function estimates
+of Dario and Gu and the density tail.
 
 ## The failure probability
 
@@ -46,7 +47,7 @@ configuration:
 * `exists_regularityInput_regBand_of_greenScales`: the regularity input for the events
   `regBand`, given Green scales with stretched exponential tails, for all large exponents `K`.
 * `exists_regularityInput_regBand`, `exists_regularityInput`: the regularity input under the
-  cited estimates of Dario and Gu.
+  good-cube and Green function estimates of Dario and Gu and the density tail.
 -/
 
 open MeasureTheory Filter Finset
@@ -58,14 +59,14 @@ variable {d : ℕ} {p : unitInterval}
 /-! ### The failure probability -/
 
 /-- **The failure probability of band regularity.** In dimension `d ≥ 2`, assume the good-cube
-and density estimates, and random Green scales `M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)`
-such that almost surely a normalized Green function exists and every one satisfies `(dg)` beyond
-the thresholds `max (M(y), 1)`. There are `A₁, A₂, A₃, b > 0` such that for every exponent `K`,
-scale `D` and centre `o'` with `S_D = (log D)^K ≥ 10`, the outer probability that a configuration
-is not band-regular is at most
+estimate and the density tail, and random Green scales `M(y)` with
+`ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
+and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. There are
+`A₁, A₂, A₃, b > 0` such that for every exponent `K`, scale `D` and centre `o'` with
+`S_D = (log D)^K ≥ 10`, the outer probability that a configuration is not band-regular is at most
 `(2 (D² + 3D) + 1)^d (A₁ exp(-S_D / A₁) + A₂ exp(-S_D^b / A₂) + A₃ exp(-S_D^c / A₃))`. -/
 theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))
@@ -80,7 +81,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
             A₂ * Real.exp (-((Real.log D ^ K) ^ b) / A₂) +
             A₃ * Real.exp (-((Real.log D ^ K) ^ c) / A₃))) := by
   obtain ⟨A₁, hA₁, hconn⟩ := exists_measureReal_le_connThreshold_le hgood
-  obtain ⟨A₂, b, hA₂, hb, hdensity⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
+  obtain ⟨A₂, b, hA₂, hb, hdensity⟩ := measureReal_exists_not_hasDensityAt_le (by omega) hdens 10
   obtain ⟨A₃, hA₃, hgreen⟩ := exists_measure_not_greenScaleAt_le hCg hc hM
   refine ⟨A₁, A₂, A₃, b, hA₁, hA₂, hA₃, hb, fun K D o' hS => ?_⟩
   set S := Real.log D ^ K with hSdef
@@ -190,13 +191,13 @@ theorem two_mul_sq_add_add_one_le {D : ℝ} (hD : 1 ≤ D) : 2 * (D ^ 2 + 3 * D)
   nlinarith
 
 /-- **The regularity input, given Green scales.** In dimension `d ≥ 2`, with `θ(p) > 0` and
-`a > 0`, assume the good-cube and density estimates, and random Green scales `M(y)` with
+`a > 0`, assume the good-cube estimate and the density tail, and random Green scales `M(y)` with
 `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
 and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Then for every large
 exponent `K` the events `regBand p a C_g M K` satisfy the regularity input. -/
 theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))
@@ -267,12 +268,12 @@ theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
     exact latticeCube_mono (by omega) (latticeCube_subset_latticeCube_add hz hx.1)
 
 /-- **The regularity input.** In dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, under the
-good-cube, density and Green function estimates of Dario and Gu, there are a constant `C_g`,
-random Green scales `M(y)` and an exponent `K` such that the events `regBand p a C_g M K`, with the
-conductivity `a = θ(p) κ`, satisfy the regularity input. -/
+good-cube and Green function estimates of Dario and Gu and the density tail, there are a constant
+`C_g`, random Green scales `M(y)` and an exponent `K` such that the events `regBand p a C_g M K`,
+with the conductivity `a = θ(p) κ`, satisfy the regularity input. -/
 theorem exists_regularityInput_regBand (hd : 2 ≤ d) {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ (Cg : ℝ) (M : Site d → Config d → ℝ) (K : ℕ),
       RegularityInput d p (regBand p (homogenizedConductivity d p κ) Cg M K) := by
   obtain ⟨Cg, c, M, hCg, hc, hM, hMae⟩ := exists_greenThreshold hd hgreen
@@ -281,10 +282,11 @@ theorem exists_regularityInput_regBand (hd : 2 ≤ d) {κ : ℝ}
     exists_regularityInput_regBand_of_greenScales hd hθ hgood hdens ha hCg hc hM hMae
   exact ⟨Cg, M, K₀, hK₀ K₀ le_rfl⟩
 
-/-- **The regularity input**, existence form: under the cited estimates of Dario and Gu in
-dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, some events satisfy the regularity input. -/
+/-- **The regularity input**, existence form: under the good-cube and Green function estimates of
+Dario and Gu and the density tail in dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, some events
+satisfy the regularity input. -/
 theorem exists_regularityInput (hd : 2 ≤ d) {κ : ℝ} (hθ : 0 < percolationProbability d p)
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ Reg : ℕ → Site d → Set (Config d), RegularityInput d p Reg := by
   obtain ⟨Cg, M, K, h⟩ := exists_regularityInput_regBand hd hθ hκ hgood hdens hgreen

@@ -145,12 +145,12 @@ lemma measure_le_ofReal_of_measureReal_le {Ω : Type*} [MeasurableSpace Ω] {μ 
 the origin at some scale `s ≥ 2^k` (tests supported in the scaled ball of radius `10`) is at most
 `A (2^{-(m+1)})^k`. -/
 theorem exists_measure_densityFailure_le (hd : 2 ≤ d) {p : unitInterval}
-    (hdens : ClusterDensityEstimate d p) (m : ℕ) :
+    (hdens : DensityTail d p) (m : ℕ) :
     ∃ A : ℝ, 0 < A ∧ ∀ k : ℕ, percolation d p {ω | ∃ s ≥ (2 : ℝ) ^ k,
       ¬ HasDensityAt ω (percolationProbability d p) ((10 : ℕ) : ℝ)
         (densityConstant d ((10 : ℕ) : ℝ)) 0 s} ≤
         ENNReal.ofReal (A * ((1 / 2 : ℝ) ^ (m + 1)) ^ k) := by
-  obtain ⟨A, c, hA, hc, htail⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
+  obtain ⟨A, c, hA, hc, htail⟩ := measureReal_exists_not_hasDensityAt_le (by omega) hdens 10
   obtain ⟨B, hB, hgeom⟩ := exists_exp_neg_le_geometric hc hA (m + 1)
   refine ⟨A * B, by positivity, fun k => measure_le_ofReal_of_measureReal_le ?_⟩
   refine (htail 0 ((2 : ℝ) ^ k) (one_le_pow₀ (by norm_num))).trans ?_

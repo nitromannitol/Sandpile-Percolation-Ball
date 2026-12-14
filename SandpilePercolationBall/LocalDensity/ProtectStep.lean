@@ -8,7 +8,8 @@ import SandpilePercolationBall.LocalDensity.MassMomentProof
 # The induction step of (protect)
 
 Section 6, estimate (protect), the induction step. Let `d ≥ 2`, `p < 1`, `κ > 0` and assume the
-cited estimates. For the pattern of size `2^j s₀`, `j ≥ 1`, with left endpoint `0`, write
+good-cube and Green function estimates and the density tail. For the pattern of size `2^j s₀`,
+`j ≥ 1`, with left endpoint `0`, write
 `s = 2^j s₀ = 2 t`, `θ_{j-1} = exp(-P₀ - t^{1.3})` and `θ_j = exp(-P₀ - s^{1.3})`. The pattern is
 exceptional if a child of an admissible list has `|β| ≥ θ_{j-1}` while the parent has
 `|β| < θ_j`. At the scale `D = ⌈exp(0.8 s^{0.9})⌉` about the left endpoint of the large child,
@@ -65,14 +66,14 @@ theorem protectStep_mass_le {u₁ u₂ t c J : ℝ} (ht : 0 ≤ t) (hJ : 0 ≤ J
   have h₄ : 2 * (t * c) * (t * J) + t ^ 2 = (2 * c * J + 1) * t ^ 2 := by ring
   nlinarith [sq_nonneg t]
 
-/-- **The induction step of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the cited
-estimates (good cubes, cluster density, Green function). For every coordinate `i` and every
+/-- **The induction step of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the
+good-cube and Green function estimates and the density tail. For every coordinate `i` and every
 protect setup with axis `e₁`, there is `c > 0` such that, for all large `s₀` and all `j ≥ 1`,
 the pattern of size `2^j s₀` with left endpoint `0` is exceptional for the moments
 `β(f) = ∑_x f(x) Φ_i(x)` against the chosen coordinate lifts with probability at most
 `exp(-c (2^j s₀)^{1.3})`; one may take `c = 1 / 40`. -/
 theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) (P : ProtectSetup d)
     (he : P.e = axisPoint 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ s₀ : ℕ in atTop, ∀ j, 1 ≤ j →
@@ -212,12 +213,12 @@ theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1
   rw [h2t, ← ENNReal.ofReal_toReal (measure_ne_top μ _)]
   exact ENNReal.ofReal_le_ofReal hfin
 
-/-- **The failure bounds of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, assume the cited
-estimates (good cubes, cluster density, Green function) and Proposition `row` with the integers
+/-- **The failure bounds of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, assume the good-cube
+and Green function estimates, the density tail and Proposition `row` with the integers
 `A, K` and the events `E`. Then the failure bounds of (protect) hold for the moments against the
 chosen coordinate lifts in the coordinate `i = 1`. -/
 theorem protectFailureInput_of_all (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ} {E : ℕ → Set (Config d)}
     (hrow : RowProperty d p A K E) {i : Fin d} (hi : (i : ℕ) = 1) :
     ProtectFailureInput d p A K E i :=

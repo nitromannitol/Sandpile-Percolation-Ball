@@ -22,8 +22,11 @@ Here `ρ = ρ(d, p) > 0` is deterministic, and `U`, `Γ`, `a = θ κ` are as in
 `SandpileBall.odometerProfile`, `SandpileBall.fundamentalSolution` and
 `SandpileBall.homogenizedConductivity`.
 
-The published results of Dario and Gu used by the proof enter as the hypotheses `hgood`,
-`hdensity` and `hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`.
+The published results of Dario and Gu used by the proof enter as the hypotheses `hgood` and
+`hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`. The concentration of the density of
+the infinite cluster in triadic cubes, which Dario and Gu prove in Proposition A.1, is used only
+through a stretched exponential tail, and that tail is proved here from `hgood`
+(`densityTail_of_goodCube`).
 
 The proof combines the local density theorem (`local_density`, which provides `lam` with
 `ρ = θ lam`), the almost sure good environment (`ae_isGoodEnvironment`) and the deterministic
@@ -39,8 +42,7 @@ Euclidean ball.** -/
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
     (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgood : GoodCubeEstimate d p) (hdensity : ClusterDensityEstimate d p)
-    (hgreen : GreenFunctionEstimate d p κ) :
+    (hgood : GoodCubeEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ ρ : ℝ, 0 < ρ ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
@@ -83,10 +85,11 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
                 poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
   obtain ⟨lam, hlam, hloc⟩ :=
-    local_density d hd p hpc hp κ hκ hgood hdensity hgreen
+    local_density d hd p hpc hp κ hκ hgood hgreen
   have hθ : 0 < percolationProbability d p := percolationProbability_pos (by omega) hgood
   refine ⟨percolationProbability d p * lam, mul_pos hθ hlam, ?_⟩
-  filter_upwards [ae_isGoodEnvironment hd hgood hdensity hgreen hloc] with ω hω
+  filter_upwards [ae_isGoodEnvironment hd hgood (densityTail_of_goodCube hd hgood) hgreen hloc]
+    with ω hω
   exact shape_of_isGoodEnvironment hd hκ.1 hlam hθ rfl hω
 
 end SandpileBall

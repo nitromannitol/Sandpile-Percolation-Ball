@@ -77,15 +77,15 @@ structure IsGoodEnvironment (d : ℕ) (p : unitInterval) (κ lam : ℝ) (ω : Co
   density : HasDensityInput d (percolationProbability d p) ω
   localDensity : HasLocalDensity d κ lam ω
 
-/-- Almost every configuration is good, given the published inputs and the local density
-theorem for the constant `lam`. -/
+/-- Almost every configuration is good, given the good-cube and Green function estimates of Dario
+and Gu, the density tail and the local density theorem for the constant `lam`. -/
 theorem ae_isGoodEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hgood : GoodCubeEstimate d p) (hdensity : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdensity : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ)
     (hlocal : ∀ᵐ ω ∂(percolation d p), HasLocalDensity d κ lam ω) :
     ∀ᵐ ω ∂(percolation d p), IsGoodEnvironment d p κ lam ω := by
   obtain ⟨C, C₁, hC, hC₁, hG⟩ := ae_hasGreenAsymptotics hd hgreen
-  obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold hd hdensity
+  obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold (by omega) hdensity
   filter_upwards [ae_reachable_of_mem_infiniteCluster hgood, hG, hD, hlocal] with
     ω hreach hGω hDω hLω
   exact ⟨hreach, ⟨C, C₁, hC, hC₁, hGω⟩, ⟨C₂, hC₂, hDω⟩, hLω⟩

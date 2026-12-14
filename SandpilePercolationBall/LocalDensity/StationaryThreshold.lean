@@ -60,14 +60,14 @@ private lemma one_le_two_pow_pow_mul {m k k₀ : ℕ} (hk : k ≤ k₀) :
     _ ≤ ((2 : ℝ) ^ m) ^ k₀ * ((1 / 2 : ℝ) ^ m) ^ k :=
         mul_le_mul_of_nonneg_left h₁ (by positivity)
 
-/-- **Tail of the local failures.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density and
-Green function estimates of Dario and Gu. There is a constant `C > 0` (depending only on `d`,
-`p`, `κ`) such that for every `ε > 0` and every `m`, the outer probability that the origin lies
-in the infinite cluster and `LocalLiftProps ω 0 s ε C` fails at some radius `s ≥ 2^k` is at most
-`A (2^{-(m+1)})^k` for some `A`. -/
+/-- **Tail of the local failures.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density tail
+and the Green function estimate of Dario and Gu. There is a constant `C > 0` (depending only on
+`d`, `p`, `κ`) such that for every `ε > 0` and every `m`, the outer probability that the origin
+lies in the infinite cluster and `LocalLiftProps ω 0 s ε C` fails at some radius `s ≥ 2^k` is at
+most `A (2^{-(m+1)})^k` for some `A`. -/
 theorem exists_measure_localFailure_le (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∀ m : ℕ, ∃ A : ℝ, ∀ k : ℕ,
       percolation d p (localFailure (d := d) ε C k) ≤
         ENNReal.ofReal (A * ((1 / 2 : ℝ) ^ (m + 1)) ^ k) := by
@@ -144,17 +144,17 @@ theorem exists_measure_localFailure_le (hd : 2 ≤ d) {p : unitInterval} {κ : �
       _ = ENNReal.ofReal 1 := ENNReal.ofReal_one.symm
       _ ≤ ENNReal.ofReal ((A₁ + A₂ + A₃) * r ^ k) := ENNReal.ofReal_le_ofReal h₂
 
-/-- **Stationary thresholds.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density and Green
-function estimates of Dario and Gu. There is a constant `C > 0`, depending only on `d`, `p` and
-`κ`, such that for every `ε > 0` there is a measurable threshold `T ≥ 1` at the origin with
-`𝔼[T^d] < ∞` such that almost surely, for every site `x` of the infinite cluster and every radius
-`s ≥ T(shiftConfig x ω)`, the local properties `LocalLiftProps ω x s ε C` hold: the torsion bound
-`τ_{V ∩ B_s(x)}(x) ≤ C s²`, the linear approximation `|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for every
-coordinate lift `Φ` and the quadratic lifts with error `ε s²`, at the sites of the infinite
-cluster within distance `s + 1` of `x`. -/
+/-- **Stationary thresholds.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density tail and
+the Green function estimate of Dario and Gu. There is a constant `C > 0`, depending only on `d`,
+`p` and `κ`, such that for every `ε > 0` there is a measurable threshold `T ≥ 1` at the origin
+with `𝔼[T^d] < ∞` such that almost surely, for every site `x` of the infinite cluster and every
+radius `s ≥ T(shiftConfig x ω)`, the local properties `LocalLiftProps ω x s ε C` hold: the
+torsion bound `τ_{V ∩ B_s(x)}(x) ≤ C s²`, the linear approximation
+`|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for every coordinate lift `Φ` and the quadratic lifts with error
+`ε s²`, at the sites of the infinite cluster within distance `s + 1` of `x`. -/
 theorem exists_stationaryThreshold (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ T : Config d → ℝ, Measurable T ∧ (∀ ω, 1 ≤ T ω) ∧
       Integrable (fun ω => T ω ^ d) (percolation d p) ∧
       ∀ᵐ ω ∂(percolation d p), ∀ x ∈ infiniteCluster ω, ∀ s : ℝ,
@@ -188,7 +188,7 @@ theorem exists_stationaryThreshold (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
 surely there is a coordinate lift at every site of the infinite cluster. -/
 theorem ae_exists_isCoordinateLift (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
     ∀ᵐ ω ∂(percolation d p), ∀ x ∈ infiniteCluster ω,
       ∃ Φ : Site d → Space d, IsCoordinateLift ω x Φ := by
   obtain ⟨C, -, hT⟩ := exists_stationaryThreshold hd hθ hκ hdens hgreen

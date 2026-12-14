@@ -100,7 +100,7 @@ theorem supplyHolds_of_forall_cell {ω : Config d} {i : Fin d} {B D n : ℕ} {o'
     _ ≤ (D : ℝ) ^ (0.16 : ℝ) := by linarith
 
 /-- **The supply condition fails rarely.** In dimension `d ≥ 2`, with `θ(p) > 0` and `a > 0`,
-assume the good-cube and density estimates, and random Green scales `M(y)` with
+assume the good-cube estimate and the density tail, and random Green scales `M(y)` with
 `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists and
 every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Let the supply event with the
 ball `B(ζ, r)` have positive probability, and let `K ≥ 1` and `A > 0`. For all large `D` and
@@ -109,7 +109,7 @@ the `3^d` centres `bandCentre D o' ε` and fails the supply condition for `B(ζ,
 `exp(-(log D)^8)`. -/
 theorem eventually_mul_measureReal_not_supplyHolds_le (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
+    (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
     {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg))

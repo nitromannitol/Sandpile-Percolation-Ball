@@ -248,13 +248,13 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
 
 /-! ### The local density theorem -/
 
-/-- **Local density from the propositions.** Given the published inputs, the row property, the
-test proposition and the median limit for `lam`, almost surely scaled limits of integer
-potentials whose Laplacians are stable and burnable on the infinite cluster solve
-`-κ ΔW = lam`. -/
+/-- **Local density from the propositions.** Given the good-cube and Green function estimates and
+the density tail, the row property, the test proposition and the median limit for `lam`, almost
+surely scaled limits of integer potentials whose Laplacians are stable and burnable on the
+infinite cluster solve `-κ ΔW = lam`. -/
 theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdensity : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     {A K₀ : ℕ} {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K₀ E)
     (htest : PropTest d p κ A) {lam : ℝ} (hmed : MedianLimit d p lam) :
     ∀ᵐ ω ∂(percolation d p),
@@ -280,7 +280,7 @@ theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
   have hin : ∀ᵐ ω ∂percolation d p, HasGreenInput d (percolationProbability d p * κ) ω ∧
       HasDensityInput d (percolationProbability d p) ω := by
     obtain ⟨C, C₁, hC, hC₁, hG⟩ := ae_hasGreenAsymptotics hd hgreen
-    obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold hd hdensity
+    obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold (by omega) hdensity
     filter_upwards [hG, hD] with ω hGω hDω
     exact ⟨⟨C, C₁, hC, hC₁, hGω⟩, ⟨C₂, hC₂, hDω⟩⟩
   -- the stationary threshold

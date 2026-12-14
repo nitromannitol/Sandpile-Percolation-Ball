@@ -12,7 +12,8 @@ satisfies `(dg)` beyond the thresholds `max (M(y), 1)` of the tile parameters an
 on the infinite cluster, coordinate lifts exist and are unique up to constants, every open bond of
 the infinite cluster with a nonzero drop has a bypass, and the modifications `dropMk p e` are the
 drops. The set `envSet P p` is the complement of a measurable hull of the bad environments; under
-the estimates of Dario and Gu it has full measure (`ae_mem_envSet`).
+the good-cube and Green function estimates of Dario and Gu and the density tail it has full
+measure (`ae_mem_envSet`).
 -/
 
 namespace SandpileBall
@@ -69,11 +70,11 @@ theorem goodEnv_of_mem_envSet {P : TileParams d} {p : unitInterval} {ω : Config
   by_contra hne
   exact h (subset_toMeasurable _ _ hne)
 
-/-- **Good environments almost surely.** Under the estimates of Dario and Gu, with the tile
-parameters normalized by `a = θκ` and with `(dg)` beyond `max (M(y), 1)` almost surely, almost
-every configuration lies in `envSet P p`. -/
+/-- **Good environments almost surely.** Under the good-cube and Green function estimates of Dario
+and Gu and the density tail, with the tile parameters normalized by `a = θκ` and with `(dg)`
+beyond `max (M(y), 1)` almost surely, almost every configuration lies in `envSet P p`. -/
 theorem ae_mem_envSet (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hp₁ : (p : ℝ) < 1)
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {P : TileParams d}
     (hPa : P.a = homogenizedConductivity d p κ)
     (hae : ∀ᵐ ω ∂(percolation d p), (∃ g, IsNormalizedGreenFunction d P.a ω g) ∧

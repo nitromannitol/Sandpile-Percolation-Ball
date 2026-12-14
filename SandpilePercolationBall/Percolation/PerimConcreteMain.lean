@@ -9,11 +9,11 @@ import SandpilePercolationBall.LocalDensity.MassMomentProof
 /-!
 # The perimeter bound and Proposition `row`
 
-Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the estimates of Dario and Gu. With the Green
-thresholds `M(y)` of `exists_greenThreshold`, take the tile parameters with conductivity
-`a = θκ`, `B = 2` and `μ = 1 / expL d`, so that the failures of the tile tests form a sparse
-failure family (`exists_isSparseFailureFamily_tileTest`) and almost every configuration is a good
-environment (`ae_mem_envSet`).
+Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the good-cube and Green function estimates of Dario
+and Gu and the density tail. With the Green thresholds `M(y)` of `exists_greenThreshold`, take
+the tile parameters with conductivity `a = θκ`, `B = 2` and `μ = 1 / expL d`, so that the
+failures of the tile tests form a sparse failure family (`exists_isSparseFailureFamily_tileTest`)
+and almost every configuration is a good environment (`ae_mem_envSet`).
 
 For a base `k` large enough, the concrete switching setup with tile side `l = k^{expL d}`, class
 modulus `m = k^{expM d}`, local cubes of size `n = k^{16 d}`, pieces of displacement `t = k^2`,
@@ -68,11 +68,12 @@ theorem mu_add_lt (hd : 2 ≤ d) :
   have h₂ : 1 / (32 * (d : ℝ)) ≤ 1 / 64 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   linarith
 
-/-- **The perimeter bound (perim).** Given the estimates of Dario and Gu, `p < 1` and `κ > 0`,
-there are a tile side `l ≥ 1` and a constant `C` such that for all `C₁, C₂ ≥ C` and `C_* ≥ 0`
-the perimeter event at the root `0` has probability tending to one. -/
+/-- **The perimeter bound (perim).** Given the good-cube and Green function estimates of Dario
+and Gu, the density tail, `p < 1` and `κ > 0`, there are a tile side `l ≥ 1` and a constant `C`
+such that for all `C₁, C₂ ≥ C` and `C_* ≥ 0` the perimeter event at the root `0` has
+probability tending to one. -/
 theorem perim_tendsto (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ l : ℕ, 0 < l ∧ ∃ C : ℝ, ∀ C₁ C₂ : ℝ, C ≤ C₁ → C ≤ C₂ → ∀ Cstar : ℝ, 0 ≤ Cstar →
       Tendsto (fun n => percolation d p {ω | PerimAt ω l 0 n C₁ C₂ Cstar}) atTop (𝓝 1) := by
@@ -200,10 +201,11 @@ end PerimConcrete
 
 variable {d : ℕ}
 
-/-- **Proposition `row`** from the estimates of Dario and Gu: for `d ≥ 2`, `p < 1` and `κ > 0`
-there are integers `A, K` and events `E m` for which Proposition `row` holds. -/
+/-- **Proposition `row`** from the good-cube and Green function estimates of Dario and Gu and the
+density tail: for `d ≥ 2`, `p < 1` and `κ > 0` there are integers `A, K` and events `E m` for
+which Proposition `row` holds. -/
 theorem exists_rowProperty (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ (A K : ℕ) (E : ℕ → Set (Config d)), RowProperty d p A K E := by
   obtain ⟨l, hl, C, hC⟩ := PerimConcrete.perim_tendsto hd hp₁ hκ hgood hdens hgreen

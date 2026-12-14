@@ -110,7 +110,7 @@ theorem ae_liftDrop_mem_dropSupport (p : unitInterval) :
 
 /-- Almost surely coordinate lifts exist and are unique up to constants. -/
 theorem ae_coordinateLiftsUnique (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ := by
@@ -153,7 +153,7 @@ private lemma inner_eq_of_reachable {ω : Config d} {Φ : Site d → Space d} {v
 /-- **The supports span `ℝ^d`.** Every nonzero vector pairs nontrivially with some point of the
 support of the drops of some orientation. -/
 theorem exists_mem_dropSupport_inner_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
-    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {v : Space d} (hv : v ≠ 0) :
     ∃ i, ∃ a ∈ dropSupport p i, ⟪v, a⟫_ℝ ≠ 0 := by
   by_contra hcon
@@ -162,7 +162,7 @@ theorem exists_mem_dropSupport_inner_ne_zero (hd : 2 ≤ d) {p : unitInterval} {
   obtain ⟨ω, ⟨hU, Φ, hΦ⟩, hsupp, ⟨x₀, hx₀⟩, hball, hreach⟩ :=
     ((ae_coordinateLiftsUnique hd hκ hgood hdens hgreen).and
       ((ae_liftDrop_mem_dropSupport p).and ((ae_infiniteCluster_nonempty (by omega) hgood).and
-        ((ae_exists_mem_infiniteCluster_ball (by omega) hdens hθ).and
+        ((ae_exists_mem_infiniteCluster_ball hdens hθ).and
           (ae_reachable_of_mem_infiniteCluster hgood))))).exists
   -- `⟪v, Φ⟫` is constant on the infinite cluster
   have hdrop : ∀ (u : Site d) (k : Fin d), ω (u, k) = true → u ∈ infiniteCluster ω →

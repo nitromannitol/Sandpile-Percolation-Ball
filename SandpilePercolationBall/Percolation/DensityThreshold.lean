@@ -16,17 +16,15 @@ of side `3^m ≤ s^{1/2}`. The *bad event* at level `m` around `z` is that one o
 estimate of `Percolation/DensityThresholdRiemann.lean` gives `HasDensityAt` for every `s` in the
 range (`hasDensityAt_of_notMem_densityBadEvent`).
 
-By the Markov inequality and the estimate of Dario and Gu with exponent
-`σ = 2(d-1)/(3d² + 2d - 1) > 0`, one cube deviates with probability at most
-`2 exp(-(3^{-(m+1)/4} / (C 3^{-dm/2}))^σ) ≤ 2 exp(-x_m / (3C)^σ)` with
-`x_m = (3^{m+1})^{3σ/4}`, because `3^{-dm/2} ≤ 3^{-m}` for `d ≥ 2`. The number of cubes is
-absorbed by the stretched exponential: the bad event has probability at most `A exp(-x_m / A)`
-(`exists_measure_densityBadEvent_le`). If `R ≤ 9^{m+1}` then `R^{3σ/8} ≤ x_m`, and summing over
-the levels gives `ℙ(∃ s ≥ R, ¬ HasDensityAt ω θ K C z s) ≤ A' exp(-R^{3σ/8} / A')`.
+By the density tail (`DensityTail`), one cube deviates with probability at most
+`A exp(-x_m / A)` with `x_m = 3^{cm}`. The number of cubes is absorbed by the stretched
+exponential: the bad event has probability at most `A' exp(-x_m / A')`
+(`exists_measure_densityBadEvent_le`). If `R ≤ 9^{m+1}` then `R^{c/2} ≤ 3^c x_m`, and summing
+over the levels gives `ℙ(∃ s ≥ R, ¬ HasDensityAt ω θ K C z s) ≤ A'' exp(-R^{c/2} / A'')`.
 
 The threshold is `T(z) = 9^{J + 1}`, where `J` is the last level of a bad event around `z`
 (`densityThreshold`). It has the same stretched exponential tail, so the thresholds are at most
-`(log l)^{16/(3σ)}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, almost surely
+`(log l)^{4/c}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, almost surely
 (`ae_forall_eventually_le_log_rpow`). By the Borel–Cantelli lemma, almost surely there are
 finitely many bad levels around every site.
 
@@ -123,221 +121,72 @@ theorem hasDensityAt_of_notMem_densityBadEvent (hd : 1 ≤ d) {θ : ℝ} (hθ₀
 
 /-! ### Scalar estimates -/
 
-/-- The rate `x_m = (3^{m+1})^{3σ/4}` of the stretched exponential bound at level `m`. -/
-noncomputable def densityRate (σ : ℝ) (m : ℕ) : ℝ := ((3 : ℝ) ^ (m + 1)) ^ (3 * σ / 4)
-
-lemma densityRate_nonneg (σ : ℝ) (m : ℕ) : 0 ≤ densityRate σ m := by
-  unfold densityRate
-  positivity
-
-/-- A power is absorbed by a stretched exponential:
-`x^n exp(-x/A) ≤ (2A)^n n! exp(-x/(2A))`. -/
-lemma pow_mul_exp_neg_div_le {x A : ℝ} (hx : 0 ≤ x) (hA : 0 < A) (n : ℕ) :
-    x ^ n * Real.exp (-(x / A)) ≤ (2 * A) ^ n * n.factorial * Real.exp (-(x / (2 * A))) := by
-  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
-  have h := Real.pow_div_factorial_le_exp (x := x / (2 * A)) (by positivity) n
-  rw [div_le_iff₀ hf] at h
-  have h₂ : x ^ n = (2 * A) ^ n * (x / (2 * A)) ^ n := by
-    rw [← mul_pow, mul_div_cancel₀ _ (by positivity)]
-  have h₃ : Real.exp (x / (2 * A)) * Real.exp (-(x / A)) = Real.exp (-(x / (2 * A))) := by
-    rw [← Real.exp_add]
-    congr 1
-    field_simp
-    ring
-  calc x ^ n * Real.exp (-(x / A)) = (2 * A) ^ n * (x / (2 * A)) ^ n * Real.exp (-(x / A)) := by
-        rw [h₂]
-    _ ≤ (2 * A) ^ n * (Real.exp (x / (2 * A)) * n.factorial) * Real.exp (-(x / A)) := by
-        gcongr
-    _ = (2 * A) ^ n * n.factorial * Real.exp (-(x / (2 * A))) := by
-        rw [← h₃]
-        ring
-
-/-- If `R ≤ 9^{m+1}` then `R^{3σ/8} ≤ x_m`. -/
-lemma rpow_le_densityRate {σ R : ℝ} (hσ : 0 ≤ σ) (hR : 0 ≤ R) {m : ℕ}
-    (h : R ≤ 9 ^ (m + 1)) : R ^ (3 * σ / 8) ≤ densityRate σ m := by
-  calc R ^ (3 * σ / 8) ≤ ((9 : ℝ) ^ (m + 1)) ^ (3 * σ / 8) :=
-        Real.rpow_le_rpow hR h (by positivity)
-    _ = densityRate σ m := by
-        rw [nine_pow_eq_sq, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), densityRate]
+/-- If `R ≤ 9^{m+1}` then `R^{c/2} ≤ 3^c 3^{cm}`. -/
+lemma rpow_le_three_rpow_mul {c R : ℝ} (hc : 0 ≤ c) (hR : 0 ≤ R) {m : ℕ}
+    (h : R ≤ 9 ^ (m + 1)) : R ^ (c / 2) ≤ 3 ^ c * (3 : ℝ) ^ (c * m) := by
+  calc R ^ (c / 2) ≤ ((9 : ℝ) ^ (m + 1)) ^ (c / 2) := Real.rpow_le_rpow hR h (by positivity)
+    _ = 3 ^ c * (3 : ℝ) ^ (c * m) := by
+        rw [nine_pow_eq_sq, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+          ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), ← Real.rpow_add (by norm_num)]
         congr 1
         push_cast
         ring
-
-/-- The bounds `exp(-x_m / A)` are summable over the levels. -/
-lemma summable_exp_neg_densityRate {σ A : ℝ} (hσ : 0 < σ) (hA : 0 < A) :
-    Summable fun m : ℕ => Real.exp (-(densityRate σ m / A)) := by
-  have hlog : 0 < Real.log 3 := Real.log_pos (by norm_num)
-  set γ := Real.log 3 * (3 * σ / 4) with hγ
-  have hγ0 : 0 < γ := by positivity
-  refine Summable.of_nonneg_of_le (fun m => (Real.exp_pos _).le) (fun m => ?_)
-    (Real.summable_exp_nat_mul_iff.2 (neg_lt_zero.2 (div_pos hγ0 hA)))
-  rw [Real.exp_le_exp]
-  have h₁ : densityRate σ m = Real.exp (γ * (m + 1)) := by
-    rw [densityRate, Real.rpow_def_of_pos (by positivity), Real.log_pow, hγ]
-    push_cast
-    ring_nf
-  have h₂ := Real.add_one_le_exp (γ * (m + 1))
-  have h₃ : (m : ℝ) * γ ≤ densityRate σ m := by
-    rw [h₁]
-    linarith
-  have e : (m : ℝ) * -(γ / A) = -((m * γ) / A) := by ring
-  rw [e]
-  exact neg_le_neg (div_le_div_of_nonneg_right h₃ hA.le)
 
 /-! ### Probability of the bad events -/
 
 section Probability
 
-variable {p : unitInterval} {C σ : ℝ}
+variable {p : unitInterval}
 
-/-- One triadic cube deviates by more than the tolerance with probability at most
-`2 exp(-x_m / (3C)^σ)`. -/
-lemma measure_densityTolerance_lt_le (hC : 0 < C) (hσ : 0 < σ) (hd : 2 ≤ d)
-    (h : ∀ (m : ℕ) (z : Site d), (∀ i, (3 : ℤ) ^ m ∣ z i) →
-      ∫⁻ ω, ENNReal.ofReal (Real.exp
-        ((|clusterDensity ω m z - percolationProbability d p| /
-            (C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)))) ^ σ)) ∂(percolation d p) ≤ 2)
-    (m : ℕ) (z : Site d) (hz : ∀ i, (3 : ℤ) ^ m ∣ z i) :
-    percolation d p {ω | densityTolerance m < |clusterDensity ω m z - percolationProbability d p|}
-      ≤ ENNReal.ofReal (2 * Real.exp (-(densityRate σ m / (3 * C) ^ σ))) := by
-  set W : ℝ := 3 ^ (m + 1) with hW
-  have hW0 : 0 < W := by positivity
-  set a := C * (3 : ℝ) ^ (-((d : ℝ) * m / 2))
-  have ha0 : 0 < a := by positivity
-  have htol : 0 ≤ densityTolerance m := by
-    unfold densityTolerance
-    positivity
-  have hm := measure_mul_lt_abs_le ((measurable_clusterDensity m z).sub_const _) ha0 hσ.le
-    (div_nonneg htol ha0.le) (h m z hz)
-  rw [mul_div_cancel₀ _ ha0.ne'] at hm
-  refine hm.trans (ENNReal.ofReal_le_ofReal ?_)
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg ?_)) (by norm_num)
-  -- The lower bound `W^{3/4} / (3C) ≤ t`.
-  have h₁ : a ≤ 3 * C / W := by
-    have hexp : -((d : ℝ) * m / 2) ≤ -(m : ℝ) := by
-      have h2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-      have := mul_le_mul_of_nonneg_right h2 m.cast_nonneg
-      linarith
-    have h3 := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 3) hexp
-    rw [Real.rpow_neg (x := 3) (y := (m : ℝ)) (by norm_num), Real.rpow_natCast] at h3
-    have e : 3 * C / W = C * ((3 : ℝ) ^ m)⁻¹ := by
-      rw [hW, pow_succ]
-      field_simp
-    rw [e]
-    exact mul_le_mul_of_nonneg_left h3 hC.le
-  have h₂ : W ^ (3 / 4 : ℝ) / (3 * C) ≤ densityTolerance m / a := by
-    have e : W ^ (3 / 4 : ℝ) / (3 * C) = densityTolerance m / (3 * C / W) := by
-      rw [densityTolerance, ← hW, div_div_eq_mul_div, ← Real.rpow_add_one hW0.ne']
-      norm_num
-    rw [e]
-    exact div_le_div_of_nonneg_left htol ha0 h₁
-  calc densityRate σ m / (3 * C) ^ σ = (W ^ (3 / 4 : ℝ) / (3 * C)) ^ σ := by
-        rw [Real.div_rpow (by positivity) (by positivity), ← Real.rpow_mul hW0.le, densityRate,
-          ← hW]
-        congr 2
-        ring
-    _ ≤ (densityTolerance m / a) ^ σ := Real.rpow_le_rpow (by positivity) h₂ hσ.le
-
-/-- The bad event at level `m` has probability at most
-`(6K + 31)^d (3^{m+1})^d · 2 exp(-x_m / (3C)^σ)`. -/
-lemma measure_densityBadEvent_le (hC : 0 < C) (hσ : 0 < σ) (hd : 2 ≤ d)
-    (h : ∀ (m : ℕ) (z : Site d), (∀ i, (3 : ℤ) ^ m ∣ z i) →
-      ∫⁻ ω, ENNReal.ofReal (Real.exp
-        ((|clusterDensity ω m z - percolationProbability d p| /
-            (C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)))) ^ σ)) ∂(percolation d p) ≤ 2)
-    (K m : ℕ) (z : Site d) :
-    percolation d p (densityBadEvent (percolationProbability d p) K m z) ≤
-      ENNReal.ofReal ((6 * K + 31) ^ d * ((3 : ℝ) ^ (m + 1)) ^ d *
-        (2 * Real.exp (-(densityRate σ m / (3 * C) ^ σ)))) := by
-  refine (measure_biUnion_finset_le _ _).trans ?_
-  refine (Finset.sum_le_sum fun k _ => measure_densityTolerance_lt_le hC hσ hd h m _
-    fun i => Dvd.intro _ rfl).trans ?_
-  rw [Finset.sum_const, card_indexBox, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
-    ← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (by positivity))
-  rw [← mul_pow]
-  push_cast
-  refine pow_le_pow_left₀ (by positivity) ?_ d
-  have h3 : (1 : ℝ) ≤ 3 ^ m := one_le_pow₀ (by norm_num)
-  rw [pow_succ]
-  linarith
-
-/-- **The probability of a bad event.** For every `K` there is `A > 0` such that the bad event
-at level `m` around any site has probability at most `A exp(-x_m / A)`. -/
-theorem exists_measure_densityBadEvent_le (hC : 0 < C) (hσ : 0 < σ) (hd : 2 ≤ d)
-    (h : ∀ (m : ℕ) (z : Site d), (∀ i, (3 : ℤ) ^ m ∣ z i) →
-      ∫⁻ ω, ENNReal.ofReal (Real.exp
-        ((|clusterDensity ω m z - percolationProbability d p| /
-            (C * (3 : ℝ) ^ (-((d : ℝ) * m / 2)))) ^ σ)) ∂(percolation d p) ≤ 2)
-    (K : ℕ) :
-    ∃ A : ℝ, 0 < A ∧ ∀ (m : ℕ) (z : Site d),
+/-- **The probability of a bad event.** Under the density tail, there is `c > 0` such that for
+every `K` there is `A > 0` such that the bad event at level `m` around any site has probability
+at most `A exp(-3^{cm} / A)`. -/
+theorem exists_measure_densityBadEvent_le (hdens : DensityTail d p) :
+    ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ A : ℝ, 0 < A ∧ ∀ (m : ℕ) (z : Site d),
       percolation d p (densityBadEvent (percolationProbability d p) K m z) ≤
-        ENNReal.ofReal (A * Real.exp (-(densityRate σ m / A))) := by
-  set A₁ := (3 * C) ^ σ
-  have hA₁ : 0 < A₁ := by positivity
-  set n := ⌈4 * d / (3 * σ)⌉₊ with hn
-  set A₂ := 2 * (6 * (K : ℝ) + 31) ^ d * ((2 * A₁) ^ n * n.factorial) with hA₂
-  have hA₂0 : 0 < A₂ := by positivity
-  refine ⟨max A₂ (2 * A₁), lt_max_of_lt_left hA₂0, fun m z => ?_⟩
-  refine (measure_densityBadEvent_le hC hσ hd h K m z).trans (ENNReal.ofReal_le_ofReal ?_)
-  set x := densityRate σ m with hx
-  have hx0 : 0 ≤ x := densityRate_nonneg σ m
-  -- `(3^{m+1})^d ≤ x^n`.
-  have hWx : ((3 : ℝ) ^ (m + 1)) ^ d ≤ x ^ n := by
-    have hW1 : (1 : ℝ) ≤ 3 ^ (m + 1) := one_le_pow₀ (by norm_num)
-    have hdn : (d : ℝ) ≤ 3 * σ / 4 * n := by
-      have := Nat.le_ceil (4 * d / (3 * σ))
-      rw [← hn, div_le_iff₀ (by positivity)] at this
-      linarith
-    rw [hx, densityRate, ← Real.rpow_mul_natCast (by positivity), ← Real.rpow_natCast]
-    exact Real.rpow_le_rpow_of_exponent_le hW1 hdn
-  have hab := pow_mul_exp_neg_div_le hx0 hA₁ n
-  have hmono : Real.exp (-(x / (2 * A₁))) ≤ Real.exp (-(x / max A₂ (2 * A₁))) := by
-    rw [Real.exp_le_exp, neg_le_neg_iff]
-    exact div_le_div_of_nonneg_left hx0 (by positivity) (le_max_right _ _)
-  calc (6 * (K : ℝ) + 31) ^ d * ((3 : ℝ) ^ (m + 1)) ^ d * (2 * Real.exp (-(x / A₁)))
-      ≤ (6 * (K : ℝ) + 31) ^ d * x ^ n * (2 * Real.exp (-(x / A₁))) := by gcongr
-    _ = 2 * (6 * (K : ℝ) + 31) ^ d * (x ^ n * Real.exp (-(x / A₁))) := by ring
-    _ ≤ 2 * (6 * (K : ℝ) + 31) ^ d *
-          ((2 * A₁) ^ n * n.factorial * Real.exp (-(x / (2 * A₁)))) := by gcongr
-    _ = A₂ * Real.exp (-(x / (2 * A₁))) := by rw [hA₂]; ring
-    _ ≤ max A₂ (2 * A₁) * Real.exp (-(x / max A₂ (2 * A₁))) :=
-        mul_le_mul (le_max_left _ _) hmono (Real.exp_pos _).le (by positivity)
+        ENNReal.ofReal (A * Real.exp (-((3 : ℝ) ^ (c * m)) / A)) := by
+  obtain ⟨A, c, hA, hc, h⟩ := hdens
+  refine ⟨c, hc, fun K => ?_⟩
+  obtain ⟨A', hA', h'⟩ := exists_measure_biUnion_le hA hc h (9 * (K + 5)) 1
+  exact ⟨A', hA', fun m z => h' m (triadicIndex m z)⟩
 
 end Probability
 
 /-! ### Tails -/
 
 /-- **Summing over the levels.** If the events `E m` have probabilities at most
-`A exp(-x_m / A)`, then the union of those with `R ≤ 9^{m+1}` has probability at most
-`A G exp(-R^{3σ/8} / (2A))`, where `G = ∑_m exp(-x_m / (2A))`. -/
-lemma measure_iUnion_le_of_densityRate {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {σ A : ℝ} (hσ : 0 < σ) (hA : 0 < A) {E : ℕ → Set Ω}
-    (hE : ∀ m, μ (E m) ≤ ENNReal.ofReal (A * Real.exp (-(densityRate σ m / A)))) {R : ℝ}
-    (hR : 0 ≤ R) :
+`A exp(-3^{cm} / A)`, then the union of those with `R ≤ 9^{m+1}` has probability at most
+`A G exp(-R^{c/2} / (2 · 3^c A))`, where `G = ∑_m exp(-3^{cm} / (2A))`. -/
+lemma measure_iUnion_le_of_tail {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {c A : ℝ} (hc : 0 < c) (hA : 0 < A) {E : ℕ → Set Ω}
+    (hE : ∀ m : ℕ, μ (E m) ≤ ENNReal.ofReal (A * Real.exp (-((3 : ℝ) ^ (c * m)) / A)))
+    {R : ℝ} (hR : 0 ≤ R) :
     μ (⋃ m, ⋃ (_ : R ≤ (9 : ℝ) ^ (m + 1)), E m) ≤
-      ENNReal.ofReal (A * (∑' m, Real.exp (-(densityRate σ m / (2 * A)))) *
-        Real.exp (-(R ^ (3 * σ / 8) / (2 * A)))) := by
-  have hg := summable_exp_neg_densityRate hσ (by positivity : 0 < 2 * A)
-  have hc : 0 ≤ A * Real.exp (-(R ^ (3 * σ / 8) / (2 * A))) := by positivity
-  have hterm : ∀ m, μ (⋃ (_ : R ≤ (9 : ℝ) ^ (m + 1)), E m) ≤
-      ENNReal.ofReal (A * Real.exp (-(R ^ (3 * σ / 8) / (2 * A))) *
-        Real.exp (-(densityRate σ m / (2 * A)))) := by
+      ENNReal.ofReal (A * (∑' m : ℕ, Real.exp (-((3 : ℝ) ^ (c * m)) / (2 * A))) *
+        Real.exp (-(R ^ (c / 2) / (2 * 3 ^ c * A)))) := by
+  have hg := summable_exp_neg_three_rpow hc (by positivity : 0 < 2 * A)
+  have h3c : (0 : ℝ) < 3 ^ c := by positivity
+  have hterm : ∀ m : ℕ, μ (⋃ (_ : R ≤ (9 : ℝ) ^ (m + 1)), E m) ≤
+      ENNReal.ofReal (A * Real.exp (-(R ^ (c / 2) / (2 * 3 ^ c * A))) *
+        Real.exp (-((3 : ℝ) ^ (c * m)) / (2 * A))) := by
     intro m
     by_cases hm : R ≤ (9 : ℝ) ^ (m + 1)
     · refine (measure_mono (Set.iUnion_subset fun _ => subset_rfl)).trans
         ((hE m).trans (ENNReal.ofReal_le_ofReal ?_))
-      have h₁ := rpow_le_densityRate hσ.le hR hm
-      have e : Real.exp (-(densityRate σ m / A)) = Real.exp (-(densityRate σ m / (2 * A))) *
-          Real.exp (-(densityRate σ m / (2 * A))) := by
+      set x := (3 : ℝ) ^ (c * m)
+      have h₁ := rpow_le_three_rpow_mul hc.le hR hm
+      have e : Real.exp (-x / A) = Real.exp (-x / (2 * A)) * Real.exp (-x / (2 * A)) := by
         rw [← Real.exp_add]
         congr 1
         field_simp
         ring
-      have h₂ : Real.exp (-(densityRate σ m / (2 * A))) ≤
-          Real.exp (-(R ^ (3 * σ / 8) / (2 * A))) := by
-        rw [Real.exp_le_exp, neg_le_neg_iff]
-        exact div_le_div_of_nonneg_right h₁ (by positivity)
+      have h₂ : Real.exp (-x / (2 * A)) ≤ Real.exp (-(R ^ (c / 2) / (2 * 3 ^ c * A))) := by
+        rw [Real.exp_le_exp, neg_div, neg_le_neg_iff]
+        calc R ^ (c / 2) / (2 * 3 ^ c * A) ≤ 3 ^ c * x / (2 * 3 ^ c * A) :=
+              div_le_div_of_nonneg_right h₁ (by positivity)
+          _ = x / (2 * A) := by
+              rw [show (2 : ℝ) * 3 ^ c * A = 3 ^ c * (2 * A) by ring,
+                mul_div_mul_left _ _ h3c.ne']
       rw [e, ← mul_assoc]
       gcongr
     · rw [Set.iUnion_eq_empty.2 fun h => absurd h hm, measure_empty]
@@ -436,41 +285,38 @@ section Probability
 variable {p : unitInterval}
 
 /-- **The tail of the threshold.** -/
-theorem exists_measureReal_le_densityThreshold_le {θ σ A : ℝ} (hσ : 0 < σ) (hA : 0 < A)
+theorem exists_measureReal_le_densityThreshold_le {θ c A : ℝ} (hc : 0 < c) (hA : 0 < A)
     {K : ℕ} (hbad : ∀ (m : ℕ) (z : Site d), percolation d p (densityBadEvent θ K m z) ≤
-      ENNReal.ofReal (A * Real.exp (-(densityRate σ m / A)))) :
+      ENNReal.ofReal (A * Real.exp (-((3 : ℝ) ^ (c * m)) / A))) :
     ∃ A' : ℝ, 0 < A' ∧ ∀ (z : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ densityThreshold θ K z ω} ≤
-        A' * Real.exp (-(R ^ (3 * σ / 8)) / A') := by
-  obtain ⟨A', hA', h₁, h₂⟩ := exists_tail_constant (B₁ := A * ∑' m,
-    Real.exp (-(densityRate σ m / (2 * A)))) (by positivity : 0 < 2 * A)
-    (by positivity : 0 ≤ 3 * σ / 8)
+        A' * Real.exp (-(R ^ (c / 2)) / A') := by
+  obtain ⟨A', hA', h₁, h₂⟩ := exists_tail_constant (B₁ := A * ∑' m : ℕ,
+    Real.exp (-((3 : ℝ) ^ (c * m)) / (2 * A))) (by positivity : 0 < 2 * 3 ^ c * A)
+    (by positivity : 0 ≤ c / 2)
   refine ⟨A', hA', fun z R hR => ?_⟩
   rcases le_or_gt R 9 with hR9 | hR9
   · exact measureReal_le_one.trans (h₂ R hR hR9)
   · refine (measureReal_mono (setOf_le_densityThreshold_subset hR9 K z)
       (measure_ne_top _ _)).trans ?_
     refine (ENNReal.toReal_le_of_le_ofReal (by positivity)
-      (measure_iUnion_le_of_densityRate hσ hA (hbad · z) hR)).trans ?_
+      (measure_iUnion_le_of_tail hc hA (hbad · z) hR)).trans ?_
     exact h₁ R hR
 
-/-- **The density at a center fails above `S` with a stretched exponential tail.** For every
-`K` there are `A, c > 0` such that for every center `z` and every `S ≥ 1`,
-`ℙ(∃ s ≥ S, ¬ HasDensityAt ω θ K C z s) ≤ A exp(-S^c / A)`. In particular this bounds the
-probability of a failure at some scale `s ∈ [S, 2S]`. -/
-theorem measureReal_exists_not_hasDensityAt_le (hd : 2 ≤ d)
-    (hdens : ClusterDensityEstimate d p) (K : ℕ) :
+/-- **The density at a center fails above `S` with a stretched exponential tail.** Under the
+density tail, for every `K` there are `A, c > 0` such that for every center `z` and every
+`S ≥ 1`, `ℙ(∃ s ≥ S, ¬ HasDensityAt ω θ K C z s) ≤ A exp(-S^c / A)`. In particular this bounds
+the probability of a failure at some scale `s ∈ [S, 2S]`. -/
+theorem measureReal_exists_not_hasDensityAt_le (hd : 1 ≤ d) (hdens : DensityTail d p) (K : ℕ) :
     ∃ A c : ℝ, 0 < A ∧ 0 < c ∧ ∀ (z : Site d) (S : ℝ), 1 ≤ S →
       (percolation d p).real {ω | ∃ s ≥ S, ¬ HasDensityAt ω (percolationProbability d p) K
         (densityConstant d K) z s} ≤ A * Real.exp (-(S ^ c) / A) := by
-  have hσ := clusterDensityExponent_pos (by omega) hdens
-  obtain ⟨C, hC, h⟩ := hdens
-  set σ := (2 * ((d : ℝ) - 1)) / (3 * (d : ℝ) ^ 2 + 2 * d - 1)
-  obtain ⟨A, hA, hbad⟩ := exists_measure_densityBadEvent_le hC hσ hd h K
-  obtain ⟨A', hA', h₁, -⟩ := exists_tail_constant (B₁ := A * ∑' m,
-    Real.exp (-(densityRate σ m / (2 * A)))) (by positivity : 0 < 2 * A)
-    (by positivity : 0 ≤ 3 * σ / 8)
-  refine ⟨A', 3 * σ / 8, hA', by positivity, fun z S hS => ?_⟩
+  obtain ⟨c, hc, hbadK⟩ := exists_measure_densityBadEvent_le hdens
+  obtain ⟨A, hA, hbad⟩ := hbadK K
+  obtain ⟨A', hA', h₁, -⟩ := exists_tail_constant (B₁ := A * ∑' m : ℕ,
+    Real.exp (-((3 : ℝ) ^ (c * m)) / (2 * A))) (by positivity : 0 < 2 * 3 ^ c * A)
+    (by positivity : 0 ≤ c / 2)
+  refine ⟨A', c / 2, hA', by positivity, fun z S hS => ?_⟩
   have hθ₀ : 0 ≤ percolationProbability d p := measureReal_nonneg
   have hθ₁ : percolationProbability d p ≤ 1 := measureReal_le_one
   have hsub : {ω | ∃ s ≥ S, ¬ HasDensityAt ω (percolationProbability d p) K
@@ -481,33 +327,31 @@ theorem measureReal_exists_not_hasDensityAt_le (hd : 2 ≤ d)
       (by rw [pow_zero]; linarith)
     refine Set.mem_iUnion₂.2 ⟨m, hs.trans hs₂.le, ?_⟩
     by_contra hω
-    exact hfail (hasDensityAt_of_notMem_densityBadEvent (by omega) hθ₀ hθ₁ hω hs₁ hs₂.le)
+    exact hfail (hasDensityAt_of_notMem_densityBadEvent hd hθ₀ hθ₁ hω hs₁ hs₂.le)
   refine (measureReal_mono hsub (measure_ne_top _ _)).trans ?_
   refine (ENNReal.toReal_le_of_le_ofReal (by positivity)
-    (measure_iUnion_le_of_densityRate hσ hA (hbad · z) (by linarith))).trans ?_
+    (measure_iUnion_le_of_tail hc hA (hbad · z) (by linarith))).trans ?_
   exact h₁ S (by linarith)
 
 /-! ### Main statements -/
 
-/-- **Density at every center above polylogarithmic thresholds.** Given the density estimate of
-Dario and Gu in dimension `d ≥ 2`, there is `C₁ > 0` such that almost surely, for every `K ∈ ℕ`,
-there are thresholds `T ≥ 1` with the following properties.
+/-- **Density at every center above polylogarithmic thresholds.** Given the density tail in
+dimension `d ≥ 1`, there is `C₁ > 0` such that almost surely, for every `K ∈ ℕ`, there are
+thresholds `T ≥ 1` with the following properties.
 * For every `C₀` and all large `l`, `T(z) ≤ (log l)^{C₁}` for all sites `z` with
   `|z|_∞ ≤ l^{C₀}`.
 * `HasDensityAt ω θ K C z s` holds for every center `z` and every scale `s ≥ T(z)`, with
   `C = densityConstant d K`.
 
-Here `C₁ = 16 / (3σ)` for the exponent `σ` of Dario and Gu; it does not depend on `K`. -/
-theorem ae_forall_hasDensityAt_of_threshold (hd : 2 ≤ d) (hdens : ClusterDensityEstimate d p) :
+Here `C₁ = 4 / c` for the exponent `c` of the density tail; it does not depend on `K`. -/
+theorem ae_forall_hasDensityAt_of_threshold (hd : 1 ≤ d) (hdens : DensityTail d p) :
     ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ᵐ ω ∂(percolation d p), ∀ K : ℕ, ∃ T : Site d → ℝ,
       (∀ z, 1 ≤ T z) ∧
       (∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ z : Site d,
         (∀ i, (|z i| : ℝ) ≤ (l : ℝ) ^ C₀) → T z ≤ Real.log l ^ C₁) ∧
       ∀ z, ∀ s ≥ T z,
         HasDensityAt ω (percolationProbability d p) K (densityConstant d K) z s := by
-  have hσ := clusterDensityExponent_pos (by omega) hdens
-  obtain ⟨C, hC, h⟩ := hdens
-  set σ := (2 * ((d : ℝ) - 1)) / (3 * (d : ℝ) ^ 2 + 2 * d - 1)
+  obtain ⟨c, hc, hbadK⟩ := exists_measure_densityBadEvent_le hdens
   set θ := percolationProbability d p
   have hθ₀ : 0 ≤ θ := measureReal_nonneg
   have hθ₁ : θ ≤ 1 := measureReal_le_one
@@ -515,34 +359,32 @@ theorem ae_forall_hasDensityAt_of_threshold (hd : 2 ≤ d) (hdens : ClusterDensi
       (∀ z, ∀ᶠ m in atTop, ω ∉ densityBadEvent θ K m z) ∧
       ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ z : Site d,
         (∀ i, (|z i| : ℝ) ≤ (l : ℝ) ^ C₀) →
-          densityThreshold θ K z ω ≤ Real.log l ^ (2 / (3 * σ / 8)) := by
+          densityThreshold θ K z ω ≤ Real.log l ^ (2 / (c / 2)) := by
     intro K
-    obtain ⟨A, hA, hbad⟩ := exists_measure_densityBadEvent_le hC hσ hd h K
-    have hsum := summable_exp_neg_densityRate hσ hA
+    obtain ⟨A, hA, hbad⟩ := hbadK K
+    have hsum := summable_exp_neg_three_rpow hc hA
     have hBC : ∀ z : Site d, ∀ᵐ ω ∂(percolation d p),
         ∀ᶠ m in atTop, ω ∉ densityBadEvent θ K m z := by
       intro z
       refine ae_eventually_notMem (ne_top_of_le_ne_top (ENNReal.ofReal_ne_top
-        (r := ∑' m, A * Real.exp (-(densityRate σ m / A)))) ?_)
+        (r := ∑' m : ℕ, A * Real.exp (-((3 : ℝ) ^ (c * m)) / A))) ?_)
       rw [ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity) (hsum.mul_left A)]
       exact ENNReal.tsum_le_tsum fun m => hbad m z
-    obtain ⟨A', hA', htail⟩ := exists_measureReal_le_densityThreshold_le hσ hA hbad
+    obtain ⟨A', hA', htail⟩ := exists_measureReal_le_densityThreshold_le hc hA hbad
     filter_upwards [ae_all_iff.2 hBC,
       ae_forall_eventually_le_log_rpow hA' (by positivity) htail] with ω h₁ h₂
     exact ⟨h₁, h₂⟩
-  refine ⟨2 / (3 * σ / 8), by positivity, ?_⟩
+  refine ⟨2 / (c / 2), by positivity, ?_⟩
   filter_upwards [ae_all_iff.2 key] with ω hω K
   obtain ⟨h₁, h₂⟩ := hω K
   exact ⟨fun z => densityThreshold θ K z ω, fun z => one_le_densityThreshold θ K z ω, h₂,
-    fun z s hs => hasDensityAt_of_densityThreshold_le (by omega) hθ₀ hθ₁ (h₁ z) hs⟩
+    fun z s hs => hasDensityAt_of_densityThreshold_le hd hθ₀ hθ₁ (h₁ z) hs⟩
 
 /-- **Density at a center above polylogarithmic thresholds**, for one radius `K`. Given the
-density estimate of Dario and Gu in dimension `d ≥ 2`, there are `C, C₁ > 0` such that
-almost surely there are thresholds `T ≥ 1`, at most `(log l)^{C₁}` in the boxes
-`|z|_∞ ≤ l^{C₀}` for `l` large, such that `HasDensityAt ω θ K C z s` holds for every center `z`
-and every scale `s ≥ T(z)`. -/
-theorem ae_hasDensityAt_of_threshold (hd : 2 ≤ d) (hdens : ClusterDensityEstimate d p)
-    (K : ℝ) :
+density tail in dimension `d ≥ 1`, there are `C, C₁ > 0` such that almost surely there are
+thresholds `T ≥ 1`, at most `(log l)^{C₁}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, such
+that `HasDensityAt ω θ K C z s` holds for every center `z` and every scale `s ≥ T(z)`. -/
+theorem ae_hasDensityAt_of_threshold (hd : 1 ≤ d) (hdens : DensityTail d p) (K : ℝ) :
     ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧ ∀ᵐ ω ∂(percolation d p), ∃ T : Site d → ℝ,
       (∀ z, 1 ≤ T z) ∧
       (∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ z : Site d,

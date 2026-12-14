@@ -26,7 +26,7 @@ is `lam > 0` such that almost surely every scaled limit `W` of integer functions
 and burnable Laplacians on the scaled open set `O` solves `-κ Δ W = lam` weakly in `O`. -/
 theorem local_density_of_row_test (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
-    (hdensity : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ)
+    (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
     {A K₀ : ℕ} {E : ℕ → Set (Config d)} (hrow : RowProperty d p A K₀ E)
     (htest : PropTest d p κ A) :
     ∃ lam : ℝ, 0 < lam ∧

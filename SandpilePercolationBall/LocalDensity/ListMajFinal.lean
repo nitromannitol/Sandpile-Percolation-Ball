@@ -23,13 +23,14 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **Proposition `test` from the remaining inputs.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0` with the
-published estimates, and `A ≥ 1`. Assume (cancel) for the regularity events `cancelReg` in the
-direction `e₁`, for all their parameters, the failure bounds of (protect) for the second
-coordinate, Proposition `row` with `A, K, E`, and the null measurability of the list events of
-these regularity events. Then Proposition `test` holds for `A`. -/
+good-cube and Green function estimates and the density tail, and `A ≥ 1`. Assume (cancel) for the
+regularity events `cancelReg` in the direction `e₁`, for all their parameters, the failure bounds
+of (protect) for the second coordinate, Proposition `row` with `A, K, E`, and the null
+measurability of the list events of these regularity events. Then Proposition `test` holds for
+`A`. -/
 theorem prop_test_of_all (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
     {E : ℕ → Set (Config d)} (hA : 1 ≤ A)
     (hcancel : ∀ (sd : SupplyData d) (B : ℕ) (Cg : ℝ) (M : Site d → Config d → ℝ) (K' : ℕ),
       CancelFiniteInput d p (homogenizedConductivity d p κ)

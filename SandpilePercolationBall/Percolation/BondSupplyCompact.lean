@@ -82,7 +82,7 @@ private theorem PairFormBound.mono {U : Set (Space d)} {n₀ : Space d} {c c' : 
 /-- The local datum around a pair of unit vectors. -/
 private theorem exists_local_datum (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
     {v w : Space d} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ (ζ n₀ : Space d) (r c η : ℝ) (B : ℕ), 0 < r ∧ 0 < c ∧ 0 < η ∧ ζ ∈ dropSupport p i ∧
       ζ ≠ 0 ∧ ‖n₀‖ = 1 ∧ ⟪ζ, n₀⟫_ℝ = 0 ∧
@@ -158,7 +158,7 @@ and for all unit vectors `v, w` there is `a` such that `⟪v, ·⟫` and `⟪w, 
 `U_a` and absolute values at least `c` there. -/
 theorem exists_supply_neighbourhoods (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
-    (hdens : ClusterDensityEstimate d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) :
+    (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) :
     ∃ (N : ℕ) (ζ n₀ : Fin N → Space d) (r : Fin N → ℝ) (B : ℕ) (c : ℝ), 0 < c ∧
       (∀ a, ζ a ∈ dropSupport p i ∧ ζ a ≠ 0 ∧ 0 < r a ∧ ‖n₀ a‖ = 1 ∧ ⟪ζ a, n₀ a⟫_ℝ = 0 ∧
         0 < percolation d p (supplyEvent i (ball (ζ a) (r a)) B)) ∧

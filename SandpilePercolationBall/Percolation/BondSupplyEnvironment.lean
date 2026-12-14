@@ -89,13 +89,13 @@ private lemma eventually_polylog_mono {T : Site d → ℝ} {C C' : ℝ} (hCC' : 
 /-- **Almost every configuration is a lift environment**, for the conductivity `a = θ κ`, the
 density `θ = θ(p)` and the density constant of radius `10`. -/
 theorem ae_isLiftEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
-    (hgood : GoodCubeEstimate d p) (hdens : ClusterDensityEstimate d p)
+    (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ Cg C₁ : ℝ, 0 < Cg ∧ 0 < C₁ ∧ ∀ᵐ ω ∂percolation d p,
       IsLiftEnvironment d (homogenizedConductivity d p κ) (percolationProbability d p)
         (densityConstant d 10) Cg C₁ ω := by
   obtain ⟨Cg, C₁g, hCg, hC₁g, hG⟩ := ae_hasGreenAsymptotics hd hgreen
-  obtain ⟨C₁d, hC₁d, hD⟩ := ae_forall_hasDensityAt_of_threshold hd hdens
+  obtain ⟨C₁d, hC₁d, hD⟩ := ae_forall_hasDensityAt_of_threshold (by omega) hdens
   refine ⟨Cg, max C₁g C₁d, hCg, lt_max_of_lt_left hC₁g, ?_⟩
   filter_upwards [ae_reachable_of_mem_infiniteCluster hgood, hG, hD,
     ae_isNormalizedGreenFunction_symm hd hgreen] with ω hreach hGω hDω hsymm
