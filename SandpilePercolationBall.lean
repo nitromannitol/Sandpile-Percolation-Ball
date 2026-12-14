@@ -47,3 +47,4 @@ import SandpilePercolationBall.Lifts.ApproximationLocalLift
 import SandpilePercolationBall.Combinatorics.Isoperimetry
 import SandpilePercolationBall.Probability.SincMajorant
 import SandpilePercolationBall.LocalDensity.InterfacePairing
+import SandpilePercolationBall.Continuum.HessianL2Mollify
