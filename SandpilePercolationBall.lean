@@ -133,3 +133,4 @@ import SandpilePercolationBall.Green.MultiFlipSecondRef
 import SandpilePercolationBall.LocalDensity.Laws
 import SandpilePercolationBall.LocalDensity.DetLower
 import SandpilePercolationBall.Percolation.LayerSwitchingIterate
+import SandpilePercolationBall.LocalDensity.CutIdentityPoly
