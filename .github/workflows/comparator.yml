@@ -1,10 +1,9 @@
 name: Comparator audit
 
-# Runs the official leanprover/comparator on every SandpileBallAudit/<Pair>
-# (scripts/run_comparators.sh): for each pair it checks that Solution proves a statement whose full dependency closure matches
-# Challenge's, uses only the permitted axioms, and is accepted by BOTH the Lean kernel (replay) and
-# the independent nanoda kernel. It runs after each successful CI run on main, on the commit
-# that CI built, and on manual dispatch; there is no `pull_request` trigger.
+# Runs leanprover/comparator, through scripts/run_comparators.sh, on every pair under
+# SandpileBallAudit/: it checks that the solution proves the statement of the challenge, uses only
+# the permitted axioms, and is accepted by the Lean kernel and by the independent nanoda kernel.
+# It runs after each successful CI run on main, on the commit that CI built, and on request.
 on:
   workflow_run:
     workflows: [CI]
@@ -26,9 +25,8 @@ env:
   LANDRUN_REV: "811cfff51ceaf3d9843708aa6d22e9b84ccac8b4"     # Zouuup/landrun
 
 jobs:
-  # The project's own runner on suna holds the four verification tools in SPB_TOOLS, built at the
-  # commits pinned above; the job checks those commits before using the tools. It reuses the Lake
-  # directory of the CI run.
+  # The project's own runner holds the four verification tools in SPB_TOOLS, built at the commits
+  # pinned above, and the Lake directory of the CI run.
   comparator:
     name: Comparator over the audit pairs
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
@@ -55,6 +53,8 @@ jobs:
           rm -rf .lake
           ln -s "$lake_cache" .lake
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          # The system git of the runner is too old for the partial clones that Lake makes.
+          echo "$SPB_TOOLS/gitbin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
 
       - name: Fetch the Mathlib cache with retries
@@ -82,10 +82,9 @@ jobs:
             test -x "$T/$f" || { echo "missing $T/$f"; exit 1; }
           done
 
-      # The script validates every comparator.json (exactly the three standard axioms, NanoDa
-      # enabled), checks that the landrun sandbox refuses an out-of-sandbox write, builds the
-      # library, rebuilds every audit module in a fresh copy of the source tree, and runs the
-      # comparator on each pair; any missing pair or failure is fatal.
+      # The script checks every comparator.json, checks that the landrun sandbox blocks writes
+      # outside it, rebuilds the audit modules in a fresh copy of the source tree and runs the
+      # comparator on each pair.
       - name: Run the comparator on every pair
         run: |
           set -euo pipefail
@@ -103,7 +102,7 @@ jobs:
           path: .lake/comparator-logs/
           if-no-files-found: warn
 
-      # The fresh copies of the source tree hold a copy of every olean; they are not kept.
+      # Each fresh copy of the source tree holds a copy of the build.
       - name: Remove the audit copies
         if: always()
         run: rm -rf .lake/comparator-runs

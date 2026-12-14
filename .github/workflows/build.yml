@@ -3,8 +3,8 @@ name: CI
 permissions:
   contents: read
 
-# Runs on the project's own runner. No `pull_request` trigger: a fork's pull request would run on
-# that runner, with the Lake directory that the comparator workflow reuses.
+# Runs on the project's own runner, for pushes to main and on request. There is no `pull_request`
+# trigger, so code from a fork never runs on that runner.
 on:
   push:
     branches: [main]
@@ -14,15 +14,14 @@ on:
       - 'CITATION.cff'
   workflow_dispatch:
 
-# A run on main is never cancelled by a later push: it finishes and keeps its build, and GitHub
-# keeps only the newest pending run of the group, which then builds the newest commit.
+# A run is never cancelled by a later push, and only the newest pending run is kept.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # The project's own runner on suna keeps the Lake directory between runs, in a folder of
-  # SPB_RUNNER_CACHE named by the toolchain and the manifest, so an ordinary push is incremental.
+  # The runner keeps the Lake directory between runs, in a folder of SPB_RUNNER_CACHE named by the
+  # toolchain and the manifest, so an ordinary push rebuilds only what changed.
   build:
     name: Build and axiom audit
     runs-on: [self-hosted, Linux, X64, spb-suna]
@@ -47,6 +46,8 @@ jobs:
           rm -rf .lake
           ln -s "$lake_cache" .lake
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          # The system git of the runner is too old for the partial clones that Lake makes.
+          echo "$SPB_TOOLS/gitbin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
 
       # A download from the Mathlib cache can fail part-way; `lake exe cache get` keeps the files

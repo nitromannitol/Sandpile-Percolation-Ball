@@ -15,9 +15,9 @@ the results of other papers that its proof uses, with no hypothesis beyond the s
 ## The theorem
 
 Fix `d ≥ 2` and `p_c(d) < p < 1`. Each bond of `ℤ^d` is open independently with probability `p`,
-and `V` is the infinite open cluster, which is unique almost surely. A vertex `x` of `V` holding at
-least `deg(x)` grains, the number of open bonds at `x`, can *topple*: it moves one grain along each
-open bond at `x`. Start with `n` grains at a vertex `o ∈ V` and topple until no vertex can. The
+and `V` is the infinite open cluster, which is unique almost surely. Let `deg(x)` be the number of
+open bonds at `x`. A vertex `x` of `V` with at least `deg(x)` grains can *topple*: it moves one
+grain along each open bond at `x`. Start with `n` grains at a vertex `o ∈ V` and topple until no vertex can. The
 final sandpile `η_n` and the number `u_n(x)` of topplings at each vertex `x`, the *odometer
 function*, do not depend on the order of the topplings. Let `R = n^{1/d}`.
 
@@ -58,12 +58,9 @@ unique. The objects of the paper have these names:
 | `R`, the rescaled position, the Green function | `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | [`Main/Statement.lean`](SandpilePercolationBall/Main/Statement.lean) |
 
 The odometer function, `κ` and the Green function enter the statement through their defining
-properties, and the library proves that each exists and is unique: `exists_isOdometer` and
-`IsOdometer.unique`, `exists_isHomogenizedDiffusivity` and `IsHomogenizedDiffusivity.unique`,
-`ae_exists_isNormalizedGreenFunction` and `IsNormalizedGreenFunction.eq`.
-`IsHomogenizedDiffusivity d p κ` says that `κ > 0` and that the random walk on `V` satisfies the
-central limit theorem with generator `κΔ`; on `ℤ^d` it gives `κ = 1` (`isHomogenizedDiffusivity_one`). The uniformity over sources is stated for every sequence of
-sources `o n` with `|o n| ≤ C R`.
+properties, and the library proves that each exists and is unique. `IsHomogenizedDiffusivity d p κ`
+says that `κ > 0` and that the random walk on `V` satisfies the central limit theorem with
+generator `κΔ`.
 
 ## The proof
 

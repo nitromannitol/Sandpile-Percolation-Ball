@@ -3,27 +3,11 @@ import Mathlib
 /-!
 # The sandpile on the supercritical percolation cluster: comparator challenge
 
-Mathlib-only comparator challenge for Theorem 1.1 of *The sandpile on the supercritical percolation
-cluster* (Ahmed Bou-Rabee). The library's statement is `SandpileBall.sandpile_limit_ball` in
-`SandpilePercolationBall/Main/Theorem.lean`; its only hypotheses are the regime `2 ≤ d`,
-`p_c(d) < p < 1`.
-
-**The result.** Let `d ≥ 2` and `p_c(d) < p < 1`, and let `V` be the infinite cluster of Bernoulli
-bond percolation of parameter `p` on `ℤ^d`. The homogenized diffusivity `κ` of the walk on `V`
-exists and is unique, and there is a deterministic `ρ > 0` such that, almost surely, the sandpile
-started from `n` grains at `o ∈ V`, with odometer function `u_n`, satisfies, as `n → ∞` with
-`R = n^{1/d}` and `X_x = (x - o) / R`: the rescaled stabilization converges weakly to
-`ρ 1_{B_b} dX`; the rescaled toppled vertices and the rescaled vertices with grains converge in
-Hausdorff distance to the closed ball `B̄_b`, `b = (ω_d ρ)^{-1/d}`; every `x ∈ V` with
-`|X_x| < b - ε` eventually topples; `R^{-2} u_n` converges to the profile `U` locally uniformly
-off the origin and diverges along every sequence with `X_x → 0`; and
-`R^{-2} u_n(x) - R^{d-2} g_R(x, o) → (U - Γ)(X_x)` uniformly on `V`. The assertions hold
-simultaneously for all sources with `|o| ≤ C R`, for each `C`.
-
-This file imports only `Mathlib`: no repository module. Its vocabulary, between the markers
-`VOCABULARY-BEGIN` and `VOCABULARY-END`, copies the definitions of the library that the statement
-uses, with the same bodies; `SolutionBasic.lean` holds the same text. The sole intentional `sorry`
-is the proof of the final theorem.
+Theorem 1.1 of the paper, `SandpileBall.sandpile_limit_ball` in
+`SandpilePercolationBall/Main/Theorem.lean`, restated in a file that imports only Mathlib. The
+definitions that the statement uses are copied from the library, with the same bodies, between the
+markers `VOCABULARY-BEGIN` and `VOCABULARY-END`; `SolutionBasic.lean` holds the same text. The
+proof of the theorem is the one intentional `sorry`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology BoundedContinuousFunction
@@ -264,8 +248,8 @@ noncomputable def shiftedGreen (d : ℕ) (a R : ℝ) (g : Site d → Site d → 
 end Statement
 -- VOCABULARY-END
 
-/-- **Theorem 1.1.** The single-source sandpile on the supercritical percolation cluster
-converges to a Euclidean ball. -/
+/-- **Theorem 1.1.** The sandpile started from `n` grains at one vertex of the supercritical
+percolation cluster has a Euclidean ball as its limit shape. -/
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1) :
     -- the homogenized diffusivity `κ` exists and is unique
@@ -275,34 +259,34 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
           (∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
             ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n)) →
-          -- the rescaled heights converge weakly to `ρ 1_{B_b} dX`
+          -- the rescaled stabilization converges weakly to `ρ 1_{B_b} dX`
           (∀ φ : Space d →ᵇ ℝ,
             Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ᶠ x ∈ infiniteCluster ω,
                 (heights ω (o n) n (u n) x : ℝ) * φ (scaledPosition d (o n) n x))
               atTop (𝓝 (ρ * ∫ X in Metric.ball 0 (ballRadius d ρ), φ X))) ∧
-          -- the fired set converges to the closed ball in Hausdorff distance
+          -- the rescaled toppled vertices converge to the closed ball in Hausdorff distance
           Tendsto (fun n : ℕ => Metric.hausdorffEDist
               (scaledPosition d (o n) n '' {x | x ∈ infiniteCluster ω ∧ 0 < u n x})
               (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
-          -- the occupied set converges to the closed ball in Hausdorff distance
+          -- the rescaled vertices with grains converge to the closed ball in Hausdorff distance
           Tendsto (fun n : ℕ => Metric.hausdorffEDist
               (scaledPosition d (o n) n ''
                 {x | x ∈ infiniteCluster ω ∧ 0 < heights ω (o n) n (u n) x})
               (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
-          -- every cluster site at scaled distance less than `b - ε` eventually fires
+          -- every vertex of `V` at rescaled distance less than `b - ε` eventually topples
           (∀ ε : ℝ, 0 < ε → ε < ballRadius d ρ → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
             ‖scaledPosition d (o n) n x‖ < ballRadius d ρ - ε → 0 < u n x) ∧
-          -- `R⁻² u_n → U` locally uniformly off the origin on cluster sites
+          -- `R⁻² u_n → U` locally uniformly off the origin
           (∀ K : Set (Space d), IsCompact K → (0 : Space d) ∉ K → ∀ ε : ℝ, 0 < ε →
             ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
               |(u n x : ℝ) / scale d n ^ 2 -
                 odometerProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) ∧
-          -- the scaled counts diverge along every sequence with `X_x → 0`
+          -- `R⁻² u_n` diverges along every sequence with `X_x → 0`
           (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
             Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
             Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on the cluster, pole included
+          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on `V`, at the source too
           (∀ g : Site d → Site d → ℝ,
             IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
             ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,

@@ -7,10 +7,9 @@ import SandpileBallAudit.Ball.SolutionBasic
 
 Proves `SandpileBallAudit.Ball.sandpile_limit_ball`, with the statement of `Challenge.lean`, from
 `SandpileBall.sandpile_limit_ball` (`SandpilePercolationBall/Main/Theorem.lean`). The vocabulary
-is that of `SolutionBasic.lean`, whose definitions have the bodies of the library's. Each of them
-is definitionally equal to the library's; the elaborator does not unfold the structural recursion
-of `IsLegalSequence`, so its equality with the library's, and that of `IsOdometer`, are proved by
-induction on the list of topplings.
+is that of `SolutionBasic.lean`, whose definitions have the bodies of the library's. The two
+definitions that involve sequences of topplings, `IsLegalSequence` and `IsOdometer`, are matched
+with the library's by induction on the list of topplings; the others are definitionally equal.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology BoundedContinuousFunction
@@ -34,8 +33,8 @@ theorem isOdometer_eq (d : ℕ) : @IsOdometer d = @SandpileBall.IsOdometer d := 
   simp only [IsOdometer, SandpileBall.IsOdometer, isLegalSequence_eq]
   rfl
 
-/-- **Theorem 1.1.** The single-source sandpile on the supercritical percolation cluster
-converges to a Euclidean ball. -/
+/-- **Theorem 1.1.** The sandpile started from `n` grains at one vertex of the supercritical
+percolation cluster has a Euclidean ball as its limit shape. -/
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1) :
     -- the homogenized diffusivity `κ` exists and is unique
@@ -45,34 +44,34 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
           (∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
             ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n)) →
-          -- the rescaled heights converge weakly to `ρ 1_{B_b} dX`
+          -- the rescaled stabilization converges weakly to `ρ 1_{B_b} dX`
           (∀ φ : Space d →ᵇ ℝ,
             Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ᶠ x ∈ infiniteCluster ω,
                 (heights ω (o n) n (u n) x : ℝ) * φ (scaledPosition d (o n) n x))
               atTop (𝓝 (ρ * ∫ X in Metric.ball 0 (ballRadius d ρ), φ X))) ∧
-          -- the fired set converges to the closed ball in Hausdorff distance
+          -- the rescaled toppled vertices converge to the closed ball in Hausdorff distance
           Tendsto (fun n : ℕ => Metric.hausdorffEDist
               (scaledPosition d (o n) n '' {x | x ∈ infiniteCluster ω ∧ 0 < u n x})
               (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
-          -- the occupied set converges to the closed ball in Hausdorff distance
+          -- the rescaled vertices with grains converge to the closed ball in Hausdorff distance
           Tendsto (fun n : ℕ => Metric.hausdorffEDist
               (scaledPosition d (o n) n ''
                 {x | x ∈ infiniteCluster ω ∧ 0 < heights ω (o n) n (u n) x})
               (Metric.closedBall 0 (ballRadius d ρ))) atTop (𝓝 0) ∧
-          -- every cluster site at scaled distance less than `b - ε` eventually fires
+          -- every vertex of `V` at rescaled distance less than `b - ε` eventually topples
           (∀ ε : ℝ, 0 < ε → ε < ballRadius d ρ → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,
             ‖scaledPosition d (o n) n x‖ < ballRadius d ρ - ε → 0 < u n x) ∧
-          -- `R⁻² u_n → U` locally uniformly off the origin on cluster sites
+          -- `R⁻² u_n → U` locally uniformly off the origin
           (∀ K : Set (Space d), IsCompact K → (0 : Space d) ∉ K → ∀ ε : ℝ, 0 < ε →
             ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω, scaledPosition d (o n) n x ∈ K →
               |(u n x : ℝ) / scale d n ^ 2 -
                 odometerProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) ∧
-          -- the scaled counts diverge along every sequence with `X_x → 0`
+          -- `R⁻² u_n` diverges along every sequence with `X_x → 0`
           (∀ x : ℕ → Site d, (∀ᶠ n in atTop, x n ∈ infiniteCluster ω) →
             Tendsto (fun n => scaledPosition d (o n) n (x n)) atTop (𝓝 0) →
             Tendsto (fun n => (u n (x n) : ℝ) / scale d n ^ 2) atTop atTop) ∧
-          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on the cluster, pole included
+          -- `R⁻² u_n - R^{d-2} g_R(·, o) → U - Γ` uniformly on `V`, at the source too
           (∀ g : Site d → Site d → ℝ,
             IsNormalizedGreenFunction d (homogenizedConductivity d p κ) ω g →
             ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ infiniteCluster ω,

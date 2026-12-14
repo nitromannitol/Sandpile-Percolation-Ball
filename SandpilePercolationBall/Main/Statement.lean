@@ -22,8 +22,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The homogenized conductivity `a = θ κ` per unit ambient volume, where `θ = θ(p)` is the
-density of the infinite cluster and `κ Δ` is the homogenized generator of the walk. -/
+/-- The conductivity `a = θ κ`, where `θ = θ(p)` is the density of the infinite cluster and
+`κ Δ` is the generator of the scaling limit of the walk. -/
 noncomputable def homogenizedConductivity (d : ℕ) (p : unitInterval) (κ : ℝ) : ℝ :=
   percolationProbability d p * κ
 

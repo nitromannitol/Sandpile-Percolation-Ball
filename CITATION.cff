@@ -4,19 +4,11 @@ title: "The sandpile on the supercritical percolation cluster: Lean formalizatio
 type: software
 repository-code: "https://github.com/nitromannitol/Sandpile-Percolation-Ball"
 abstract: >-
-  A Lean 4 and Mathlib formalization of Theorem 1.1 of the paper "The sandpile on the
-  supercritical percolation cluster" by Ahmed Bou-Rabee. On the infinite cluster of supercritical
-  bond percolation on Z^d, d >= 2, the sandpile started from n grains at one vertex has, almost
-  surely, a Euclidean ball as its limit shape: the set of toppled vertices and the set of vertices
-  with grains, rescaled by n^(1/d), converge in Hausdorff distance to a ball, the rescaled
-  stabilization converges weakly to a constant multiple of its indicator, and the rescaled odometer
-  function converges to an explicit radial profile. The Lean theorem has the setting
-  p_c(d) < p < 1 as its only hypothesis, asserts that the homogenized diffusivity of the random
-  walk on the cluster exists and is unique, and depends only on the axioms propext,
-  Classical.choice and Quot.sound. The results of Dario and Gu on the Green function of the
-  cluster that the proof uses are proved, from modules of Lattice-Probability,
-  Percolation-Cluster-Homogenization and Percolation-Rigidity copied into vendor/. A Mathlib-only
-  comparator challenge restates the theorem.
+  A Lean 4 formalization of Theorem 1.1 of the paper "The sandpile on the supercritical
+  percolation cluster" by Ahmed Bou-Rabee. On the infinite cluster of supercritical bond
+  percolation on Z^d, the sandpile started from n grains at one vertex has, almost surely, a
+  Euclidean ball as its limit shape. Lean proves the theorem, and the results of other papers
+  that its proof uses, with no hypothesis beyond the setting of the paper.
 authors:
   - family-names: Bou-Rabee
     given-names: Ahmed
@@ -35,4 +27,4 @@ references:
     authors:
       - family-names: Bou-Rabee
         given-names: Ahmed
-    notes: "The paper whose Theorem 1.1 this repository formalizes, in paper/."
+    notes: "Included in paper/."
