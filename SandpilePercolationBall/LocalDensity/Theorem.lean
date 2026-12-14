@@ -3,6 +3,7 @@ import SandpilePercolationBall.LocalDensity.ListGoodMeasFinal
 import SandpilePercolationBall.Percolation.CancelFinite
 import SandpilePercolationBall.Percolation.DensityTailProof
 import SandpilePercolationBall.Percolation.GoodCube
+import SandpilePercolationBall.Green.GreenFunction
 
 /-!
 # The local density theorem
@@ -15,10 +16,11 @@ then `-κ ΔW = lam` on `O`, for one deterministic `lam > 0`.
 
 The proof occupies Sections 3–7 of the source. Here it combines the median claim and
 Propositions `row` and `test` (`local_density_of_cancelFinite`) with the estimate (cancel) for
-the finite phases of Section 7 (`cancelFiniteInput_of_goodCube`). The good cube estimate of
-Dario and Gu is proved from the supercriticality `p_c < p` (`goodCubeEstimate`), and the
-concentration of the density of the infinite cluster in triadic cubes from it
-(`densityTail_of_goodCube`).
+the finite phases of Section 7 (`cancelFiniteInput_of_goodCube`). The three estimates of Dario
+and Gu that the proof uses are proved: the good cube estimate from the supercriticality `p_c < p`
+(`goodCubeEstimate`), the concentration of the density of the infinite cluster in triadic cubes
+from it (`densityTail_of_goodCube`), and the estimate of the Green function
+(`greenFunctionEstimate`).
 -/
 
 open MeasureTheory Filter Topology
@@ -29,8 +31,7 @@ namespace SandpileBall
 burnable on the infinite cluster solve `-κ ΔW = lam` for a single deterministic `lam > 0`. -/
 theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
     (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
-    (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgreen : GreenFunctionEstimate d p κ) :
+    (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ) :
     ∃ lam : ℝ, 0 < lam ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (N : ℕ → ℕ), Tendsto N atTop atTop →
@@ -50,6 +51,6 @@ theorem local_density (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
           IsWeakPoissonSolution κ lam W O :=
   have hgood := goodCubeEstimate hd hpc
   local_density_of_cancelFinite hd hp hκ hgood (densityTail_of_goodCube hd hgood)
-    hgreen (cancelFiniteInput_of_goodCube hd hp hκ hgood)
+    (greenFunctionEstimate hd hpc hp hκ) (cancelFiniteInput_of_goodCube hd hp hκ hgood)
 
 end SandpileBall

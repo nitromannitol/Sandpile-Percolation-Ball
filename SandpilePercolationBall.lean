@@ -186,3 +186,5 @@ import SandpilePercolationBall.Walk.LocalLimit
 import SandpilePercolationBall.Walk.DiffusivityUnique
 import SandpilePercolationBall.Walk.DiffusivityOfHeatKernel
 import SandpilePercolationBall.Green.GreenFromHeatKernel
+import SandpilePercolationBall.Green.HeatKernelHolds
+import SandpilePercolationBall.Green.GreenFunction

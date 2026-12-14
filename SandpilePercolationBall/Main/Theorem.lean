@@ -18,15 +18,18 @@ almost surely, as `n → ∞`:
 6. uniformly on `V`, `R^{-2} u_n(x) - R^{d-2} g_R(x, o) = (U - Γ)(X_x) + o(1)`.
 
 These hold simultaneously for all sources `o = o_n ∈ V` with `|o_n| ≤ C R`, for each `C`.
-Here `ρ = ρ(d, p) > 0` is deterministic, and `U`, `Γ`, `a = θ κ` are as in
+Here `κ` is the homogenized diffusivity, `κΔ` being the generator of the limit of the walk on `V`
+(`IsHomogenizedDiffusivity`); the theorem asserts that it exists and is unique. Further,
+`ρ = ρ(d, p) > 0` is deterministic, and `U`, `Γ`, `a = θ κ` are as in
 `SandpileBall.odometerProfile`, `SandpileBall.fundamentalSolution` and
 `SandpileBall.homogenizedConductivity`.
 
-The quantitative estimate of the Green function of Dario and Gu (Theorem 2) enters as the
-hypothesis `hgreen`; see `SandpilePercolationBall.Percolation.DarioGu`. Their good cube estimate
-(Proposition 2.4) is proved from `p_c < p` (`goodCubeEstimate`), and the concentration of the
-density of the infinite cluster in triadic cubes (their Proposition A.1), which is used only
-through a stretched exponential tail, is proved from it (`densityTail_of_goodCube`).
+The results of Dario and Gu that the proof uses are proved: the good cube estimate
+(Proposition 2.4) from `p_c < p` (`goodCubeEstimate`); the concentration of the density of the
+infinite cluster in triadic cubes (Proposition A.1), which is used only through a stretched
+exponential tail, from it (`densityTail_of_goodCube`); and the quantitative estimate of the Green
+function (Theorem 2, `greenFunctionEstimate`), from their Theorem 1 as proved in the vendored
+formalizations. Theorem 1 also gives the existence of `κ` (`exists_isHomogenizedDiffusivity`).
 
 The proof combines the local density theorem (`local_density`, which provides `lam` with
 `ρ = θ lam`), the almost sure good environment (`ae_isGoodEnvironment`) and the deterministic
@@ -40,9 +43,9 @@ namespace SandpileBall
 /-- **The single-source sandpile on the supercritical percolation cluster converges to a
 Euclidean ball.** -/
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
-    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
-    (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgreen : GreenFunctionEstimate d p κ) :
+    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1) :
+    -- the homogenized diffusivity `κ` exists and is unique
+    ∃ κ : ℝ, IsHomogenizedDiffusivity d p κ ∧ (∀ κ' : ℝ, IsHomogenizedDiffusivity d p κ' → κ' = κ) ∧
     ∃ ρ : ℝ, 0 < ρ ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
@@ -84,13 +87,14 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
                     shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
                 poleProfile d (homogenizedConductivity d p κ) ρ
                   (scaledPosition d (o n) n x)| < ε) := by
-  obtain ⟨lam, hlam, hloc⟩ :=
-    local_density d hd p hpc hp κ hκ hgreen
+  obtain ⟨κ, hκ⟩ := exists_isHomogenizedDiffusivity hd hpc hp
   have hgood := goodCubeEstimate hd hpc
   have hθ : 0 < percolationProbability d p := percolationProbability_pos (by omega) hgood
+  refine ⟨κ, hκ, fun κ' hκ' => hκ'.unique hκ hθ, ?_⟩
+  obtain ⟨lam, hlam, hloc⟩ := local_density d hd p hpc hp κ hκ
   refine ⟨percolationProbability d p * lam, mul_pos hθ hlam, ?_⟩
-  filter_upwards [ae_isGoodEnvironment hd hgood (densityTail_of_goodCube hd hgood) hgreen hloc]
-    with ω hω
+  filter_upwards [ae_isGoodEnvironment hd hgood (densityTail_of_goodCube hd hgood)
+    (greenFunctionEstimate hd hpc hp hκ) hloc] with ω hω
   exact shape_of_isGoodEnvironment hd hκ.1 hlam hθ rfl hω
 
 end SandpileBall

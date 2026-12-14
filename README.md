@@ -42,9 +42,9 @@ The headline theorem is `SandpileBall.sandpile_limit_ball` in
 
 ```lean
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
-    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1)
-    (κ : ℝ) (hκ : IsHomogenizedDiffusivity d p κ)
-    (hgreen : GreenFunctionEstimate d p κ) :
+    (hpc : criticalProbability d < p) (hp : (p : ℝ) < 1) :
+    -- the homogenized diffusivity `κ` exists and is unique
+    ∃ κ : ℝ, IsHomogenizedDiffusivity d p κ ∧ (∀ κ' : ℝ, IsHomogenizedDiffusivity d p κ' → κ' = κ) ∧
     ∃ ρ : ℝ, 0 < ρ ∧
       ∀ᵐ ω ∂(percolation d p),
         ∀ (C : ℝ) (o : ℕ → Site d) (u : ℕ → Site d → ℕ),
@@ -114,43 +114,50 @@ Some conventions deserve a word.
   This is the statement that `κΔ` is the generator of the limiting Brownian motion. The walk's
   transition operator is written through the lazy one-step operator `P = I − L/(2d)` as
   `e^{−tL} = Σ_k e^{−2dt}(2dt)^k/k! P^k`. On the full lattice the definition gives `κ = 1`
-  (`isHomogenizedDiffusivity_one`). That such a `κ` exists for `p > p_c(d)` is the quenched
-  invariance principle (Berger–Biskup, Mathieu–Piatnitski; see Dario–Gu (1.4) for the walk used
-  here).
+  (`isHomogenizedDiffusivity_one`). The headline asserts that for `p_c(d) < p < 1` exactly one
+  `κ` has this property: existence is `exists_isHomogenizedDiffusivity` (from the local limit
+  theorem of Dario and Gu, see below) and uniqueness is `IsHomogenizedDiffusivity.unique`.
 * The Green function `g` is likewise characterized by its equation and its normalization at
   infinity (`IsNormalizedGreenFunction`). It is unique on `V` (`IsNormalizedGreenFunction.eq`),
-  and under the Dario–Gu hypothesis it exists almost surely
-  (`ae_exists_isNormalizedGreenFunction`).
+  and it exists almost surely (`ae_exists_isNormalizedGreenFunction`, from the Green function
+  estimate of Dario and Gu).
 * Formula (4) of the source, which expresses `ρ` through the wired recurrent identity on balls,
   follows the theorem in the source and is not part of it; it is not formalized here.
 * Weak convergence is tested against all bounded continuous functions, and Hausdorff distance is
   the extended Hausdorff distance, which is infinite when exactly one of the two sets is empty.
 
-## Hypotheses: published results
+## Published results used by the proof
 
-The proof uses one result of Dario and Gu that is not yet proved in this repository. It is an
-explicit hypothesis of the headline theorem, stated in
-[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean). Replacing it by
-a proof is part of the project.
+The headline theorem has no hypothesis beyond `2 ≤ d` and `p_c(d) < p < 1`. The source cites three
+results of P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's
+functions on percolation clusters*, Ann. Probab. 49 (2021),
+[arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4). They are stated in
+[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean) and
+[`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean), and all
+three are proved here.
 
-| Hypothesis | Statement | Source |
+| Result | Source | Proved by |
 | --- | --- | --- |
-| `GreenFunctionEstimate d p κ` | the Green function of `V` is within `C|x−y|^{2−d−(1−δ)}` of the homogenized Green function beyond a random scale with stretched exponential tail (with the constant `K(y)` in `d = 2`) | P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's functions on percolation clusters*, Ann. Probab. 49 (2021), [arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4), Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` |
+| good cube estimate `GoodCubeEstimate d p` (due to Penrose and Pisztora) | Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) | `goodCubeEstimate` in [`Percolation/GoodCube.lean`](SandpilePercolationBall/Percolation/GoodCube.lean) |
+| concentration of the density of `V` in triadic cubes, used only through the stretched exponential tail `DensityTail d p` | Proposition A.1 | `densityTail_of_goodCube` in [`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean) |
+| quantitative estimate of the Green function `GreenFunctionEstimate d p κ` | Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` | `greenFunctionEstimate` in [`Green/GreenFunction.lean`](SandpilePercolationBall/Green/GreenFunction.lean) |
 
-The source cites two further results of the same paper, which are proved here:
-
-* the good cube estimate, Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) (due to Penrose
-  and Pisztora): `goodCubeEstimate` in
-  [`Percolation/GoodCube.lean`](SandpilePercolationBall/Percolation/GoodCube.lean) proves
-  `GoodCubeEstimate d p` for `d ≥ 2` and `p_c(d) < p`. For `d ≥ 3` it uses Pisztora's crossing
-  estimate from the slab percolation theorem of Grimmett and Marstrand, and for `d = 2` Kesten's
-  rectangle crossing estimate, both from the vendored formalizations described below;
-* the concentration of the density of `V` in triadic cubes, Proposition A.1. The proof needs only
-  a stretched exponential tail for it
-  (`DensityTail` in [`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean)),
-  and this tail is proved from the good cube estimate by Hoeffding's inequality on independent
-  blocks (`densityTail_of_goodCube` in
-  [`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean)).
+* The good cube estimate uses, for `d ≥ 3`, Pisztora's crossing estimate from the slab
+  percolation theorem of Grimmett and Marstrand, and for `d = 2` Kesten's rectangle crossing
+  estimate, both from the vendored formalizations described below.
+* The density tail follows from the good cube estimate by Hoeffding's inequality on independent
+  blocks.
+* The Green function estimate comes from Theorem 1 of Dario and Gu, the quantitative local limit
+  theorem for the heat kernel of the walk on `V` with some variance `σ > 0`, which the vendored
+  formalizations prove in every dimension `d ≥ 2`
+  ([`Green/HeatKernelHolds.lean`](SandpilePercolationBall/Green/HeatKernelHolds.lean)). The local
+  limit theorem implies the central limit theorem of the walk with `κ = σ/2`
+  (`isHomogenizedDiffusivity_of_heatKernelBody` in
+  [`Walk/DiffusivityOfHeatKernel.lean`](SandpilePercolationBall/Walk/DiffusivityOfHeatKernel.lean)),
+  and Theorem 2 holds with the diffusivity `σ/2` (`greenFunctionEstimate_of_heatKernelBody` in
+  [`Green/GreenFromHeatKernel.lean`](SandpilePercolationBall/Green/GreenFromHeatKernel.lean),
+  following the proof of Theorem 2 in Percolation-Rigidity with the variance kept explicit).
+  Since `κ` is unique, Theorem 2 holds with the homogenized diffusivity.
 
 ### Vendored formalizations
 
@@ -163,9 +170,9 @@ from other authors that those repositories themselves contain.
 
 ## Status
 
-The headline theorem is proved, with no `sorry`, from the hypothesis above. It depends only on
-the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below reports.
-What remains of the project is to replace that hypothesis by a proof.
+The headline theorem is proved, with no `sorry` and no hypothesis beyond the setting. It depends
+only on the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below
+reports.
 
 The proof of the headline has three parts:
 
@@ -327,6 +334,10 @@ The main ingredients, by topic:
   majorants and their null measurability; the bound on list events by `(cancel)`, and
   Proposition `test` by Borel–Cantelli.
 * **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
+* **The walk on the cluster.** The central limit theorem from a local limit theorem with Gaussian
+  error bounds, through Riemann sums over the cluster; uniqueness of the homogenized diffusivity;
+  the identification of the heat kernel of the walk with that of the vendored formalizations
+  (`Walk/LocalLimit*.lean`, `Walk/HeatKernelBridge.lean`, `Walk/DiffusivityUnique.lean`).
 
 ## Building
 

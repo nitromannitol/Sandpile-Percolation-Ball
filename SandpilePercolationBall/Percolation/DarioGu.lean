@@ -8,13 +8,14 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 The proof of the main theorem uses two results of P. Dario and C. Gu, *Quantitative
 homogenization of the parabolic and elliptic Green's functions on percolation clusters*,
 Ann. Probab. 49 (2021), arXiv:1909.10439v4. This file states them, as faithfully as possible, for
-Bernoulli bond percolation (conductances in `{0, 1}`, so `λ = 1` in their notation).
+Bernoulli bond percolation (conductances in `{0, 1}`, so `λ = 1` in their notation). Both are
+proved for `d ≥ 2` and `p_c(d) < p`:
 
 * `GoodCubeEstimate d p`: Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) (due to
-  Penrose and Pisztora). It is proved for `d ≥ 2` and `p_c(d) < p` in
-  `Percolation/GoodCube.lean` (`goodCubeEstimate`).
+  Penrose and Pisztora), proved in `Percolation/GoodCube.lean` (`goodCubeEstimate`).
 * `GreenFunctionEstimate d p κ`: Theorem 2, estimates (1.10)–(1.11), with the homogenized
-  Green function `ḡ` of (1.9) and `σ̄² = 2κ`. The main theorem takes it as a hypothesis.
+  Green function `ḡ` of (1.9) and `σ̄² = 2κ`, proved for `p < 1` and the homogenized
+  diffusivity `κ` in `Green/GreenFunction.lean` (`greenFunctionEstimate`).
 
 The density of the infinite cluster in triadic cubes (`clusterDensity`), whose concentration is
 Proposition A.1 of Dario and Gu, is defined here as well. The proof needs only a stretched
