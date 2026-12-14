@@ -44,3 +44,10 @@ srcDir = "vendor/percolation-rigidity"
 [lean_lib.leanOptions]
 weak.linter.mathlibStandardSet = false
 maxSynthPendingDepth = 1
+
+# The comparator pair of Theorem 1.1 and the axiom report, built on demand with
+# `lake build SandpileBallAudit`. The challenge elaborates with its one intentional `sorry`.
+
+[[lean_lib]]
+name = "SandpileBallAudit"
+globs = ["SandpileBallAudit.+"]

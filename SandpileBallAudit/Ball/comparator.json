@@ -1,0 +1,14 @@
+{
+  "challenge_module": "SandpileBallAudit.Ball.Challenge",
+  "solution_module": "SandpileBallAudit.Ball.Solution",
+  "theorem_names": [
+    "SandpileBallAudit.Ball.sandpile_limit_ball"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
