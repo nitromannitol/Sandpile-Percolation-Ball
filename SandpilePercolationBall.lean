@@ -130,3 +130,4 @@ import SandpilePercolationBall.LocalDensity.FluxChoicesScale
 import SandpilePercolationBall.Percolation.RegularTile
 import SandpilePercolationBall.Green.KilledRegime
 import SandpilePercolationBall.Green.MultiFlipSecondRef
+import SandpilePercolationBall.LocalDensity.Laws
