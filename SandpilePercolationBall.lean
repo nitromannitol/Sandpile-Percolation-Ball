@@ -55,3 +55,4 @@ import SandpilePercolationBall.Percolation.FiniteEnergyMixing
 import SandpilePercolationBall.Probability.NormDoubling
 import SandpilePercolationBall.Continuum.NewtonC1Weak
 import SandpilePercolationBall.Continuum.NewtonSmall
+import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
