@@ -111,3 +111,5 @@ import SandpilePercolationBall.LocalDensity.HeavyPath
 import SandpilePercolationBall.LinearAlgebra.BlockWalksCancel
 import SandpilePercolationBall.LinearAlgebra.BlockWalksParams
 import SandpilePercolationBall.LocalDensity.PhaseStationarity
+import SandpilePercolationBall.LocalDensity.CellChoiceCount
+import SandpilePercolationBall.LocalDensity.CellChoiceExists
