@@ -66,3 +66,4 @@ import SandpilePercolationBall.LocalDensity.Heights
 import SandpilePercolationBall.Probability.Median
 import SandpilePercolationBall.LocalDensity.Anchor
 import SandpilePercolationBall.LinearAlgebra.WalkExpansion
+import SandpilePercolationBall.Green.SymmetryInput
