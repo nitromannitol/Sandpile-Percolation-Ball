@@ -2,27 +2,15 @@ import SandpilePercolationBall.Lifts.TangentRate
 import SandpilePercolationBall.Lifts.TangentRateCalculus
 
 /-!
-# Differences of solutions of `L H = t` on scaled balls at a power rate
+# Drops of solutions of `-Δ H = t` on balls, at a power rate
 
-Second assertion of display `(tangent)` of the linear estimates, in deterministic form. In the
-setting of `exists_abs_sub_sq_mul_tangentProfile_le`, fix a margin `η > 0`. For a site `x` of the
-infinite cluster with `|x - z₀| < R (ρ - η)` all of whose scales `s ≥ T₀` are good, for a
-coordinate lift `Φ` at `x` and a site `y` of the cluster at distance at most one from `x`,
-`|H(x) - H(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - γ}`, with `γ = 1/(64 d)`.
+A form of the estimate (5.3) of Lemma 5.9. In the setting of
+`exists_abs_sub_sq_mul_tangentProfile_le`, fix a margin `η > 0`. For `x ∈ V` with
+`|x - z₀| < R (ρ - η)` all of whose scales `s ≥ T₀` are good, harmonic coordinates `Φ` at `x` and
+`y ∈ V` with `|y - x| ≤ 1`,
+`|H(x) - H(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`.
 
-## Proof
-
-Let `ν = 1/(64 d)`, `s₀ = R^ν` and `s = R^{1 - 2ν}`. On `V ∩ B_s(x) ⊆ V ∩ B_{R ρ}(z₀)` the
-values estimate gives `|H - W| ≤ C R^{2 - 4ν}` for `W = R² P_t(· / R)`. The derivative of `W` is
-`R DP_t(· / R)` (`fderiv_sq_mul_comp_inv_smul`), bounded by `C R` and Lipschitz with a constant
-independent of `R` (`exists_norm_fderiv_le_and_sub_le`). The torsion of `V ∩ B_r(x)` is at most
-`C r²` for `r ∈ [s₀, s]` (`exists_torsion_clusterBall_le_mul_sq_of_hasDensityAt`). The comparison
-`exists_abs_sub_sub_fderiv_le` then bounds the difference by
-`C s₀ (R^{2 - 4ν} / s + s + R s^{-1/8} + s) ≤ C R^{1 - ν}`.
-
-## Main results
-
-* `exists_abs_sub_sub_fderiv_tangentProfile_le`: the differences in `(tangent)`.
+The proof compares `H` with `R² P_t(· / R)` on the ball of radius `R^{1 - 1/(32 d)}` about `x`.
 -/
 
 open Metric
@@ -31,8 +19,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Scalar core of the window estimate: with `p = R^ν`, `q = R^{1 - 2ν}` and `q₈ = q^{1/8}`, the
-error terms of the comparison are at most a multiple of `p q = R^{1 - ν}`. -/
+/-- The arithmetic of the error terms: with `p = R^ν`, `q = R^{1 - 2ν}` and `q₈ = q^{1/8}`, they
+are at most a multiple of `p q = R^{1 - ν}`. -/
 private lemma window_scalar_le {p q q₈ Cv B Ct M : ℝ} (hq : 0 < q) (hq₈ : 0 < q₈)
     (hpq : p ^ 2 ≤ q₈) (hB : 0 ≤ B) (hp : 0 ≤ p) :
     p * ((Cv * q ^ 2 + B * q ^ 2 + p ^ 2 * q * B * (q / q₈)) / q + Ct * M * q) ≤
@@ -46,15 +34,9 @@ private lemma window_scalar_le {p q q₈ Cv B Ct M : ℝ} (hq : 0 < q) (hq₈ : 
   rw [h₁]
   linarith
 
-/-- **`(tangent)`, differences, at a power rate.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be a harmonic
-polynomial of degree at most two, `X₀ ∈ ℝ^d`, `ρ, η > 0` and `t, M, C_z` real. There are `C ≥ 0`,
-`R₁ ≥ 1` and `T₁`, depending only on these data and on `C₀`, `C_g`, with the following property.
-Let `g` be the normalized Green function for the conductivity `θ κ` with `(dg)` beyond the
-thresholds `T`. Let `R ≥ R₁` and `T₁ ≤ T₀ ≤ R^μ`, `μ = 1/(256 d²)`; let `z₀` be a site with
-`|z₀ - R X₀| ≤ C_z` all of whose scales `s ≥ T₀` are good, and suppose that the thresholds are at
-most `R^μ` on `D = V ∩ B_{R ρ}(z₀)`. Let `L H = t` on `D` with `|H - R² P(· / R)| ≤ M R` on the
-exit set of `D`. Let `x ∈ V` with `|x - z₀| < R (ρ - η)` all of whose scales `s ≥ T₀` are good,
-let `Φ` be a coordinate lift at `x`, and let `y ∈ V` with `|y - x| ≤ 1`. Then
+/-- **A form of (5.3).** Let `-Δ H = t` on `D = V ∩ B_{R ρ}(z₀)`, where `z₀` is close to `R X₀`,
+and let `|H - R² P(· / R)| ≤ M R` on `∂D`. Then for `x ∈ V` with `|x - z₀| < R (ρ - η)`, harmonic
+coordinates `Φ` at `x` and `y ∈ V` with `|y - x| ≤ 1`,
 `|H(x) - H(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`, where
 `P_t = tangentProfile d κ t ρ X₀ P`. -/
 theorem exists_abs_sub_sub_fderiv_tangentProfile_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
@@ -170,7 +152,7 @@ theorem exists_abs_sub_sub_fderiv_tangentProfile_le (hd : 2 ≤ d) {θ κ : ℝ}
     calc p ^ (1 / (4 * d : ℝ)) ≤ p ^ (1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le (by linarith) hd4
       _ = p := Real.rpow_one p
-  -- thresholds and scales for the values estimate
+  -- the minimal scales and `T₀` in the estimate of the values
   have hRρ2 : 1 ≤ R * ρ ^ 2 := by
     have hρ₁ : ρ⁻¹ ^ 2 ≤ R := (le_max_right _ _).trans ((le_max_left _ _).trans hR₁)
     have h := mul_le_mul_of_nonneg_right hρ₁ (sq_nonneg ρ)
@@ -201,7 +183,7 @@ theorem exists_abs_sub_sub_fderiv_tangentProfile_le (hd : 2 ≤ d) {θ κ : ℝ}
       _ = R * ρ := Real.rpow_one _
   have hval' := hval ω g T hg hasym R T₀ z₀ hR ((le_max_left _ _).trans hT₀) hT₀Rρ hz₀ hgood
     (fun y' hy' => (hthr y' hy').trans hμRρ) H hH hext
-  -- the window `V ∩ B_q(x)` lies in `D`
+  -- the ball `V ∩ B_q(x)` lies in `D`
   obtain ⟨hxV, hxz⟩ := mem_clusterBall.1 hx
   have hsub : clusterBall ω x q ⊆ clusterBall ω z₀ (R * ρ) := by
     intro w hw
@@ -213,7 +195,7 @@ theorem exists_abs_sub_sub_fderiv_tangentProfile_le (hd : 2 ≤ d) {θ κ : ℝ}
       _ < q + R * (ρ - η) := add_lt_add hwx hxz
       _ ≤ R * η + R * (ρ - η) := by linarith
       _ = R * ρ := by ring
-  -- torsion upper bounds at the intermediate scales
+  -- bounds on the torsion function at the intermediate scales
   have htors : ∀ r, p ≤ r → r ≤ q → ∀ z, torsion ω (clusterBall ω x r) z ≤ Ct * r ^ 2 := by
     intro r hpr hrq z
     refine htor ω g T hg hasym x r 10 (hp9.trans hpr) (by norm_num) (fun y' hy' => ?_)

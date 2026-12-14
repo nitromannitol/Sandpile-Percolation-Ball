@@ -1,44 +1,30 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# The number and the spacing of the slots in a block
+# The number and the spacing of the selected bonds in a block
 
-In dimension `d`, at scale `D` and for a frequency scale `M ≥ 1`, the blocks consist of
-`k = 1 + ⌈log M / (0.22 d log D)⌉` slots spaced `l = ⌈C_* k ^ 10 M ^ (1 / (d (k - 1)))⌉`
-apart. In the band
-`100 d log D - log P_D ≤ log M ≤ (log D) ^ 1.9 + log P_D`, `P_D = (log D) ^ C`,
-these satisfy, for `D` large, `k ≥ 2`, `k log k ≤ ε log D` for any fixed `ε > 0`, and
-`D ^ 0.2 < l < D ^ 0.24`.
+In dimension `d`, at scale `D` and for `M ≥ 1`, each block consists of
+`k = 1 + ⌈log M / (0.22 d log D)⌉` bonds spaced `l = ⌈C_* k ^ 10 M ^ (1 / (d (k - 1)))⌉` apart.
+If `100 d log D - log P_D ≤ log M ≤ (log D) ^ 1.9 + log P_D` with `P_D = (log D) ^ C`, then for
+`D` large `k ≥ 2`, `k log k ≤ ε log D` for any fixed `ε > 0`, and `D ^ 0.2 < l < D ^ 0.24`.
 
 The proof rests on two elementary bounds and on asymptotic facts in `L = log D`.
 * Since `k - 1 ≥ log M / (0.22 d L)` and `k - 1 < log M / (0.22 d L) + 1`, the exponent
   `log M / (d (k - 1))` of `M ^ (1 / (d (k - 1)))` lies in `[0.21 L, 0.22 L]` once
-  `log M ≥ 99 d L` (`slot_exponent_bounds`).
-* `k ≤ 2 + log M / (0.22 L) ≤ (7 + 5 C) L ^ 0.9` (`slotCount_le`), and
-  `x log x = o(L)` for `x = (7 + 5 C) L ^ 0.9`, by `log L = o(L ^ 0.1)`.
-
-## Main definitions
-
-* `SandpileBall.slotCount d D M`: the number `k` of slots in a block.
-* `SandpileBall.slotSpacing d C_* D M`: the spacing `l` of the slots.
-
-## Main statements
-
-* `SandpileBall.slot_exponent_bounds`, `SandpileBall.slotCount_le`: the elementary bounds.
-* `SandpileBall.slotCount_slotSpacing_bounds`: `k ≥ 2`, `k log k ≤ ε log D`,
-  `D ^ 0.21 ≤ M ^ (1 / (d (k - 1))) ≤ D ^ 0.22` and `D ^ 0.2 < l < D ^ 0.24` for `D ≥ D₀`,
-  uniformly over the band.
+  `log M ≥ 99 d L`.
+* `k ≤ 2 + log M / (0.22 L) ≤ (7 + 5 C) L ^ 0.9`, and `x log x = o(L)` for
+  `x = (7 + 5 C) L ^ 0.9`, by `log L = o(L ^ 0.1)`.
 -/
 
 open Real Filter Asymptotics
 
 namespace SandpileBall
 
-/-- The number `k = 1 + ⌈log M / (0.22 d log D)⌉` of slots in a block. -/
+/-- The number `k = 1 + ⌈log M / (0.22 d log D)⌉` of bonds in a block. -/
 noncomputable def slotCount (d : ℕ) (D M : ℝ) : ℕ :=
   1 + ⌈log M / (0.22 * d * log D)⌉₊
 
-/-- The spacing `l = ⌈C_* k ^ 10 M ^ (1 / (d (k - 1)))⌉` of the slots in a block, where
+/-- The spacing `l = ⌈C_* k ^ 10 M ^ (1 / (d (k - 1)))⌉` of the bonds in a block, where
 `k = slotCount d D M`. -/
 noncomputable def slotSpacing (d : ℕ) (Cstar D M : ℝ) : ℕ :=
   ⌈Cstar * (slotCount d D M : ℝ) ^ 10 *
@@ -84,7 +70,7 @@ lemma slot_exponent_bounds {d L y : ℝ} (hd : 0 < d) (hL : 0 < L) (hy : 99 * (d
       ring
     linarith
 
-/-- **The number of slots.** If `d ≥ 1`, `C ≥ 0`, `log D ≥ 1` and
+/-- **The number of bonds.** If `d ≥ 1`, `C ≥ 0`, `log D ≥ 1` and
 `0 ≤ log M ≤ (log D) ^ 1.9 + C log log D`, then `k ≤ (7 + 5 C) (log D) ^ 0.9`. -/
 lemma slotCount_le {d : ℕ} (hd : 1 ≤ d) {D M C : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ log D)
     (hM₀ : 0 ≤ log M) (hM : log M ≤ log D ^ (1.9 : ℝ) + C * log (log D)) :
@@ -118,7 +104,7 @@ lemma slotCount_le {d : ℕ} (hd : 1 ≤ d) {D M C : ℝ} (hC : 0 ≤ C) (hL : 1
   have h₃ : 2 + 5 * C ≤ (2 + 5 * C) * P := le_mul_of_one_le_right (by positivity) hP₁
   linarith
 
-/-- The asymptotic facts in `L = log D` used for the slot parameters. -/
+/-- The asymptotic facts in `L = log D` used for `k` and `l`. -/
 lemma eventually_slot_conditions {C Cstar ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :
     ∀ᶠ L in atTop, 1 ≤ L ∧ C * log L ≤ L ∧ log (2 * Cstar) < 0.01 * L ∧
       (7 + 5 * C) * L ^ (0.9 : ℝ) * log ((7 + 5 * C) * L ^ (0.9 : ℝ)) ≤
@@ -171,12 +157,11 @@ lemma eventually_slot_conditions {C Cstar ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε
           A * log A * L ^ (0.9 : ℝ) + 0.9 * (A * L ^ (0.9 : ℝ) * log L) := by ring
       _ ≤ ε' * L := by linarith
 
-/-- **The slot parameters.** Let `d ≥ 1`, `C ≥ 0`, `C_* ≥ 1` and `ε > 0`. There is `D₀` such that
-for `D ≥ D₀` and every `M ≥ 1` in the band
-`100 d log D - C log log D ≤ log M ≤ (log D) ^ 1.9 + C log log D`, the number of slots
-`k = slotCount d D M` and the spacing `l = slotSpacing d C_* D M` satisfy `k ≥ 2`,
-`k log k ≤ ε log D`, `D ^ 0.21 ≤ M ^ (1 / (d (k - 1))) ≤ D ^ 0.22` and `D ^ 0.2 < l < D ^ 0.24`.
-Here `C log log D = log P_D` for `P_D = (log D) ^ C`. -/
+/-- **Bounds on `k` and `l`.** Let `d ≥ 1`, `C ≥ 0`, `C_* ≥ 1` and `ε > 0`. There is `D₀` such
+that for `D ≥ D₀` and every `M ≥ 1` with
+`100 d log D - C log log D ≤ log M ≤ (log D) ^ 1.9 + C log log D`, the numbers
+`k = slotCount d D M` and `l = slotSpacing d C_* D M` satisfy `k ≥ 2`, `k log k ≤ ε log D`,
+`D ^ 0.21 ≤ M ^ (1 / (d (k - 1))) ≤ D ^ 0.22` and `D ^ 0.2 < l < D ^ 0.24`. -/
 theorem slotCount_slotSpacing_bounds {d : ℕ} (hd : 1 ≤ d) {C Cstar ε : ℝ} (hC : 0 ≤ C)
     (hCstar : 1 ≤ Cstar) (hε : 0 < ε) :
     ∃ D₀ : ℝ, ∀ D ≥ D₀, ∀ M : ℝ, 1 ≤ M →
@@ -201,7 +186,7 @@ theorem slotCount_slotSpacing_bounds {d : ℕ} (hd : 1 ≤ d) {C Cstar ε : ℝ}
   have hM₀ : 0 < M := by linarith
   have hd₁ : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hd₀ : (0 : ℝ) < d := by linarith
-  -- the band gives `y ≥ 99 d L`
+  -- the lower bound on `log M` gives `y ≥ 99 d L`
   have hy99 : 99 * (d * L) ≤ y := by
     have : L ≤ d * L := le_mul_of_one_le_left hL₀.le hd₁
     linarith
@@ -212,7 +197,7 @@ theorem slotCount_slotSpacing_bounds {d : ℕ} (hd : 1 ≤ d) {C Cstar ε : ℝ}
   have hkm : slotCount d D M - 1 = m := slotCount_sub_one d D M
   have hm₁ : 1 ≤ m := Nat.one_le_iff_ne_zero.2 (Nat.pos_iff_ne_zero.1 (Nat.ceil_pos.2
     (div_pos hy₀ (by positivity))))
-  -- the number of slots
+  -- the number of bonds
   have hk₂ : 2 ≤ slotCount d D M := by omega
   set k : ℝ := (slotCount d D M : ℝ) with hkdef
   have hk₁ : 1 ≤ k := by

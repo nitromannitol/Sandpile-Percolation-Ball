@@ -5,29 +5,27 @@ import SandpilePercolationBall.LocalDensity.SlopeVolume
 import SandpilePercolationBall.LocalDensity.StationaryThresholdProps
 
 /-!
-# Many supporting slopes with bounded thresholds
+# Many maximizers with bounded minimal scales
 
-Let `V` be the infinite cluster, `R_k → ∞`, and `A_k = V ∩ B_{R_k ρ}(R_k X₀)`. Let `g_k` be
-functions on the lattice with `g_k(y) / R_k² → Ψ(y / R_k)` uniformly on `A_k`, where `Ψ` is `C¹`
-near `B̄_ρ(X₀)` with a strict gap `Ψ(Y) + γ ≤ Ψ(X₀)` on the sphere `|Y - X₀| = ρ`, and with
-`|L g_k| ≤ M` on `A_k`. Let `Φ` be a coordinate lift centred at the origin and let `T` be a
-stationary threshold: at every site `x` of `V` and every radius `s ≥ T(θ_x ω)` the local lift
-properties hold with relative error `1 / (48 d)`.
+Let `R_k → ∞` and `A_k = V ∩ B_{R_k ρ}(R_k X₀)`. Let `g_k` be functions on the lattice with
+`g_k(y) / R_k² → Ψ(y / R_k)` uniformly on `A_k`, where `Ψ` is `C¹` near `B̄_ρ(X₀)` with a strict
+gap `Ψ(Y) + γ ≤ Ψ(X₀)` on the sphere `|Y - X₀| = ρ`, and with `|Δ g_k| ≤ M` on `A_k`. Let `Φ` be
+harmonic coordinates and let `T` be a stationary minimal scale: at every site `x` of `V` and every
+radius `s ≥ T(θ_x ω)` the estimates `LocalLiftProps` hold with relative error `1 / (48 d)`.
 
 **Theorem** (`exists_supports`). There are `c₀, C₀ > 0` and an integer `T₀ ≥ 1` such that for
 every `L` and `δ' > 0`, for all large `k`, there are at least `c₀ R_k^d` sites `z ∈ A_k` with
-slopes `b_z` such that
+vectors `b_z` such that
 * `T(θ_z ω) ≤ T₀` and `|z - R_k X₀| + L ≤ R_k ρ`;
 * `z` maximizes `g_k - ⟪b_z, Φ⟫` over `A_k`, and `|b_z| ≤ C₀ R_k`;
 * `|∇Ψ(z / R_k) - b_z / R_k| ≤ δ'`;
 * `|b_z - b_y| ≤ C₀ (|z - y| + T₀)` for any two such sites.
 
-The maximizers lie at an interior margin (`exists_eventually_dist_le_of_isMaxOn`). The Lipschitz
-bound for supporting slopes (`norm_sub_le_of_isMaxOn_clusterBallAt`) comes from the support
-comparison on `V ∩ B_s(x)` when that ball fits in `A_k`, and from the slope bound otherwise. The
-slope-volume count gives the sites. A maximizer `z` supports `Ψ` approximately at `z / R_k` with
-slope `b_z / R_k` (`le_add_of_isMaxOn_of_forall`), so the slope is close to the gradient
-(`norm_gradient_sub_le_of_forall_le`).
+These are the maximizers used in Section 7.3 to prove Theorem 3.3. They lie at distance of order
+`R_k` from the sphere. The Lipschitz bound on `b_z` comes from a comparison on `V ∩ B_s(x)` when
+that ball fits in `A_k`, and from the bound on `|b_z|` otherwise. Counting by the volume of the
+slopes gives the sites. At a maximizer `z`, the function `Ψ - ⟪b_z / R_k, ·⟫` is almost maximal
+at `z / R_k`, so `b_z / R_k` is close to the gradient.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -39,11 +37,11 @@ variable {d : ℕ}
 
 /-! ### The Lipschitz bound at the margin -/
 
-/-- **Lipschitz bound for supporting slopes.** Let `A = V ∩ B_{R ρ}(R X₀)`, and let `x, x' ∈ A`
-maximize `g - ⟪b, Φ⟫` and `g - ⟪b', Φ⟫` over `A`, with `|b|, |b'| ≤ c R`, where `Φ` is a
-coordinate lift and `|L g| ≤ M` on `A`. If `x` lies at the margin `|x - R X₀| ≤ R (ρ - μ₀)`, and
-the local lift properties hold at `x` at a radius `s ≥ max(1, 48 d |x - x'|)` with relative error
-`1 / (48 d)` and torsion constant `C₁`, then `|b - b'| ≤ (8 d M C₁ + 4 c / μ₀) s`. -/
+/-- **Lipschitz bound for the slopes of maximizers**, a form of (7.6). Let
+`A = V ∩ B_{R ρ}(R X₀)`, and let `x, x' ∈ A` maximize `g - ⟪b, Φ⟫` and `g - ⟪b', Φ⟫` over `A`,
+with `|b|, |b'| ≤ c R` and `|Δ g| ≤ M` on `A`. If `|x - R X₀| ≤ R (ρ - μ₀)`, and
+`LocalLiftProps` holds at `x` at a radius `s ≥ max(1, 48 d |x - x'|)`, then
+`|b - b'| ≤ (8 d M C₁ + 4 c / μ₀) s`. -/
 theorem norm_sub_le_of_isMaxOn_clusterBallAt (hd : 0 < d) {ω : Config d} {X₀ : Space d}
     {R ρ μ₀ c M C₁ s : ℝ} {g : Site d → ℝ} {Φ : Site d → Space d} {x x' : Site d}
     {b b' : Space d} (hΦ : IsCoordinateLift ω 0 Φ) (hμ₀ : 0 < μ₀) (hc : 0 ≤ c)
@@ -66,7 +64,7 @@ theorem norm_sub_le_of_isMaxOn_clusterBallAt (hd : 0 < d) {ω : Config d} {X₀ 
   have hcμ : 0 ≤ 4 * c / μ₀ * s := by positivity
   have hMC : 0 ≤ 8 * d * M * C₁ * s := by positivity
   rcases le_or_gt (s + 1) (μ₀ * R) with hfit | hbig
-  · -- the ball `B_s(x)` and its exit set lie in `A`
+  · -- the ball `B_s(x)` and its boundary lie in `A`
     have hin : ∀ y ∈ infiniteCluster ω, dist (toEuclidean y) (toEuclidean x) < s + 1 →
         y ∈ clusterBallAt ω (R • X₀) (R * ρ) := fun y hy hyx => by
       refine mem_clusterBallAt.2 ⟨?_, hy⟩
@@ -110,12 +108,13 @@ theorem norm_sub_le_of_isMaxOn_clusterBallAt (hd : 0 < d) {ω : Config d} {X₀ 
       nlinarith
     linarith
 
-/-! ### Approximate supports -/
+/-! ### Approximate maximizers -/
 
-/-- **Approximate support.** Let `z ∈ A` maximize `g - ⟪b, Φ⟫` over `A`, with `|b| ≤ c R`,
-`R > 0`. Suppose that `|g(y) / R² - Ψ(y / R)| ≤ δ` and `|Φ(y) - y| ≤ δ₂ R` on `A`, and that every
-`Y ∈ B̄_h(z / R)` lies within `δ₁` of a point `y / R`, `y ∈ A`, with `Ψ(Y) ≤ Ψ(y / R) + e₁`. Then
-`z / R` maximizes `Ψ - ⟪b / R, ·⟫` on `B̄_h(z / R)` up to `2 δ + e₁ + c (δ₁ + 2 δ₂)`. -/
+/-- **Approximate maximality in the continuum.** Let `z ∈ A` maximize `g - ⟪b, Φ⟫` over `A`,
+with `|b| ≤ c R`, `R > 0`. Suppose that `|g(y) / R² - Ψ(y / R)| ≤ δ` and `|Φ(y) - y| ≤ δ₂ R` on
+`A`, and that every `Y ∈ B̄_h(z / R)` lies within `δ₁` of a point `y / R`, `y ∈ A`, with
+`Ψ(Y) ≤ Ψ(y / R) + e₁`. Then `z / R` maximizes `Ψ - ⟪b / R, ·⟫` on `B̄_h(z / R)` up to
+`2 δ + e₁ + c (δ₁ + 2 δ₂)`. -/
 theorem le_add_of_isMaxOn_of_forall {R c δ δ₁ δ₂ e₁ h : ℝ} (hR : 0 < R) {A : Set (Site d)}
     {g : Site d → ℝ} {Φ : Site d → Space d} {Ψ : Space d → ℝ} {b : Space d} {z : Site d}
     (hzA : z ∈ A) (hmax : IsMaxOn (fun y => g y - ⟪b, Φ y⟫) A z) (hb : ‖b‖ ≤ c * R)
@@ -141,7 +140,7 @@ theorem le_add_of_isMaxOn_of_forall {R c δ δ₁ δ₂ e₁ h : ℝ} (hR : 0 < 
   have hmax₀ : g y - ⟪b, Φ y⟫ ≤ g z - ⟪b, Φ z⟫ := isMaxOn_iff.1 hmax y hyA
   have hmax' := div_le_div_of_nonneg_right hmax₀ hR2.le
   rw [hscale, hscale] at hmax'
-  -- the tilts
+  -- the linear terms
   have hΦR : ∀ w ∈ A, ‖R⁻¹ • Φ w - R⁻¹ • toEuclidean w‖ ≤ δ₂ := fun w hw => by
     rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hR), inv_mul_le_iff₀ hR]
     linarith [hΦ w hw]
@@ -165,11 +164,11 @@ theorem le_add_of_isMaxOn_of_forall {R c δ δ₁ δ₂ e₁ h : ℝ} (hR : 0 < 
   linarith [(abs_le.1 htilt_y).1, (abs_le.1 htilt_y).2, (abs_le.1 htilt_z).1,
     (abs_le.1 htilt_z).2]
 
-/-! ### Many supports -/
+/-! ### Many maximizers -/
 
-/-- **Many supporting slopes with bounded thresholds.** See the module docstring. The hypothesis
-`hcount` is the slope-volume count for the threshold `T` with tail moments `I T₀`, and `hI`
-says that these tail moments tend to zero. -/
+/-- **Many maximizers with bounded minimal scales.** See the module docstring. The hypothesis
+`hcount` counts the sites by the volume of their slopes, for `T` with tail moments `I T₀`, and
+`hI` says that these tail moments tend to zero. -/
 theorem exists_supports (hd : 0 < d) {ω : Config d} {θ : ℝ} (hθ : 0 < θ)
     (hdens : HasDensityInput d θ ω) {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω 0 Φ)
     {T : Config d → ℝ} {C₁ : ℝ} (hC₁ : 0 ≤ C₁) (hT1 : ∀ ω', 1 ≤ T ω')

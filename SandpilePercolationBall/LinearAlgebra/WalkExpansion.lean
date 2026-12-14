@@ -6,9 +6,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Walk expansion of a diagonally scaled linear system
 
 Let `ι` be a finite index set, `a : ι → 𝕜` a diagonal, `K : ι → ι → 𝕜` a kernel and `V : ι → 𝕜`.
-We study the system
-`Z i = a i * (V i - ∑_{j ≠ i} K i j * Z j)`,
-i.e. `(I + diag a · K_off) Z = diag a · V`, under the off-diagonal row-sum bound
+Consider the system `Z i = a i * (V i - ∑_{j ≠ i} K i j * Z j)`, that is
+`(I + diag a · K_off) Z = diag a · V`, under the off-diagonal row-sum bound
 `∑_{j ≠ i} ‖a i * K i j‖ ≤ q < 1`. The Neumann series `Z = ∑ₙ (-diag a · K_off)ⁿ diag a · V`
 expands `∑ᵢ U i * Z i` over walks `w = (w 0, …, w n)` in `ι` of every length `n ≥ 0` whose
 successive entries are distinct:
@@ -19,29 +18,6 @@ When `a = t * X` with `‖X i‖ ≤ 1`, this is the expansion of the signed cha
 conductance perturbation: the term of a walk is `(-1)ⁿ U (w 0) V (w n) P_w ∏ₖ X (w k)` with
 `P_w = ∏ₖ t (w k) ∏ₖ K (w k) (w (k + 1))`, and for `X i ∈ {0, 1}` the product `∏ₖ X (w k)` is the
 product of `X` over the visited sites.
-
-## Main definitions
-
-* `SandpileBall.IsWalk`: a sequence `Fin (n + 1) → ι` with successive entries distinct.
-* `SandpileBall.SiteWalk ι`: walks of all lengths, as a sigma type over the length.
-* `SandpileBall.walkWeight a K w = ∏ₖ a (w k) * ∏ₖ K (w k) (w (k + 1))`.
-* `SandpileBall.walkTerm a K U V w = (-1)ⁿ U (w 0) V (w n) walkWeight a K w`.
-
-## Main statements
-
-* `SandpileBall.existsUnique_walkSystem`: the system has exactly one solution.
-* `SandpileBall.hasSum_walkTerm`: the walk expansion of `∑ᵢ U i * Z i`.
-* `SandpileBall.summable_norm_walkTerm`, `SandpileBall.sum_norm_walkTerm_le`,
-  `SandpileBall.tsum_norm_walkTerm_tail_le`: absolute convergence, the bound `q ^ n` on the
-  walks of length `n` and the bound `q ^ J / (1 - q)` on the walks of length at least `J`.
-* `SandpileBall.hasSum_sum_walkTerm`: the expansion grouped by length.
-* `SandpileBall.hasSum_walkTerm_endpoint`: the expansion for a general endpoint factor
-  `E (w 0) (w n)`, whose value is expressed through the Green matrix of the system.
-* `SandpileBall.walk_expansion_abstract`: uniqueness, absolute convergence and the expansion for
-  `a = t * X` with `‖X i‖ ≤ 1`; `SandpileBall.hasSum_walkTerm_mul_prod_visited` is the form with
-  the product of `X` over the visited sites when `X i ∈ {0, 1}`.
-* `SandpileBall.prod_comp_eq_prod_image`: for idempotent `X`, `∏ₖ X (w k)` is the product of `X`
-  over the visited sites.
 -/
 
 open Finset Filter Topology
@@ -106,7 +82,7 @@ lemma walkTerm_mul [CommRing R] (t X : ι → R) (K : ι → ι → R) (U V : ι
   simp only [walkTerm, walkWeight_mul]
   ring
 
-/-- For idempotent `X` (for instance `X i ∈ {0, 1}`) the product of `X` along a sequence is the
+/-- For idempotent `X`, such as `X i ∈ {0, 1}`, the product of `X` along a sequence is the
 product of `X` over the set of visited sites. -/
 lemma prod_comp_eq_prod_image [CommMonoid R] [DecidableEq ι] {X : ι → R}
     (hX : ∀ i, IsIdempotentElem (X i)) {n : ℕ} (w : Fin n → ι) :

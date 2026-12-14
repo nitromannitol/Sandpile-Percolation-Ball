@@ -1,29 +1,16 @@
 import SandpilePercolationBall.Lifts.LiftPolynomial
 
 /-!
-# The tangent profile of `L H = t` on a scaled ball
+# The continuum profile on a scaled ball
 
-Display `(tangent)` of the linear estimates concerns a solution of `L H = t` on the scaled ball
-`B_{R ρ}(R X₀)` whose exterior values are close to `R² P(x / R)`, for a harmonic polynomial `P`
-of degree at most two. The continuum profile is
-`P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` (`tangentProfile`), the solution of
-`-θ κ Δ W = θ t` on `B_ρ(X₀)` with exterior values `P`.
+Section 3.4 takes the solution `H` of `-Δ H = t` on a scaled ball with boundary values
+`R² P_t(x / R)`, for a harmonic polynomial `P` of degree at most two. Here the ball is
+`B_{R ρ}(R X₀)` and `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)`, which solves `-κ Δ P_t = t`
+with boundary values `P` on `B_ρ(X₀)`.
 
-To compare `H` with the lifts of harmonic polynomials centered at a site `z₀`, the polynomial
-`R² P(·/R)` is recentered at `z₀`: `Y ↦ R² P((Y + z₀) / R)` is again a harmonic polynomial of
-degree at most two (`mul_comp_add_smul_mem_harmonicPolys`).
-
-## Main definitions
-
-* `tangentProfile d κ t ρ X₀ P`: the profile `P_t`.
-
-## Main results
-
-* `mul_comp_add_smul_mem_harmonicPolys`: `Y ↦ b P(A + c Y)` is a harmonic polynomial of degree
-  at most `j` when `P` is.
-* `contDiff_tangentProfile`: `P_t` is as smooth as `P`.
-* `sq_mul_tangentProfile_inv_smul`: the scaling
-  `R² P_t(w / R) = R² P(w / R) + t ((Rρ)² - |w - R X₀|²) / (2 d κ)`.
+To compare `H` with the harmonic functions of Section 2.5 centered at a site `z₀`, the polynomial
+`R² P(· / R)` is recentered at `z₀`: `Y ↦ R² P((Y + z₀) / R)` is again a harmonic polynomial of
+degree at most two.
 -/
 
 open InnerProductSpace Metric Laplacian
@@ -32,7 +19,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The profile `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` of `(tangent)`. -/
+/-- The profile `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` of Section 3.4. -/
 noncomputable def tangentProfile (d : ℕ) (κ t ρ : ℝ) (X₀ : Space d) (P : Space d → ℝ)
     (X : Space d) : ℝ :=
   P X + t * (ρ ^ 2 - ‖X - X₀‖ ^ 2) / (2 * d * κ)

@@ -16,26 +16,13 @@ along the walk are perturbed with relative error at most `ε` and the endpoint f
 error at most `η`, the term is perturbed with relative error at most
 `(1 + η) (1 + ε) ^ (2 n + 1) - 1`; for `η = ε` this is `(1 + ε) ^ (2 n + 2) - 1`.
 
-In the replacement of endpoints the new term is the sum
-`(-1)ⁿ F' (w 0) (w n) P'_w + (-1)ⁿ G (w 0) (w n) P_w` of a term with perturbed weights
-`P'_w` (built from `a'`, `K'`) and perturbed endpoint factor `F'`, and of a term with the original
-weights `P_w` (built from `a`, `K`), and it is compared with the reference term
-`(-1)ⁿ E (w 0) (w n) P_w`. If `F'` has relative error at most `ε` with respect to `F`,
-`|F| ≤ κ |E|` and the endpoint error `F + G - E` is at most `η |E|`, the relative error of the new
-term is at most `κ ((1 + ε) ^ (2 n + 2) - 1) + η`.
-
-## Main statements
-
-* `SandpileBall.abs_prod_sub_prod_le_of_rel`, `SandpileBall.abs_prod_sub_prod_le_pow`: relative
-  perturbation of finite products.
-* `SandpileBall.one_add_pow_sub_one_le`: `(1 + ε) ^ k - 1 ≤ 2 k ε` for `0 ≤ ε` and `k ε ≤ 1`.
-* `SandpileBall.abs_sub_le_div_mul_abs`: an absolute error `α` at a value of magnitude at least
-  `β > 0` is a relative error `α / β`.
-* `SandpileBall.abs_endpointWalkTerm_sub_le`, `SandpileBall.abs_endpointWalkTerm_sub_le_pow`:
-  relative perturbation of a walk term.
-* `SandpileBall.abs_endpointWalkTerm_add_sub_le`: relative perturbation of a walk term under the
-  replacement of endpoints.
-* `SandpileBall.sum_abs_mul_le_of_rel`: the off-diagonal row sums of the perturbed data.
+When the endpoint factor is replaced, the new term is the sum
+`(-1)ⁿ F' (w 0) (w n) P'_w + (-1)ⁿ G (w 0) (w n) P_w` of a term with perturbed weights `P'_w`,
+built from `a'` and `K'`, and perturbed endpoint factor `F'`, and of a term with the original
+weights `P_w`. It is compared with the reference term `(-1)ⁿ E (w 0) (w n) P_w`. If `F'` has
+relative error at most `ε` with respect to `F`, `|F| ≤ κ |E|` and the endpoint error `F + G - E`
+is at most `η |E|`, the relative error of the new term is at most
+`κ ((1 + ε) ^ (2 n + 2) - 1) + η`.
 -/
 
 open Finset
@@ -200,7 +187,7 @@ theorem abs_endpointWalkTerm_sub_le_pow {a a' : ι → ℝ} {K K' E E' : ι → 
     _ = _ := by ring
 
 /-- **Replacement of endpoints in a walk term.** Let the diagonal entries and the kernel entries
-along `(w 0, …, w n)` be perturbed (`a'`, `K'`) with relative error at most `ε ≥ 0`, and at the
+along `(w 0, …, w n)` be perturbed to `a'`, `K'` with relative error at most `ε ≥ 0`, and at the
 endpoints `i = w 0`, `j = w n` let `|F' i j - F i j| ≤ ε |F i j|`, `|F i j| ≤ κ |E i j|` and
 `|F i j + G i j - E i j| ≤ η |E i j|`. Then the new term
 `(-1)ⁿ F' i j P'_w + (-1)ⁿ G i j P_w` differs from the reference term `(-1)ⁿ E i j P_w` by at most

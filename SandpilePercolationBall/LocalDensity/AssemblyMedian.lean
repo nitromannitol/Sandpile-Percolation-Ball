@@ -2,16 +2,11 @@ import SandpilePercolationBall.LocalDensity.Assembly
 import SandpilePercolationBall.LocalDensity.MedianClaim
 
 /-!
-# The local density theorem from Propositions `row` and `test`
+# Theorem 3.3 from Propositions 3.4, 3.5 and 3.6
 
-The median claim (`exists_median_limit`) follows from Proposition `row` alone, with a density
-`lam ≥ 1/2`. Combined with `local_density_of_props`, the conclusion of the local density theorem
-therefore follows from Propositions `row` and `test`, with a positive `lam`.
-
-## Main statements
-
-* `local_density_of_row_test`: Propositions `row` and `test` imply the conclusion of the local
-  density theorem `local_density`.
+The limit of Proposition 7.4, with `λ ≥ 1/2`, follows from Propositions 3.4 and 3.5 alone
+(`exists_median_limit`). Combined with `local_density_of_props`, this gives the conclusion of
+Theorem 3.3 with a positive `λ` from Propositions 3.4, 3.5 and 3.6.
 -/
 
 open MeasureTheory Filter Topology
@@ -20,10 +15,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The local density theorem from Propositions `row` and `test`.** If Proposition `row` holds
-with constants `A, K₀` and events `E`, and Proposition `test` holds with the same `A`, then there
-is `lam > 0` such that almost surely every scaled limit `W` of integer functions `v_k` with stable
-and burnable Laplacians on the scaled open set `O` solves `-κ Δ W = lam` weakly in `O`. -/
+/-- **Theorem 3.3 from Propositions 3.4, 3.5 and 3.6.** If `RowProperty` holds with constants
+`A, K₀` and events `E`, and `PropTest` holds with the same `A`, then there is `lam > 0` such that
+almost surely every scaling limit `W` on `O` of integer functions `v_k`, for which `-Δ v_k` is a
+stable sandpile with no forbidden subconfiguration, solves `-κ ΔW = lam` weakly in `O`. -/
 theorem local_density_of_row_test (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)

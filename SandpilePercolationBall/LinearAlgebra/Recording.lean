@@ -8,13 +8,13 @@ import Mathlib.Data.Finset.Powerset
 Words of length `J` on `q` letters are counted through recording sets: if every word `w` of a
 family is determined, within the family, by its letters on a set `R(w)` of at most `N` positions,
 then the family has at most `∑_{j ≤ N} (J choose j) q^j` words, since `w ↦ (R(w), w|_{R(w)})` is
-injective (`card_le_sum_choose_mul_pow`).
+injective.
 
-For points `x₁, …, x_J` and weights `W ≥ 0` on them, the recording set `recordingSet x γ W`
-consists of the positions `i` with `(1 + |x_i - x_j|)^(2γ) ≤ 1 + W_j` for some `j` of positive
-weight. If at most `C_σ ρ^σ` points lie at distance `ρ - 1` from any point, then by concavity of
-`s ↦ s^(σ/2γ)` its size is at most `C J (k/J)^(1 - σ/2γ)` as soon as at most `8k` weights are
-nonzero, `k ≤ J`, and the weights sum to at most `4bJ` (`card_recordingSet_le_rpow`).
+For points `x₁, …, x_J` and weights `W ≥ 0` on them, the set `recordingSet x γ W` consists of the
+positions `i` with `(1 + |x_i - x_j|)^(2γ) ≤ 1 + W_j` for some `j` of positive weight. If at most
+`C_σ ρ^σ` points lie at distance `ρ - 1` from any point, then by concavity of `s ↦ s^(σ/2γ)` its
+size is at most `C J (k/J)^(1 - σ/2γ)` as soon as at most `8k` weights are nonzero, `k ≤ J`, and
+the weights sum to at most `4bJ`.
 -/
 
 open Finset
@@ -87,7 +87,7 @@ theorem sum_rpow_le_card_rpow_mul {ι : Type*} (s : Finset ι) {g : ι → ℝ}
         rw [Real.mul_rpow (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sum_nonneg hg),
           ← Real.rpow_mul (Nat.cast_nonneg _), sub_mul, inv_mul_cancel₀ hp0.ne', one_mul]
 
-/-- The final bookkeeping of the size of a recording set. -/
+/-- An inequality used to bound the size of a recording set. -/
 theorem rpow_mul_rpow_le {m X k J B p : ℝ} (hm : 0 ≤ m) (hmk : m ≤ 8 * k) (hX : 0 ≤ X)
     (hXk : X ≤ 8 * k + B * J) (hB : 0 ≤ B) (hk : 0 ≤ k) (hkJ : k ≤ J) (hJ : 0 < J)
     (hp0 : 0 < p) (hp1 : p < 1) :
@@ -186,7 +186,7 @@ theorem card_recordingSet_le_rpow {γ σ Cσ : ℝ} (hγ : 0 < γ) (hσ : 0 < σ
   set C := max 1 (Cσ * (8 * (8 + 4 * b)))
   have hC1 : 1 ≤ C := le_max_left _ _
   rcases le_or_gt J k with hJk | hkJ
-  · -- many weights: record everything
+  · -- `J ≤ k`: the set has at most `J` elements
     have hcardJ : ((recordingSet x γ W).card : ℝ) ≤ J := by
       have := card_le_univ (recordingSet x γ W)
       rw [Fintype.card_fin] at this

@@ -15,12 +15,6 @@ orthonormal frame of `S`, so that `∑ⱼ vⱼ vⱼᵀ = I`. Starting from `A = 
 `D = tr C⁻¹ - tr (C + I)⁻¹`, the Sherman–Morrison formula shows that the potential decreases by at
 least `D` as soon as `vⱼᵀ (C⁻² / D - C⁻¹) vⱼ ≥ 1 / (2M)`, and these quantities sum to at least
 `2/3` over `j`. After `8r` steps `A = ∑ⱼ aⱼ vⱼ vⱼᵀ ≥ 4r I`, and `w = a / (4r)` works.
-
-## Main statements
-
-* `SandpileBall.exists_sparse_weights_of_sum_vecMulVec`: the statement for a tight frame
-  `∑ⱼ vⱼ vⱼᵀ = I` in `ℝⁿ`.
-* `SandpileBall.exists_sparse_weights`: the statement for a subspace of `ℝ^M`.
 -/
 
 open Matrix Finset

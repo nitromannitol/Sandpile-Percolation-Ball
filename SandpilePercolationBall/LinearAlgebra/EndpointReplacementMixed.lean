@@ -11,8 +11,8 @@ the diagonal. Then the `(n + 1)!` Hamiltonian terms all have the same sign, so t
 family of perturbed walk terms whose Hamiltonian terms have relative error at most `ρ` with
 respect to the reference terms. Then the Hamiltonian part `H'` of `c'` satisfies
 `|H' - H| ≤ ρ |H|`, hence `(1 - ρ) |H| ≤ |H'| ≤ (1 + ρ) |H|`. If `δ ≤ |H| ≤ 1/4` and `ρ ≤ 1/2`,
-then `δ / 2 ≤ |H'| ≤ 3/8`, and if the perturbed longer walks visiting every site contribute at
-most `δ / 4`, the full mixed difference of `c'` (the coefficient of the set of all sites) is at
+then `δ / 2 ≤ |H'| ≤ 3/8`. If moreover the perturbed longer walks visiting every site contribute
+at most `δ / 4`, the full mixed difference of `c'`, the coefficient of the set of all sites, is at
 distance at least `δ / 4` from `2πℤ`.
 
 This applies to the replacement of endpoints: the new walk terms are
@@ -21,18 +21,6 @@ This applies to the replacement of endpoints: the new walk terms are
 the diagonal and on `F`, with `|F| ≤ κ |E|` and the endpoint error `|F + G - E| ≤ η |E|`, the
 Hamiltonian terms have relative error at most `κ ((1 + ε) ^ (2 n + 2) - 1) + η`, and the longer
 walks are bounded by the off-diagonal row sums of the two data.
-
-## Main statements
-
-* `SandpileBall.sum_abs_endpointWalkTerm_permWalk`: the Hamiltonian terms have a common sign.
-* `SandpileBall.hamiltonian_bounds_of_rel`, `SandpileBall.hamiltonian_bounds_of_rel_le_half`: the
-  bounds on the perturbed Hamiltonian part.
-* `SandpileBall.le_abs_visitedCoeff_univ_sub_of_rel`: the perturbed full mixed difference is at
-  distance at least `δ / 4` from `2πℤ`.
-* `SandpileBall.mixed_difference_perturbed_le_abs_sub`: the case of perturbed data `a'`, `K'`,
-  `E'`.
-* `SandpileBall.mixed_difference_endpoint_replacement_le_abs_sub`: the case of the replacement of
-  endpoints.
 -/
 
 open Finset Real
@@ -158,12 +146,12 @@ lemma summable_ite_endpointWalkTerm {a : Fin (n + 1) → ℝ} {K E : Fin (n + 1)
     split_ifs <;> simp [Real.norm_eq_abs]
 
 /-- **The full mixed difference for perturbed data.** Let the reference data `a`, `K`, `E`
-satisfy the hypotheses of `le_abs_visitedCoeff_univ_sub_of_rel` (constant sign of `E`, `K ≥ 0` off
-the diagonal, `δ ≤ |H| ≤ 1/4`). Let `a'`, `K'` (off the diagonal) have relative error at most
-`ε ≥ 0` and `E'` relative error at most `η ≥ 0`, with `(1 + η) (1 + ε) ^ (2 n + 1) - 1 ≤ 1/2`.
-If `|E'| ≤ ME'`, `|a'| ≤ β'`, the off-diagonal row sums of `diag a' · K'` are at most `q' < 1`
-and `(n + 1) ME' β' q' ^ (n + 1) / (1 - q') ≤ δ / 4`, then the full mixed difference of the
-perturbed walk terms is at distance at least `δ / 4` from `2πℤ`. -/
+satisfy the hypotheses of `le_abs_visitedCoeff_univ_sub_of_rel`. Let `a'`, and `K'` off the
+diagonal, have relative error at most `ε ≥ 0` and `E'` relative error at most `η ≥ 0`, with
+`(1 + η) (1 + ε) ^ (2 n + 1) - 1 ≤ 1/2`. If `|E'| ≤ ME'`, `|a'| ≤ β'`, the off-diagonal row sums
+of `diag a' · K'` are at most `q' < 1` and `(n + 1) ME' β' q' ^ (n + 1) / (1 - q') ≤ δ / 4`, then
+the full mixed difference of the perturbed walk terms is at distance at least `δ / 4` from
+`2πℤ`. -/
 theorem mixed_difference_perturbed_le_abs_sub {a a' : Fin (n + 1) → ℝ}
     {K K' E E' : Fin (n + 1) → Fin (n + 1) → ℝ} {ε η q' β' ME' δ : ℝ} (hε : 0 ≤ ε) (hη : 0 ≤ η)
     (ha : ∀ i, |a' i - a i| ≤ ε * |a i|) (hK' : ∀ i j, i ≠ j → |K' i j - K i j| ≤ ε * |K i j|)
@@ -186,12 +174,11 @@ theorem mixed_difference_perturbed_le_abs_sub {a a' : Fin (n + 1) → ℝ}
     exact h.trans htail
 
 /-- **The full mixed difference after the replacement of endpoints.** Let the reference data
-`a`, `K`, `E` satisfy the hypotheses of `le_abs_visitedCoeff_univ_sub_of_rel` (constant sign of
-`E`, `K ≥ 0` off the diagonal, `δ ≤ |H| ≤ 1/4`). Let `a'`, `K'` (off the diagonal) and `F'` have
-relative error at most `ε ≥ 0` with respect to `a`, `K` and `F`, let `|F| ≤ κ |E|` and
-`|F + G - E| ≤ η |E|`, with `κ ((1 + ε) ^ (2 n + 2) - 1) + η ≤ 1/2`. Let the off-diagonal row
-sums of `diag a · K` and `diag a' · K'` be at most `q < 1` and `q' < 1`, let `|a| ≤ β`,
-`|a'| ≤ β'`, `|G| ≤ MG`, `|F'| ≤ MF`, and let
+`a`, `K`, `E` satisfy the hypotheses of `le_abs_visitedCoeff_univ_sub_of_rel`. Let `a'`, `F'`,
+and `K'` off the diagonal, have relative error at most `ε ≥ 0` with respect to `a`, `F` and `K`,
+let `|F| ≤ κ |E|` and `|F + G - E| ≤ η |E|`, with `κ ((1 + ε) ^ (2 n + 2) - 1) + η ≤ 1/2`. Let the
+off-diagonal row sums of `diag a · K` and `diag a' · K'` be at most `q < 1` and `q' < 1`, let
+`|a| ≤ β`, `|a'| ≤ β'`, `|G| ≤ MG`, `|F'| ≤ MF`, and let
 `(n + 1) MF β' q' ^ (n + 1) / (1 - q') + (n + 1) MG β q ^ (n + 1) / (1 - q) ≤ δ / 4`. Then the full
 mixed difference of the new walk terms `(-1)ʲ F' (w 0) (w j) P'_w + (-1)ʲ G (w 0) (w j) P_w` is at
 distance at least `δ / 4` from `2πℤ`. -/

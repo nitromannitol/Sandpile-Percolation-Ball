@@ -6,26 +6,25 @@ import SandpilePercolationBall.Sandpile.OneStep
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Many test centres at a gap point
+# Many centers where the equation fails
 
-Fix a configuration `ω` with the Green function and density inputs, a coordinate lift `Φ`
-centred at the origin and a stationary threshold `T`. Let `v_k` be stable and burnable on the
-scaled balls with `v_k / R_k² → W` locally uniformly, `R_k = N_k^{1/d}`, where `W` is `C¹` on `O`.
-Let `D` be gap data for `W`: a sign `ε`, a gap `β > 0`, a ball `B̄_ρ(X₀) ⊆ O`, a harmonic
-quadratic `P`, the slope `t = λ + ε β` and the paraboloid `P_t`, such that `ε (W - P_t)` exceeds
-its values on the sphere `|Y - X₀| = ρ` at `X₀` by `β ρ² / (8 d κ)`, and `|∇W| ≥ 2 c_*` on the
-ball.
+Fix a configuration `ω` with the Green function and density inputs, harmonic coordinates `Φ` and a
+stationary minimal scale `T`. Let `-Δ v_k` be stable sandpiles with no forbidden subconfiguration
+on the scaled balls with `v_k / R_k² → W` locally uniformly, where `W` is `C¹` on `O`. Let `D` be
+a `GapData` for `W`: a sign `ε`, a number `β > 0`, a ball `B̄_ρ(X₀) ⊆ O`, a harmonic quadratic
+`P`, the number `t = λ + ε β` and the paraboloid `P_t`, such that `ε (W - P_t)` exceeds its values
+on the sphere `|Y - X₀| = ρ` at `X₀` by `β ρ² / (8 d κ)`, and `|∇W| ≥ 2 c_*` on the ball.
 
 **Theorem** (`exists_test_centres`). There are `c₀, C₀ > 0` and an integer `T₀` such that for
 every integer `m ≥ T₀` large in terms of `β, t, λ`, for all large `k`, there are at least
-`c₀ R_k^d` cluster sites `z` with `B_{C_A m}(z) ⊆ B_{R_k ρ}(R_k X₀)` and slopes `b_z ∈ ζ m ℤ^d`
-with `|b_z| ≤ C₀ R_k`, `|b_z - b_y| ≤ C₀ (|z - y| + m)`, `|a_z| ≥ c_* R_k`, and such that the
-actual phase `r_z` lies in the test event `B_z(β / (8 d κ))` whenever the torsion tests hold at
-`z`.
+`c₀ R_k^d` sites `z` of `V` with `B_{C_A m}(z) ⊆ B_{R_k ρ}(R_k X₀)` and slopes `b_z ∈ ζ m ℤ^d`
+with `|b_z| ≤ C₀ R_k`, `|b_z - b_y| ≤ C₀ (|z - y| + m)`, `|R_k ∇P_t(z / R_k) + b_z| ≥ c_* R_k`,
+and such that `r_z(b_z)` lies in `B_z(β / (8 d κ))` whenever `IsTorsionGoodAt` holds at `z`.
 
-The sites are the maximizers of `ε (v_k - H_k) - ⟪b, Φ⟫` given by `exists_supports`, where
-`H_k` is the tangent solution; the slopes are `ε b` rounded to `ζ m ℤ^d`. The slope `a_z` is
-close to `R_k ∇W(z / R_k)` because `b / R_k` is close to `∇(ε (W - P_t))(z / R_k)`.
+These are the centers used in Section 7.3 to prove Theorem 3.3. The sites are the maximizers of
+`ε (v_k - H_k) - ⟪b, Φ⟫` given by `exists_supports`, where `H_k = tangentSolution`, and the slopes
+are `ε b` rounded to `ζ m ℤ^d`. The lower bound on `|R_k ∇P_t(z / R_k) + b_z|` holds because
+`b / R_k` is close to `∇(ε (W - P_t))(z / R_k)`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -52,7 +51,7 @@ theorem gradient_const_mul_sub {f h : Space d → ℝ} {X : Space d} (hf : Diffe
   have hh' := hh.hasGradientAt.hasFDerivAt
   exact (hf'.sub hh').const_mul ε
 
-/-- The comparison paraboloid `P_t` of gap data is smooth. -/
+/-- The paraboloid `P_t` of `GapData` is `C¹`. -/
 theorem GapData.contDiff_Pt (D : GapData d) (lam κ : ℝ) : ContDiff ℝ 1 (D.Pt lam κ) := by
   obtain ⟨-, c, ℓ, b, -, hQ⟩ := D.poly.isHarmonicQuadratic
   have hP : D.poly.toFun = fun Y => c + ℓ Y + b Y Y / 2 := funext hQ
@@ -66,11 +65,11 @@ theorem GapData.contDiff_Pt (D : GapData d) (lam κ : ℝ) : ContDiff ℝ 1 (D.P
   have hq : ContDiff ℝ 1 (fun X => c + ℓ X + b X X / 2) := by fun_prop
   exact hq.add ((contDiff_const.mul (contDiff_const.sub hn)).div_const _)
 
-/-- The comparison paraboloid of gap data is the paraboloid of its data. -/
+/-- The paraboloid `P_t` of `GapData` is `paraboloid` for its data. -/
 theorem GapData.paraboloid_eq_Pt (D : GapData d) (lam κ : ℝ) :
     paraboloid κ D.X₀ D.ρ D.poly.toFun (D.t lam) = D.Pt lam κ := rfl
 
-/-- **The test slope is large.** Let `R > 0`, `ε = ±1`, `g_Ψ = ε (g_W - g_P)` with
+/-- **Lower bound on `|R g_P + b_z|`.** Let `R > 0`, `ε = ±1`, `g_Ψ = ε (g_W - g_P)` with
 `|g_W| ≥ 2 c_*`, `|g_Ψ - b / R| ≤ c_* / 2` and `|ε b - b_z| ≤ c_* R / 2`. Then
 `|R g_P + b_z| ≥ c_* R`. -/
 theorem le_norm_smul_add_of_norm_sub_le {R ε cstar : ℝ} (hR : 0 < R) (hε : ε = 1 ∨ ε = -1)
@@ -153,10 +152,10 @@ theorem norm_sub_smul_eq {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (b bz : Space d) 
   · simp
   · rw [neg_one_smul, neg_one_smul, sub_neg_eq_add, ← norm_neg, neg_add']
 
-/-! ### Many test centres -/
+/-! ### Many centers -/
 
-/-- **Many test centres at a gap point.** See the module docstring. The hypotheses `hT`,
-`hI` and `hcount` are the threshold properties used in `exists_supports`. -/
+/-- **Many centers where the equation fails.** See the module docstring. The hypotheses `hT`,
+`hI` and `hcount` are the properties of the minimal scale used in `exists_supports`. -/
 theorem exists_test_centres (hd : 2 ≤ d) {θ κ lam : ℝ} (hθ : 0 < θ) (hκ : 0 < κ)
     {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω 0 Φ)
@@ -255,7 +254,7 @@ theorem exists_test_centres (hd : 2 ≤ d) {θ κ lam : ℝ} (hθ : 0 < θ) (hκ
     rw [← coe_clusterBallAt_smul_eq hRk] at hk
     exact abs_laplacian_const_mul_sub_le hε hk.1
       (fun x hx => laplacian_dirichletSolution (coe_clusterBallAt_subset ω _ _) _ _ hx) hy
-  -- the supports
+  -- the maximizers
   obtain ⟨c₀, C₀', hc₀, hC₀', T₀, -, hsup⟩ := exists_supports hd0 hθ hdens hΦ hC₁ hT1 hT hI
     hcount hR hρ hγ hO hDO hΨ hDgap hg hLg
   refine ⟨c₀, C₀' + √d * ζ, hc₀, by positivity, T₀, fun m hT₀m hlarge => ?_⟩
@@ -331,7 +330,7 @@ theorem exists_test_centres (hd : 2 ≤ d) {θ κ lam : ℝ} (hθ : 0 < θ) (hκ
           √d * ζ * dist (toEuclidean z) (toEuclidean y) + √d * (ζ * m) := by ring
     rw [h₃]
     linarith
-  · -- the test slope is large
+  · -- the lower bound on `|R ∇P_t(z / R) + b_z|`
     have hX : (R k)⁻¹ • toEuclidean z ∈ ball D.X₀ D.ρ :=
       ((mem_clusterBallAt_smul_iff hRk).1 hzA).2
     have hXO : (R k)⁻¹ • toEuclidean z ∈ O := hDO (ball_subset_closedBall hX)
@@ -350,7 +349,7 @@ theorem exists_test_centres (hd : 2 ≤ d) {θ κ lam : ℝ} (hθ : 0 < θ) (hκ
     have := le_norm_smul_add_of_norm_sub_le hRk hε hgΨ hWn hgradz hr
     rw [testSlope, D.paraboloid_eq_Pt]
     exact this
-  · -- the actual phase lies in the test event
+  · -- `r_z(b_z)` lies in `B_z`
     intro htors
     have hβt : (D.ε : ℝ) * (D.t lam - lam) = D.β := by
       rw [GapData.t, add_sub_cancel_left, ← mul_assoc]

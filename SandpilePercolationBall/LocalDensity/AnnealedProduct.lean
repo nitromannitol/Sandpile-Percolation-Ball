@@ -3,35 +3,20 @@ import SandpilePercolationBall.LocalDensity.AnnealedProductLocal
 import SandpilePercolationBall.LocalDensity.AnnealedProductIndep
 
 /-!
-# The annealed product comparison for a fixed number of centres
+# The Haar probabilities at separated centers are nearly independent
 
-Source, Section 3.1: "For a fixed number of centers on such a row with no conditioning on
-goodness, the annealed joint law of these limiting phases and the labeled graphs needed for the
-small balls differs by `o(1)` in total variation from the product of the individual laws [...]
-Indeed determine membership near each box by reaching the boundary of `Q_{(A+3)m}(z)`, and sample
-the local laws independently [...] These are independent experiments. By the finite cluster bound
-the labels are right with probability tending to one."
+A form of Lemma 7.3. Let `φ_i(ω) = localHaar ω z_i m A (E_i ω)` be the probability, under the Haar
+measure `μ_z` of Section 3.3 at `z = z_i`, of an event `E_i` on the functions `S_{z_i} → ℝ/ℤ`,
+where `S_z = V ∩ Q_{m+1}(z)`. Suppose that `E_i` is determined by the labeled graph in the cube
+`Q_{R'}(z_i)`, `R' = (A + 1) m + 2`, that `R ≥ R'`, and that the centers are at pairwise sup
+distance more than `2R`.
 
-Let `φ_i(ω) = localHaar ω z_i m A (E_i ω)` be the local Haar probabilities of events `E_i` on the
-phases of `S_{z_i} = V ∩ Q_{m+1}(z_i)`, each determined by the labelled graph in the cube
-`Q_{R'}(z_i)` with `R' = (A + 1) m + 2`. Let `R ≥ R'` and let the centres be at pairwise sup
-distance more than `2R`. Membership near `z_i` is determined by reaching the boundary of
-`Q_R(z_i)`: the proxy `ψ_i(ω) = φ_i(openOutside (Q_R(z_i)) ω)` is a function of the bonds with base
-point in `Q_R(z_i)`, and these sets of bonds are pairwise disjoint, so the `ψ_i` are independent.
-Outside the label errors in `Q_{R'}(z_i)` the proxy configuration has the labelled graph of `ω` in
-`Q_{R'}(z_i)`, so `ψ_i = φ_i` there. Hence
-`|∫ ∏ φ_i - ∏ ∫ φ_i| ≤ 2 n ε`, with `ε` a bound for the probability of a label error. For
-`R = (A + 3) m` the finite cluster bound gives `ε_m = (2R' + 1)^d A₀ exp(-(R - R') / A₀) → 0`.
-
-## Main statements
-
-* `sameLabeledGraph_openOutside`: away from label errors the proxy has the labelled graph of `ω`.
-* `lintegral_prod_localHaar_le`, `prod_lintegral_localHaar_le`: the comparison for a given bound
-  on the label errors.
-* `exists_tendsto_lintegral_prod_localHaar`: the comparison for `R = (A + 3) m`, with an error
-  `2 n ε_m`, `ε_m → 0` as `m → ∞`.
-* `IsRow.exists_lt_abs_sub`: centres on a row at spacing `K m > 2R` are at sup distance more than
-  `2R`.
+The function `ψ_i(ω) = φ_i(openOutside (Q_R(z_i)) ω)` only depends on the bonds with base point in
+`Q_R(z_i)`, and these sets of bonds are pairwise disjoint, so the `ψ_i` are independent. Moreover
+`ψ_i = φ_i` unless some site of `Q_{R'}(z_i)` is in the infinite cluster of
+`openOutside (Q_R(z_i)) ω` but not in that of `ω`. Hence `|∫ ∏ φ_i - ∏ ∫ φ_i| ≤ 2 n ε`, where `ε`
+bounds the probability of that event. For `R = (A + 3) m` the finite cluster bound gives
+`ε_m = (2R' + 1)^d A₀ exp(-(R - R') / A₀) → 0`.
 -/
 
 open MeasureTheory Filter Topology
@@ -41,14 +26,14 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### The proxy away from label errors -/
+/-! ### Where the modified configuration has the right infinite cluster -/
 
 section Proxy
 
 variable {c : Site d} {r R m A : ℕ}
 
-/-- Without label errors in `Q_r(c)`, the proxy at `Q_R(c)`, `r ≤ R`, has the labelled graph of
-`ω` in `Q_r(c)`. -/
+/-- If no site of `Q_r(c)` is in the infinite cluster of `openOutside (Q_R(c)) ω` but not in
+that of `ω`, and `r ≤ R`, the two configurations have the same labeled graph in `Q_r(c)`. -/
 theorem sameLabeledGraph_openOutside (hr : r ≤ R)
     (h : ∀ x ∈ latticeCube c r,
       x ∈ infiniteCluster (openOutside (latticeCube c R) ω) → x ∈ infiniteCluster ω) :
@@ -56,8 +41,9 @@ theorem sameLabeledGraph_openOutside (hr : r ≤ R)
   ⟨fun _ h₁ h₂ => (openOutside_of_mem (latticeCube_mono hr h₁) (latticeCube_mono hr h₂)).symm,
     fun x hx => ⟨mem_infiniteCluster_openOutside_of_mem, h x hx⟩⟩
 
-/-- Without label errors in `Q_{(A+1)m+2}(c)`, the local Haar probability of an event local in
-`Q_{(A+1)m+2}(c)` is the same for `ω` and for its proxy at `Q_R(c)`. -/
+/-- If no site of `Q_{(A+1)m+2}(c)` is wrongly placed in the infinite cluster by
+`openOutside (Q_R(c))`, the Haar probability of an event local in `Q_{(A+1)m+2}(c)` is the same
+for `ω` and for `openOutside (Q_R(c)) ω`. -/
 theorem localHaar_openOutside_eq
     {E : (T : Finset (Site d)) → Config d → Set (T → UnitAddCircle)}
     (hE : IsLocalPhaseEvent (latticeCube c ((A + 1) * m + 2)) E) (hR : (A + 1) * m + 2 ≤ R)
@@ -80,8 +66,8 @@ section Comparison
 variable (p : unitInterval) {ι : Type*} (I : Finset ι) (z : ι → Site d) {m A R : ℕ}
   (E : ι → (T : Finset (Site d)) → Config d → Set (T → UnitAddCircle))
 
-/-- The hypotheses of the comparison give the hypotheses of the comparison of products of nearly
-local functions, with the proxies at the cubes `Q_R(z_i)`. -/
+/-- The hypotheses of the comparison give those of the comparison of products of nearly local
+functions. -/
 private theorem comparison_hyps (hR : (A + 1) * m + 2 ≤ R)
     (hE : ∀ i ∈ I, IsLocalPhaseEvent (latticeCube (z i) ((A + 1) * m + 2)) (E i))
     (hz : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ∃ k, 2 * (R : ℤ) < |z i k - z j k|) {ε : ℝ≥0∞}
@@ -100,12 +86,11 @@ private theorem comparison_hyps (hR : (A + 1) * m + 2 ≤ R)
     subst hφ
     exact hne (localHaar_openOutside_eq (hE i hi) hR hno)
 
-/-- **Annealed product comparison, upper bound.** Let `E_i` be events on the phases of
-`S_{z_i}`, local in `Q_{R'}(z_i)` with `R' = (A + 1) m + 2 ≤ R`, the centres `z_i` at pairwise sup
-distance more than `2R`, and let `ε` bound the probability that some site of `Q_{R'}(z_i)` is in
-the infinite cluster of the proxy at `Q_R(z_i)` but not in that of `ω`. Then the annealed
-probability that all the events occur under the product of the local Haar laws is at most the
-product of the annealed probabilities plus `2 n ε`. -/
+/-- **Comparison of products, upper bound.** Let `E_i` be local in `Q_{R'}(z_i)` with
+`R' = (A + 1) m + 2 ≤ R`, let the centers `z_i` be at pairwise sup distance more than `2R`, and
+let `ε` bound the probability that some site of `Q_{R'}(z_i)` is in the infinite cluster of
+`openOutside (Q_R(z_i)) ω` but not in that of `ω`. Then the expected product of the Haar
+probabilities is at most the product of their expectations plus `2 n ε`. -/
 theorem lintegral_prod_localHaar_le (hR : (A + 1) * m + 2 ≤ R)
     (hE : ∀ i ∈ I, IsLocalPhaseEvent (latticeCube (z i) ((A + 1) * m + 2)) (E i))
     (hz : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ∃ k, 2 * (R : ℤ) < |z i k - z j k|) {ε : ℝ≥0∞}
@@ -122,9 +107,9 @@ theorem lintegral_prod_localHaar_le (hR : (A + 1) * m + 2 ≤ R)
     (fun _ _ _ => prob_le_one) (fun i _ => measurable_comp_openOutside (φ i) (z i) R)
     (fun i _ => dependsOn_comp_openOutside (φ i) (z i) R) hS hφψ
 
-/-- **Annealed product comparison, lower bound.** Under the hypotheses of
-`lintegral_prod_localHaar_le`, the product of the annealed probabilities is at most the annealed
-probability that all the events occur plus `2 n ε`. -/
+/-- **Comparison of products, lower bound.** Under the hypotheses of
+`lintegral_prod_localHaar_le`, the product of the expectations is at most the expected product
+plus `2 n ε`. -/
 theorem prod_lintegral_localHaar_le (hR : (A + 1) * m + 2 ≤ R)
     (hE : ∀ i ∈ I, IsLocalPhaseEvent (latticeCube (z i) ((A + 1) * m + 2)) (E i))
     (hz : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ∃ k, 2 * (R : ℤ) < |z i k - z j k|) {ε : ℝ≥0∞}
@@ -147,7 +132,7 @@ end Comparison
 
 section Limit
 
-/-- The label error bound `(2R' + 1)^d A₀ exp(-(R - R') / A₀)` for `R' = (A + 1) m + 2` and
+/-- The bound `(2R' + 1)^d A₀ exp(-(R - R') / A₀)` for `R' = (A + 1) m + 2` and
 `R = (A + 3) m` tends to zero as `m → ∞`. -/
 theorem tendsto_labelErrorBound {A₀ : ℝ} (hA₀ : 0 < A₀) (A : ℕ) :
     Tendsto (fun m : ℕ => (2 * (((A + 1) * m + 2 : ℕ) : ℝ) + 1) ^ d *
@@ -185,12 +170,11 @@ theorem tendsto_labelErrorBound {A₀ : ℝ} (hA₀ : 0 < A₀) (A : ℕ) :
 
 variable {p : unitInterval}
 
-/-- **Annealed product comparison for a fixed number of centres.** Under the good-cube estimate,
-for every `A` there are errors `ε_m → 0` such that, for `m ≥ 1`, every finite family of events
-`E_i` on the phases of `S_{z_i}`, each local in `Q_{(A+1)m+2}(z_i)`, with centres `z_i` at pairwise
-sup distance more than `2 (A + 3) m`, satisfies
+/-- **Near independence for finitely many centers.** Under the good-cube estimate, for every
+`A` there are errors `ε_m → 0` such that, for `m ≥ 1`, events `E_i` local in
+`Q_{(A+1)m+2}(z_i)` and centers `z_i` at pairwise sup distance more than `2 (A + 3) m`,
 `|∫ ∏ φ_i - ∏ ∫ φ_i| ≤ 2 n ε_m`, where `φ_i(ω) = localHaar ω z_i m A (E_i ω)` and `n` is the
-number of centres. -/
+number of centers. -/
 theorem exists_tendsto_lintegral_prod_localHaar (hp : GoodCubeEstimate d p) (A : ℕ) :
     ∃ ε : ℕ → ℝ≥0∞, Tendsto ε atTop (𝓝 0) ∧
       ∀ m : ℕ, 0 < m → ∀ {ι : Type*} (I : Finset ι) (z : ι → Site d)
@@ -217,7 +201,7 @@ theorem exists_tendsto_lintegral_prod_localHaar (hp : GoodCubeEstimate d p) (A :
 
 end Limit
 
-/-- Distinct centres of a row at spacing `K m` with `2R < K m` are at sup distance more than
+/-- Distinct centers of a row at spacing `K m` with `2R < K m` are at sup distance more than
 `2R`. -/
 theorem IsRow.exists_lt_abs_sub {Z : Finset (Site d)} {K m R : ℕ} (hZ : IsRow Z (K * m))
     (hK : 2 * R < K * m) {z y : Site d} (hz : z ∈ Z) (hy : y ∈ Z) (hzy : z ≠ y) :

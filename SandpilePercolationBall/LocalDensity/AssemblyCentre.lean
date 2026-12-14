@@ -3,18 +3,17 @@ import SandpilePercolationBall.LocalDensity.AssemblyBad
 import SandpilePercolationBall.LocalDensity.Recurrent
 
 /-!
-# The actual phase at a supporting centre
+# The fractional parts `r_z(b_z)` at a maximizer
 
-Let `Dom` be a set of sites of the infinite cluster `V` on which the integer function `v` has a
-stable and burnable Laplacian and `L H = t`. Let `z ∈ V` maximize `ε (v - H) - ⟪b, Φ⟫` over `Dom`,
-where `Φ` is a coordinate lift, and suppose that `Dom` contains every site of `V` within distance
-`m + 1` of `z`. If the local lift properties hold at `z` at radius `m`, the torsion tests of
-`IsTorsionGoodAt` hold at `z`, and `b_z` is within `√d ζ m` of `ε b`, then the actual phase
-`r_z = {-H - ⟪b_z, Φ⟫ + t T_z}` lies in the test event `B_z(β / (8 d κ))`, provided `χ, ζ` are
-small and `m` is large in terms of `β`, `t` and `λ` (`testPhase_mem_testEvent`).
+Let `Dom` be a set of sites of `V` on which `-Δ v` is a stable sandpile with no forbidden
+subconfiguration and `-Δ H = t`. Let `z ∈ V` maximize `ε (v - H) - ⟪b, Φ⟫` over `Dom`, where `Φ`
+are harmonic coordinates, and suppose that `Dom` contains every site of `V` within distance
+`m + 1` of `z`. If the estimates `LocalLiftProps` hold at `z` at radius `m`, `IsTorsionGoodAt`
+holds at `z`, and `b_z` is within `√d ζ m` of `ε b`, then `r_z = {-H - ⟪b_z, Φ⟫ + t T_z}` lies in
+`B_z(β / (8 d κ))`, provided `χ, ζ` are small and `m` is large in terms of `β`, `t` and `λ`.
 
-This is `mem_testEvent_of_support` with `K = 3`: on the stencil of `D_m(z)` the coordinate lift
-moves by at most `3 m`.
+The proof applies `mem_testEvent_of_support` with `K = 3`: on `D_m(z) ∪ ∂D_m(z)` the harmonic
+coordinates move by at most `3 m`.
 -/
 
 open Metric
@@ -24,7 +23,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The actual phase lies in the test event.** See the module docstring. -/
+/-- **`r_z(b_z)` lies in `B_z(β / (8 d κ))`.** See the module docstring. -/
 theorem testPhase_mem_testEvent (hd : 0 < d) {ω : Config d} {κ lam β ε t ζ χ C₁ : ℝ}
     (hκ : 0 < κ) (hε : ε = 1 ∨ ε = -1) (hβ : ε * (t - lam) = β) {A m : ℕ} (hm : 1 ≤ m)
     {z : Site d} {Dom : Set (Site d)} {v : Site d → ℤ} {H : Site d → ℝ} {Φ : Site d → Space d}
@@ -71,7 +70,7 @@ theorem testPhase_mem_testEvent (hd : 0 < d) {ω : Config d} {κ lam β ε t ζ 
     (fun x hx => laplacian_torsion (coe_clusterBall_subset z _) (hsubT hx))
     (fun y hy => isMaxOn_iff.1 hmax y (hDom y (hSten y hy).1 (hSten y hy).2)) hb ?_ ?_
     htors.2 hsmall hlarge
-  · -- the coordinate lift moves by at most `3 m` on the stencil
+  · -- the harmonic coordinates move by at most `3 m` on `D_m(z)` and its boundary
     intro y hy
     obtain ⟨hyV, hyz⟩ := hSten y hy
     have h₁ := hL.norm_sub_le_of_isCoordinateLift hΦ hyV hyz.le
@@ -84,7 +83,7 @@ theorem testPhase_mem_testEvent (hd : 0 < d) {ω : Config d} {κ lam β ε t ζ 
       _ ≤ ‖Φ y - Φ z - (toEuclidean y - toEuclidean z)‖ + ‖toEuclidean y - toEuclidean z‖ :=
           norm_add_le _ _
       _ ≤ 3 * m := by linarith
-  · -- the torsion test on `D_m(z)` and its stencil
+  · -- the torsion function bound on `D_m(z)` and its boundary
     intro y hy
     have hyV : y ∈ infiniteCluster ω ∧ dist (toEuclidean y) (toEuclidean z) ≤ m + 1 := by
       rcases hy with hy | hy

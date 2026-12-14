@@ -3,37 +3,21 @@ import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
 import SandpilePercolationBall.LocalDensity.MajorantMeasurable
 
 /-!
-# Measurability of the torsion function and of the local Haar probabilities of test events
+# Measurability of the torsion function and of the Haar probabilities of `B_z(η)`
 
-The Laplacian `L = laplacian ω` at a site `x` only reads the states of the bonds `(x, i)` and
-`(x - eᵢ, i)` at `x`; so do the degree `degree ω x`, the adjacency `OpenAdj ω x`, and the
-degrees `degreeIn ω E x`. Consequently, for a finite set `D` of sites:
+At a site `x`, `laplacian ω`, the degree, the adjacency and the degrees `degreeIn` only depend on
+the states of the bonds `(x, i)` and `(x - eᵢ, i)`. Consequently, for a finite set `D` of sites:
 
 * the torsion function `τ_D = torsion ω D` only depends on the states of the finitely many bonds
   `bondsAt D` at the sites of `D`, so `ω ↦ τ_D(x)` is measurable;
-* the phase potential `v_D(r) = phasePotential ω D r` only depends on these bonds and on whether
-  `D` lies in the infinite cluster, since its defining properties (the Laplacian on `D`,
-  stability and burnability on `D`) only read these bonds.
+* the function `v_D(r) = phasePotential ω D r` only depends on these bonds and on whether `D` lies
+  in the infinite cluster.
 
 Splitting the configurations according to their states on `bondsAt D` and to the measurable event
-`D ⊆ C∞`, the map `(ω, r) ↦ v_D(r)(x)` is jointly measurable. The cluster ball
-`D_m(z) = clusterBall ω z m` takes countably many values on measurable events, so the same holds
-with `D = D_m(z)`. Hence the test events `B_z(η)` are the sections of a measurable set of pairs
-`(ω, r)`, and `ω ↦ localHaar ω z m A (B_z(η))` is measurable.
-
-## Main definitions
-
-* `bondsAt D`: the bonds `(x, i)` and `(x - eᵢ, i)` at the sites `x` of `D`.
-
-## Main statements
-
-* `torsion_congr_config`, `phasePotential_congr_config`: locality in the configuration.
-* `measurable_uncurry_of_local`: joint measurability of a family of measurable functions which
-  depends on the configuration through finitely many bonds and a measurable event.
-* `measurable_torsion`, `measurable_torsion_clusterBall`: measurability of the torsion function.
-* `measurable_phasePotential_prod`: joint measurability of the phase potential.
-* `measurable_localHaar_testEvent`: measurability of the local Haar probability of the test
-  events.
+`D ⊆ V`, the map `(ω, r) ↦ v_D(r)(x)` is jointly measurable. The cluster ball `D_m(z)` takes
+countably many values on measurable events, so the same holds with `D = D_m(z)`. Hence the events
+`B_z(η)` are the sections of a measurable set of pairs `(ω, r)`, and
+`ω ↦ localHaar ω z m A (B_z(η))` is measurable.
 -/
 
 open MeasureTheory
@@ -56,7 +40,7 @@ theorem degree_congr_config {x : Site d}
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [(hω i).1, (hω i).2]
 
-/-- The open neighbours of `x` only depend on the bonds at `x`. -/
+/-- The open neighbors of `x` only depend on the bonds at `x`. -/
 theorem openAdj_congr_config {x y : Site d}
     (hω : ∀ i : Fin d, ω (x, i) = ω' (x, i) ∧ ω (x - unitVec i, i) = ω' (x - unitVec i, i)) :
     OpenAdj ω x y ↔ OpenAdj ω' x y := by
@@ -65,7 +49,7 @@ theorem openAdj_congr_config {x y : Site d}
     (and_congr_right fun h => ?_)
   rw [eq_sub_of_add_eq h.symm, (hω i).2]
 
-/-- The number of open neighbours of `x` in `E` only depends on the bonds at `x`. -/
+/-- The number of open neighbors of `x` in `E` only depends on the bonds at `x`. -/
 theorem degreeIn_congr_config {E : Finset (Site d)} {x : Site d}
     (hω : ∀ i : Fin d, ω (x, i) = ω' (x, i) ∧ ω (x - unitVec i, i) = ω' (x - unitVec i, i)) :
     degreeIn ω E x = degreeIn ω' E x := by
@@ -80,7 +64,7 @@ theorem isStableOn_congr_config {F : Set (Site d)} {s : Site d → ℤ}
     IsStableOn ω s F ↔ IsStableOn ω' s F :=
   forall₂_congr fun x hx => by rw [degree_congr_config (hω x hx)]
 
-/-- Burnability on `F` only depends on the bonds at the sites of `F`. -/
+/-- `IsBurnable` on `F` only depends on the bonds at the sites of `F`. -/
 theorem isBurnable_congr_config {F : Set (Site d)} {s : Site d → ℤ}
     (hω : ∀ x ∈ F, ∀ i : Fin d,
       ω (x, i) = ω' (x, i) ∧ ω (x - unitVec i, i) = ω' (x - unitVec i, i)) :
@@ -116,8 +100,8 @@ theorem torsion_congr_config {D : Finset (Site d)} (hω : ∀ b ∈ bondsAt D, �
   dite_choose_congr fun f => and_congr_right fun _ => forall₂_congr fun x hx => by
     rw [laplacian_congr_config f (eq_and_eq_of_forall_bondsAt hω hx)]
 
-/-- **Locality of the phase potential.** The phase potential of `D` only depends on the bonds at
-the sites of `D` and on whether `D` lies in the infinite cluster. -/
+/-- **Locality of `phasePotential`.** `phasePotential ω D` only depends on the bonds at the
+sites of `D` and on whether `D` lies in the infinite cluster. -/
 theorem phasePotential_congr_config {D : Finset (Site d)} (hω : ∀ b ∈ bondsAt D, ω b = ω' b)
     (hC : (D : Set (Site d)) ⊆ infiniteCluster ω ↔ (D : Set (Site d)) ⊆ infiniteCluster ω')
     (r : Site d → UnitAddCircle) : phasePotential ω D r = phasePotential ω' D r := by
@@ -181,7 +165,7 @@ theorem measurable_torsion_clusterBall (z : Site d) (r : ℝ) (x : Site d) :
     (F := fun D ω => torsion ω D x) (measurableSet_clusterBall_eq z r)
     fun D => measurable_torsion D x
 
-/-! ### The phase potential -/
+/-! ### The function `phasePotential` -/
 
 /-- The event that a finite set `D` lies in the infinite cluster is measurable. -/
 theorem measurableSet_subset_infiniteCluster (D : Finset (Site d)) :
@@ -189,8 +173,8 @@ theorem measurableSet_subset_infiniteCluster (D : Finset (Site d)) :
   measurableSet_setOfPred.2 (Measurable.forall fun y =>
     measurable_const.imp (measurable_mem_infiniteCluster y))
 
-/-- **Joint measurability of the phase potential.** For a finite set `D` and a measurable family
-of phases `ρ`, the phase potential `v_D(ρ a)(x)` with respect to `ω` is a measurable function
+/-- **Joint measurability of `phasePotential`.** For a finite set `D` and a measurable family
+`ρ` of functions with values in `ℝ/ℤ`, `v_D(ρ a)(x)` with respect to `ω` is a measurable function
 of `(ω, a)`. -/
 theorem measurable_phasePotential_prod {X : Type*} [MeasurableSpace X]
     {ρ : X → Site d → UnitAddCircle} (hρ : ∀ y, Measurable fun a => ρ a y) (D : Finset (Site d))
@@ -199,9 +183,9 @@ theorem measurable_phasePotential_prod {X : Type*} [MeasurableSpace X]
     (measurableSet_subset_infiniteCluster D) (fun _ => measurable_phasePotential hρ D x)
     fun _ _ hω hC => funext fun a => by rw [phasePotential_congr_config hω hC]
 
-/-! ### The test events -/
+/-! ### The events `B_z(η)` -/
 
-/-- The test events, as a set of pairs `(ω, r)` of a configuration and a phase on `T`. -/
+/-- The events `B_z(η)`, as a set of pairs `(ω, r)` with `r : T → ℝ/ℤ`. -/
 private theorem measurableSet_testEvent_prod (T : Finset (Site d)) (z : Site d) (m : ℕ)
     (lam η : ℝ) :
     MeasurableSet {q : Config d × (T → UnitAddCircle) | ∃ x ∈ clusterBall q.1 z m,
@@ -217,7 +201,7 @@ private theorem measurableSet_testEvent_prod (T : Finset (Site d)) (z : Site d) 
     ((measurable_phasePotential_prod measurable_extendPhase_apply D x).sub
       (((measurable_torsion D x).comp measurable_fst).const_mul lam)))
 
-/-- **Measurability of the local Haar probability of the test events.** -/
+/-- **Measurability of the Haar probability of `B_z(η)`.** -/
 theorem measurable_localHaar_testEvent (z : Site d) (m A : ℕ) (lam η : ℝ) :
     Measurable fun ω : Config d => localHaar ω z m A (testEvent ω z m lam η) :=
   measurable_localHaar z m A fun T => measurableSet_testEvent_prod T z m lam η

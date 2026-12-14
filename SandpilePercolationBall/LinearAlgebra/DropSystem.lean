@@ -12,26 +12,14 @@ that `C` has row sums at most `ρ` and composes with itself like a small multipl
 of the diagonal up to an error dominated by the same kernel:
 `|A⁻¹ i j - δ i j / A i i| ≤ 2 η / a² · C i j`.
 
-Such matrices arise as the linear systems `(I + K diag σ) z = w` for the potential drops across a
-family of bonds whose conductances change by `σ`, where `K` is the matrix of mutual responses of
-the bonds; hence the name drop system.
+Such matrices arise in the linear systems `(I + K diag σ) z = w` for the drops across a family of
+bonds whose conductances change by `σ`, where `K` records the effect of each bond on the drop
+across each other bond.
 
-This is what one obtains by separating the diagonal, `A = D (I + D⁻¹ N)`, and summing the
-geometric series of `D⁻¹ N`, whose powers are dominated by `(η / a)ᵏ ρᵏ⁻¹ C`. Instead of the
-series we use an a priori estimate: the error `E = A⁻¹ - D⁻¹` satisfies the fixed point relation
-`E = -D⁻¹ N (E + D⁻¹)`, and a maximum principle for the kernel `C` turns the resulting entrywise
-inequality into the bound. Invertibility follows from strict diagonal dominance.
-
-## Main statements
-
-* `SandpileBall.le_zero_of_le_kernel_mul`: maximum principle for a kernel with small row sums.
-* `SandpileBall.abs_le_two_mul_of_abs_le_kernel_mul`: the a priori estimate.
-* `SandpileBall.drop_system_inverse_bound`: invertibility and the entrywise bound on the inverse.
-* `SandpileBall.drop_system_inverse`: the same statement for a kernel normalized to `ρ = 1`.
-* `SandpileBall.abs_inv_mulVec_sub_le`, `SandpileBall.sum_abs_inv_apply_le`,
-  `SandpileBall.sum_kernel_mul_abs_inv_mul_kernel_le`: consequences for solutions, row norms
-  and kernels sandwiching the inverse.
-* `SandpileBall.sum_abs_inv_sub_inv_apply_le`: row norm of the difference of two inverses.
+The error `E = A⁻¹ - D⁻¹`, where `D` is the diagonal of `A` and `N = A - D`, satisfies the fixed
+point relation `E = -D⁻¹ N (E + D⁻¹)`, and a maximum principle for the kernel `C` turns the
+resulting entrywise inequality into the bound. Invertibility follows from strict diagonal
+dominance.
 -/
 
 open Finset
@@ -124,9 +112,10 @@ theorem det_ne_zero_of_abs_le_kernel (hη : 0 ≤ η) (hC : ∀ i j, 0 ≤ C i j
     _ < a := hsmall
     _ ≤ |A k k| := hdiag k
 
-/-- **Inverse of a drop system.** Let `|A i i| ≥ a > 0` and `|A i j| ≤ η C i j` for `i ≠ j`, where
-the kernel `C ≥ 0` has row sums at most `ρ` and satisfies `∑ₗ C i l C l j ≤ ρ C i j`. If
-`2 η ρ ≤ a`, then `A` is invertible and `|A⁻¹ i j - δ i j / A i i| ≤ 2 η / a² · C i j`. -/
+/-- **Inverse of a kernel-dominated matrix.** Let `|A i i| ≥ a > 0` and `|A i j| ≤ η C i j` for
+`i ≠ j`, where the kernel `C ≥ 0` has row sums at most `ρ` and satisfies
+`∑ₗ C i l C l j ≤ ρ C i j`. If `2 η ρ ≤ a`, then `A` is invertible and
+`|A⁻¹ i j - δ i j / A i i| ≤ 2 η / a² · C i j`. -/
 theorem drop_system_inverse_bound (ha : 0 < a) (hη : 0 ≤ η) (hC : ∀ i j, 0 ≤ C i j)
     (hrow : ∀ i, ∑ j, C i j ≤ ρ) (hCC : ∀ i j, ∑ l, C i l * C l j ≤ ρ * C i j)
     (hdiag : ∀ i, a ≤ |A i i|) (hoff : ∀ i j, i ≠ j → |A i j| ≤ η * C i j)
@@ -193,7 +182,7 @@ theorem drop_system_inverse_bound (ha : 0 < a) (hη : 0 ≤ η) (hC : ∀ i j, 0
     _ ≤ 2 * (η / a ^ 2) * C i j := key
     _ = 2 * η / a ^ 2 * C i j := by ring
 
-/-- **Inverse of a drop system, normalized kernel.** Let `|A i i| ≥ a > 0` and
+/-- **Inverse of a kernel-dominated matrix, normalized kernel.** Let `|A i i| ≥ a > 0` and
 `|A i j| ≤ ε C i j` for `i ≠ j`, where the kernel `C ≥ 0` has row sums at most `1` and satisfies
 `C² ≤ C` entrywise. If `ε ≤ a / 2`, then `A` is invertible and
 `|A⁻¹ i j - δ i j / A i i| ≤ (2 / a²) ε C i j`. -/

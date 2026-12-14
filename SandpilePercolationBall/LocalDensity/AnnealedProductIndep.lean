@@ -7,7 +7,7 @@ import Mathlib.Probability.Independence.Integration
 Under bond percolation, functions `ψ_i ≥ 0` of the states of pairwise disjoint sets of bonds are
 independent, so the integral of their product is the product of their integrals. This file
 transfers the product formula, up to an additive error, to functions `φ_i` with values in
-`[0, 1]` which agree with such local proxies `ψ_i` outside events of probability at most `ε`.
+`[0, 1]` which agree with such functions `ψ_i` outside events of probability at most `ε`.
 
 Since `φ_i, ψ_i ∈ [0, 1]`, a product changes by at most the number of factors which change:
 `∏ φ_i ≤ ∏ ψ_i + ∑ 1{φ_i ≠ ψ_i}`. Integrating gives `∫ ∏ φ_i ≤ ∫ ∏ ψ_i + n ε`, the product
@@ -15,14 +15,6 @@ formula gives `∫ ∏ ψ_i = ∏ ∫ ψ_i`, and `∫ ψ_i ≤ ∫ φ_i + ε` wi
 `∏ ∫ ψ_i ≤ ∏ ∫ φ_i + n ε`. Hence `∫ ∏ φ_i ≤ ∏ ∫ φ_i + 2 n ε`, and symmetrically. No measurability
 of the `φ_i` is needed: the integrals are lower Lebesgue integrals and the events `{φ_i ≠ ψ_i}`
 are only measured by the outer measure.
-
-## Main statements
-
-* `lintegral_mul_eq_of_dependsOn`, `lintegral_prod_eq_prod_lintegral_of_dependsOn`: the product
-  formula for measurable functions of disjoint sets of bonds.
-* `prod_le_prod_add_sum`: the telescoping bound for products of numbers in `[0, 1]`.
-* `lintegral_prod_le_prod_lintegral_add`, `prod_lintegral_le_lintegral_prod_add`: the comparison
-  of the integral of a product with the product of the integrals.
 -/
 
 open MeasureTheory ProbabilityTheory

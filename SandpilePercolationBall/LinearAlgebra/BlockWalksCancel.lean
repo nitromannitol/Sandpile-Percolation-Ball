@@ -4,42 +4,21 @@ import SandpilePercolationBall.Probability.MixedCancellation
 /-!
 # From the walk expansion to cancellation from mixed differences
 
-Let the positions be `Fin J × Fin k`: `J` blocks of `k` slots each, the slot number being the
-colour. Let `X b c ∈ {0, 1}` indicate flips, and let the signed changed drops `Z` solve
-`Z i = t i X i (V i - ∑_{j ≠ i} K i j Z j)`, where the off-diagonal row sums of `diag t · K` are
-at most `q < 1`. For a phase `Ψ X = Ψ₀ + ∑ᵢ U i Z i`, the walk expansion
-(`SandpileBall.hasSum_walkTerm_mul_prod_visited`) regrouped by visited sets writes `Ψ` as the
-multilinear polynomial `∑_S a_S X^S` with `a = walkPhaseCoeff Ψ₀ (walkTerm t K U V)`; this is the
-form consumed by `SandpileBall.norm_expect_exp_le_of_mixed`. For this polynomial:
+Let the sites be `Fin J × Fin k`: `J` blocks of `k` sites each. Let `X b c ∈ {0, 1}` indicate
+which bonds are changed, and let `Z` solve `Z i = t i X i (V i - ∑_{j ≠ i} K i j Z j)`, where the
+off-diagonal row sums of `diag t · K` are at most `q < 1`. For `Ψ X = Ψ₀ + ∑ᵢ U i Z i`, the walk
+expansion regrouped by visited sets writes `Ψ` as the multilinear polynomial `∑_S a_S X^S` with
+`a = walkPhaseCoeff Ψ₀ (walkTerm t K U V)`, the form used in
+`SandpileBall.norm_expect_exp_le_of_mixed`. For this polynomial:
 
-* the coefficient of the full block `{b} × [k]` is the full mixed difference of the walks
-  inside the block, to which `SandpileBall.mixed_difference_walkTerm_le_abs_sub` applies;
-* the interactions (sets meeting two blocks and containing every colour) are visited only by
-  walks of length at least `k - 1` with a jump between blocks, so with `q ≤ 1/4` and row sums
-  between blocks at most `ε`,
-  `∑_{S interaction} |a_S| 2 ^ #S ≤ 8 k (2q) ^ (k - 2) ε β ∑ᵢ |U i|` where `|t l V l| ≤ β`.
+* the coefficient of the full block `{b} × [k]` is the full mixed difference of the walks inside
+  the block;
+* a set meeting two blocks and containing a site of every index `c` is visited only by walks of
+  length at least `k - 1` with a jump between blocks. With `q ≤ 1/4`, row sums between blocks at
+  most `ε` and `|t l V l| ≤ β`, the sum of `|a_S| 2 ^ #S` over these sets is at most
+  `8 k (2q) ^ (k - 2) ε β ∑ᵢ |U i|`.
 
-Combining the two with the cancellation lemma bounds `|E e^{iΨ}|`.
-
-## Main definitions
-
-* `SandpileBall.bitIndicator`: the bits `X b c` as real numbers indexed by positions.
-
-## Main statements
-
-* `SandpileBall.eq_sum_walkPhaseCoeff_mul_slotMonomial`: the multilinear form of a phase given by
-  an absolutely summable walk series.
-* `SandpileBall.walk_phase_eq_sum_slotMonomial`: the multilinear form of the phase of the walk
-  system.
-* `SandpileBall.walkPhaseCoeff_fullBlock`: the full-block coefficient is computed from the walks
-  inside the block.
-* `SandpileBall.sum_interactionSet_abs_walkPhaseCoeff_le_tsum`: the interactions are bounded by
-  the long walks with a jump between blocks.
-* `SandpileBall.sum_interactionSet_abs_walkPhaseCoeff_le`,
-  `SandpileBall.sum_interactionSet_abs_walkPhaseCoeff_endpoint_le`: the interaction bound.
-* `SandpileBall.le_abs_walkPhaseCoeff_fullBlock_sub`: the full mixed differences are away from
-  `2πℤ`.
-* `SandpileBall.norm_blockExpect_exp_walk_phase_le`: the resulting cancellation bound.
+Combining the two gives a bound on `|E e^{iΨ}|`.
 -/
 
 open Finset Real
@@ -50,7 +29,7 @@ section Bits
 
 variable {J k : ℕ}
 
-/-- The bits `X b c ∈ {0, 1}` as real numbers indexed by the positions `(b, c)`. -/
+/-- The variables `X b c ∈ {0, 1}` as real numbers indexed by the sites `(b, c)`. -/
 def bitIndicator (X : Fin J → Fin k → Bool) (x : Fin J × Fin k) : ℝ :=
   if X x.1 x.2 then 1 else 0
 
@@ -77,7 +56,7 @@ lemma fullBlock_eq_image (b : Fin J) :
   · rintro ⟨c', rfl, -⟩
     rfl
 
-/-- A set of positions containing every colour has at least `k` elements. -/
+/-- A set of sites containing every index within a block has at least `k` elements. -/
 lemma le_card_of_forall_colour {S : Finset (Fin J × Fin k)} (hS : ∀ c, ∃ x ∈ S, x.2 = c) :
     k ≤ #S := by
   have hsub : (univ : Finset (Fin k)) ⊆ S.image Prod.snd := fun c _ => by
@@ -104,10 +83,10 @@ theorem eq_sum_walkPhaseCoeff_mul_slotMonomial {Ψ : (Fin J → Fin k → Bool) 
     (slotMonomial_emptyset X) (hΨ X) Ψ₀
   linarith
 
-/-- **Multilinear form of the phase of the walk system.** Let the off-diagonal row sums of
-`diag t · K` be at most `q < 1`, let `Z X` solve `Z i = t i X i (V i - ∑_{j ≠ i} K i j Z j)` with
-the bits `X i ∈ {0, 1}`, and let `Ψ X = Ψ₀ + ∑ᵢ U i Z X i`. Then
-`Ψ X = ∑_S a_S X^S` with `a = walkPhaseCoeff Ψ₀ (walkTerm t K U V)`. -/
+/-- **Multilinear form of the walk system.** Let the off-diagonal row sums of `diag t · K` be at
+most `q < 1`, let `Z X` solve `Z i = t i X i (V i - ∑_{j ≠ i} K i j Z j)` with `X i ∈ {0, 1}`,
+and let `Ψ X = Ψ₀ + ∑ᵢ U i Z X i`. Then `Ψ X = ∑_S a_S X^S` with
+`a = walkPhaseCoeff Ψ₀ (walkTerm t K U V)`. -/
 theorem walk_phase_eq_sum_slotMonomial {t U V : Fin J × Fin k → ℝ}
     {K : Fin J × Fin k → Fin J × Fin k → ℝ} {q : ℝ} (hq : q < 1)
     (hrow : ∀ i, ∑ j ∈ univ.erase i, |t i * K i j| ≤ q)
@@ -124,7 +103,7 @@ theorem walk_phase_eq_sum_slotMonomial {t U V : Fin J × Fin k → ℝ}
   exact hasSum_walkTerm_mul_prod_visited hq (bitIndicator_eq_zero_or_one X) hrow' (hZ X) U
 
 /-- **The full-block coefficient.** The coefficient of the full block `{b} × [k]` is the
-coefficient of all `k` slots for the walks inside the block. -/
+coefficient of all `k` sites for the walks inside the block. -/
 theorem walkPhaseCoeff_fullBlock (hk : 0 < k) (Ψ₀ : ℝ) (c : SiteWalk (Fin J × Fin k) → ℝ)
     (b : Fin J) :
     walkPhaseCoeff Ψ₀ c (fullBlock b) =
@@ -132,10 +111,10 @@ theorem walkPhaseCoeff_fullBlock (hk : 0 < k) (Ψ₀ : ℝ) (c : SiteWalk (Fin J
   rw [walkPhaseCoeff_of_nonempty _ _ ⟨(b, ⟨0, hk⟩), by simp [fullBlock]⟩, fullBlock_eq_image,
     visitedCoeff_image]
 
-/-- **Interactions and walks.** For absolutely summable coefficients `c` (with the weight
-`2 ^ #visited`), the interactions of `walkPhaseCoeff Ψ₀ c` are bounded by the weighted walks of
-length at least `k - 1` with a jump between blocks: an interaction contains every colour, hence
-at least `k` positions, and meets two blocks. -/
+/-- **Interactions and walks.** For absolutely summable coefficients `c` with the weight
+`2 ^ #visited`, the interactions of `walkPhaseCoeff Ψ₀ c` are bounded by the weighted walks of
+length at least `k - 1` with a jump between blocks: an interaction contains every index, hence at
+least `k` sites, and meets two blocks. -/
 theorem sum_interactionSet_abs_walkPhaseCoeff_le_tsum {c : SiteWalk (Fin J × Fin k) → ℝ}
     (hc : Summable fun w => |c w| * 2 ^ #(walkVisited w)) (Ψ₀ : ℝ) :
     ∑ S ∈ interactionSet J k, |walkPhaseCoeff Ψ₀ c S| * 2 ^ S.card ≤
@@ -161,8 +140,7 @@ private lemma cast_sub_one_add_one (hk : 2 ≤ k) : ((k - 1 : ℕ) : ℝ) + 1 = 
   ring
 
 /-- **The interaction bound.** Let `k ≥ 2`, let the off-diagonal row sums of `diag t · K` be at
-most `q ≤ 1/4`, their parts between blocks at most `ε`, and `|t l V l| ≤ β`. Then the
-interactions of the multilinear form of the walk phase satisfy
+most `q ≤ 1/4`, their parts between blocks at most `ε`, and `|t l V l| ≤ β`. Then
 `∑_{S interaction} |a_S| 2 ^ #S ≤ 8 k (2q) ^ (k - 2) ε β ∑ᵢ |U i|`. -/
 theorem sum_interactionSet_abs_walkPhaseCoeff_le {t U V : Fin J × Fin k → ℝ}
     {K : Fin J × Fin k → Fin J × Fin k → ℝ} {q ε β : ℝ} (hk : 2 ≤ k) (hq : q ≤ 1 / 4)
@@ -223,10 +201,8 @@ lemma sum_erase_block_le {t : Fin J × Fin (n + 1) → ℝ}
   exact mem_erase.2 ⟨fun h => (mem_erase.1 hj).1 (Prod.mk_right_injective b h), mem_univ _⟩
 
 /-- **The full mixed differences.** Under the hypotheses of
-`mixed_difference_walkTerm_le_abs_sub` for each block (constant signs of `U` and `V` within
-each block, `c₀ ≤ K ≤ C₀` between distinct slots of a block, `τ₀ ≤ |t| ≤ 1`, off-diagonal row
-sums at most `q < 1`), the full-block coefficients of the multilinear form of the walk phase are
-at distance at least `δ / 2` from `2πℤ`. -/
+`mixed_difference_walkTerm_le_abs_sub` for each block, the full-block coefficients of the
+multilinear form of the walk system are at distance at least `δ / 2` from `2πℤ`. -/
 theorem le_abs_walkPhaseCoeff_fullBlock_sub {t U V : Fin J × Fin (n + 1) → ℝ}
     {K : Fin J × Fin (n + 1) → Fin J × Fin (n + 1) → ℝ} {τ₀ c₀ C₀ mU MU mV MV q δ : ℝ}
     (hU : ∀ b, (∀ c, 0 ≤ U (b, c)) ∨ ∀ c, U (b, c) ≤ 0)
@@ -249,11 +225,10 @@ theorem le_abs_walkPhaseCoeff_fullBlock_sub {t U V : Fin J × Fin (n + 1) → �
     (fun c => htlo _) (fun c => hthi _) hq
     (fun i => (sum_erase_block_le b i).trans (hrow (b, i))) hδ hπ htail m
 
-/-- **Cancellation for the walk phase.** Let the bits `X b c`, `b < J`, `c ≤ n`, be independent
-Bernoulli with parameters `p` or `1 - p`, and let `Ψ X = Ψ₀ + ∑ᵢ U i Z X i` be the phase of the
-walk system. Suppose the block hypotheses of `le_abs_walkPhaseCoeff_fullBlock_sub` with
-`0 ≤ δ`, that `n ≥ 1`, that the off-diagonal row sums are at most `q ≤ 1/4` with parts between
-blocks at most `ε`, and that `|t l V l| ≤ β`. Then
+/-- **Cancellation for the walk system.** Let the variables `X b c`, `b < J`, `c ≤ n`, be
+independent Bernoulli with parameters `p` or `1 - p`, and let `Ψ X = Ψ₀ + ∑ᵢ U i Z X i`. Under
+the block hypotheses of `le_abs_walkPhaseCoeff_fullBlock_sub` with `n ≥ 1`, off-diagonal row sums
+at most `q ≤ 1/4` with parts between blocks at most `ε`, and `|t l V l| ≤ β`,
 `‖E e^{iΨ}‖ ≤ ((1 - (2 p (1 - p)) ^ n (1 - q')) ^ J e^{ε_int}) ^ (1 / 2 ^ n)` with
 `q' = bernoulliCharBound p (δ / 2)` and `ε_int = 8 (n + 1) (2q) ^ (n - 1) ε β ∑ᵢ |U i|`. -/
 theorem norm_blockExpect_exp_walk_phase_le {t U V : Fin J × Fin (n + 1) → ℝ}

@@ -7,32 +7,28 @@ import SandpilePercolationBall.Green.Asymptotics
 import SandpilePercolationBall.Shape.Environment
 
 /-!
-# The local density theorem from the propositions
+# Theorem 3.3 from Propositions 3.4, 3.5, 3.6 and 7.4
 
-**Theorem** (`local_density_of_props`). Given the published inputs, the row property, the test
-proposition (Proposition `test`) and the median limit for the constant `λ`, almost surely every
-scaled limit `W` of integer potentials whose Laplacians are stable and burnable solves
-`-κ ΔW = λ` weakly.
+`local_density_of_props` proves Theorem 3.3 from the Green function estimate, the good-cube and
+density estimates, and Lean forms of Propositions 3.4, 3.5, 3.6 and 7.4:
+almost surely, every scaling limit `W` of integer functions `v` for which `-Δ v` is a stable
+sandpile with no forbidden subconfiguration solves `-κ ΔW = λ` weakly.
 
-The argument is by contradiction, for `ω` in an event of full probability assembled from
-countably many almost sure statements, indexed by gap data `D` (rational, `GapData`), rational
-densities `α` and integer constants `C`.
+The proof is by contradiction, for `ω` in an event of probability one obtained from countably many
+almost sure statements.
 
-1. If `W` is not a weak solution, there is gap data `D` for `W`: a sign `ε`, `β > 0`, a ball
-   `B̄_ρ(X₀) ⊆ O`, a harmonic quadratic `P` and `t = λ + ε β`, such that `ε (W - P_t)` exceeds
-   its boundary values at `X₀` by `β ρ² / (8 d κ)`, and `|∇W| ≥ 2 c_*` on the ball
-   (`exists_gap_point_of_not_isWeakPoissonSolution`); moreover `W` is `C¹`
-   (`exists_forcing_density`).
-2. With `ζ = χ = β / (16 d κ C')` (`GapData.gridStep`), for every large `m` and then all large
-   `k` there are at least `c₀ R_k^d` centres `z` carrying rounded slopes `b_z ∈ ζ m ℤ^d` which
-   satisfy every requirement of Proposition `test` with `η = β / (8 d κ)`, except possibly the
-   torsion tests and the bound `q` on the local Haar probability (`exists_test_centres`).
-3. The centres `z` at which one of these fails are those with `θ_z ω` in the event
-   `badCentreSet`. Its probability tends to zero along the median sequence `m_j`
-   (`tendsto_measure_not_isTorsionGoodAt`, `tendsto_measure_haarBadSet`), so by the ergodic
-   theorem at a fixed large `m = m_j` fewer than `c₀ R_k^d / 4` centres are discarded
-   (`ae_eventually_card_le_of_shiftConfig_mem`).
-4. The remaining `3 c₀ R_k^d / 4 ≥ α R_k^d` centres contradict Proposition `test`.
+1. If `W` is not a weak solution, there are a sign `ε`, a rational `β > 0`, a ball
+   `B̄_ρ(X₀) ⊆ O`, a harmonic quadratic `P` and `t = λ + ε β` such that `ε (W - P_t)` exceeds its
+   boundary values at `X₀` by `β ρ² / (8 d κ)`, and `|∇W| ≥ 2 c_*` on the ball. Moreover `W` is
+   `C¹`. These numbers form a `GapData`.
+2. For every large `m` and then all large `k` there are at least `c₀ R_k^d` centers `z` with
+   slopes `b_z ∈ ζ m ℤ^d` which satisfy every requirement of Proposition 3.6 with
+   `η = β / (8 d κ)`, except possibly the bounds on the torsion functions and on the Haar
+   probability.
+3. The centers `z` at which one of these fails are those with `θ_z ω` in the event
+   `badCentreSet`. Its probability tends to zero along the sequence `m_j` of Proposition 7.4, so
+   by the ergodic theorem at a fixed large `m = m_j` at most `c₀ R_k^d / 4` centers are discarded.
+4. The remaining `3 c₀ R_k^d / 4 ≥ α R_k^d` centers contradict Proposition 3.6.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -42,18 +38,19 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Constants attached to gap data -/
+/-! ### Constants attached to `GapData` -/
 
 namespace GapData
 
 variable (D : GapData d)
 
-/-- The constant `3 √d + 2 |t| + 3 |t| / (2 d κ) + |λ| + 1` of the membership estimate. -/
+/-- The constant `3 √d + 2 |t| + 3 |t| / (2 d κ) + |λ| + 1` in the estimate which puts
+`r_z(b_z)` in `B_z(η)`. -/
 noncomputable def memConst (lam κ : ℝ) : ℝ :=
   √d * 3 + 2 * |D.t lam| + 3 * |D.t lam| / (2 * d * κ) + |lam| + 1
 
-/-- The lattice step `ζ = β / (16 d κ C')` of the rounded slopes, with `C'` the constant of the
-membership estimate; it also serves as the tolerance `χ` of the torsion tests. -/
+/-- The spacing `ζ = β / (16 d κ C')` of the lattice of slopes, where `C'` is `memConst`. It is
+also the tolerance `χ` in the bounds on the torsion functions. -/
 noncomputable def gridStep (lam κ : ℝ) : ℝ := D.β / (16 * d * κ * D.memConst lam κ)
 
 theorem memConst_pos {lam κ : ℝ} (hκ : 0 < κ) : 0 < D.memConst lam κ := by
@@ -68,8 +65,7 @@ theorem gridStep_pos (hd : 0 < d) {lam κ : ℝ} (hκ : 0 < κ) (hβ : 0 < D.β)
   unfold gridStep
   positivity
 
-/-- With `χ = ζ = gridStep`, the smallness condition of the membership estimate holds with
-equality. -/
+/-- With `χ = ζ = gridStep`, the smallness condition on `χ` and `ζ` holds with equality. -/
 theorem memConst_mul_gridStep_add (hd : 0 < d) {lam κ : ℝ} (hκ : 0 < κ) :
     D.memConst lam κ * (D.gridStep lam κ + D.gridStep lam κ) = D.β / (8 * d * κ) := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
@@ -82,8 +78,9 @@ end GapData
 
 /-! ### The events and the countable index set -/
 
-/-- The centres to discard, seen from the centre: the origin is a cluster site at which the
-torsion tests fail, or the local Haar probability of the test event `B_0(η / 2)` exceeds `q`. -/
+/-- The event that the center has to be discarded: the origin is in the infinite cluster and the
+bounds on the torsion functions fail there, or the Haar probability of `B_0(η / 2)` exceeds
+`q`. -/
 def badCentreSet (κ χ lam η q : ℝ) (A m : ℕ) : Set (Config d) :=
   {ω | 0 ∈ infiniteCluster ω ∧ ¬ IsTorsionGoodAt ω κ χ A m 0} ∪ haarBadSet A m lam (η / 2) q
 
@@ -92,9 +89,9 @@ theorem measurableSet_badCentreSet (κ χ lam η q : ℝ) (A m : ℕ) :
   (measurableSet_mem_infiniteCluster_and_not_isTorsionGoodAt_zero κ χ A m).union
     (measurableSet_haarBadSet A m lam (η / 2) q)
 
-/-- The conclusion of Proposition `test` for one configuration `ω`: for every coordinate lift
-`Φ` and all large `n`, with `R = n^{1/d}`, there is no set of at least `α R^d` centres with
-slopes satisfying the requirements of the proposition. -/
+/-- The conclusion of Proposition 3.6 for one configuration `ω`: for all harmonic coordinates
+`Φ` and all large `n`, with `R = n^{1/d}`, there is no set of at least `α R^d` centers with slopes
+satisfying the requirements of the proposition. -/
 def NoTestCentres (ω : Config d) (κ : ℝ) (A : ℕ) (X₀ : Space d) (ρ : ℝ) (P : Space d → ℝ)
     (t lam α ζ η C q : ℝ) (m : ℕ) (cstar : ℝ) : Prop :=
   ∀ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ →
@@ -110,7 +107,7 @@ def NoTestCentres (ω : Config d) (κ : ℝ) (A : ℕ) (X₀ : Space d) (ρ : �
         testPhase ω (tangentSolution ω X₀ ρ P t (scale d n)) Φ t A m z (b z) ∈
           testEvent ω z m lam η
 
-/-- Proposition `test`, with its conclusion written as `NoTestCentres`. -/
+/-- Proposition 3.6, with its conclusion written as `NoTestCentres`. -/
 theorem PropTest.exists_ae_noTestCentres {p : unitInterval} {κ : ℝ} {A : ℕ}
     (htest : PropTest d p κ A) {X₀ : Space d} {ρ : ℝ} {P : Space d → ℝ} (hρ : 0 < ρ)
     (hP : IsHarmonicQuadratic P) (t lam α ζ η C : ℝ) (hα : 0 < α) (hζ : 0 < ζ) (hη : 0 < η)
@@ -120,18 +117,17 @@ theorem PropTest.exists_ae_noTestCentres {p : unitInterval} {κ : ℝ} {A : ℕ}
         NoTestCentres ω κ A X₀ ρ P t lam α ζ η C q m cstar :=
   htest X₀ ρ P hρ hP t lam α ζ η C hα hζ hη hC
 
-/-- The admissible indices `(D, α, C)`: gap data with `β, ρ, c_* > 0`, and `α, C > 0`. -/
+/-- The indices `(D, α, C)` with `β, ρ, c_* > 0` in `D`, and `α, C > 0`. -/
 def IsAdmissibleIndex (i : GapData d × ℚ × ℕ) : Prop :=
   0 < i.1.β ∧ 0 < i.1.radius ∧ 0 < i.1.cstar ∧ 0 < i.2.1 ∧ 0 < i.2.2
 
 /-! ### The argument for one configuration -/
 
-/-- **The local density property of one configuration.** Let `ω` satisfy the Green function and
-density inputs, carry coordinate lifts, satisfy the stationary threshold properties `hT` with
-the slope-volume count `hcount`, the counting bounds `hbad` for the events `badCentreSet` with
-data `q` along `m_j`, and the conclusions `htest` of Proposition `test` beyond `m₀`. If the
-probabilities of the events `badCentreSet` tend to zero along `m_j`, then `ω` has the local
-density property. -/
+/-- **Theorem 3.3 for one configuration.** Let `ω` satisfy the Green function and density
+estimates and have harmonic coordinates, let the minimal scales satisfy `hT` and `hcount`, and let
+`hbad` and `htest` give the bounds on the number of discarded centers and the conclusion of
+Proposition 3.6. If the probabilities of `badCentreSet` tend to zero along `m_j`, then
+`HasLocalDensity` holds at `ω`. -/
 theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) {A : ℕ} {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω)
     (hdens : HasDensityInput d θ ω)
@@ -175,13 +171,13 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
       hnot
   obtain ⟨-, -, -, -, hC1, -⟩ :=
     exists_forcing_density hd hθ hκ hgreen hdens hN hO hW hstab hconv
-  -- a coordinate lift centred at the origin
+  -- harmonic coordinates at the origin
   obtain ⟨k₀, hk₀⟩ :=
     (hdens.eventually_forall_exists_dist_lt hθ hR isCompact_singleton one_pos).exists
   obtain ⟨y₀, hy₀V, -⟩ := hk₀ 0 (Set.mem_singleton 0)
   obtain ⟨Φ, hΦ⟩ := hlift y₀ hy₀V
   have hΦ0 : IsCoordinateLift ω 0 Φ := hΦ.of_center
-  -- the centres
+  -- the centers
   have hζ := D.gridStep_pos hd0 (lam := lam) hκ hDβ
   obtain ⟨c₀, C₀, hc₀, hC₀, T₀, hcent⟩ := exists_test_centres hd hθ hκ hgreen hdens hΦ0 hC₁
     hT1 hT hI hcount hR hO hC1 hstab hconv D hDε hDβ hDρ hDc hDO hDgap hDgrad hζ
@@ -217,7 +213,7 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
   set Bad := badCentreSet (d := d) κ (D.gridStep lam κ) lam (D.β / (8 * d * κ)) (q (D, α, C)) A
     (ms j) with hBad
   refine ⟨B.filter fun z => shiftConfig z ω ∉ Bad, bz, ?_, fun z hz => ?_⟩
-  · -- the number of remaining centres
+  · -- the number of remaining centers
     have hsplit := Finset.card_filter_add_card_filter_not (s := B)
       (fun z => shiftConfig z ω ∈ Bad)
     have hcard := hkbad (B.filter fun z => shiftConfig z ω ∈ Bad)
@@ -230,7 +226,7 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
       mul_le_mul_of_nonneg_right hα.le hRd
     have hc₀R : 0 ≤ c₀ * scale d (N k) ^ d := mul_nonneg hc₀.le hRd
     linarith
-  · -- the requirements at a remaining centre
+  · -- the requirements at a remaining center
     obtain ⟨hzB, hzgood⟩ := Finset.mem_filter.1 hz
     obtain ⟨hzV, hzm, hgrid, hnorm, hlip, hslope, hphase⟩ := hB z hzB
     rw [hBad, badCentreSet, Set.mem_union, not_or] at hzgood
@@ -248,10 +244,10 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
 
 /-! ### The local density theorem -/
 
-/-- **Local density from the propositions.** Given the good-cube and Green function estimates and
-the density tail, the row property, the test proposition and the median limit for `lam`, almost
-surely scaled limits of integer potentials whose Laplacians are stable and burnable on the
-infinite cluster solve `-κ ΔW = lam`. -/
+/-- **Theorem 3.3 from the propositions.** Assume the good-cube and Green function estimates,
+the density tail, and Lean forms of Propositions 3.4, 3.5, 3.6 and 7.4. Then almost surely every
+scaling limit `W` of integer functions `v` such that `-Δ v` is a stable sandpile with no forbidden
+subconfiguration on the infinite cluster solves `-κ ΔW = lam`. -/
 theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdensity : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
@@ -283,13 +279,13 @@ theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     obtain ⟨C₂, hC₂, hD⟩ := ae_forall_hasDensityAt_of_threshold (by omega) hdensity
     filter_upwards [hG, hD] with ω hGω hDω
     exact ⟨⟨C, C₁, hC, hC₁, hGω⟩, ⟨C₂, hC₂, hDω⟩⟩
-  -- the stationary threshold
+  -- the stationary minimal scale
   obtain ⟨C₁, hC₁, hTh⟩ := exists_stationaryThreshold hd hθ hκ0 hdensity hgreen
   obtain ⟨T, hTm, hT1, hTint, hTae⟩ := hTh (1 / (48 * d)) (by positivity)
   have hI : Tendsto (fun T₀ : ℕ => ∫ ω, tailPow T T₀ ω ∂percolation d p) atTop (𝓝 0) :=
     (tendsto_integral_tailPow hTm.aemeasurable hTint).comp tendsto_natCast_atTop_atTop
   obtain ⟨ms, hms, hmedlim⟩ := hmed
-  -- the choice of `q` and `m₀` in Proposition `test`
+  -- the choice of `q` and `m₀` in Proposition 3.6
   have hex : ∀ i : GapData d × ℚ × ℕ, ∃ qm : ℝ × ℕ, IsAdmissibleIndex i → 0 < qm.1 ∧
       ∀ m : ℕ, qm.2 ≤ m → ∀ᵐ ω ∂percolation d p,
         NoTestCentres ω κ A i.1.X₀ i.1.ρ i.1.poly.toFun (i.1.t lam) lam i.2.1
@@ -307,7 +303,7 @@ theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
       exact ⟨(q₀, m₀), fun _ => ⟨hq₀, fun m hm => hm₀ m hm _ (Rat.cast_pos.2 hc)⟩⟩
     · exact ⟨(1, 0), fun h => absurd h hi⟩
   choose qm hqm using hex
-  -- the bad centres are rare
+  -- the discarded centers are rare
   have hbadlim : ∀ i, IsAdmissibleIndex i → Tendsto (fun j => (percolation d p).real
       (badCentreSet κ (i.1.gridStep lam κ) lam (i.1.β / (8 * d * κ)) (qm i).1 A (ms j)))
       atTop (𝓝 0) := by

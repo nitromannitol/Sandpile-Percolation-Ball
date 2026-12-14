@@ -5,38 +5,14 @@ import SandpilePercolationBall.Percolation.ErgodicMaximal
 /-!
 # The nearest site of a cluster ball
 
-Values of functions on the cluster ball `D_r(z) = V ∩ B_r(z)`, where `V = infiniteCluster ω`, are
-read at an *anchor*: the site of `D_r(z)` nearest to the centre `z` in Euclidean distance, ties
-being broken by the lexicographic order of the displacement `x - z`. The rule only depends on
-`x - z`, so it commutes with translations: the anchor of the shifted configuration
-`shiftConfig v ω` in the ball about `z` is the anchor of `ω` in the ball about `z + v`,
-translated by `-v`. When the ball is empty there is no anchor, and the value read there is `0`.
+Functions on the cluster ball `D_r(z) = V ∩ B_r(z)` are evaluated at the site of `D_r(z)` nearest
+to the center `z`, ties being broken by the lexicographic order of the displacement `x - z`. The
+rule only depends on `x - z`, so it commutes with translations. When the ball is empty, the value
+is taken to be `0`.
 
-The order is encoded by the key `nearestKey y = (∑ᵢ yᵢ², y)` of a displacement `y`, with values
-in the lexicographic product `ℤ ×ₗ Lex (Fin d → ℤ)`. The key is injective, so a nonempty finite
-set of sites has exactly one site of least key relative to `z`.
-
-## Main definitions
-
-* `nearestKey y`: the key `(|y|², y)` of a displacement, ordered lexicographically.
-* `nearestIn z D`: the site of the finite set `D` of least key relative to `z`, or `none` if `D`
-  is empty.
-* `nearestSite ω z r = nearestIn z (clusterBall ω z r)`: the anchor of the cluster ball.
-* `anchorValue ω z r f`: the value of `f` at the anchor, and `0` if the cluster ball is empty.
-
-## Main statements
-
-* `nearestSite_eq_some_iff`, `nearestSite_eq_none_iff`, `isSome_nearestSite_iff`:
-  characterization of the anchor.
-* `mem_clusterBall_of_nearestSite_eq_some`, `dist_le_of_nearestSite_eq_some`: the anchor lies in
-  the cluster ball and is nearest to the centre.
-* `exists_nearestSite_eq_some`: if the cluster ball contains a site at distance `s` from the
-  centre, the anchor exists and lies at distance at most `s`.
-* `nearestSite_eq_some_of_le`: enlarging the radius does not move an existing anchor.
-* `clusterBall_shiftConfig`, `nearestSite_shiftConfig`, `nearestSite_eq_map_shiftConfig`,
-  `anchorValue_shiftConfig`: translation covariance.
-* `measurableSet_clusterBall_eq`, `measurableSet_nearestSite_eq`: the cluster ball and its anchor
-  are measurable functions of the configuration.
+The order is given by `nearestKey y = (∑ᵢ yᵢ², y)` for a displacement `y`, with values in the
+lexicographic product `ℤ ×ₗ Lex (Fin d → ℤ)`. This map is injective, so a nonempty finite set of
+sites has exactly one site of least key relative to `z`.
 -/
 
 open Finset
@@ -151,14 +127,14 @@ theorem nearestIn_map_subRight (z v : Site d) (D : Finset (Site d)) :
 
 end NearestIn
 
-/-! ### The anchor of a cluster ball -/
+/-! ### The nearest site of a cluster ball -/
 
 section Anchor
 
 variable {ω : Config d} {x y z : Site d} {r r' : ℝ}
 
-/-- The anchor of the cluster ball `D_r(z) = clusterBall ω z r`: its site nearest to the centre
-`z`, ties being broken by the lexicographic order of `x - z`; `none` if `D_r(z)` is empty. -/
+/-- The site of the cluster ball `D_r(z) = clusterBall ω z r` nearest to the center `z`, ties
+being broken by the lexicographic order of `x - z`; `none` if `D_r(z)` is empty. -/
 noncomputable def nearestSite (ω : Config d) (z : Site d) (r : ℝ) : Option (Site d) :=
   nearestIn z (clusterBall ω z r)
 
@@ -173,29 +149,29 @@ theorem nearestSite_eq_none_iff : nearestSite ω z r = none ↔ clusterBall ω z
 theorem isSome_nearestSite_iff : (nearestSite ω z r).isSome ↔ (clusterBall ω z r).Nonempty :=
   isSome_nearestIn_iff
 
-/-- The anchor lies in the cluster ball. -/
+/-- The nearest site lies in the cluster ball. -/
 theorem mem_clusterBall_of_nearestSite_eq_some (h : nearestSite ω z r = some x) :
     x ∈ clusterBall ω z r :=
   (nearestSite_eq_some_iff.1 h).1
 
-/-- The anchor lies in the infinite cluster. -/
+/-- The nearest site lies in the infinite cluster. -/
 theorem mem_infiniteCluster_of_nearestSite_eq_some (h : nearestSite ω z r = some x) :
     x ∈ infiniteCluster ω :=
   (mem_clusterBall.1 (mem_clusterBall_of_nearestSite_eq_some h)).1
 
-/-- The anchor lies at distance less than `r` from the centre. -/
+/-- The nearest site is at distance less than `r` from the center. -/
 theorem dist_lt_of_nearestSite_eq_some (h : nearestSite ω z r = some x) :
     dist (toEuclidean x) (toEuclidean z) < r :=
   (mem_clusterBall.1 (mem_clusterBall_of_nearestSite_eq_some h)).2
 
-/-- **Minimality.** No site of the cluster ball is nearer to the centre than the anchor. -/
+/-- **Minimality.** No site of the cluster ball is nearer to the center than `nearestSite`. -/
 theorem dist_le_of_nearestSite_eq_some (h : nearestSite ω z r = some x)
     (hy : y ∈ clusterBall ω z r) :
     dist (toEuclidean x) (toEuclidean z) ≤ dist (toEuclidean y) (toEuclidean z) :=
   dist_le_of_nearestKey_le ((nearestSite_eq_some_iff.1 h).2 y hy)
 
-/-- If the infinite cluster has a site `y` at distance less than `r` from `z`, the anchor of
-`D_r(z)` exists and is at most as far from `z` as `y`. -/
+/-- If the infinite cluster has a site `y` at distance less than `r` from `z`, the nearest site
+of `D_r(z)` exists and is at most as far from `z` as `y`. -/
 theorem exists_nearestSite_eq_some (hy : y ∈ infiniteCluster ω)
     (hyr : dist (toEuclidean y) (toEuclidean z) < r) :
     ∃ x, nearestSite ω z r = some x ∧
@@ -204,7 +180,7 @@ theorem exists_nearestSite_eq_some (hy : y ∈ infiniteCluster ω)
   obtain ⟨x, hx⟩ := Option.isSome_iff_exists.1 (isSome_nearestSite_iff.2 ⟨y, hmem⟩)
   exact ⟨x, hx, dist_le_of_nearestSite_eq_some hx hmem⟩
 
-/-- Enlarging the radius does not move an existing anchor. -/
+/-- Enlarging the radius does not change the nearest site, once it exists. -/
 theorem nearestSite_eq_some_of_le (h : nearestSite ω z r = some x) (hr : r ≤ r') :
     nearestSite ω z r' = some x := by
   obtain ⟨hx, hmin⟩ := nearestSite_eq_some_iff.1 h
@@ -226,21 +202,21 @@ theorem clusterBall_shiftConfig (v z : Site d) (r : ℝ) (ω : Config d) :
   rw [Finset.mem_map_equiv, Equiv.subRight_symm_apply, mem_clusterBall, mem_clusterBall,
     mem_infiniteCluster_shiftConfig, toEuclidean_add, toEuclidean_add, dist_add_right]
 
-/-- **Translation covariance of the anchor.** The anchor of the shifted configuration
-`shiftConfig v ω` in the ball about `z` is the anchor of `ω` in the ball about `z + v`,
-translated by `-v`. -/
+/-- **Translation covariance.** The nearest site for the shifted configuration `shiftConfig v ω`
+in the ball about `z` is the nearest site for `ω` in the ball about `z + v`, translated by
+`-v`. -/
 theorem nearestSite_shiftConfig (v z : Site d) (r : ℝ) (ω : Config d) :
     nearestSite (shiftConfig v ω) z r = (nearestSite ω (z + v) r).map (· - v) := by
   rw [nearestSite, nearestSite, clusterBall_shiftConfig, nearestIn_map_subRight]
 
-/-- The anchor of the ball about `z` is the anchor of the ball about the origin for the
+/-- The nearest site in the ball about `z` is the one in the ball about the origin for the
 configuration seen from `z`, translated by `z`. -/
 theorem nearestSite_eq_map_shiftConfig (ω : Config d) (z : Site d) (r : ℝ) :
     nearestSite ω z r = (nearestSite (shiftConfig z ω) 0 r).map (· + z) := by
   rw [nearestSite_shiftConfig, zero_add, Option.map_map]
   cases nearestSite ω z r <;> simp
 
-/-- The value of `f` at the anchor of the cluster ball `D_r(z)`, and `0` if `D_r(z)` is
+/-- The value of `f` at the nearest site of the cluster ball `D_r(z)`, and `0` if `D_r(z)` is
 empty. -/
 noncomputable def anchorValue (ω : Config d) (z : Site d) (r : ℝ) (f : Site d → ℝ) : ℝ :=
   (nearestSite ω z r).elim 0 f
@@ -253,7 +229,7 @@ theorem anchorValue_of_clusterBall_eq_empty {f : Site d → ℝ} (h : clusterBal
     anchorValue ω z r f = 0 := by
   rw [anchorValue, nearestSite_eq_none_iff.2 h, Option.elim_none]
 
-/-- Translation covariance of the value at the anchor. -/
+/-- Translation covariance of `anchorValue`. -/
 theorem anchorValue_shiftConfig (v z : Site d) (r : ℝ) (ω : Config d) (f : Site d → ℝ) :
     anchorValue (shiftConfig v ω) z r f = anchorValue ω (z + v) r fun x => f (x - v) := by
   rw [anchorValue, anchorValue, nearestSite_shiftConfig]
@@ -307,7 +283,7 @@ theorem measurableSet_clusterBall_eq (z : Site d) (r : ℝ) (A : Finset (Site d)
     rw [h]
     exact MeasurableSet.empty
 
-/-- The anchor is a measurable function of the configuration: each event
+/-- The nearest site is a measurable function of the configuration: each event
 `{nearestSite ω z r = o}` is measurable. -/
 theorem measurableSet_nearestSite_eq (z : Site d) (r : ℝ) (o : Option (Site d)) :
     MeasurableSet {ω : Config d | nearestSite ω z r = o} := by

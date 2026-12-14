@@ -4,9 +4,10 @@ import SandpilePercolationBall.LinearAlgebra.Packing
 import SandpilePercolationBall.LinearAlgebra.Recording
 
 /-!
-# Determining the deletions
+# Counting the configurations that give the same graph
 
-The possible originals giving one graph are indexed by words of length `J` on `q` letters.
+A bound on the number of bond configurations giving the same graph after bond closings, compare
+Lemmas 4.11 and 4.13. The configurations are indexed by words of length `J` on `q` letters.
 Positions `x_i ∈ ℝ^d` are at mutual distance at least one, and outputs consist of one block of
 `b` coordinates per position. For a fixed word `w` there are, for each position `i`, a column
 `u_i` and, for every alternative letter `e ≠ w_i`, a column `v_{i,e}`, together with a subspace `S`
@@ -27,20 +28,13 @@ Normalize `u_i` so that its block `i` is a unit vector, and write `D` for the bl
 product with these unit vectors. Adjust each alternative by a multiple of `u_i` so that its block
 `i` is a unit vector orthogonal to that of `u_i`. Relation (b) gives a vector
 `y ∈ T = (S + span{u_i}) ∩ ker D` with `∑ t_j² ≤ 4 ∑ |y_j|²` and
-`|y_j - t_j a_{j,j}| ≤ C ε ∑ᵢ K_{ji} |t_i|`, where `t` is supported on `I` (display (PS),
-`SandpileBall.exists_mem_inf_ker_blockProj`); `T` has dimension at most `k`. Blockwise
-sparsification of `T` gives weights `W_j`, at most `8k` of them positive, with total at most
-`4bJ`. Choose `d/2 < σ/2 < γ < a₀ - d`. If `w'` agrees with `w` on the recording set (the positions
-`i` with `(1 + |x_i - x_j|)^(2γ) ≤ 1 + W_j` for some `j` of positive weight), then
-`√W_j |y_j| ≤ C ε ∑ᵢ (1 + |x_i - x_j|)^(-(a₀ - γ)) |t_i|`, which contradicts (PS) for small `ε`.
-The recording set has at most `C J (k/J)^(1 - σ/2γ)` positions by packing and concavity, and the
-count follows by recording the letters on it.
-
-## Main statements
-
-* `SandpileBall.exists_weights_determining`: for one word, weights whose recording set
-  determines the word within the family.
-* `SandpileBall.card_le_of_deletion_relations`: the bound on the number of words.
+`|y_j - t_j a_{j,j}| ≤ C ε ∑ᵢ K_{ji} |t_i|`, where `t` is supported on `I`, and `T` has dimension
+at most `k`. Blockwise sparsification of `T` gives weights `W_j`, at most `8k` of them positive,
+with total at most `4bJ`. Choose `d/2 < σ/2 < γ < a₀ - d`. Let `w'` agree with `w` on the set of
+positions `i` with `(1 + |x_i - x_j|)^(2γ) ≤ 1 + W_j` for some `j` of positive weight. Then
+`√W_j |y_j| ≤ C ε ∑ᵢ (1 + |x_i - x_j|)^(-(a₀ - γ)) |t_i|`, which contradicts the bounds on `y`
+for small `ε`. This set has at most `C J (k/J)^(1 - σ/2γ)` positions by packing and concavity, and
+the count follows by recording the letters on it.
 -/
 
 open Finset Module
@@ -148,9 +142,9 @@ private lemma exists_adjusted_alternative {J b : ℕ} {u v : Fin J → Fin b →
 
 /-! ### The recording set of one word -/
 
-/-- **One word is determined by its recording set.** Under (a) and (b) at the word `w`, there are
-weights `W ≥ 0` on the blocks, at most `8k` of them nonzero and of total at most `4Jb`, such that
-every word of the family agreeing with `w` on the recording set `recordingSet x γ W` is `w`. -/
+/-- **One word is determined by the letters on a small set.** Under (a) and (b) at the word `w`,
+there are weights `W ≥ 0` on the blocks, at most `8k` of them nonzero and of total at most `4Jb`,
+such that every word of the family agreeing with `w` on `recordingSet x γ W` is `w`. -/
 theorem exists_weights_determining {E : Type*} [PseudoMetricSpace E] {J q b k : ℕ}
     {x : Fin J → E} {a₀ γ ε R R' : ℝ} (ha₀ : 0 ≤ a₀)
     (hR : 0 ≤ R) (hrow : ∀ j, ∑ i, decayKernel x a₀ j i ≤ R)
@@ -245,7 +239,7 @@ theorem exists_weights_determining {E : Type*} [PseudoMetricSpace E] {J q b k : 
       rw [SetLike.mem_coe, hu_eq]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
     exact hle hcmem
-  -- the vector of display (PS)
+  -- the vector `y`
   obtain ⟨y, hyT, hy⟩ := exists_mem_inf_ker_blockProj (κ := κ) (C₁ := C₁) (u := û) (a := aa)
     (t := t) (fun j i => decayKernel_pos x a₀ j i) (fun i => (decayKernel_self x a₀ i).ge) hκκ
     hε hε1 hεC hû1 hû (fun i hti => (haa i (ht i hti)).2.1)
@@ -312,10 +306,10 @@ theorem exists_weights_determining {E : Type*} [PseudoMetricSpace E] {J q b k : 
 
 /-! ### The number of words -/
 
-/-- **Determining the deletions.** Words of length `J` on `q` letters index the possible
-originals; positions `x_i ∈ ℝ^d` are one-separated and outputs have a block of `b` coordinates
-per position. If at every word `w` of the family `W` the columns `u w i`, `v w i e` and the
-subspace `S w` of dimension at most `k` satisfy
+/-- **Counting the configurations.** Words of length `J` on `q` letters index the
+configurations; positions `x_i ∈ ℝ^d` are one-separated and outputs have a block of `b`
+coordinates per position. If at every word `w` of the family `W` the columns `u w i`, `v w i e`
+and the subspace `S w` of dimension at most `k` satisfy
 (a) `u_i ≠ 0` on block `i`, `u_i, v_{i,e}` are independent on block `i` and every combination
 `z` of them satisfies `|z_j| ≤ ε₀ (1 + |x_i - x_j|)^(-a₀) |z_i|` for `j ≠ i`, and
 (b) for every other word `w'` of the family there is a relation

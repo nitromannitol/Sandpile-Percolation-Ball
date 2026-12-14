@@ -5,22 +5,22 @@ import SandpilePercolationBall.LinearAlgebra.DecayKernel
 /-!
 # The vector produced by a deletion relation
 
-Vectors of `(Fin J → Fin b → ℝ)` consist of `J` blocks of `b` coordinates. Let `u₁, …, u_J` be
+Vectors of `Fin J → Fin b → ℝ` consist of `J` blocks of `b` coordinates. Let `u₁, …, u_J` be
 vectors whose block `i` of `u_i` is a unit vector `e_i`, while the other blocks of `u_i` are small:
 `|u_{i,j}| ≤ ε κ_{ji}` for a kernel `κ > 0` with `κ² ≤ C₁ κ` entrywise and `ε C₁ ≤ 1/2`. Write
 `D z = (⟪e_j, z_j⟫)_j` for the blockwise scalar product with these unit vectors.
 
-* The Gram matrix `DU` is invertible (`isUnit_blockGram`), so the subspace
-  `(S + span{u_i}) ∩ ker D` has dimension at most `dim S` (`finrank_inf_ker_blockProj_le`).
+* The Gram matrix `DU` is invertible, so the subspace `(S + span{u_i}) ∩ ker D` has dimension at
+  most `dim S`.
 * Given alternatives `a_i` whose block `i` is a unit vector orthogonal to `e_i` and whose other
   blocks are small, and coefficients `t` with `∑ t_i a_i ∈ S + span{u_i}`, subtracting a suitable
   combination of the `u_i` produces `y ∈ (S + span{u_i}) ∩ ker D` with
-  `|y_j - t_j a_{j,j}| ≤ ε (1 + 2C₁) ∑ᵢ κ_{ji} |t_i|` (`exists_mem_inf_ker_blockProj`).
+  `|y_j - t_j a_{j,j}| ≤ ε (1 + 2C₁) ∑ᵢ κ_{ji} |t_i|`.
 * If moreover `κ` has row and column sums at most `R` and `2 (ε (1 + 2C₁) R)² ≤ 1/2`, then
-  `∑ t_j² ≤ 4 ∑ |y_j|²` (`sum_sq_le_four_mul_sum_blockNorm_sq`).
+  `∑ t_j² ≤ 4 ∑ |y_j|²`.
 
-This is the display (PS) of the source: the matrix `P = I - U (DU)⁻¹ D` is never formed, its
-role being played by the a priori estimate `abs_le_of_le_kernel`.
+The matrix `P = I - U (DU)⁻¹ D` is never formed: the a priori bound of
+`abs_le_of_le_kernel` plays its role.
 -/
 
 open Finset Module Matrix
@@ -192,7 +192,7 @@ private lemma blockNorm_sum_sub_le (j : Fin J) :
     _ = ε * (κ j i * |t i|) := by ring
 
 include hκ hκ1 hκκ hε hε1 hεC hu1 hu ha0 ha in
-/-- **The vector of display (PS).** If `∑ t_i a_i ∈ S + span{u_i}`, then subtracting a
+/-- **The vector of a deletion relation.** If `∑ t_i a_i ∈ S + span{u_i}`, then subtracting a
 combination of the `u_i` gives `y ∈ (S + span{u_i}) ∩ ker D` whose blocks satisfy
 `|y_j - t_j a_{j,j}| ≤ ε (1 + 2C₁) ∑ᵢ κ_{ji} |t_i|`. -/
 theorem exists_mem_inf_ker_blockProj (S : Submodule ℝ (Fin J → Fin b → ℝ))
@@ -279,9 +279,9 @@ private lemma sq_le_two_mul_sq_add {t A B : ℝ} (h : |t| ≤ A + B) :
   have h2 : 2 * A ^ 2 + 2 * B ^ 2 - (A + B) ^ 2 = (A - B) ^ 2 := by ring
   linarith [sq_nonneg (A - B)]
 
-/-- **Lower bound for the vector of display (PS).** If the blocks of `y` are within
-`Λ ∑ᵢ κ_{ji} |t_i|` of `t_j a_{j,j}`, where `|a_{j,j}| = 1` whenever `t_j ≠ 0`, and the kernel has
-row and column sums at most `R` with `2 (Λ R)² ≤ 1/2`, then `∑ t_j² ≤ 4 ∑ |y_j|²`. -/
+/-- **Lower bound for the norm of `y`.** If the blocks of `y` are within `Λ ∑ᵢ κ_{ji} |t_i|` of
+`t_j a_{j,j}`, where `|a_{j,j}| = 1` whenever `t_j ≠ 0`, and the kernel has row and column sums
+at most `R` with `2 (Λ R)² ≤ 1/2`, then `∑ t_j² ≤ 4 ∑ |y_j|²`. -/
 theorem sum_sq_le_four_mul_sum_blockNorm_sq {κ : Fin J → Fin J → ℝ} {R Λ : ℝ}
     (hκ : ∀ j i, 0 ≤ κ j i) (hR : 0 ≤ R) (hrow : ∀ j, ∑ i, κ j i ≤ R)
     (hcol : ∀ i, ∑ j, κ j i ≤ R) (hΛR : 2 * (Λ * R) ^ 2 ≤ 1 / 2)

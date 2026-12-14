@@ -7,25 +7,13 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 *Hadamard's inequality.* The absolute value of the determinant of a real square matrix is at
 most the product of the Euclidean norms of its rows. This is the bound
-`|o.volumeForm v| ≤ ∏ i, ‖v i‖` of Mathlib (`Orientation.abs_volumeForm_apply_le`, proved with
-the Gram–Schmidt process), read in the standard orthonormal basis of `EuclideanSpace ℝ ι`.
+`|o.volumeForm v| ≤ ∏ i, ‖v i‖` of Mathlib, read in the standard orthonormal basis of
+`EuclideanSpace ℝ ι`.
 
 *Cramer's rule over the integers.* If `A` is an integer matrix and `b` an integer vector, every
 solution `x` of `A x = b` in a commutative ring satisfies `det A • x = cramer A b`, an integer
 vector. In an ordered field, a nonzero integer combination of the entries of `x` is therefore at
 least `1 / |det A|` in absolute value.
-
-## Main statements
-
-* `SandpileBall.abs_det_le_prod_norm_rows`: `|det A| ≤ ∏ i, ‖row i‖₂`.
-* `SandpileBall.abs_det_le_prod_sqrt_sum_sq`, `SandpileBall.det_sq_le_prod_sum_sq`: the same
-  bound with explicit sums of squares.
-* `SandpileBall.abs_det_le_pow_of_sum_sq_le`, `SandpileBall.abs_det_int_le_pow_of_sum_sq_le`: if
-  every row has squared Euclidean norm at most `c ^ 2`, then `|det A| ≤ c ^ n`.
-* `SandpileBall.det_smul_eq_cramer`, `SandpileBall.exists_int_mul_eq_of_cramer`: a solution of an
-  integer linear system, multiplied by the determinant, is an integer vector.
-* `SandpileBall.one_le_abs_det_mul_abs_sum`: a nonzero integer combination of the entries of
-  such a solution has absolute value at least `1 / |det A|`.
 -/
 
 namespace SandpileBall

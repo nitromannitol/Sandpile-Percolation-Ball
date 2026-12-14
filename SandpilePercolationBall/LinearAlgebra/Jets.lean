@@ -2,37 +2,27 @@ import SandpilePercolationBall.LinearAlgebra.JetsTraceFree
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 
 /-!
-# The jets seen by one or two dipoles
+# The size of a charge carried by one or two pairs
 
-Section 4.3 of the proof, display `(jets)`, in abstract form. Let `a₁, a₂ ∈ ℝ` and
+An equivalence for the quantity `𝔪(f)` of Definition 4.2. Let `a₁, a₂ ∈ ℝ` and
 `ξ₁, ξ₂, Δ ∈ ℝ^d` with `|Δ| = s`. For each trace-free symmetric matrix `H` of operator norm at most
 one let `D₁(H), D₂(H) ∈ ℝ` be numbers with
 `|D₁(H)| ≤ η s |ξ₁|` and `|D₂(H) - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|`.
-(In the application `D_i(H) = D_i Q_H` for the lifts `Q_H` of `(X - x₁)ᵀ H (X - x₁) / 2`,
-`Δ = x₂ - x₁`.) Put `B₁ = a₁ ξ₁ + a₂ ξ₂`, `B₂(H) = a₁ D₁(H) + a₂ D₂(H)` and
-`‖B₂‖ = sup_H |B₂(H)|` (`traceFreeDualNorm`). If `η ≤ 1/12`, `0 < l` and `s ≤ K l`, then
+In the application `D_i(H)` is the drop across the `i`th pair of the harmonic function of (2.6)
+close to `(X - x₁)ᵀ H (X - x₁) / 2`, and `Δ = x₂ - x₁`. Put `B₁ = a₁ ξ₁ + a₂ ξ₂`,
+`B₂(H) = a₁ D₁(H) + a₂ D₂(H)` and `‖B₂‖ = sup_H |B₂(H)|`. If `η ≤ 1/12`, `0 < l` and `s ≤ K l`,
+then
 `|B₁| / l + ‖B₂‖ / l² ≍ |B₁| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²`
-with the constants `1 / (13 + 2 K)` and `2` (`jets_equiv`).
+with the constants `1 / (13 + 2 K)` and `2`.
 
 The upper bound is direct: `|B₂(H)| ≤ η s |a₁ ξ₁| + |a₂| (s |ξ₂| + η s |ξ₂|)`. For the lower bound,
-take `w = a₂ ξ₂ / |a₂ ξ₂|` and `H` with `H Δ = (s / 3) w` (the bounded right inverse of
-`H ↦ H (Δ / s)`, `exists_mem_traceFreeUnitBall_apply_eq`). Then `a₂ ⟪ξ₂, H Δ⟫ = s |a₂ ξ₂| / 3`, so
-`s |a₂ ξ₂| ≤ 3 |B₂(H)| + 3 η s Σ` with `Σ = |a₁ ξ₁| + |a₂ ξ₂|`. Since `|a₁ ξ₁| ≤ |B₁| + |a₂ ξ₂|`,
+take `w = a₂ ξ₂ / |a₂ ξ₂|` and `H` with `H Δ = (s / 3) w`. Then
+`a₂ ⟪ξ₂, H Δ⟫ = s |a₂ ξ₂| / 3`, so `s |a₂ ξ₂| ≤ 3 |B₂(H)| + 3 η s Σ` with
+`Σ = |a₁ ξ₁| + |a₂ ξ₂|`. Since `|a₁ ξ₁| ≤ |B₁| + |a₂ ξ₂|`,
 `s Σ ≤ s |B₁| + 2 s |a₂ ξ₂| ≤ s |B₁| + 6 |B₂(H)| + s Σ / 2`, which absorbs the errors:
-`s Σ ≤ 2 s |B₁| + 12 |B₂(H)|` (`exists_mem_traceFreeUnitBall_mul_le`).
+`s Σ ≤ 2 s |B₁| + 12 |B₂(H)|`.
 
-With a single dipole (`B₁ = a₁ ξ₁`, `B₂(H) = a₁ D₁(H)`) the comparison is trivial
-(`jets_equiv_single`).
-
-## Main definitions
-
-* `traceFreeDualNorm d B`: `sup |B(H)|` over trace-free symmetric `H` of operator norm at most one.
-
-## Main results
-
-* `abs_jets_le`, `exists_mem_traceFreeUnitBall_mul_le`: the two bounds on `B₂(H)`.
-* `jets_equiv`: the display `(jets)` for a pair of dipoles.
-* `jets_equiv_single`: the same for a single dipole.
+With a single pair, `B₁ = a₁ ξ₁` and `B₂(H) = a₁ D₁(H)`, the comparison is immediate.
 -/
 
 open InnerProductSpace
@@ -65,7 +55,7 @@ section Pair
 
 variable {s η a₁ a₂ : ℝ} {ξ₁ ξ₂ Δ : Space d} {D₁ D₂ : Matrix (Fin d) (Fin d) ℝ → ℝ}
 
-/-- **Upper bound on the second-order jet.** If `|D₁(H)| ≤ η s |ξ₁|` and
+/-- **Upper bound on the second-order part.** If `|D₁(H)| ≤ η s |ξ₁|` and
 `|D₂(H) - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|` with `|Δ| = s`, then
 `|a₁ D₁(H) + a₂ D₂(H)| ≤ (1 + η) s (|a₁ ξ₁| + |a₂ ξ₂|)` for every trace-free symmetric `H` of
 operator norm at most one. -/
@@ -93,7 +83,7 @@ theorem abs_jets_le (hs : ‖Δ‖ = s)
     _ ≤ |a₁| * (η * s * ‖ξ₁‖) + |a₂| * (‖ξ₂‖ * s + η * s * ‖ξ₂‖) := add_le_add h₃ h₄
     _ ≤ (1 + η) * s * (|a₁| * ‖ξ₁‖ + |a₂| * ‖ξ₂‖) := by nlinarith
 
-/-- **Lower bound on the second-order jet.** Let `d ≥ 2` and `|Δ| = s`. If `η ≤ 1/12`,
+/-- **Lower bound on the second-order part.** Let `d ≥ 2` and `|Δ| = s`. If `η ≤ 1/12`,
 `|D₁(H)| ≤ η s |ξ₁|` and `|D₂(H) - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|` for every trace-free symmetric `H` of
 operator norm at most one, then for some such `H`,
 `s (|a₁ ξ₁| + |a₂ ξ₂|) ≤ 2 s |a₁ ξ₁ + a₂ ξ₂| + 12 |a₁ D₁(H) + a₂ D₂(H)|`. -/
@@ -150,7 +140,7 @@ theorem exists_mem_traceFreeUnitBall_mul_le (hd : 2 ≤ d) (hs : ‖Δ‖ = s) (
   have h₄ : η * (s * (‖a₁ • ξ₁‖ + m)) ≤ s * (‖a₁ • ξ₁‖ + m) / 12 := by nlinarith
   nlinarith
 
-/-- **`(jets)` for a pair of dipoles.** Let `d ≥ 2`, `0 < l`, `|Δ| = s ≤ K l` and `η ≤ 1/12`.
+/-- **The equivalence for two pairs.** Let `d ≥ 2`, `0 < l`, `|Δ| = s ≤ K l` and `η ≤ 1/12`.
 Suppose that for every trace-free symmetric `H` of operator norm at most one,
 `|D₁(H)| ≤ η s |ξ₁|` and `|D₂(H) - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|`. Let `B₁ = a₁ ξ₁ + a₂ ξ₂`,
 `B₂(H) = a₁ D₁(H) + a₂ D₂(H)` and `‖B₂‖ = sup_H |B₂(H)|`. Then, with
@@ -201,8 +191,8 @@ theorem jets_equiv (hd : 2 ≤ d) {l K : ℝ} (hl : 0 < l) (hs : ‖Δ‖ = s) (
 
 end Pair
 
-/-- **`(jets)` for a single dipole.** Let `0 < l`, `0 ≤ s ≤ K l` and `η ≤ 1`, and suppose that
-`|D₁(H)| ≤ η s |ξ₁|` for every trace-free symmetric `H` of operator norm at most one. With
+/-- **The equivalence for a single pair.** Let `0 < l`, `0 ≤ s ≤ K l` and `η ≤ 1`, and suppose
+that `|D₁(H)| ≤ η s |ξ₁|` for every trace-free symmetric `H` of operator norm at most one. With
 `B₁ = a₁ ξ₁`, `B₂(H) = a₁ D₁(H)` and `R = |B₁| / l + s |a₁ ξ₁| / l²`,
 `R / (1 + K) ≤ |B₁| / l + ‖B₂‖ / l² ≤ 2 R`. -/
 theorem jets_equiv_single {l s K η a₁ : ℝ} {ξ₁ : Space d} {D₁ : Matrix (Fin d) (Fin d) ℝ → ℝ}

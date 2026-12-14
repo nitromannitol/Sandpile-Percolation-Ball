@@ -5,40 +5,31 @@ import SandpilePercolationBall.Lifts.LiftLiouville
 import SandpilePercolationBall.Lifts.ForcingLimitHarmonic
 
 /-!
-# The tangent solution on scaled balls
+# The solution with quadratic boundary values on scaled balls
 
-Let `V` be the infinite cluster, `X₀ ∈ ℝ^d`, `ρ > 0`, `P` a harmonic quadratic and `t ∈ ℝ`. For
-`R > 0` the tangent solution `H_R` (`tangentSolution`) solves `L H_R = t` on
-`D_R = V ∩ B_{R ρ}(R X₀)` (`clusterBallAt`), with `H_R(x) = R² P(x / R)` off `D_R`. Under the
-Green function input with conductivity `θ κ` and the density input with density `θ`, along every
+Let `X₀ ∈ ℝ^d`, `ρ > 0`, `P` a harmonic quadratic and `t ∈ ℝ`. For `R > 0` the function `H_R`
+(`tangentSolution`) solves `-Δ H_R = t` on `D_R = V ∩ B_{R ρ}(R X₀)`, with
+`H_R(x) = R² P(x / R)` off `D_R`, a form of the function `H` of Section 3.4. Under the Green
+function input with conductivity `θ κ` and the density input with density `θ`, along every
 sequence `R_k → ∞`, `H_{R_k}(x) = R_k² P_t(x / R_k) + o(R_k²)` uniformly on `D_{R_k}`, where
 `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` (`paraboloid`).
 
 ## Proof
 
-* **Lifts at the origin.** The inputs make every large scale good at the origin, so the harmonic
-  polynomials of degree at most two have lifts there (`exists_isLift_zero`).
-* **Values.** `Q_R(Y) = R² P(Y / R)` is a harmonic polynomial of degree at most two
-  (`IsHarmonicQuadratic.mem_harmonicPolys_two`, `mul_comp_smul_mem_harmonicPolys`) with
-  `|Q_R| ≤ C R²` on the ball of radius `s = (|X₀| + ρ + 2) R` about the origin, which contains
-  `D_R` and its exit set. So the lift of `Q_R` is within
-  `C ∑_k ‖(Q_R)_k‖ s^{k - 1/8} ≤ C R² s^{-1/8}` of `Q_R` there. The function
-  `H_R - lift - t τ_{D_R}` is harmonic on `D_R` and small on its exit set, where `H_R = Q_R` and
-  `τ_{D_R} = 0`; by the comparison principle,
-  `H_R = Q_R + t τ_{D_R} + O(R^{2 - 1/8})` on `D_R`
-  (`eventually_abs_tangentSolution_sub_sub_mul_torsion_le`).
-* **Torsion.** For a site `y` within distance `d` of `R X₀`,
-  `V ∩ B_{R ρ - d}(y) ⊆ D_R ⊆ V ∩ B_{R ρ + d}(y)`. By the monotonicity of the torsion function and
-  the torsion estimate on both balls, `τ_{D_R}(x) = ((R ρ)² - |x - R X₀|²) / (2 d κ) + o(R²)` on
-  `D_R` (`eventually_abs_torsion_clusterBallAt_sub_le`).
-* Since `R² P_t(x / R) = R² P(x / R) + t ((R ρ)² - |x - R X₀|²) / (2 d κ)`
-  (`sq_mul_paraboloid_inv_smul`), the two estimates combine.
-
-## Main results
-
-* `eventually_abs_tangentSolution_sub_le`: `H_R = R² P_t(· / R) + o(R²)` on `D_R`.
-* `eventually_abs_tangentSolution_sub_sub_mul_torsion_le`: `H_R = R² P(· / R) + t τ_{D_R} + o(R²)`.
-* `eventually_abs_torsion_clusterBallAt_sub_le`: the torsion of `D_R`.
+* The inputs give, centered at the origin and at every large scale, the harmonic functions on `V`
+  of Section 2.5 which are close to the harmonic polynomials of degree at most two.
+* `Q_R(Y) = R² P(Y / R)` is a harmonic polynomial of degree at most two with `|Q_R| ≤ C R²` on the
+  ball of radius `s = (|X₀| + ρ + 2) R` about the origin, which contains `D_R` and `∂D_R`. So the
+  harmonic function on `V` close to `Q_R` is within `C R² s^{-1/8}` of `Q_R` there. Subtracting it
+  and `t τ_{D_R}` from `H_R` leaves a harmonic function on `D_R` which is small on `∂D_R`, where
+  `H_R = Q_R` and `τ_{D_R} = 0`. By the comparison principle,
+  `H_R = Q_R + t τ_{D_R} + O(R^{2 - 1/8})` on `D_R`.
+* For a site `y` within distance `d` of `R X₀`,
+  `V ∩ B_{R ρ - d}(y) ⊆ D_R ⊆ V ∩ B_{R ρ + d}(y)`. By the monotonicity of the torsion function
+  and the torsion estimate on both balls,
+  `τ_{D_R}(x) = ((R ρ)² - |x - R X₀|²) / (2 d κ) + o(R²)` on `D_R`.
+* Since `R² P_t(x / R) = R² P(x / R) + t ((R ρ)² - |x - R X₀|²) / (2 d κ)`, the two estimates
+  combine.
 -/
 
 open Filter Topology Metric Laplacian InnerProductSpace
@@ -117,7 +108,7 @@ theorem sq_mul_paraboloid_inv_smul {R : ℝ} (hR : 0 < R) (κ : ℝ) (X₀ : Spa
   rw [paraboloid, hn]
   field_simp
 
-/-- The exit set of `V ∩ B_r(c)` lies at Euclidean distance less than `r + 1` from `c`. -/
+/-- The boundary of `V ∩ B_r(c)` lies at Euclidean distance less than `r + 1` from `c`. -/
 theorem dist_lt_of_mem_exitSet_clusterBallAt {ω : Config d} {c : Space d} {r : ℝ} {z : Site d}
     (hz : z ∈ exitSet ω (clusterBallAt ω c r)) : dist (toEuclidean z) c < r + 1 := by
   obtain ⟨-, w, hw, hwz⟩ := mem_exitSet.1 hz
@@ -128,12 +119,11 @@ theorem dist_lt_of_mem_exitSet_clusterBallAt {ω : Config d} {c : Space d} {r : 
         exact add_lt_add_right (mem_clusterBallAt.1 hw).1 1
     _ = r + 1 := add_comm 1 r
 
-/-! ### Lifts at the origin -/
+/-! ### Harmonic polynomials at the origin -/
 
-/-- **Lifts at the origin.** Under the Green function input with conductivity `a > 0` and the
-density input with density `θ > 0`, every scale `s` beyond some threshold is good at the origin,
-so for every degree `j` the harmonic polynomials of degree at most `j` have lifts at the origin:
-`IsLift ω 0 T₀ C j L` for some `T₀ > 0`, `C` and `L`. -/
+/-- **Harmonic polynomials at the origin.** Under the Green function input with conductivity
+`a > 0` and the density input with density `θ > 0`, every large scale is good at the origin, so
+for every degree `j` the property `IsLift ω 0 T₀ C j L` holds for some `T₀ > 0`, `C` and `L`. -/
 theorem exists_isLift_zero (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ) {ω : Config d}
     (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω) (j : ℕ) :
     ∃ T₀ C : ℝ, 0 < T₀ ∧
@@ -168,7 +158,7 @@ theorem exists_isLift_zero (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < �
   obtain ⟨L, hL⟩ := hL ω g T hg (hasym g hg) 0 T₀ hT₁T₀ hgood
   exact ⟨T₀, C, by linarith, L, hL⟩
 
-/-! ### Torsion of `V ∩ B_{R ρ}(R X₀)` -/
+/-! ### The torsion function of `V ∩ B_{R ρ}(R X₀)` -/
 
 /-- `|a² - b²| ≤ c (2 a + c)` when `|a - b| ≤ c` and `a, b ≥ 0`. -/
 private lemma abs_sq_sub_sq_le_of_abs_sub_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -177,9 +167,9 @@ private lemma abs_sq_sub_sq_le_of_abs_sub_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 
   have hb' : b ≤ a + c := by linarith [(abs_le.1 h).1]
   exact mul_le_mul h (by linarith) (by positivity) ((abs_nonneg _).trans h)
 
-/-- **Torsion of `V ∩ B_{R ρ}(R X₀)`.** Under the Green function input with conductivity `θ κ`
-and the density input with density `θ`, let `R_k → ∞`. For every `ε > 0`, eventually, on
-`D_k = V ∩ B_{R_k ρ}(R_k X₀)`,
+/-- **The torsion function of `V ∩ B_{R ρ}(R X₀)`.** Under the Green function input with
+conductivity `θ κ` and the density input with density `θ`, let `R_k → ∞`. For every `ε > 0`,
+eventually, on `D_k = V ∩ B_{R_k ρ}(R_k X₀)`,
 `|τ_{D_k}(w) - ((R_k ρ)² - |w - R_k X₀|²) / (2 d κ)| ≤ ε R_k²`. -/
 theorem eventually_abs_torsion_clusterBallAt_sub_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω)
@@ -331,12 +321,12 @@ theorem eventually_abs_torsion_clusterBallAt_sub_le (hd : 2 ≤ d) {θ κ : ℝ}
   rw [abs_le]
   constructor <;> linarith
 
-/-! ### Comparison with the lift of the exterior values -/
+/-! ### Comparison with the boundary values -/
 
-/-- **Comparison with the lift of the exterior values.** Under the Green function input with
+/-- **`H_k - t τ_{D_k}` is close to the boundary values.** Under the Green function input with
 conductivity `a > 0` and the density input with density `θ > 0`, let `P` be a harmonic quadratic
-and `R_k → ∞`. For every `ε > 0`, eventually, on `D_k = V ∩ B_{R_k ρ}(R_k X₀)`, the tangent
-solution `H_k` satisfies `|H_k(w) - R_k² P(w / R_k) - t τ_{D_k}(w)| ≤ ε R_k²`. -/
+and `R_k → ∞`. For every `ε > 0`, eventually, on `D_k = V ∩ B_{R_k ρ}(R_k X₀)`, the function
+`H_k = tangentSolution` satisfies `|H_k(w) - R_k² P(w / R_k) - t τ_{D_k}(w)| ≤ ε R_k²`. -/
 theorem eventually_abs_tangentSolution_sub_sub_mul_torsion_le (hd : 2 ≤ d) {a θ : ℝ}
     (ha : 0 < a) (hθ : 0 < θ) {ω : Config d} (hgreen : HasGreenInput d a ω)
     (hdens : HasDensityInput d θ ω) (X₀ : Space d) {ρ : ℝ} (hρ : 0 < ρ) {P : Space d → ℝ}
@@ -371,14 +361,14 @@ theorem eventually_abs_tangentSolution_sub_sub_mul_torsion_le (hd : 2 ≤ d) {a 
     nlinarith [norm_nonneg X₀]
   have hs0 : 0 < s := by linarith
   have hsT : T₀ ≤ s := ((le_max_right _ _).trans hk1).trans hrs
-  -- the exterior values as a harmonic polynomial
+  -- the boundary values as a harmonic polynomial
   set Q : Space d → ℝ := fun Y => r ^ 2 * P (r⁻¹ • Y) with hQ
   have hQmem : Q ∈ harmonicPolys d 2 := mul_comp_smul_mem_harmonicPolys hP2 _ _
   set Qh : harmonicPolys d 2 := ⟨Q, hQmem⟩
   have hQz : ∀ z : Site d, (Qh : Space d → ℝ) (toEuclidean z - toEuclidean 0) =
       r ^ 2 * P (r⁻¹ • toEuclidean z) := fun z => by
     rw [toEuclidean_zero, sub_zero]
-  -- the lift error
+  -- the error in approximating that polynomial on `V`
   set Λ : ℝ := C * ∑ j ∈ Finset.range (2 + 1),
     polyNorm (homComponent j Q) * s ^ ((j : ℝ) - 1 / 8) with hΛ
   have hQb : ∀ Y ∈ ball (0 : Space d) s, |Q Y| ≤ r ^ 2 * (BP * (1 + S) ^ 2) := by
@@ -459,13 +449,12 @@ theorem eventually_abs_tangentSolution_sub_sub_mul_torsion_le (hd : 2 ≤ d) {a 
     _ ≤ Λ + Λ := (abs_add_le _ _).trans (add_le_add h₁ h₂)
     _ ≤ ε * r ^ 2 := by linarith
 
-/-! ### The tangent solution -/
+/-! ### The solution `tangentSolution` -/
 
-/-- **The tangent solution is close to the scaled paraboloid.** Let `d ≥ 2`, `θ, κ > 0`, and let
-the Green function input hold with conductivity `θ κ` and the density input with density `θ`.
-Let `X₀ ∈ ℝ^d`, `ρ > 0`, `P` a harmonic quadratic, `t ∈ ℝ` and `R_k → ∞`. For every `δ > 0`,
-eventually, the solution `H` of `L H = t` on `D_k = V ∩ B_{R_k ρ}(R_k X₀)` with exterior values
-`R_k² P(· / R_k)` satisfies `|H(x) - R_k² P_t(x / R_k)| ≤ δ R_k²` on `D_k`, where
+/-- **`H` is close to `R² P_t`.** Let `d ≥ 2`, `θ, κ > 0`, and let the Green function input
+hold with conductivity `θ κ` and the density input with density `θ`. For every `δ > 0` and
+`R_k → ∞`, eventually, the solution `H` of `-Δ H = t` on `D_k = V ∩ B_{R_k ρ}(R_k X₀)` with
+boundary values `R_k² P(· / R_k)` satisfies `|H(x) - R_k² P_t(x / R_k)| ≤ δ R_k²` on `D_k`, where
 `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)`. -/
 theorem eventually_abs_tangentSolution_sub_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ)
     {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)

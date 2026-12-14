@@ -4,50 +4,21 @@ import SandpilePercolationBall.LinearAlgebra.WalkExpansion
 # Walk expansions grouped by visited sets, and walks between blocks
 
 Let `ι` be a finite set of sites and `c w` an absolutely summable family of real coefficients
-indexed by the walks `w` in `ι` (sequences with successive entries distinct, `SiteWalk ι`). For
+indexed by the walks `w` in `ι`, the sequences with successive entries distinct. For
 `X i ∈ {0, 1}` the product of `X` along a walk is the monomial `X^S` of its set `S` of visited
-sites, so a phase of the form `Ψ₀ + ∑_w c w X^{visited w}` is the multilinear polynomial
-`∑_S a_S X^S` with `a_∅ = Ψ₀` and, for `S ≠ ∅`,
-`a_S = ∑_{w : visited w = S} c w`
-(the series regrouped by visited sets). If the sites are grouped into blocks, a set `S` meeting
-two blocks only receives contributions from walks which jump between blocks, which gives
-`∑_{S ∈ s} |a_S| 2 ^ #S ≤ ∑_{w jumps} |c w| 2 ^ #(visited w)` for any family `s` of such sets.
+sites. So `Ψ₀ + ∑_w c w X^{visited w}` is the multilinear polynomial `∑_S a_S X^S` with
+`a_∅ = Ψ₀` and, for `S ≠ ∅`, `a_S = ∑_{w : visited w = S} c w`. If the sites are grouped into
+blocks, a set `S` meeting two blocks only receives contributions from walks which jump between
+blocks, which gives `∑_{S ∈ s} |a_S| 2 ^ #S ≤ ∑_{w jumps} |c w| 2 ^ #(visited w)` for any family
+`s` of such sets.
 
 For the walk terms `(-1)ⁿ U (w 0) V (w n) ∏ₖ t (w k) ∏ₖ K (w k) (w (k + 1))` of a diagonally
-scaled linear system (see `SandpileBall.walk_expansion_abstract`), whose off-diagonal row sums
-satisfy `∑_{j ≠ i} |t i K i j| ≤ q` and whose row sums between blocks satisfy
-`∑_{j in another block} |t i K i j| ≤ ε`, we bound the walks of length `n` with a jump between
-blocks by `n qⁿ⁻¹ ε β ∑ᵢ |U i|`, marking one jump and using the row sums for the other steps.
-When `q ≤ 1/4`, the weight `2 ^ #visited ≤ 2 ^ (n + 1)` is absorbed by the geometric decay: the
-walks of length at least `N ≥ 1` with a jump have weighted total at most
-`8 (N + 1) (2q) ^ (N - 1) ε β ∑ᵢ |U i|`.
-
-## Main definitions
-
-* `SandpileBall.walkVisited`: the set of sites visited by a walk.
-* `SandpileBall.visitedCoeff c S`: the sum of `c w` over the walks visiting exactly `S`.
-* `SandpileBall.walkPhaseCoeff Ψ₀ c`: the coefficients of `Ψ₀ + ∑_w c w X^{visited w}`.
-* `SandpileBall.endpointWalkTerm`: the walk term with a general endpoint factor `E (w 0) (w n)`.
-* `SandpileBall.HasBlockJump`: a sequence has two successive entries in different blocks.
-* `SandpileBall.SiteWalk.map`: the image of a walk under an injective map of the sites.
-
-## Main statements
-
-* `SandpileBall.hasSum_mul_visitedCoeff`, `SandpileBall.add_eq_sum_walkPhaseCoeff_mul`: the
-  regrouping of an absolutely summable walk series by visited sets.
-* `SandpileBall.sum_abs_visitedCoeff_mul_two_pow_le`: the weighted coefficients of a family of
-  sets are bounded by the walks visiting one of them;
-  `SandpileBall.sum_abs_visitedCoeff_mul_two_pow_le_hasBlockJump`: for sets meeting two blocks,
-  by the walks with a jump between blocks.
-* `SandpileBall.sum_norm_walkTerm_hasBlockJump_le`: the walks of length `n` with a jump between
-  blocks.
-* `SandpileBall.summable_norm_walkTerm_mul_two_pow`,
-  `SandpileBall.tsum_norm_walkTerm_hasBlockJump_le`,
-  `SandpileBall.tsum_abs_endpointWalkTerm_hasBlockJump_le`: the weighted sums over the walks of
-  length at least `N` with a jump between blocks.
-* `SandpileBall.abs_tsum_endpointWalkTerm_tail_le`: the long walks with a general endpoint factor.
-* `SandpileBall.visitedCoeff_image`: the coefficient of the image of a set under an injective map
-  of the sites is computed from the walks in the source.
+scaled linear system, whose off-diagonal row sums satisfy `∑_{j ≠ i} |t i K i j| ≤ q` and whose
+row sums between blocks satisfy `∑_{j in another block} |t i K i j| ≤ ε`, the walks of length `n`
+with a jump between blocks are bounded by `n qⁿ⁻¹ ε β ∑ᵢ |U i|`: one jump is marked and the row
+sums are used for the other steps. When `q ≤ 1/4`, the weight `2 ^ #visited ≤ 2 ^ (n + 1)` is
+absorbed by the geometric decay: the walks of length at least `N ≥ 1` with a jump have weighted
+total at most `8 (N + 1) (2q) ^ (N - 1) ε β ∑ᵢ |U i|`.
 -/
 
 open Finset
@@ -107,8 +78,8 @@ lemma walkPhaseCoeff_of_nonempty (Ψ₀ : ℝ) (c : SiteWalk ι → ℝ) {S : Fi
   simp [walkPhaseCoeff, hS.ne_empty]
 
 /-- **Multilinear form of a walk series.** If `∑_w c w f (visited w)` converges to `A` for an
-absolutely summable `c` and a function `f` of the sets with `f ∅ = 1` (for instance
-`f S = X^S`), then `Ψ₀ + A = ∑_S walkPhaseCoeff Ψ₀ c S * f S`. -/
+absolutely summable `c` and a function `f` of the sets with `f ∅ = 1`, such as `f S = X^S`, then
+`Ψ₀ + A = ∑_S walkPhaseCoeff Ψ₀ c S * f S`. -/
 theorem add_eq_sum_walkPhaseCoeff_mul [Fintype ι] {c : SiteWalk ι → ℝ} (hc : Summable c)
     {f : Finset ι → ℝ} (hf : f ∅ = 1) {A : ℝ} (hA : HasSum (fun w => c w * f (walkVisited w)) A)
     (Ψ₀ : ℝ) : Ψ₀ + A = ∑ S, walkPhaseCoeff Ψ₀ c S * f S := by

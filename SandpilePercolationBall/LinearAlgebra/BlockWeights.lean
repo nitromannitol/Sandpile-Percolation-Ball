@@ -4,16 +4,11 @@ import SandpilePercolationBall.LinearAlgebra.Sparsification
 /-!
 # Block norms and blockwise sparsification
 
-Vectors of `(Fin J → Fin b → ℝ)` consist of `J` blocks of `b` coordinates. The block norm
-`blockNorm z j` is the Euclidean norm of the block `z j`. We record its basic properties and
-deduce from the one-sided spectral sparsification lemma a version with one weight per block: for
-a subspace `T` there are weights `W ≥ 0` on the blocks, at most `8 dim T` of them nonzero and of
-total at most `4Jb`, with `∑ⱼ |y_j|² ≤ ∑ⱼ W_j |y_j|²` for `y ∈ T`.
-
-## Main statements
-
-* `SandpileBall.blockNorm`: the Euclidean norm of a block.
-* `SandpileBall.exists_block_weights`: blockwise one-sided spectral sparsification.
+Vectors of `Fin J → Fin b → ℝ` consist of `J` blocks of `b` coordinates, and `blockNorm z j` is
+the Euclidean norm of the block `z j`. The one-sided spectral sparsification lemma gives a version
+with one weight per block: for a subspace `T` there are weights `W ≥ 0` on the blocks, at most
+`8 dim T` of them nonzero and of total at most `4Jb`, with `∑ⱼ |y_j|² ≤ ∑ⱼ W_j |y_j|²` for
+`y ∈ T`.
 -/
 
 open Finset Module

@@ -13,12 +13,6 @@ by a constant depending only on `E` and `σ`, uniformly in `J`, in the points an
 The balls of radius `1/2` about the points are disjoint, and on the ball about `xᵢ` the weight
 `(1 + |z - ·|)^(-σ)` is at least `(3/2)^(-σ) (1 + |z - xᵢ|)^(-σ)`. The sum is therefore bounded
 by a multiple of `∫ (1 + |y|)^(-σ) dy`, which is finite for `σ > dim E`.
-
-## Main statements
-
-* `SandpileBall.exists_sum_one_add_dist_rpow_neg_le`: the uniform bound on the sums.
-* `SandpileBall.exists_card_le_of_one_add_dist_le`: the number of points within distance `r` of
-  a given point is at most a multiple of `(1 + r)^σ`.
 -/
 
 open MeasureTheory Metric Module Filter Function

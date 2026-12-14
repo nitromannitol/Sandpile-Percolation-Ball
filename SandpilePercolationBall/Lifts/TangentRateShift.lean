@@ -2,20 +2,14 @@ import SandpilePercolationBall.Lifts.TangentRateProfile
 import SandpilePercolationBall.Continuum.SecondOrderQuadratic
 
 /-!
-# Moving the scale of the tangent profile
+# Changing the scale of the continuum profile
 
 For a harmonic quadratic `P(X) = c + ℓ(X) + b(X, X) / 2` and the profile
 `P_t(X) = P(X) + k (ρ² - |X - X₀|²)` with `k = t / (2 d κ)`, the rescaled profile is exactly
-quadratic in the scale:
-`r² P_t(w / r) = α r² + β(w) r + γ(w)`,
-with `α = c + k (ρ² - |X₀|²)`, `β(w) = ℓ(w) + 2 k ⟨w, X₀⟩` and `γ(w) = b(w, w) / 2 - k |w|²`.
-Hence changing the scale from `R` to `R + h` changes `R² P_t(w / R)` by
-`α h (2 R + h) + h β(w)`, which is bounded by a constant times `R` on `|w| ≤ A R`, `R ≥ 1`.
-
-## Main results
-
-* `exists_abs_sq_mul_tangentProfile_shift_le`: the bound
-  `|(R + h)² P_t(w / (R + h)) - R² P_t(w / R)| ≤ C R`.
+quadratic in the scale: `r² P_t(w / r) = α r² + β(w) r + γ(w)`, with `α = c + k (ρ² - |X₀|²)`,
+`β(w) = ℓ(w) + 2 k ⟨w, X₀⟩` and `γ(w) = b(w, w) / 2 - k |w|²`. Hence changing the scale from `R`
+to `R + h` changes `R² P_t(w / R)` by `α h (2 R + h) + h β(w)`, which is at most a constant times
+`R` when `|w| ≤ A R` and `R ≥ 1`.
 -/
 
 namespace SandpileBall
@@ -36,7 +30,7 @@ private theorem sq_mul_tangentProfile_quadratic {P : Space d → ℝ} {c : ℝ} 
   field_simp
   ring
 
-/-- **Moving the scale of the profile.** Let `P` be a harmonic quadratic and `h ≥ 0`. There is
+/-- **Changing the scale of the profile.** Let `P` be a harmonic quadratic and `h ≥ 0`. There is
 `C ≥ 0` such that for `R ≥ 1` and `|w| ≤ A R`,
 `|(R + h)² P_t(w / (R + h)) - R² P_t(w / R)| ≤ C R`, where `P_t = tangentProfile d κ t ρ X₀ P`. -/
 theorem exists_abs_sq_mul_tangentProfile_shift_le {P : Space d → ℝ}

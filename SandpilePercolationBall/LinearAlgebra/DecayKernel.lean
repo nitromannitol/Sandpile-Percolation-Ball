@@ -8,16 +8,10 @@ For points `x₁, …, x_J` of a metric space the kernel `K_{ji} = (1 + |x_i - x
 `∑ₗ K_{jl} K_{li} ≤ 2^a (2R) K_{ji}` as soon as its row and column sums are at most `R`: for each
 `l` one of `|x_l - x_j|`, `|x_i - x_l|` is at least half of `|x_i - x_j|`.
 
-For an abstract nonnegative kernel `κ` with `κ² ≤ C₁ κ` entrywise we prove the a priori estimate
-that replaces a Neumann series: if `|g| ≤ ε κ |g| + c κ f` entrywise with `ε C₁ ≤ 1/2` and
-`κ f > 0`, then `|g| ≤ 2c κ f`. We also record the Schur test `‖κ f‖₂ ≤ R ‖f‖₂` for a kernel
-whose row and column sums are at most `R`.
-
-## Main statements
-
-* `SandpileBall.sum_decayKernel_mul_le`: the composition bound for `decayKernel`.
-* `SandpileBall.abs_le_of_le_kernel`: the a priori estimate.
-* `SandpileBall.sum_sq_sum_kernel_mul_le`: the Schur test.
+For a nonnegative kernel `κ` with `κ² ≤ C₁ κ` entrywise there is an a priori estimate that
+replaces a Neumann series: if `|g| ≤ ε κ |g| + c κ f` entrywise with `ε C₁ ≤ 1/2` and `κ f > 0`,
+then `|g| ≤ 2c κ f`. The file also proves the Schur test `‖κ f‖₂ ≤ R ‖f‖₂` for a kernel whose
+row and column sums are at most `R`.
 -/
 
 open Finset

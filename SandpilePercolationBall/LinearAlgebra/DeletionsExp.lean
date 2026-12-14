@@ -1,10 +1,10 @@
 import SandpilePercolationBall.LinearAlgebra.Deletions
 
 /-!
-# An exponential bound on the number of deletions
+# An exponential bound on the number of configurations
 
-The count `card_le_of_deletion_relations` bounds the number of words of length `J` on `q` letters
-of a family satisfying the deletion relations by `∑_{j ≤ m} (J choose j) q^j`, with
+`card_le_of_deletion_relations` bounds the number of words of length `J` on `q` letters of a
+family satisfying the deletion relations by `∑_{j ≤ m} (J choose j) q^j`, with
 `m = ⌊C J (k/J)^η₀⌋`, where `k` bounds the dimensions of the auxiliary subspaces. When the number
 of letters stays bounded, `q ≤ Q`, and the dimension ratio `k / J` is small, this is at most
 `exp (c J)` for any prescribed `c > 0`.
@@ -16,15 +16,6 @@ For `A ≥ 1` and `j ≤ m` we have `q^j ≤ A^m (q/A)^j`, so by the binomial th
 `A = max 1 (2Q/c)` the second exponent is at most `c J / 2`, and so is the first once
 `m ≤ c J / (2A)`. Finally `m ≤ C J (k/J)^η₀ ≤ C δ^η₀ J` when `k ≤ δ J`, which is at most
 `c J / (2A)` for `δ` small.
-
-## Main statements
-
-* `SandpileBall.sum_range_choose_mul_pow_le`: the truncated binomial bound
-  `∑_{j ≤ m} (J choose j) q^j ≤ A^m (1 + q/A)^J`.
-* `SandpileBall.exists_sum_choose_mul_pow_le_exp`: `∑_{j ≤ C J (k/J)^η₀} (J choose j) q^j ≤
-  exp (c J)` for `q ≤ Q` and `k ≤ δ J`, `δ` small in terms of `C`, `η₀`, `Q` and `c`.
-* `SandpileBall.card_le_exp_of_deletion_relations`: under the deletion relations, a family with
-  at most `Q` letters and dimension ratio `k / J ≤ δ` has at most `exp (c J)` words.
 -/
 
 open Finset
@@ -104,7 +95,7 @@ theorem exists_sum_range_choose_mul_pow_le_exp (Q : ℝ) {c : ℝ} (hc : 0 < c) 
         rw [← Real.exp_add]
         ring_nf
 
-/-- **Exponential bound for the count of deletions.** For every real `C`, `η₀ > 0`, `Q` and
+/-- **Exponential bound for the truncated binomial sum.** For every real `C`, `η₀ > 0`, `Q` and
 `c > 0` there is `δ > 0` such that `∑_{j ≤ C J (k/J)^η₀} (J choose j) q^j ≤ exp (c J)`
 whenever `0 ≤ q ≤ Q` and `k ≤ δ J`. -/
 theorem exists_sum_choose_mul_pow_le_exp (C : ℝ) {η₀ : ℝ} (hη₀ : 0 < η₀) (Q : ℝ) {c : ℝ}
@@ -134,7 +125,7 @@ theorem exists_sum_choose_mul_pow_le_exp (C : ℝ) {η₀ : ℝ} (hη₀ : 0 < �
 
 /-! ### The number of words -/
 
-/-- **Determining the deletions, exponential form.** In the setting of
+/-- **Counting the configurations, exponential form.** In the setting of
 `card_le_of_deletion_relations`, with `a₀ > 3d/2`, there is `ε₀ > 0` depending only on `d`, `a₀`
 and `b` with the following property. For every bound `Q` on the number of letters and every
 `c > 0` there is `δ > 0` such that a family `W` of words of length `J` on `q ≤ Q` letters

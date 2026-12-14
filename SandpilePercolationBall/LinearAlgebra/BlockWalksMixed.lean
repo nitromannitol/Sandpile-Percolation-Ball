@@ -8,36 +8,20 @@ import SandpilePercolationBall.LinearAlgebra.BlockWalks
 Consider one block of `k = n + 1` sites, a diagonal `a`, a kernel `K` and an endpoint factor
 `E`, and the walk terms `(-1)ʲ E (w 0) (w j) ∏ a (w ·) ∏ K (w ·) (w (· + 1))`. The full mixed
 difference of the block is the coefficient of the monomial of all `k` sites, the sum of the
-terms over the walks visiting every site (`visitedCoeff … univ`).
+terms over the walks visiting every site.
 
 Such a walk has length at least `n`, and the walks of length exactly `n` are the `(n + 1)!`
-Hamiltonian paths `(σ 0, …, σ n)`, `σ` a permutation. All of them carry the same product
-`∏ᵢ a i` of the diagonal and the sign `(-1)ⁿ`; so if `E` has constant sign and `K > 0` off the
+Hamiltonian paths `(σ 0, …, σ n)`, where `σ` is a permutation. All of them carry the same product
+`∏ᵢ a i` of the diagonal and the sign `(-1)ⁿ`. So if `E` has constant sign and `K > 0` off the
 diagonal, all Hamiltonian terms have the same sign and their sum has absolute value between
 `(n + 1)! min |E| τ₀ ^ (n + 1) c₀ ^ n` and `(n + 1)! max |E| C₀ ^ n`, when
 `τ₀ ≤ |a i| ≤ 1` and `c₀ ≤ K i j ≤ C₀`. No sign condition on `a` is needed. The longer walks
 contribute at most `(n + 1) max |E| q ^ (n + 1) / (1 - q)`, where `q` bounds the off-diagonal
 row sums of `diag a · K`.
 
-Consequently, if the Hamiltonian bounds place the Hamiltonian part in `[δ, π]` in absolute value
-and the longer walks contribute at most `δ / 2`, the full mixed difference is at distance at
-least `δ / 2` from `2πℤ`. The constant factor of the phase (`2πT`) is part of `E`.
-
-## Main definitions
-
-* `SandpileBall.permWalk`: the Hamiltonian path along a permutation.
-
-## Main statements
-
-* `SandpileBall.visitedCoeff_univ_eq`: the full coefficient is the Hamiltonian part plus the
-  longer walks.
-* `SandpileBall.hamiltonian_bounds`: the two-sided bound on the Hamiltonian part.
-* `SandpileBall.abs_tsum_long_le`: the bound on the longer walks.
-* `SandpileBall.le_abs_add_sub_two_pi_mul`: distance to `2πℤ` of a perturbation of a number in
-  `[δ, π]` in absolute value.
-* `SandpileBall.mixed_difference_le_abs_sub`: the full mixed difference is at distance at least
-  `δ / 2` from `2πℤ`; `SandpileBall.mixed_difference_walkTerm_le_abs_sub` is the version with
-  endpoint factor `U i V j`, `U` and `V` of constant signs.
+Hence, if these bounds place the Hamiltonian part in `[δ, π]` in absolute value and the longer
+walks contribute at most `δ / 2`, the full mixed difference is at distance at least `δ / 2` from
+`2πℤ`. A constant factor such as `2πT` is included in `E`.
 -/
 
 open Finset Real

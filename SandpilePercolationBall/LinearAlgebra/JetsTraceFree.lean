@@ -5,27 +5,14 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 /-!
 # A bounded right inverse of `H ↦ H v` on trace-free symmetric matrices
 
-Section 4.3 of the proof, display `(jets)`: for a unit vector `v ∈ ℝ^d`, `d ≥ 2`, the map
-`H ↦ H v` from trace-free symmetric matrices to `ℝ^d` has a right inverse of operator norm at
-most `3`. Matrices act on `ℝ^d` through `Matrix.toEuclideanLin`, and the operator norm refers to
-the Euclidean norm.
+For a unit vector `v ∈ ℝ^d`, `d ≥ 2`, the map `H ↦ H v` from trace-free symmetric matrices to
+`ℝ^d` has a right inverse of operator norm at most `3`. Matrices act on `ℝ^d` through
+`Matrix.toEuclideanLin`, and the operator norm refers to the Euclidean norm.
 
-With `c = 1 / (d - 1)`, the right inverse is
-`T(w) = w vᵀ + v wᵀ - ⟪v, w⟫ ((1 - c) v vᵀ + c I)` (`traceFreeRightInv d v w`). It is symmetric,
-`T(w) v = w + ⟪w, v⟫ v - ⟪v, w⟫ ((1 - c) v + c v) = w`, its trace is
+With `c = 1 / (d - 1)`, the right inverse is `T(w) = w vᵀ + v wᵀ - ⟪v, w⟫ ((1 - c) v vᵀ + c I)`.
+It is symmetric, `T(w) v = w + ⟪w, v⟫ v - ⟪v, w⟫ ((1 - c) v + c v) = w`, its trace is
 `2 ⟪v, w⟫ - ⟪v, w⟫ ((1 - c) + c d) = ⟪v, w⟫ (1 - c (d - 1)) = 0`, and since `0 ≤ c ≤ 1`,
 `|T(w) X| ≤ |w| |X| + |w| |X| + |w| ((1 - c) |X| + c |X|) = 3 |w| |X|`.
-
-## Main definitions
-
-* `traceFreeUnitBall d`: the trace-free symmetric matrices of operator norm at most one.
-* `traceFreeRightInv d v w`: the matrix `T(w)` above.
-
-## Main results
-
-* `exists_rightInverse_traceFree`: the right inverse, as a linear map.
-* `exists_mem_traceFreeUnitBall_apply_eq`: for every `Δ ∈ ℝ^d` and `|w| ≤ 1` there is `H` in
-  `traceFreeUnitBall d` with `H Δ = (|Δ| / 3) w`.
 -/
 
 open Matrix InnerProductSpace WithLp
