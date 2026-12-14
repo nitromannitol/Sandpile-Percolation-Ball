@@ -142,17 +142,21 @@ by proofs is part of the project.
 
 ## Status
 
-The definitions and the headline statement are complete. The headline theorem is proved from two
-intermediate theorems whose proofs are in progress, so it currently depends on `sorryAx`, which
-the axiom check below reports:
+The definitions and the headline statement are complete. The headline theorem is proved from
+the local density theorem `local_density`
+([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)), Theorem 2 of
+the source, whose proof (Sections 3–7 of the source) is in progress. The headline therefore
+currently depends on `sorryAx`, through `local_density` only; the axiom check below reports it.
 
-* `local_density` ([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)),
-  Theorem 2 of the source, proved in its Sections 3–7;
+Everything else in the proof of the headline is complete:
+
+* `ae_isGoodEnvironment` ([`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)):
+  almost every configuration satisfies the properties collected in `IsGoodEnvironment` (unique
+  infinite cluster, Green function and density estimates above polylogarithmic thresholds, and
+  the conclusion of the local density theorem);
 * `shape_of_isGoodEnvironment` ([`Shape/Theorem.lean`](SandpilePercolationBall/Shape/Theorem.lean)),
-  the deterministic part of Section 1: the conclusions hold, with `ρ = θ lam`, for every
-  configuration satisfying the almost sure properties collected in `IsGoodEnvironment`
-  ([`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)). That almost every
-  configuration has these properties is proved (`ae_isGoodEnvironment`).
+  the deterministic part of Section 1: in a good environment all conclusions of the headline hold
+  with `ρ = θ lam`. It uses only the standard axioms.
 
 The source proof is organized as follows, and the formalization follows the same order.
 

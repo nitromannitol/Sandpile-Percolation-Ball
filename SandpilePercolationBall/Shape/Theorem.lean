@@ -1,4 +1,6 @@
-import SandpilePercolationBall.Shape.Environment
+import SandpilePercolationBall.Shape.ConclusionsHausdorff
+import SandpilePercolationBall.Shape.IdentifyLimit
+import SandpilePercolationBall.Shape.HeightLimit
 
 /-!
 # The shape theorem in a good environment
@@ -7,9 +9,12 @@ This is the deterministic part of the main theorem (Section 1 of the source). In
 environment `ω` (`IsGoodEnvironment`), with local density constant `lam`, the conclusions of the
 main theorem hold with `ρ = θ lam`, where `θ = θ(p)` is the density of the infinite cluster.
 
-The proof follows Section 1: growth of positive odometers from the torsion estimate, confinement,
-compactness of the rescaled heights, identification of the limit through the local density
-theorem and the obstacle problem, and the Hausdorff and pole statements.
+The proof follows Section 1: growth of positive odometers from the torsion estimate
+(`IsGoodEnvironment.growth`), confinement (`IsGoodEnvironment.confinement`), compactness of the
+rescaled heights (`IsGoodEnvironment.exists_isHeightLimit`), identification of every
+subsequential limit through the local density theorem and the obstacle problem
+(`IsGoodEnvironment.identify_heightLimit`), and the conclusions along the full sequence
+(`shape_of_isGoodEnvironment_of_heightLimits`).
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
@@ -55,6 +60,22 @@ theorem shape_of_isGoodEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ 
                 shiftedGreen d (homogenizedConductivity d p κ) (scale d n) g x (o n) -
             poleProfile d (homogenizedConductivity d p κ) ρ
               (scaledPosition d (o n) n x)| < ε) := by
-  sorry
+  refine shape_of_isGoodEnvironment_of_heightLimits hd hκ hlam hθ hρ hω
+    (fun C o u hseq => hω.confinement hd hκ hθ hseq) (fun C o u hseq K δ hδ => ?_)
+    (fun C o u hseq ψ hψ => ?_)
+  · filter_upwards [hω.eventually_exists_mem_ball hd hθ (hseq.mono fun n h => h.2.1)
+      (max K 1) δ (lt_of_lt_of_le one_pos (le_max_right K 1)) hδ] with n hn Y hY
+    exact hn Y (hY.trans (le_max_left K 1))
+  · obtain ⟨ψ', hψ', σ, hσ, hσ0, hσM, hσc, -, hlim⟩ := hω.exists_isHeightLimit hd hκ hθ hseq hψ
+    obtain ⟨K, hK⟩ := hω.confinement hd hκ hθ hseq
+    have hdense : ∀ K δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ Y : Space d, ‖Y‖ ≤ K →
+        ∃ x ∈ infiniteCluster ω, ‖scaledPosition d (o n) n x - Y‖ < δ := by
+      intro K δ hδ
+      filter_upwards [hω.eventually_exists_mem_ball hd hθ (hseq.mono fun n h => h.2.1)
+        (max K 1) δ (lt_of_lt_of_le one_pos (le_max_right K 1)) hδ] with n hn Y hY
+      exact hn Y (hY.trans (le_max_left K 1))
+    obtain ⟨hσρ, -⟩ := hω.identify_heightLimit hd hκ hlam hθ hρ hseq hK hdense
+      (hψ.comp hψ') hσ hσ0 hσM hσc hlim
+    exact ⟨ψ', hψ', hlim.congr_ae hσρ⟩
 
 end SandpileBall
