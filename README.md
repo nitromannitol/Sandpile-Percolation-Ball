@@ -142,21 +142,25 @@ by proofs is part of the project.
 
 ## Status
 
-The definitions and the headline statement are complete. The headline theorem is proved from
-the local density theorem `local_density`
-([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)), Theorem 2 of
-the source, whose proof (Sections 3–7 of the source) is in progress. The headline therefore
-currently depends on `sorryAx`, through `local_density` only; the axiom check below reports it.
+The headline theorem is proved, with no `sorry`, from the three hypotheses above. It depends only
+on the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below reports.
+What remains of the project is to replace the three hypotheses by proofs.
 
-Everything else in the proof of the headline is complete:
+The proof of the headline has three parts:
 
+* `local_density` ([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)),
+  Theorem 2 of the source, proved in Sections 3–7: the median claim and Propositions `row` and
+  `test` give the conclusion (`local_density_of_cancelFinite` in
+  [`LocalDensity/ListGoodMeasFinal.lean`](SandpilePercolationBall/LocalDensity/ListGoodMeasFinal.lean)),
+  with the estimate (cancel) for the phases of Section 7 (`cancelFiniteInput_of_goodCube` in
+  [`Percolation/CancelFinite.lean`](SandpilePercolationBall/Percolation/CancelFinite.lean));
 * `ae_isGoodEnvironment` ([`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)):
   almost every configuration satisfies the properties collected in `IsGoodEnvironment` (unique
   infinite cluster, Green function and density estimates above polylogarithmic thresholds, and
   the conclusion of the local density theorem);
 * `shape_of_isGoodEnvironment` ([`Shape/Theorem.lean`](SandpilePercolationBall/Shape/Theorem.lean)),
   the deterministic part of Section 1: in a good environment all conclusions of the headline hold
-  with `ρ = θ lam`. It uses only the standard axioms.
+  with `ρ = θ lam`.
 
 The source proof is organized as follows, and the formalization follows the same order.
 
@@ -168,7 +172,7 @@ The source proof is organized as follows, and the formalization follows the same
 6. Detecting a pole by its first moment.
 7. Simultaneous tests.
 
-Proved so far, without `sorry` and with only the standard axioms:
+The main ingredients, by topic:
 
 * **Sandpile.** Existence and uniqueness of the odometer, conservation of mass, stability and
   burnability of the final heights, at most `n + 1` fired sites (`Sandpile/`); the one-step
@@ -255,7 +259,7 @@ Proved so far, without `sorry` and with only the standard axioms:
   a stencil bound; the Lipschitz bound `(lip)` for slopes of supports through harmonic
   measure; the slope volume count of maximizers through the ergodic theorem
   (`LocalDensity/`).
-* **Where a compact potential can be nonzero (Section 4), in part.** Edge isoperimetry and
+* **Where a compact potential can be nonzero (Section 4).** Edge isoperimetry and
   diameter bounds; connectivity of minimal cuts and their count; flow decompositions; the
   exponential form of the deletion counting bound; the drop identity for closing a bond with a
   bypass; sparse failures of local tests along large connected sets of tiles; regular tiles
@@ -265,34 +269,40 @@ Proved so far, without `sorry` and with only the standard axioms:
   ball of fixed radius), the test norm bound by the jets quantity, and the field of one or two
   dipoles at any separation `s ≥ l^α / 2` as a multiple of the continuum kernel (a second-order
   expansion for close dipoles); good scales of all large sizes from one regular tile, and the
-  lower bound of the observation norm of such fields; the perimeter bound `(perim)` by
-  switching chosen boundary bonds, given the selection of far regular edges, the pole count
-  and visibility; thin extensions and the splitting of rows (the second assertion of
-  Proposition `row`) from the perimeter bound.
-* **Cancellation (Section 5), in part.** Iterated twin differences and the bound on
+  lower bound of the observation norm of such fields; the perimeter bound `(perim)`, by
+  switching letters on monotone paths of the witness potential at far regular boundary edges
+  and counting originals through deletion relations; thin extensions and the splitting of rows
+  from the perimeter bound, which with the mass moment estimate gives Proposition `row`
+  (`exists_rowProperty` in `Percolation/PerimConcreteMain.lean`).
+* **Cancellation (Section 5).** Iterated twin differences and the bound on
   characteristic functions of phases with small mixed interactions across blocks of Bernoulli
   bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion; the reveal
   of retained candidate bonds and expectations as averages over their bits; mixed kernels of
   the Green function; the local gradient near a signal witness; the supply of bonds with
   bypasses and lift drops in prescribed open sets; blocks of slots with their sign, size,
   kernel and row sum bounds; killed quantities; the second reference and changes of many
-  bonds; endpoint replacement in the mixed difference of a block.
-* **First moments (Section 6), in part.** Small-interval bounds from characteristic function
+  bonds; endpoint replacement in the mixed difference of a block; regularity events failing
+  with probability at most `exp(-(log D)^8)`; the estimate `(cancel)` for linear phases
+  (`cancel_linear`) and for the phases of Section 7 with several poles and the tangent
+  correction (`cancel_finite`).
+* **First moments (Section 6).** Small-interval bounds from characteristic function
   bounds; cosine kernels on compact groups; the doubling index for families of norms; shells
   bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
   potentials in failing layers; heavy current paths through failing layers; flux choices
   along them and the uniqueness of the original after a deletion; the passing layer estimate
   `(pass)`, with a regular event failing with probability at most `exp(-(log D)^2)`; the
   determinant lower bound; the signal witness found by a doubling search; the cut identity;
-  exceptional patterns, the stationary marking and the induction proving `(protect)`, given
-  the base and induction failure bounds; local pattern tests.
-* **Simultaneous tests (Section 7), in part.** The majorant of a failed local test by a neutral
+  the small-interval bound `(sinc)` on the reveal and the mass moment estimate
+  `(massmoment)`; exceptional patterns, the stationary marking, and the base case and induction
+  step proving `(protect)`; local pattern tests.
+* **Simultaneous tests (Section 7).** The majorant of a failed local test by a neutral
   trigonometric polynomial with controlled coefficients, and measurability of test events;
   recursive sparse patterns, lists of positions and the entropy bound for labelled lists;
   nested annuli, simultaneous norms, a doubling-free index and the signal witness it gives;
-  the lower bound of simultaneous norms by protected first moments; the bound on list events
-  by the finite cancellation estimate, and Proposition `test` from that estimate, the
-  protection failure bounds, regularity and the catching of violations by list events.
+  the lower bound of simultaneous norms by protected first moments; the tangent estimate
+  almost surely at all large scales; the catching of violations by list events, their
+  majorants and their null measurability; the bound on list events by `(cancel)`, and
+  Proposition `test` by Borel–Cantelli.
 * **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
 
 ## Building
