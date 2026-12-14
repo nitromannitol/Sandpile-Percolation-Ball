@@ -7,8 +7,9 @@ A Lean 4 formalization of Theorem 1.1 of the paper
 
 > Ahmed Bou-Rabee, [*The sandpile on the supercritical percolation cluster*](paper/main.pdf).
 
-On the infinite cluster of supercritical bond percolation on `ℤ^d`, the Abelian sandpile started
-from `n` chips at one vertex grows, almost surely, into a Euclidean ball. Lean proves this theorem,
+On the infinite cluster of supercritical bond percolation on `ℤ^d`, the sandpile started from `n`
+grains at one vertex has, almost surely, a Euclidean ball as its limit shape: the set of toppled
+vertices, rescaled by `n^{1/d}`, converges to a ball. Lean proves this theorem,
 and the results of other papers that its proof uses, with no hypothesis beyond the setting of the
 paper. The paper is in [`paper/`](paper/).
 
@@ -18,26 +19,30 @@ Fix `d ≥ 2` and `p_c(d) < p < 1`. Each bond of `ℤ^d` is open independently w
 and `V` is the infinite open cluster, which is unique almost surely. The Laplacian
 `Lh(x) = Σ_{y∼x} (h(x) − h(y))` sums over the open bonds at `x`. Let `θ = ℙ(0 ∈ V)`. The random
 walk on `V` that crosses each open bond at rate one converges, after diffusive rescaling, to a
-Brownian motion with generator `κΔ` for a deterministic `κ > 0` (Dario and Gu). Let `a = θκ` and
+Brownian motion with generator `κΔ` for a deterministic `κ > 0` (Berger and Biskup; Mathieu and
+Piatnitski). Let `a = θκ` and
 let `ω_d` be the volume of the unit ball of `ℝ^d`.
 
-A vertex `x` of `V` carrying at least `deg(x)` chips may *topple*, which sends one chip along each
-open bond at `x`. Start with `n` chips at `o ∈ V` and topple until no vertex can topple. Let
-`u_n(x)` be the number of topplings at `x` (the *odometer*) and `η_n = nδ_o − Lu_n` the final
-configuration. Let `R = n^{1/d}` and `X_x = (x − o)/R`. Let `g` be the Green function of `L` on `V`,
+A *sandpile* `η` on `V` gives each vertex `x` a number `η(x)` of grains, its *height*. A vertex `x`
+with `η(x) ≥ deg(x)` is *unstable* and can *topple*, moving one grain along each open bond at `x`.
+If a finite sequence of legal topplings takes `η` to a stable sandpile, this stable sandpile is the
+*stabilization* of `η`, and the number `u(x)` of topplings at each vertex `x` is its *odometer
+function*; neither depends on the sequence. Place `n` grains at `o ∈ V`. The sandpile `nδ_o`
+stabilizes on `V`, and its odometer function `u_n` and its stabilization `η_n` satisfy
+`η_n = nδ_o − Lu_n`. Let `R = n^{1/d}` and `X_x = (x − o)/R`. Let `g` be the Green function of `L` on `V`,
 normalized at infinity by the function `Γ` below, and `g_R = g + 1_{d=2} (log R)/(2πa)`.
 
 **Theorem 1.1.** There is a deterministic `ρ = ρ(d, p) > 0`. Let `b = (ω_d ρ)^{−1/d}`. Almost
 surely, as `n → ∞`:
 
 1. `n⁻¹ Σ_{x∈V} η_n(x) δ_{X_x}` converges weakly to `ρ 1_{B_b} dX`;
-2. the toppled set `{X_x : u_n(x) > 0}` and the occupied set `{X_x : η_n(x) > 0}` converge to the
-   closed ball `B̄_b` in the Hausdorff distance;
+2. the rescaled toppled vertices `{X_x : u_n(x) > 0}` and the rescaled vertices with grains
+   `{X_x : η_n(x) > 0}` converge to the closed ball `B̄_b` in the Hausdorff distance;
 3. for every `0 < ε < b`, eventually every `x ∈ V` with `|X_x| < b − ε` topples;
 4. `R^{−2} u_n(x) → U(X_x)` locally uniformly off the origin on `V`, where, with `r = |X|`,
    `U(X) = Γ(r) − Γ(b) + ρ(r² − b²)/(2da)` for `0 < r < b` and `U(X) = 0` for `r ≥ b`, and
    `Γ(r) = −log r/(2πa)` if `d = 2` and `Γ(r) = r^{2−d}/(d(d−2)ω_d a)` if `d > 2`;
-5. the rescaled odometers diverge along every sequence with `X_x → 0`;
+5. the rescaled odometer functions diverge along every sequence with `X_x → 0`;
 6. uniformly on `V`, including at the source, `R^{−2} u_n(x) − R^{d−2} g_R(x, o) = (U − Γ)(X_x) + o(1)`,
    with the continuous extension of `U − Γ` at zero.
 
@@ -104,7 +109,7 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
 | the law of the bonds, `p_c(d)`, `θ` | `percolation`, `criticalProbability`, `percolationProbability` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
 | open bonds, `deg`, `L`, `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
 | `κ` | `IsHomogenizedDiffusivity` | [`Walk/Diffusivity.lean`](SandpilePercolationBall/Walk/Diffusivity.lean) |
-| toppling, the odometer `u_n`, the final configuration `η_n` | `fire`, `IsLegalSequence`, `IsOdometer`, `heights` | [`Sandpile/Basic.lean`](SandpilePercolationBall/Sandpile/Basic.lean) |
+| toppling, the odometer function `u_n`, the stabilization `η_n` | `fire`, `IsLegalSequence`, `IsOdometer`, `heights` | [`Sandpile/Basic.lean`](SandpilePercolationBall/Sandpile/Basic.lean) |
 | `ω_d`, `Γ`, `b`, `U`, `U − Γ` | `unitBallVolume`, `fundamentalSolution`, `ballRadius`, `odometerProfile`, `poleProfile` | [`Continuum/Profile.lean`](SandpilePercolationBall/Continuum/Profile.lean) |
 | `a`, `R`, `X_x`, `g`, `g_R` | `homogenizedConductivity`, `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | [`Main/Statement.lean`](SandpilePercolationBall/Main/Statement.lean) |
 
@@ -116,15 +121,16 @@ How to read the statement:
   nondecreasing, it is also `inf {p : θ(p) > 0}`, and it is less than `1` for `d ≥ 2`
   (`monotone_percolationProbability` and `criticalProbability_lt_one` in
   [`Percolation/CriticalBound.lean`](SandpilePercolationBall/Percolation/CriticalBound.lean)).
-- `IsHomogenizedDiffusivity d p κ` says that `κ > 0` and that for almost every configuration with
+- `IsHomogenizedDiffusivity d p κ` says that `κ > 0` and that for almost every bond configuration with
   `0 ∈ V` the walk from `0`, with rate one along each open bond, satisfies
   `E₀[exp(i⟨ξ, X_t⟩/√t)] → exp(−κ|ξ|²)` as `t → ∞`: the walk satisfies the central limit theorem
   with the generator `κΔ`. Its transition operator is `e^{−tL} = Σ_k e^{−2dt}(2dt)^k/k! P^k`, with
   `P = I − L/(2d)`. On the full lattice the definition gives `κ = 1`
   (`isHomogenizedDiffusivity_one`).
-- The theorem holds for every `u` such that `u n` counts the topplings of a legal sequence of
-  topplings that starts from `n` chips at `o n` and ends with a configuration that is stable on
-  `V`. Such a `u n` exists and is unique (`exists_isOdometer`, `IsOdometer.unique`).
+- The theorem holds for every `u` such that `u n` counts the topplings of a sequence of legal
+  topplings that takes `n` grains at `o n` to a sandpile that is stable on `V`: `u n` is the
+  odometer function of the stabilization. Such a `u n` exists and is unique (`exists_isOdometer`,
+  `IsOdometer.unique`), and `heights` is the stabilization.
 - The theorem holds for every `g` that satisfies the equation of the Green function on `V` and its
   normalization at infinity (`IsNormalizedGreenFunction`). Such a `g` is unique
   (`IsNormalizedGreenFunction.eq`) and exists almost surely
@@ -135,7 +141,7 @@ How to read the statement:
 
 The proof has three parts: the local density theorem (`local_density` in
 [`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)), which gives the
-density `λ = ρ/θ` of chips per vertex of `V`; the almost sure estimates on the cluster that the rest
+density `λ = ρ/θ` of grains per vertex of `V`; the almost sure estimates on the cluster that the rest
 of the proof uses, collected in `IsGoodEnvironment` (`ae_isGoodEnvironment` in
 [`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)); and the deduction of
 Theorem 1.1 from them, which is deterministic (`shape_of_isGoodEnvironment` in
@@ -171,7 +177,7 @@ and [`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/Density
 
 - **Theorem 1.1.** The formalization covers Theorem 1.1. Theorem 1.2 of the paper, on the sandpile
   on `ℤ^d`, and the paper's remarks are outside its scope.
-- **The objects.** The odometer, `κ` and the Green function enter the statement through their
+- **The objects.** The odometer function, `κ` and the Green function enter the statement through their
   defining properties, as described above, and the theorem asserts or proves that each exists and
   is unique.
 
@@ -243,7 +249,7 @@ SandpilePercolationBall/
   Main/                       the statement of Theorem 1.1 and its proof from the three parts
   Lattice/, Percolation/      the lattice, bond percolation, the infinite cluster and the results
                               of Dario and Gu
-  Sandpile/                   the sandpile, its odometer, termination and growth estimates
+  Sandpile/                   sandpiles, stabilization, odometer functions and growth estimates
   Walk/                       the walk on the cluster, its central limit theorem and κ
   Green/                      Green functions on the cluster and their estimates
   Continuum/                  the limiting profile and the continuum lemmas

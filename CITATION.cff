@@ -6,11 +6,11 @@ repository-code: "https://github.com/nitromannitol/Sandpile-Percolation-Ball"
 abstract: >-
   A Lean 4 and Mathlib formalization of Theorem 1.1 of the paper "The sandpile on the
   supercritical percolation cluster" by Ahmed Bou-Rabee. On the infinite cluster of supercritical
-  bond percolation on Z^d, d >= 2, the Abelian sandpile started from n chips at one vertex has,
-  almost surely, a Euclidean ball as its scaling limit: the set of toppled vertices and the set of
-  occupied vertices, rescaled by n^(1/d), converge in Hausdorff distance to a ball, the rescaled
-  final configuration converges weakly to a constant multiple of its indicator, and the rescaled
-  odometer converges to an explicit radial profile. The Lean theorem has the setting
+  bond percolation on Z^d, d >= 2, the sandpile started from n grains at one vertex has, almost
+  surely, a Euclidean ball as its limit shape: the set of toppled vertices and the set of vertices
+  with grains, rescaled by n^(1/d), converge in Hausdorff distance to a ball, the rescaled
+  stabilization converges weakly to a constant multiple of its indicator, and the rescaled odometer
+  function converges to an explicit radial profile. The Lean theorem has the setting
   p_c(d) < p < 1 as its only hypothesis, asserts that the homogenized diffusivity of the random
   walk on the cluster exists and is unique, and depends only on the axioms propext,
   Classical.choice and Quot.sound. The results of Dario and Gu on the Green function of the
