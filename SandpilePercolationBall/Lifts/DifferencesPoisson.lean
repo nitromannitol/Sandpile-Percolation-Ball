@@ -4,40 +4,19 @@ import SandpilePercolationBall.Sandpile.Torsion
 /-!
 # Differences of functions with bounded Laplacian
 
-Section 2.1 of the proof, paragraph "Differences", display `(poisd)`. Let `x` be a site of the
-infinite cluster `V` and `y ∈ V` a site at distance at most one from `x`. Suppose that for all
-radii `r ∈ [s₀, s]`:
+A form of Lemma 2.8. Let `y` be a vertex of the infinite cluster `V` at distance at most one from
+`x ∈ V`, and let `N_r(f)` be the maximum of `|f|` on `V ∩ B_r(x)`. Suppose that for all radii
+`r ∈ [s₀, s]` every function `f` harmonic on `V ∩ B_r(x)` satisfies
+`|f x - f y| ≤ C_d (T₀ / r) N_r(f)`, and that the torsion function of `V ∩ B_r(x)` is at most
+`C_t r²`. If `|Δ h| ≤ M` and `|h - c| ≤ K` on `V ∩ B_s(x)` and `T₀ ≤ s₀ ≤ s`, then
+`|h x - h y| ≤ (6 C_d + 4) s₀ (K / s + C_t M s)`.
 
-* the bound `(dif)` holds: `|f x - f y| ≤ C_d (T₀ / r) N_r(f)` for every `f` harmonic on
-  `V ∩ B_r(x)`;
-* the torsion function `τ_r` of the ball `V ∩ B_r(x)` is at most `C_t r²`.
+As in the proof of Lemma 2.8, one solves `Δ u_r = Δ h` on `V ∩ B_r(x)` with zero boundary values,
+so that `|u_r| ≤ C_t M r²`, and applies the bound for harmonic functions to `h - c - u_s` and to
+the differences `u_r - u_{r/2}` along the dyadic radii from `s` down to `s₀`.
 
-If `|L h| ≤ M` and `|h - c| ≤ K` on `V ∩ B_s(x)`, and `T₀ ≤ s₀ ≤ s`, then
-`|h x - h y| ≤ (6 C_d + 4) s₀ (K / s + C_t M s)` (`abs_sub_le_of_abs_laplacian_le`). Taking for
-`c` the midpoint of the range of `h` on `V ∩ B_s(x)`, `K` is half the oscillation of `h` there.
-
-The proof uses harmonic replacements. Let `u_r` be the solution of `L u_r = L h` on `V ∩ B_r(x)`
-with zero exterior values. By the maximum principle `|u_r| ≤ M τ_r ≤ C_t M r²`
-(`abs_le_mul_torsion_of_abs_laplacian_le`). The function `h - c - u_s` is harmonic on
-`V ∩ B_s(x)` and at most `K + C_t M s²` there, and `u_r - u_{r/2}` is harmonic on `V ∩ B_{r/2}(x)`
-and at most `(5/4) C_t M r²` there. Applying `(dif)` to these functions, and following the dyadic
-radii from `s` down to `s₀`, the increments of the `u_r` across the bond sum to at most
-`(5 C_d T₀ + 4 s₀) C_t M s`; the last replacement, of radius `r < 2 s₀`, is bounded directly by
-`2 C_t M r² ≤ 4 C_t M s₀ r`.
-
-The factor `s₀` is the loss `P_l` of the proof: in a region where the thresholds are
-polylogarithmic in the scale `l`, the radius `s₀ ≥ T₀` from which on the torsion bound holds is
-polylogarithmic as well. The torsion bound is a hypothesis here; above polylogarithmic radii it
-follows from the torsion estimate `(torsion)` (with `C_t = 1 / (2 d κ) + 1`).
-
-## Main results
-
-* `abs_le_mul_torsion_of_abs_laplacian_le`: `|f| ≤ M τ_D` if `f` vanishes off `D` and
-  `|L f| ≤ M` on `D`.
-* `abs_sub_le_of_abs_laplacian_le`: `(poisd)` given `(dif)` and the torsion bound.
-* `IsLift.abs_sub_le_of_abs_laplacian_le`: `(poisd)` given lifts of degree one at `x`.
-* `exists_abs_sub_le_of_abs_laplacian_le`: `(poisd)` at a center with good scales, with a constant
-  depending only on `d`, `a`, `θ`, `C₀` and `Cg`.
+The factor `s₀` plays the role of `P_s` in Lemma 2.8. The torsion bound is a hypothesis here. Above
+polylogarithmic radii it follows from Lemma 2.7.
 -/
 
 open InnerProductSpace
@@ -46,8 +25,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Comparison with the torsion function.** Let `D` be a finite set of sites of the infinite
-cluster. If `f` vanishes off `D` and `|L f| ≤ M` on `D`, then `|f| ≤ M τ_D`. -/
+/-- **Comparison with the torsion function.** Let `D` be a finite set of vertices of the infinite
+cluster. If `f` vanishes off `D` and `|Δ f| ≤ M` on `D`, then `|f| ≤ M τ_D`. -/
 theorem abs_le_mul_torsion_of_abs_laplacian_le {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℝ} {M : ℝ}
     (hf : ∀ z, z ∉ D → f z = 0) (hL : ∀ z ∈ D, |laplacian ω f z| ≤ M) (z : Site d) :
@@ -65,7 +44,7 @@ theorem abs_le_mul_torsion_of_abs_laplacian_le {ω : Config d} {D : Finset (Site
   rw [abs_le]
   constructor <;> linarith
 
-/-- The final scalar step of `(poisd)`. -/
+/-- The last numerical inequality in the bound on `|h x - h y|`. -/
 private theorem poisd_scalar {T₀ s₀ s Cd a K : ℝ} (hCd : 0 ≤ Cd) (ha : 0 ≤ a) (hK : 0 ≤ K)
     (hT₀ : 0 < T₀) (hs₀ : T₀ ≤ s₀) (hs : s₀ ≤ s) :
     Cd * (T₀ / s) * (K + a * s ^ 2) + (5 * Cd * T₀ * a + 4 * s₀ * a) * s ≤
@@ -84,10 +63,10 @@ private theorem poisd_scalar {T₀ s₀ s Cd a K : ℝ} (hCd : 0 ≤ Cd) (ha : 0
   rw [h₁]
   linarith
 
-/-- **`(poisd)` from `(dif)` and a torsion bound.** Let `x` be a site of the infinite cluster,
-`0 < T₀ ≤ s₀ ≤ s`, and suppose that for all radii `r ∈ [s₀, s]` every `f` harmonic on
-`V ∩ B_r(x)` satisfies `|f x - f y| ≤ C_d (T₀ / r) N_r(f)`, and that the torsion function of
-`V ∩ B_r(x)` is at most `C_t r²`. If `|L h| ≤ M` and `|h - c| ≤ K` on `V ∩ B_s(x)`, then
+/-- **A form of Lemma 2.8.** Let `x` be a vertex of the infinite cluster, `0 < T₀ ≤ s₀ ≤ s`, and
+suppose that for all radii `r ∈ [s₀, s]` every `f` harmonic on `V ∩ B_r(x)` satisfies
+`|f x - f y| ≤ C_d (T₀ / r) N_r(f)`, and that the torsion function of `V ∩ B_r(x)` is at most
+`C_t r²`. If `|Δ h| ≤ M` and `|h - c| ≤ K` on `V ∩ B_s(x)`, then
 `|h x - h y| ≤ (6 C_d + 4) s₀ (K / s + C_t M s)`. -/
 theorem abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d}
     {T₀ s₀ s Cd Ct M K c : ℝ} (hx : x ∈ infiniteCluster ω) (hCd : 0 ≤ Cd) (hT₀ : 0 < T₀)
@@ -108,7 +87,7 @@ theorem abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d}
     have h₁ := (torsion_nonneg (coe_clusterBall_subset x s) x).trans (htors s hs le_rfl x)
     exact le_of_mul_le_mul_right (by rwa [zero_mul]) (pow_pos hs0 2)
   have hCtM : 0 ≤ Ct * M := mul_nonneg hCt hM
-  -- the harmonic replacements: `u r` vanishes off `V ∩ B_r(x)` and `L (u r) = L h` there
+  -- `u r` vanishes off `V ∩ B_r(x)` and `Δ (u r) = Δ h` there
   choose u hu0 huL using fun r : ℝ =>
     exists_laplacian_eq (coe_clusterBall_subset (ω := ω) x r) (laplacian ω h)
   have hu : ∀ r, s₀ ≤ r → r ≤ s → ∀ z, |u r z| ≤ Ct * M * r ^ 2 := by
@@ -118,7 +97,7 @@ theorem abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d}
     calc |u r z| ≤ M * torsion ω (clusterBall ω x r) z := h₁
       _ ≤ M * (Ct * r ^ 2) := mul_le_mul_of_nonneg_left (htors r hr₁ hr₂ z) hM
       _ = Ct * M * r ^ 2 := by ring
-  -- the increments of the replacements across the bond, by induction on the dyadic radii
+  -- the differences of `u r` across the bond, by induction on the dyadic radii
   set B := 5 * Cd * T₀ * (Ct * M) + 4 * s₀ * (Ct * M) with hB
   have key : ∀ n : ℕ, ∀ r, s₀ ≤ r → r ≤ s → r < 2 ^ n * s₀ → |u r x - u r y| ≤ B * r := by
     intro n
@@ -200,9 +179,9 @@ theorem abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d}
     _ ≤ Cd * (T₀ / s) * (K + Ct * M * s ^ 2) + B * s := add_le_add hd hus
     _ ≤ (6 * Cd + 4) * s₀ * (K / s + Ct * M * s) := by rw [hB]; exact hsc
 
-/-- **`(poisd)` with lifts of degree one.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be
-sites of the infinite cluster at distance at most one, and `T₀ ≤ s₀ ≤ s`. If the torsion
-function of `V ∩ B_r(x)` is at most `C_t r²` for all `r ∈ [s₀, s]`, and `|L h| ≤ M`,
+/-- **A form of Lemma 2.8 under `IsLift`.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be
+vertices of the infinite cluster at distance at most one, and `T₀ ≤ s₀ ≤ s`. If the torsion
+function of `V ∩ B_r(x)` is at most `C_t r²` for all `r ∈ [s₀, s]`, and `|Δ h| ≤ M`,
 `|h - c| ≤ K` on `V ∩ B_s(x)`, then
 `|h x - h y| ≤ (6 (C² (1 + 2 C) + 2 C) + 4) s₀ (K / s + C_t M s)`. -/
 theorem IsLift.abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d} {T₀ C : ℝ}
@@ -218,13 +197,11 @@ theorem IsLift.abs_sub_le_of_abs_laplacian_le {ω : Config d} {x y : Site d} {T�
   exact SandpileBall.abs_sub_le_of_abs_laplacian_le hx (by positivity) (by linarith) hs₀ hs
     (fun r hr₁ _ f hf => hL.abs_sub_le_mul_ballSup hT₀ hx (hs₀.trans hr₁) hf hy hxy) htors hLh hK
 
-/-- **`(poisd)` at a center with good scales.** There are `C` and `T₁ ≥ 2`, depending only on `d`,
-`a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the normalized Green function
-with `(dg)` beyond the thresholds `T`, let `x` be a site of the infinite cluster all of whose
-scales `s ≥ T₀` are good, with `T₀ ≥ T₁`, and let `y` be a site of the infinite cluster at
-distance at most one from `x`. Let `T₀ ≤ s₀ ≤ s` and suppose that the torsion function of
-`V ∩ B_r(x)` is at most `C_t r²` for all `r ∈ [s₀, s]`. If `|L h| ≤ M` and `|h - c| ≤ K` on
-`V ∩ B_s(x)`, then `|h x - h y| ≤ C s₀ (K / s + C_t M s)`. -/
+/-- **A form of Lemma 2.8 under `IsGoodScale`.** Let `IsGoodScale` hold at `x` at all scales
+`s ≥ T₀` with `T₀` large, and let `y` be a vertex of the infinite cluster at distance at most one
+from `x`. Let `T₀ ≤ s₀ ≤ s` and suppose that the torsion function of `V ∩ B_r(x)` is at most
+`C_t r²` for all `r ∈ [s₀, s]`. If `|Δ h| ≤ M` and `|h - c| ≤ K` on `V ∩ B_s(x)`, then
+`|h x - h y| ≤ C s₀ (K / s + C_t M s)`. -/
 theorem exists_abs_sub_le_of_abs_laplacian_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

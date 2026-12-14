@@ -3,24 +3,14 @@ import SandpilePercolationBall.Lifts.LiftExistence
 /-!
 # Harmonic functions of polynomial growth on the infinite cluster
 
-Section 2.1 of the proof, paragraph "Lifts", consequences (a) and (b). Fix a center `z` and lifts
-`L` of the harmonic polynomials of degree at most `j` beyond the scale `T₀ > 0`
-(`IsLift ω z T₀ C j L`).
+Assume `IsLift ω z T₀ C j L` with `T₀ > 0`, and let `N_s(f)` be the maximum of `|f|` on
+`V ∩ B_s(z)`.
 
-* (a) The space `A_j = harmonicGrowth ω z j` of functions harmonic on the infinite cluster `V`
-  with `N_s(f) = O(s^j)` consists exactly of the lifts, up to their values off `V`
-  (`IsLift.mem_harmonicGrowth_iff`); the polynomial is determined by the lift
-  (`IsLift.eq_of_eqOn`). Indeed, by `(ad)` with `h = f` at scale `s`,
-  `N_r(f - liftOf L j P_s) ≤ C (r / s)^{j + 1 - ν} N_s(f) = O(s^{ν - 1}) → 0`, so on each ball
-  `V ∩ B_r(z)` the function `f` lies in the closure of the finite-dimensional space of
-  restrictions of lifts, which is closed; the polynomials obtained for different `r` coincide by
-  uniqueness.
-* (b) Liouville: a function harmonic on `V` with `N_s(f) = o(s)` is constant on `V`
-  (`IsLift.exists_eq_const`, `exists_eq_const_of_isLittleO`). By (a) with `j = 1` it is the lift
-  of a polynomial `P` of degree at most one, and `t ‖P₁‖ ≤ C N_t(f) = o(t)` forces `P₁ = 0`.
-
-Since lifts are only constrained on `V`, statement (a) identifies the elements of `A_j` with lifts
-on `V`, not everywhere.
+* The functions harmonic on the infinite cluster `V` with `N_s(f) = O(s^j)` (`harmonicGrowth`) are
+  on `V` exactly the lifts of harmonic polynomials of degree at most `j`
+  (`IsLift.mem_harmonicGrowth_iff`), and the polynomial is unique (`IsLift.eq_of_eqOn`).
+* Liouville: a function harmonic on `V` with `N_s(f) = o(s)` is constant on `V`
+  (`IsLift.exists_eq_const`, `exists_eq_const_of_isLittleO`).
 -/
 
 open Asymptotics Filter Topology
@@ -30,7 +20,8 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The space `A_j` of functions harmonic on the infinite cluster with `N_s(f) = O(s^j)` as
-`s → ∞`, where `N_s` is the supremum over `V ∩ B_s(z)`. -/
+`s → ∞`, where `N_s` is the maximum over `V ∩ B_s(z)`. It plays the role of `A_j` in
+Section 2.5. -/
 def harmonicGrowth (ω : Config d) (z : Site d) (j : ℕ) : Submodule ℝ (Site d → ℝ) where
   carrier := {f | (∀ x ∈ infiniteCluster ω, laplacian ω f x = 0) ∧
     (fun s => ballSup ω z s f) =O[atTop] fun s => s ^ j}
@@ -59,7 +50,7 @@ theorem mem_harmonicGrowth {ω : Config d} {z : Site d} {j : ℕ} {f : Site d �
   Iff.rfl
 
 /-- Two functions agreeing on the infinite cluster have the same Laplacian there: the open
-neighbours of a site of `V` lie in `V`. -/
+neighbors of a vertex of `V` lie in `V`. -/
 theorem laplacian_eq_of_eqOn_infiniteCluster {ω : Config d} {f g : Site d → ℝ}
     (hfg : ∀ x ∈ infiniteCluster ω, f x = g x) {x : Site d} (hx : x ∈ infiniteCluster ω) :
     laplacian ω f x = laplacian ω g x :=
@@ -161,7 +152,7 @@ private theorem exists_eqOn_clusterBall (hL : IsLift ω z T₀ C j L) (hT₀ : 0
   obtain ⟨P, hP⟩ := hmem
   exact ⟨P, fun x hx => (congrFun hP ⟨x, hx⟩).symm⟩
 
-/-- **(a), the functions of `A_j` are lifts.** A function harmonic on the infinite cluster with
+/-- **The functions of `A_j` are lifts.** A function harmonic on the infinite cluster with
 `N_s(f) = O(s^j)` agrees on `V` with the lift of a harmonic polynomial of degree at most `j`. -/
 theorem exists_eq_liftOf (hL : IsLift ω z T₀ C j L) (hT₀ : 0 < T₀) {f : Site d → ℝ}
     (hf : f ∈ harmonicGrowth ω z j) :
@@ -176,7 +167,7 @@ theorem exists_eq_liftOf (hL : IsLift ω z T₀ C j L) (hT₀ : 0 < T₀) {f : S
     rw [← hQ y (clusterBall_mono z (le_max_left _ _) hy), hP y hy]
   rw [hQ x hxr, hQP]
 
-/-- **(a), `A_j` is the space of lifts.** A function belongs to `A_j` if and only if it agrees on
+/-- **`A_j` is the space of lifts.** A function belongs to `A_j` if and only if it agrees on
 the infinite cluster with the lift of a harmonic polynomial of degree at most `j`. -/
 theorem mem_harmonicGrowth_iff (hL : IsLift ω z T₀ C j L) (hT₀ : 0 < T₀) {f : Site d → ℝ} :
     f ∈ harmonicGrowth ω z j ↔
@@ -187,7 +178,7 @@ theorem mem_harmonicGrowth_iff (hL : IsLift ω z T₀ C j L) (hT₀ : 0 < T₀) 
   refine ⟨fun x hx => (laplacian_eq_of_eqOn_infiniteCluster hP hx).trans (hPm.1 x hx), ?_⟩
   exact hPm.2.congr_left fun s => (ballSup_eq_of_eqOn_infiniteCluster hP).symm
 
-/-- **(b), Liouville.** A function harmonic on the infinite cluster with `N_s(f) = o(s)` is
+/-- **Liouville.** A function harmonic on the infinite cluster with `N_s(f) = o(s)` is
 constant on the infinite cluster. -/
 theorem exists_eq_const (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) {f : Site d → ℝ}
     (hf : ∀ x ∈ infiniteCluster ω, laplacian ω f x = 0)
@@ -231,8 +222,8 @@ theorem exists_eq_const (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) {f : Si
 
 end IsLift
 
-/-- **Liouville theorem on the infinite cluster.** At a center `z` all of whose scales `s ≥ T₀` are
-good, a function harmonic on the infinite cluster with `N_s(f) = o(s)` is constant there. -/
+/-- **Liouville theorem on the infinite cluster.** If `IsGoodScale` holds at `z` at all scales
+`s ≥ T₀`, a function harmonic on the infinite cluster with `N_s(f) = o(s)` is constant there. -/
 theorem exists_eq_const_of_isLittleO {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)

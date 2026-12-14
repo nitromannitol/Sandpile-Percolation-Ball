@@ -4,32 +4,17 @@ import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 import SandpilePercolationBall.Lifts.ForcingLimitScale
 
 /-!
-# The torsion barrier for Dirichlet solutions on large balls
+# Comparison with the torsion function on large balls
 
-Let `V` be the infinite cluster of a configuration `ω` and `D` a finite set of sites of `V`. If
-`|L u| ≤ M` on `D` and `|u| ≤ B` on the exit set of `D`, then the comparison principle on `D`
-(`le_of_laplacian_le_of_le_on_exitSet`) against `±(B + M τ_D)`, where `τ_D` is the torsion
-function of `D` (`L τ_D = 1` on `D`, zero off `D`), gives the barrier bound
-`|u| ≤ B + M τ_D` on `D` (`abs_le_add_mul_torsion`).
+Let `D` be a finite set of vertices of the infinite cluster `V`. If `|Δ u| ≤ M` on `D` and `|u| ≤ B`
+on `∂D`, then the comparison principle with `±(B + M τ_D)` gives `|u| ≤ B + M τ_D` on `D`, where
+`τ_D` is the torsion function of `D`.
 
-Under the Green function input with conductivity `a > 0` and the density input with density
-`θ > 0`, the torsion function of the balls `D_k = clusterBall ω 0 R_k` with `R_k → ∞` satisfies
-`τ_{D_k}(x) = θ max(0, R_k² - |x|²) / (2 d a) + o(R_k²)` uniformly over `x ∈ V`
-(`eventually_abs_torsion_clusterBall_zero_sub_le`). This is the torsion estimate
-`eventually_abs_torsion_clusterBall_sub_le` with `κ = a / θ`, whose hypotheses on thresholds and
-density follow from the two inputs.
-
-Combining both, functions `u_k` with `|L u_k| ≤ M` on `D_k` and exterior values `o(R_k²)` satisfy
-`|u_k(x)| ≤ M θ (R_k² - |x|²) / (2 d a) + o(R_k²)` uniformly on `D_k`
-(`eventually_abs_le_of_laplacian_le`). In particular `u_k = O(R_k²)` on `D_k`, and `u_k / R_k²`
-is uniformly small near the sphere of radius `R_k`.
-
-## Main statements
-
-* `abs_le_add_mul_torsion`
-* `eventually_abs_torsion_clusterBall_zero_sub_le`
-* `eventually_abs_le_of_laplacian_le`, `exists_eventually_abs_le_mul_sq`,
-  `exists_eventually_abs_le_of_le_norm`
+Under `HasGreenInput` with `a > 0` and `HasDensityInput` with `θ > 0`, Lemma 2.7 gives
+`τ_{D_k}(x) = θ max(0, R_k² - |x|²) / (2 d a) + o(R_k²)` uniformly over `x ∈ V`, for the balls
+`D_k = V ∩ B_{R_k}` with `R_k → ∞`. Hence functions with `|Δ u_k| ≤ M` on `D_k` and boundary
+values `o(R_k²)` are `O(R_k²)` on `D_k`, and `u_k / R_k²` is uniformly small near the sphere of
+radius `R_k`.
 -/
 
 open Filter Topology Metric
@@ -38,8 +23,8 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-- **The torsion barrier.** Let `D` be a finite set of sites of the infinite cluster. If
-`|L u| ≤ M` on `D` and `|u| ≤ B` on the exit set of `D`, then `|u| ≤ B + M τ_D` on `D`. -/
+/-- **Comparison with the torsion function.** Let `D` be a finite set of vertices of the infinite
+cluster. If `|Δ u| ≤ M` on `D` and `|u| ≤ B` on `∂D`, then `|u| ≤ B + M τ_D` on `D`. -/
 theorem abs_le_add_mul_torsion {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {u : Site d → ℝ} {M B : ℝ}
     (hL : ∀ x ∈ D, |laplacian ω u x| ≤ M) (hext : ∀ x ∈ exitSet ω D, |u x| ≤ B)
@@ -64,10 +49,10 @@ theorem abs_le_add_mul_torsion {D : Finset (Site d)}
       (fun z hz => by rw [hLv z hz]; exact le_of_abs_le (hL z hz))
       (fun z hz => by rw [hbv z hz]; exact le_of_abs_le (hext z hz)) hx
 
-/-- **Torsion of large balls about the origin.** Under the Green function input with
-conductivity `a > 0` and the density input with density `θ > 0`, for `R_k → ∞` and every
-`ε > 0`, eventually, for every site `x` of the infinite cluster,
-`|τ_{D_k}(x) - θ max(0, R_k² - |x|²) / (2 d a)| ≤ ε R_k²`, where `D_k = clusterBall ω 0 R_k`. -/
+/-- **Torsion function of large balls about the origin.** Under `HasGreenInput` with `a > 0` and
+`HasDensityInput` with `θ > 0`, for `R_k → ∞` and every `ε > 0`, eventually, for every vertex `x`
+of the infinite cluster, `|τ_{D_k}(x) - θ max(0, R_k² - |x|²) / (2 d a)| ≤ ε R_k²`, where
+`D_k = clusterBall ω 0 R_k`. -/
 theorem eventually_abs_torsion_clusterBall_zero_sub_le (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
     (hθ : 0 < θ) (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω)
     {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) {ε : ℝ} (hε : 0 < ε) :
@@ -109,11 +94,10 @@ theorem eventually_abs_torsion_clusterBall_zero_sub_le (hd : 2 ≤ d) {a θ : �
   rw [← e]
   exact hk x hx
 
-/-- **Barrier bounds for Dirichlet solutions on large balls.** Under the Green function input
-with conductivity `a > 0` and the density input with density `θ > 0`, let `R_k → ∞`,
-`D_k = clusterBall ω 0 R_k`, and let `u_k` satisfy eventually `|L u_k| ≤ M` on `D_k`, with
-exterior values `o(R_k²)` on the exit sets of `D_k`. Then for every `ε > 0`, eventually, for
-every `x ∈ D_k`, `|u_k(x)| ≤ M θ (R_k² - |x|²) / (2 d a) + ε R_k²`. -/
+/-- **Bound on large balls.** Under `HasGreenInput` with `a > 0` and `HasDensityInput` with
+`θ > 0`, let `R_k → ∞`, `D_k = clusterBall ω 0 R_k`, and let `|Δ u_k| ≤ M` on `D_k` for large
+`k`, with boundary values `o(R_k²)` on `∂D_k`. Then for every `ε > 0`, eventually, for every
+`x ∈ D_k`, `|u_k(x)| ≤ M θ (R_k² - |x|²) / (2 d a) + ε R_k²`. -/
 theorem eventually_abs_le_of_laplacian_le (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω) {R : ℕ → ℝ}
     (hR : Tendsto R atTop atTop) {M : ℝ} {u : ℕ → Site d → ℝ}
@@ -157,7 +141,7 @@ theorem eventually_abs_le_of_laplacian_le (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < 
       M * θ * (R k ^ 2 - ‖toEuclidean x‖ ^ 2) / (2 * d * a) := by ring
   linarith
 
-/-- **Uniform bound for Dirichlet solutions on large balls.** Under the hypotheses of
+/-- **Uniform bound on large balls.** Under the hypotheses of
 `eventually_abs_le_of_laplacian_le`, there is `C` with `|u_k| ≤ C R_k²` on `D_k` for all large
 `k`. -/
 theorem exists_eventually_abs_le_mul_sq (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
@@ -184,9 +168,9 @@ theorem exists_eventually_abs_le_mul_sq (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
       (|M| * θ / (2 * d * a) + 1) * R k ^ 2 := by ring
   linarith [hk x hx]
 
-/-- **Dirichlet solutions are small near the sphere.** Under the hypotheses of
-`eventually_abs_le_of_laplacian_le`, for every `ε > 0` there is `η ∈ (0, 1/4]` such that, for all
-large `k`, `|u_k(x)| ≤ ε R_k²` at the sites `x ∈ D_k` with `|x| ≥ (1 - η) R_k`. -/
+/-- **Smallness near the sphere.** Under the hypotheses of `eventually_abs_le_of_laplacian_le`,
+for every `ε > 0` there is `η ∈ (0, 1/4]` such that, for all large `k`, `|u_k(x)| ≤ ε R_k²` at
+the vertices `x ∈ D_k` with `|x| ≥ (1 - η) R_k`. -/
 theorem exists_eventually_abs_le_of_le_norm (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω) {R : ℕ → ℝ}
     (hR : Tendsto R atTop atTop) {M : ℝ} {u : ℕ → Site d → ℝ}

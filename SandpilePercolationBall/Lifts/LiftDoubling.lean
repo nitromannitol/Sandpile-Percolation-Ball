@@ -4,21 +4,12 @@ import SandpilePercolationBall.Lifts.LiftNormEquiv
 /-!
 # Norm equivalence and doubling for lifts
 
-Fix lifts `L k` of the homogeneous harmonic polynomials of degree `k ≤ j` at the center `z`
-beyond the scale `T₀` (`IsHomLift`, exponent `δ > 0`). Section 2.1 of the proof uses that "their
-norm at `s` is equivalent to the maximum absolute coefficient weighted by `s^k`, by (ii)".
-
-* `exists_sum_pow_mul_polyNorm_le_ballSup_liftOf`: at scales `t ≥ T₀` where the density estimate
-  holds and `t` is large, `∑_{k ≤ j} t^k ‖P_k‖ ≤ C N_t(liftOf L j P)`. Indeed the polynomial
-  `P(· - z)` itself has `∑_k t^k ‖P_k‖ ≤ C' N_t(P(· - z))`
-  (`exists_pow_mul_polyNorm_homComponent_le`), and the lift differs from it on `B_t` by at most
-  `C_L t^{-δ} ∑_k t^k ‖P_k‖`, which is absorbed for large `t`.
-* `exists_ballSup_liftOf_le_mul_ballSup`: the doubling property
-  `N_r(liftOf L j P) ≤ C (r / t)^j N_t(liftOf L j P)` for `T₀ ≤ t ≤ r`, combining the above with
-  the upper bound `N_r(liftOf L j P) ≤ (1 + C_L) ∑_k r^k ‖P_k‖ ≤ (1 + C_L) (r / t)^j ∑_k t^k ‖P_k‖`.
-* `eq_zero_of_sum_pow_mul_polyNorm_le`: a polynomial whose weighted coefficients
-  `∑_k t^k ‖P_k‖` vanish is zero; with the above, a lift vanishing on `V ∩ B_t(z)` is the lift of
-  zero (uniqueness of coefficients).
+A form of (2.8), with the maximum `N_t(h)` of `|h|` on `V ∩ B_t(z)` in place of the averaged norm.
+Let `L k` lift the homogeneous harmonic polynomials of degree `k ≤ j` beyond the scale `T₀`
+(`IsHomLift`). At large scales `t ≥ T₀` where the density estimate holds,
+`∑_{k ≤ j} t^k ‖P_k‖ ≤ C N_t(liftOf L j P)`: the polynomial `P(· - z)` satisfies this bound, and the
+lift differs from it by a small multiple of the left side. This gives the doubling property
+`N_r(liftOf L j P) ≤ C (r / t)^j N_t(liftOf L j P)` for `r ≥ t`.
 -/
 
 open InnerProductSpace
@@ -44,9 +35,8 @@ private lemma mul_rpow_neg_le_half {D δ t : ℝ} (hD : 0 ≤ D) (hδ : 0 < δ)
   rw [Real.rpow_neg ht0.le, ← div_eq_mul_inv, div_le_iff₀ h₂]
   linarith
 
-/-- **Coefficients of a lift.** There are `C` and `S`, depending only on `d`, `θ`, `C₀`, `j`, the
-lift constant `C_L` and the exponent `δ`, such that at every scale `t ≥ max T₀ S` where the density
-estimate holds, `∑_{k ≤ j} t^k ‖P_k‖ ≤ C N_t(liftOf L j P)`. -/
+/-- **Coefficients of a lift.** At every scale `t ≥ max T₀ S` where the density estimate holds,
+`∑_{k ≤ j} t^k ‖P_k‖ ≤ C N_t(liftOf L j P)`. -/
 theorem exists_sum_pow_mul_polyNorm_le_ballSup_liftOf {θ : ℝ} (hθ : 0 < θ) (C₀ : ℝ) (j : ℕ)
     {CL δ : ℝ} (hCL : 0 ≤ CL) (hδ : 0 < δ) :
     ∃ C S : ℝ, 0 ≤ C ∧ 1 ≤ S ∧ ∀ (ω : Config d) (z : Site d) (T₀ : ℝ)
@@ -126,8 +116,7 @@ theorem eq_zero_of_sum_pow_mul_polyNorm_le {j : ℕ} {t C : ℝ} (ht : 0 < t)
     (homComponent_mem_homHarmonicPolys (P.2.1 0 (Set.mem_univ 0)) k) h₁
   rw [h₂, Pi.zero_apply]
 
-/-- **Doubling for lifts.** There are `C` and `S`, depending only on `d`, `θ`, `C₀`, `j`, `C_L`
-and `δ`, such that `N_r(liftOf L j P) ≤ C (r / t)^j N_t(liftOf L j P)` whenever
+/-- **Doubling for lifts.** `N_r(liftOf L j P) ≤ C (r / t)^j N_t(liftOf L j P)` whenever
 `max T₀ S ≤ t ≤ r` and the density estimate holds at the scale `t`. -/
 theorem exists_ballSup_liftOf_le_mul_ballSup {θ : ℝ} (hθ : 0 < θ) (C₀ : ℝ) (j : ℕ)
     {CL δ : ℝ} (hCL : 0 ≤ CL) (hδ : 0 < δ) :

@@ -3,39 +3,17 @@ import SandpilePercolationBall.Lifts.DirichletCompactEquicont
 import SandpilePercolationBall.Continuum.LatticeCompactness
 
 /-!
-# Subsequential compactness of scaled Dirichlet solutions on balls
+# Subsequential limits of solutions of Dirichlet problems on large balls
 
-Let `V` be the infinite cluster of a configuration `ω` satisfying the Green function input with
-conductivity `a > 0` and the density input with density `θ > 0` (no other property of `ω` is
-used). Let `R_k → ∞` and `D_k = clusterBall ω 0 R_k`, and let `u_k` be functions with bounded
-forcing `|L u_k| ≤ M` on `D_k` and exterior values `o(R_k²)` on the exit sets of `D_k`. Then a
-subsequence of the scaled functions `u_k(x) / R_k²` converges, uniformly over
-`x ∈ D_k ∪ exitSet D_k`, to `W(x / R_k)`, where `W` is continuous on `ℝ^d` and vanishes outside
-the open unit ball (`exists_subseq_abs_sub_le_of_dirichlet`,
-`exists_subseq_tendsto_dirichlet`).
+A form of Lemma 2.9 with boundary values tending to zero. Let `HasGreenInput` hold with `a > 0` and
+`HasDensityInput` with `θ > 0`. Let `R_k → ∞`, `D_k = V ∩ B_{R_k}`, and let `|Δ u_k| ≤ M` on `D_k`
+with `u_k = o(R_k²)` on `∂D_k`. Then a subsequence of `u_k(x) / R_k²` converges uniformly on
+`D_k ∪ ∂D_k` to `W(x / R_k)`, where `W` is continuous on `ℝ^d` and vanishes outside the open unit
+ball. `exists_modulus_dirichlet` states the compactness as a uniform modulus of continuity.
 
-The compactness is uniform over the charges. In contrapositive form: for every `ε > 0` there are
-`δ > 0` and `m₀` such that for every radius `m ≥ m₀` and every `u` with `|L u| ≤ M` on
-`D = clusterBall ω 0 m` and `|u| ≤ B` on its exit set, `|u(x) - u(y)| ≤ ε m²` for all
-`x, y ∈ D ∪ exitSet D` with `|x - y| ≤ δ m` (`exists_modulus_dirichlet`).
-
-## Proof
-
-* The truncated forcings `L u_k 1_{D_k}` are bounded charges carried by the scaled unit ball;
-  along a subsequence they converge weakly to a bounded density `σ`
-  (`exists_subseq_tendsto_scaledPairing_of_abs_le`).
-* Along this subsequence the `u_k` are `O(R_k²)` (torsion barrier) and asymptotically
-  equicontinuous at scale `R_k` (`exists_eventually_abs_sub_le_of_tendsto_ballForcing`: the Green
-  part of `u_k` converges to the Newtonian potential of `σ`, the harmonic remainder is
-  equicontinuous in the interior, and `u_k` is small near the sphere).
-* The asymptotic Arzelà–Ascoli theorem (`exists_subseq_tendsto_of_eventually_equicontinuous`),
-  applied on the closed unit ball to the scaled values at the scaled positions `x / R_k`, which
-  become dense in the closed unit ball, gives a further subsequence and a limit `W₀`, uniformly
-  continuous on the closed unit ball.
-* `W₀` vanishes on the unit sphere because `u_k / R_k²` is uniformly small near the sphere; so
-  `W(X) = W₀(X / max(1, |X|))` is continuous, agrees with `W₀` on the closed unit ball and
-  vanishes outside the open unit ball. At the exit sites `|x| ≥ R_k`, so `W(x / R_k) = 0`, and
-  `u_k(x) = o(R_k²)` there.
+Along a subsequence the rescaled measures of `-Δ u_k 1_{D_k}` converge weakly to a bounded density.
+The functions `u_k / R_k²` are then bounded, asymptotically equicontinuous and small near the
+sphere, so the asymptotic Arzelà–Ascoli theorem applies on the closed unit ball.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -80,7 +58,7 @@ private lemma dist_inv_smul_toEuclidean {R : ℝ} (hR : 0 < R) (x y : Site d) :
     dist (R⁻¹ • toEuclidean x) (R⁻¹ • toEuclidean y) = dist (toEuclidean x) (toEuclidean y) / R :=
   by rw [dist_smul₀, Real.norm_eq_abs, abs_inv, abs_of_pos hR, inv_mul_eq_div]
 
-/-- Under the density input, the rescaled sites `x / R_k` of the balls `clusterBall ω 0 R_k`
+/-- Under `HasDensityInput`, the rescaled vertices `x / R_k` of the balls `clusterBall ω 0 R_k`
 become dense in the closed unit ball. -/
 theorem HasDensityInput.eventually_exists_mem_clusterBall {θ : ℝ} (hθ : 0 < θ)
     (hdens : HasDensityInput d θ ω) {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) {δ : ℝ}
@@ -118,12 +96,11 @@ theorem HasDensityInput.eventually_exists_mem_clusterBall {θ : ℝ} (hθ : 0 < 
 
 /-! ### Subsequential uniform limits -/
 
-/-- **Subsequential uniform limits of scaled Dirichlet solutions on balls.** Let `d ≥ 2`, let the
-Green function input hold with conductivity `a > 0` and the density input with density `θ > 0`.
-Let `R_k → ∞`, `D_k = clusterBall ω 0 R_k`, and let `u_k` satisfy eventually `|L u_k| ≤ M` on
-`D_k`, with exterior values `o(R_k²)` on the exit sets of `D_k`. Then there are a subsequence `φ`
-and a continuous function `W` on `ℝ^d`, vanishing for `|X| ≥ 1`, such that
-`u_{φ k}(x) / R_{φ k}² - W(x / R_{φ k}) → 0` uniformly over `x ∈ D_{φ k} ∪ exitSet D_{φ k}`. -/
+/-- **Subsequential limits on large balls.** Let `d ≥ 2`, let `HasGreenInput d a ω` and
+`HasDensityInput d θ ω` hold with `a, θ > 0`, let `R_k → ∞` and `D_k = clusterBall ω 0 R_k`, and
+let `|Δ u_k| ≤ M` on `D_k` for large `k`, with boundary values `o(R_k²)` on `∂D_k`. Then there are
+a subsequence `φ` and a continuous function `W` on `ℝ^d`, vanishing for `|X| ≥ 1`, such that
+`u_{φ k}(x) / R_{φ k}² - W(x / R_{φ k}) → 0` uniformly over `x ∈ D_{φ k} ∪ ∂D_{φ k}`. -/
 theorem exists_subseq_abs_sub_le_of_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
     (hθ : 0 < θ) (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω)
     {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) {M : ℝ} {u : ℕ → Site d → ℝ}
@@ -134,7 +111,7 @@ theorem exists_subseq_abs_sub_le_of_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 
       ∀ ε > 0, ∀ᶠ k in atTop,
         ∀ x ∈ clusterBall ω 0 (R (φ k)) ∪ exitSet ω (clusterBall ω 0 (R (φ k))),
           |u (φ k) x / R (φ k) ^ 2 - W ((R (φ k))⁻¹ • toEuclidean x)| ≤ ε := by
-  -- weak compactness of the forcings
+  -- weak compactness of the measures of `-Δ u_k`
   obtain ⟨ψ, hψ, σ, hσm, hσM, hσK, hσconv⟩ := exists_subseq_tendsto_scaledPairing_of_abs_le R hR
     (fun _ => 0) 1 (max M 0) (fun k => ballForcing ω M (R k) (u k))
     (fun _ _ => abs_ballForcing_le) (fun k y hy => by
@@ -232,7 +209,7 @@ theorem exists_subseq_abs_sub_le_of_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 
     have hpos : 0 < |W₀ X| := abs_pos.2 hne
     have := key (|W₀ X| / 6) (by positivity)
     linarith
-  -- the extended limit
+  -- the limit extended to `ℝ^d`
   set W : Space d → ℝ := fun X => W₀ ((max 1 ‖X‖)⁻¹ • X) with hW_def
   have hWc : Continuous W :=
     hW₀.continuousOn.comp_continuous continuous_inv_max_smul inv_max_smul_mem_closedBall
@@ -262,13 +239,12 @@ theorem exists_subseq_abs_sub_le_of_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 
       div_le_iff₀ (by positivity)]
     exact hjext x hx
 
-/-- **Subsequential uniform limits of scaled Dirichlet solutions on balls, integer radii and
-bounded exterior values.** Let `d ≥ 2`, let the Green function input hold with conductivity
-`a > 0` and the density input with density `θ > 0`. Let `m_k → ∞` be integer radii,
-`D_k = clusterBall ω 0 m_k`, and let `u_k` satisfy `|L u_k| ≤ M` on `D_k` and `|u_k| ≤ B` on the
-exit set of `D_k`. Then there are a subsequence `φ` and a continuous function `W` on `ℝ^d`,
-vanishing for `|X| ≥ 1`, such that `u_{φ k}(x) / m_{φ k}² - W(x / m_{φ k}) → 0` uniformly over
-`x ∈ D_{φ k} ∪ exitSet D_{φ k}`. -/
+/-- **Subsequential limits for integer radii and bounded boundary values.** Let `d ≥ 2`, let
+`HasGreenInput d a ω` and `HasDensityInput d θ ω` hold with `a, θ > 0`, let `m_k → ∞` be integer
+radii and `D_k = clusterBall ω 0 m_k`, and let `|Δ u_k| ≤ M` on `D_k` and `|u_k| ≤ B` on `∂D_k`.
+Then there are a subsequence `φ` and a continuous function `W` on `ℝ^d`, vanishing for `|X| ≥ 1`,
+such that `u_{φ k}(x) / m_{φ k}² - W(x / m_{φ k}) → 0` uniformly over
+`x ∈ D_{φ k} ∪ ∂D_{φ k}`. -/
 theorem exists_subseq_tendsto_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω) {m : ℕ → ℕ}
     (hm : Tendsto m atTop atTop) {M B : ℝ} (u : ℕ → Site d → ℝ)
@@ -286,11 +262,11 @@ theorem exists_subseq_tendsto_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
   filter_upwards [hR2.eventually_ge_atTop B] with k hk x hx
   exact (hext k x hx).trans hk
 
-/-- **Uniform modulus of continuity of scaled Dirichlet solutions on balls.** Let `d ≥ 2`, let the
-Green function input hold with conductivity `a > 0` and the density input with density `θ > 0`,
-and let `M, B` be fixed. For every `ε > 0` there are `δ > 0` and `m₀` such that, for every
-radius `m ≥ m₀` and every `u` with `|L u| ≤ M` on `D = clusterBall ω 0 m` and `|u| ≤ B` on the
-exit set of `D`, `|u(x) - u(y)| ≤ ε m²` for all `x, y ∈ D ∪ exitSet D` with `|x - y| ≤ δ m`. -/
+/-- **Uniform modulus of continuity on large balls.** Let `d ≥ 2`, let `HasGreenInput d a ω` and
+`HasDensityInput d θ ω` hold with `a, θ > 0`, and fix `M, B`. For every `ε > 0` there are `δ > 0`
+and `m₀` such that, for every radius `m ≥ m₀` and every `u` with `|Δ u| ≤ M` on
+`D = clusterBall ω 0 m` and `|u| ≤ B` on `∂D`, `|u(x) - u(y)| ≤ ε m²` for all `x, y ∈ D ∪ ∂D`
+with `|x - y| ≤ δ m`. -/
 theorem exists_modulus_dirichlet (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω) (M B : ℝ) {ε : ℝ}
     (hε : 0 < ε) :

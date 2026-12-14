@@ -4,16 +4,13 @@ import SandpilePercolationBall.Continuum.HarmonicEstimates
 /-!
 # Oscillation of discrete harmonic functions at interior points
 
-Let `V` be the infinite cluster and `g` a normalized Green function satisfying `(dg)` beyond the
-thresholds `T`. Let `h` be harmonic on `V ∩ B_s(z)` with `|h| ≤ M` there, where `s ≥ 40` and the
-thresholds are at most `s / 10` in `B_{10 s}(z)`. Then for `x, y ∈ V ∩ B_{s/8}(z)`,
-`|h(x) - h(y)| ≤ C M (|x - y| / s + s^{-1/2})`, with `C` depending only on `d`, `a` and the
-constant of `(dg)` (`exists_abs_sub_le_of_harmonic`).
+Let `h` be harmonic on `V ∩ B_s(z)` with `|h| ≤ M` there, where `s ≥ 40` and `GreenScaleAt ω T z s`
+holds. Then for `x, y ∈ V ∩ B_{s/8}(z)`,
+`|h(x) - h(y)| ≤ C M (|x - y| / s + s^{-1/2})`, with `C` depending only on `d`, `a` and the constant
+of (2.4) (`exists_abs_sub_le_of_harmonic`).
 
-The proof compares `h` with the continuum harmonic function `H` of the harmonic approximation
-(`exists_cutoffCharge_approximation`): `H` is harmonic on `B_{s/4}(z)` and bounded there by
-`C₀ M`, so by the interior gradient estimate it is `8 c₁ C₀ M / s`-Lipschitz on `B_{s/8}(z)`
-(`HarmonicOnNhd.abs_sub_le`), and `|h - H| ≤ C₀ M s^{-1/2}` on `V ∩ B_{s/4}(z)`.
+The proof compares `h` with the continuum harmonic function of `exists_cutoffCharge_approximation`
+and applies the interior gradient estimate to the latter.
 -/
 
 open Filter Topology Metric InnerProductSpace
@@ -22,12 +19,10 @@ namespace SandpileBall
 
 variable {d : ℕ} {a : ℝ}
 
-/-- **Interior oscillation of discrete harmonic functions.** There is a constant `C`, depending
-only on `d`, `a` and the constant `Cg` of `(dg)`, with the following property. Let `g` be a
-normalized Green function with `(dg)` beyond the thresholds `T`, let `s ≥ 40`, suppose the
-thresholds are at most `s / 10` in `B_{10 s}(z)`, and let `h` be harmonic on `V ∩ B_s(z)` with
-`|h| ≤ M` there. Then for all `x, y ∈ V ∩ B_{s/8}(z)`,
-`|h(x) - h(y)| ≤ C M (|x - y| / s + s^{-1/2})`. -/
+/-- **Interior oscillation of discrete harmonic functions.** Let `s ≥ 40`, let
+`GreenScaleAt ω T z s` hold, and let `h` be harmonic on `V ∩ B_s(z)` with `|h| ≤ M` there. Then for
+all `x, y ∈ V ∩ B_{s/8}(z)`, `|h(x) - h(y)| ≤ C M (|x - y| / s + s^{-1/2})`, where `C` depends only
+on `d`, `a` and the constant `Cg` of (2.4). -/
 theorem exists_abs_sub_le_of_harmonic (hd : 2 ≤ d) (ha : 0 < a) (Cg : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →

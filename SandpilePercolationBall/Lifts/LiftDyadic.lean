@@ -4,38 +4,22 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Entire harmonic functions from local approximations
 
-Section 2.1 of the proof (harmonic polynomials from the Green estimate) produces functions
-harmonic on the whole infinite cluster `V` out of functions which are only harmonic on balls, by
-summing dyadic corrections. Fix a center `z` and a smallest scale `T₀ ≥ 1`, and measure functions
-by `N_s(h) = sup_{V ∩ B_s(z)} |h|` (`ballSup`). Let `ν < δ < 1`. The input is
+This file produces functions harmonic on the whole infinite cluster `V` from functions which are
+only harmonic on balls, by summing corrections over dyadic scales. Let `N_s(h)` be the maximum of
+`|h|` on `V ∩ B_s(z)`, and let `ν < δ < 1`. Suppose given
 
-* a space `S` of functions harmonic on `V` with growth of degree `j`, that is
-  `N_r(Q) ≤ K_d (r / t)^j N_t(Q)` for `Q ∈ S` and `T₀ ≤ t ≤ r`, which approximates harmonic
-  functions (property `(ad)`): every `h` harmonic on `V ∩ B_s(z)`, `s ≥ T₀`, has some `Q ∈ S`
-  with `N_r(h - Q) ≤ K_a (r / s)^{j+1-ν} N_s(h)` for `T₀ ≤ r ≤ s`;
-* local approximations `G_s` (`s ≥ T₀`) of a target `p`, harmonic on `V ∩ B_{2s}(z)` with
-  `N_s(G_s - p) ≤ A s^{j+1-δ}`.
+* a space `S` of functions harmonic on `V` with `N_r(Q) ≤ K_d (r / t)^j N_t(Q)` for `T₀ ≤ t ≤ r`,
+  such that every `h` harmonic on `V ∩ B_s(z)`, `s ≥ T₀`, has some `Q ∈ S` with
+  `N_r(h - Q) ≤ K_a (r / s)^{j+1-ν} N_s(h)` for `T₀ ≤ r ≤ s`;
+* functions `G_s`, `s ≥ T₀`, harmonic on `V ∩ B_{2s}(z)`, with `N_s(G_s - p) ≤ A s^{j+1-δ}`.
 
-Write `e = j + 1 - δ` and `s_i = 2^i T₀`. The difference `D_i = G_{s_{i+1}} - G_{s_i}` is
-harmonic on `V ∩ B_{s_i}(z)` with `N_{s_i}(D_i) ≤ (2^e + 1) A s_i^e`; let `Q_i ∈ S` approximate it
-by `(ad)`. Then:
+Then there is `F` harmonic on `V` with `N_r(F - p) ≤ C A r^{j+1-δ}` for `r ≥ T₀`
+(`exists_harmonic_ballSup_sub_le_of_local`).
 
-* for `T₀ ≤ r ≤ s_i`, `N_r(D_i - Q_i) ≤ K_a (2^e + 1) A r^{j+1-ν} s_i^{ν-δ}`, a geometric
-  sequence of ratio `2^{ν-δ} < 1`, so that `F = G_{T₀} + ∑_i (D_i - Q_i)` converges on `V`;
-* the partial sums are `G_{s_n} - ∑_{i<n} Q_i`, harmonic on `V ∩ B_{2 s_n}(z)`, so that `F` is
-  harmonic on `V` (`laplacian_eq_zero_of_tendsto`);
-* for `T₀ ≤ s_i ≤ r`, `N_r(Q_i) ≤ K_d (1 + K_a) (2^e + 1) A r^j s_i^{1-δ}`, a geometric sequence
-  of ratio `2^{1-δ} > 1`.
-
-At a radius `r ≥ T₀`, splitting the series at the first scale `s_n ≥ r`, so that `s_n ≤ 2 r`,
-writes `F - p = (G_{s_n} - p) - ∑_{i<n} Q_i + ∑_{i≥n} (D_i - Q_i)` on `V`. The three terms are
-bounded by `2^e A r^e`, by the last term of the increasing geometric sum, and by the first term of
-the decreasing one, which gives `N_r(F - p) ≤ C A r^e`.
-
-## Main results
-
-* `exists_harmonic_ballSup_sub_le_of_local`: the function `F`, harmonic on `V` with
-  `N_r(F - p) ≤ C A r^{j+1-δ}` for `r ≥ T₀`.
+Let `s_i = 2^i T₀` and let `Q_i ∈ S` approximate `D_i = G_{s_{i+1}} - G_{s_i}`. Then
+`F = G_{T₀} + ∑_i (D_i - Q_i)`: the series converges geometrically since `ν < δ`, its partial sums
+are harmonic on growing balls, and the error bound follows by splitting it at the first scale above
+`r`, using `δ < 1` for the terms `Q_i`.
 -/
 
 open Filter Topology Finset
@@ -93,16 +77,12 @@ private lemma exists_dyadic_scale {T r : ℝ} (hT : 0 < T) (hTr : T ≤ r) :
 
 /-! ### The dyadic construction -/
 
-/-- **Entire harmonic functions from local approximations by dyadic corrections.** Let
-`ν < δ < 1` and `T₀ ≥ 1`. Let `S` be a space of functions harmonic on the infinite cluster
-`V` with growth of degree `j`, `N_r(Q) ≤ K_d (r / t)^j N_t(Q)` for `Q ∈ S` and `T₀ ≤ t ≤ r`, and
-with the approximation property `(ad)` with exponent `j + 1 - ν`: every `h` harmonic on
-`V ∩ B_s(z)`, `s ≥ T₀`, has some `Q ∈ S` with `N_r(h - Q) ≤ K_a (r / s)^{j+1-ν} N_s(h)` for
-`T₀ ≤ r ≤ s`. Let `G_s`, for `s ≥ T₀`, be harmonic on `V ∩ B_{2s}(z)` and within
-`A s^{j+1-δ}` of a target `p` on `V ∩ B_s(z)`. Then the corrected dyadic approximants
-`G_{2^n T₀} - ∑_{i<n} Q_i`, where `Q_i ∈ S` approximates `G_{2^{i+1} T₀} - G_{2^i T₀}` by `(ad)`,
-converge on `V` to a function `F` harmonic on `V` with `N_r(F - p) ≤ C A r^{j+1-δ}` for every
-`r ≥ T₀`. The constant `C` only depends on `j`, `ν`, `δ`, `K_d` and `K_a`. -/
+/-- **Entire harmonic functions from local approximations.** Let `ν < δ < 1`. Let `S` consist of
+functions harmonic on the infinite cluster with doubling of degree `j`, which approximate harmonic
+functions with exponent `j + 1 - ν`, and let `G_s` be harmonic on `V ∩ B_{2s}(z)` with
+`N_s(G_s - p) ≤ A s^{j+1-δ}`. Then there is `F` harmonic on the infinite cluster with
+`N_r(F - p) ≤ C A r^{j+1-δ}` for every `r ≥ T₀`, where `C` depends only on `j`, `ν`, `δ` and the
+constants of `S`. -/
 theorem exists_harmonic_ballSup_sub_le_of_local {d : ℕ} (j : ℕ) {ν δ Kd Ka : ℝ}
     (hνδ : ν < δ) (hδ : δ < 1) (hKd : 0 ≤ Kd) (hKa : 0 ≤ Ka) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (z : Site d) (T₀ A : ℝ) (S : Submodule ℝ (Site d → ℝ))

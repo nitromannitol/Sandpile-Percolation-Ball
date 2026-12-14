@@ -9,37 +9,18 @@ import SandpilePercolationBall.Continuum.Weyl
 /-!
 # Harmonic functions on the cluster are close to continuum harmonic functions
 
-First half of the paragraph "Approximation in both directions" of Section 2.1 (harmonic
-polynomials from the Green estimate). Let `h` be harmonic on `V ∩ B_s(z)`, where `V` is the
-infinite cluster, with `|h| ≤ M` there. Cut `h` off with the discrete harmonic cutoff
-`χ = harmonicCutoff ω z (s / 2) (3 s / 4)`, which is one on `B_{s/2}(z)`, vanishes off
-`B_{3s/4}(z)` and is harmonic in between. The finitely supported function `χ h` is the Green
-potential of its Laplacian, the charge `f = L(χ h)` (`cutoffCharge`).
+Let `h` be harmonic on `V ∩ B_s(z)`, where `V` is the infinite cluster, with `|h| ≤ M` there. Let
+`χ` be equal to one on `B_{s/2}(z)`, vanish off `B_{3s/4}(z)` and be harmonic in between. Then
+`χ h` is the Green potential of the charge `f = -Δ(χ h)` (`cutoffCharge`).
 
-* The charge is carried by the annulus `s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1`
-  (`cutoffCharge_ne_zero`) and is neutral (`sum_cutoffCharge`).
-* `‖f‖₁ ≤ 192 d 5^d M s^{d-2}` (`sum_abs_cutoffCharge_le`). By the product rule
-  `L(χ h) = h Lχ - ∑ (∇χ)(∇h)` on `B_s(z)`; here `‖Lχ‖₁ = 2 E(χ) = O(s^{d-2})` since the positive
-  and negative charges of `Lχ` sit where `χ` takes the values one and zero, and the interaction
-  term is bounded by Cauchy–Schwarz and the Caccioppoli inequality for `h`.
-* On `B_{s/2}(z)`, `h = ∑_y g(·, y) f(y)` (`eq_sum_mul_cutoffCharge`).
-* The continuum potential `H(X) = ∑_y Γ(|X - y|) f(y)` (`cutoffPotential`) is harmonic on the
-  ball of radius `s / 2 - 1` about `z` (`harmonicOnNhd_cutoffPotential`), bounded by `C M` on
-  `B_{s/4}(z)` by neutrality and the gradient bound of `Γ` (`abs_cutoffPotential_le`), and, when
-  the Green thresholds are at most `s / 10` in `B_{10 s}(z)` (`GreenScaleAt`), it is within
-  `C M s^{-1/2}` of `h` on `V ∩ B_{s/4}(z)` by `(dg)` (`abs_sub_cutoffPotential_le`).
+* The charge is neutral, is supported in the annulus `s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1`, and
+  satisfies `‖f‖₁ ≤ 192 d 5^d M s^{d-2}`.
+* On `B_{s/2}(z)`, `h = ∑_y g(·, y) f(y)`.
+* The function `H(X) = ∑_y Γ(|X - y|) f(y)` on `ℝ^d` (`cutoffPotential`) is harmonic on the ball of
+  radius `s / 2 - 1` about `z` and bounded by `C M` on `B_{s/4}(z)`. If `GreenScaleAt ω T z s`
+  holds, it is within `C M s^{-1/2}` of `h` on `V ∩ B_{s/4}(z)` by (2.4).
 
-No density input is needed. The constants depend only on `d`, `a` and the constant of `(dg)`.
-
-## Main definitions
-
-* `cutoffCharge ω z s h`: the charge `L(χ h)`.
-* `cutoffPotential d a ω z s h`: its continuum potential `∑_y Γ(|· - y|) f(y)` on `ℝ^d`.
-
-## Main results
-
-* `exists_cutoffCharge_approximation`: all of the above, with one constant chosen before the
-  center, the scale and the function.
+`exists_cutoffCharge_approximation` collects these statements with one constant.
 -/
 
 namespace SandpileBall
@@ -60,14 +41,14 @@ lemma dist_le_of_openAdj {x y : Site d} (hxy : OpenAdj ω x y) (w : Site d) :
     _ = dist (toEuclidean x) (toEuclidean w) + 1 := by
         rw [dist_comm, dist_toEuclidean_eq_one_of_openAdj hxy, add_comm]
 
-/-- A function vanishing at a site and at its open neighbours has vanishing Laplacian there. -/
+/-- A function vanishing at a site and at its open neighbors has vanishing Laplacian there. -/
 lemma laplacian_eq_zero_of_forall_openAdj {u : Site d → ℝ} {x : Site d} (hx : u x = 0)
     (hu : ∀ y, OpenAdj ω x y → u y = 0) : laplacian ω u x = 0 := by
   rw [laplacian_congr (g := fun _ => (0 : ℝ)) hx hu, laplacian_const]
 
 /-! ### The cut-off harmonic function and its charge -/
 
-/-- The charge `f = L(χ h)` of a function `h` cut off by the harmonic cutoff
+/-- The charge `f = -Δ(χ h)` of a function `h` cut off by the harmonic cutoff
 `χ = harmonicCutoff ω z (s / 2) (3 s / 4)`, which is one on `B_{s/2}(z)`, vanishes off
 `B_{3s/4}(z)` and is harmonic in between. -/
 noncomputable def cutoffCharge (ω : Config d) (z : Site d) (s : ℝ) (h : Site d → ℝ) :
@@ -75,7 +56,7 @@ noncomputable def cutoffCharge (ω : Config d) (z : Site d) (s : ℝ) (h : Site 
   laplacian ω fun x => harmonicCutoff ω z (s / 2) (3 * s / 4) x * h x
 
 /-- The continuum potential `H(X) = ∑_y Γ(|X - y|) f(y)` of the charge `f = cutoffCharge ω z s h`,
-a function on `ℝ^d` (sites are placed in `ℝ^d` by `toEuclidean`). -/
+a function on `ℝ^d`. -/
 noncomputable def cutoffPotential (d : ℕ) (a : ℝ) (ω : Config d) (z : Site d) (s : ℝ)
     (h : Site d → ℝ) (X : Space d) : ℝ :=
   ∑ y ∈ clusterBall ω z s, fundamentalSolution d a ‖X - toEuclidean y‖ * cutoffCharge ω z s h y
@@ -91,7 +72,7 @@ lemma harmonicCutoff_half_eq_zero (hs : 0 ≤ s) {w : Site d}
   · exact hw hmem.1
   · linarith [hmem.2]
 
-/-- Where the harmonic cutoff of radii `s / 2` and `3 s / 4` does not vanish, the site lies in the
+/-- Where the harmonic cutoff of radii `s / 2` and `3 s / 4` does not vanish, the vertex lies in the
 infinite cluster at distance less than `3 s / 4` from the center. -/
 lemma mem_of_harmonicCutoff_half_ne_zero (hs : 0 ≤ s) {w : Site d}
     (hw : harmonicCutoff ω z (s / 2) (3 * s / 4) w ≠ 0) :
@@ -102,8 +83,8 @@ lemma mem_of_harmonicCutoff_half_ne_zero (hs : 0 ≤ s) {w : Site d}
   · exact Or.inr (not_lt.1 fun h' => hc ⟨hwV, h'⟩)
   · exact Or.inl hwV
 
-/-- **Support of the charge.** If `h` is harmonic on `B_s(z)`, the charge `L(χ h)` is carried by
-the sites of the infinite cluster in the annulus `s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1`. -/
+/-- **Support of the charge.** If `h` is harmonic on `B_s(z)`, the charge `-Δ(χ h)` is carried by
+the vertices of the infinite cluster in the annulus `s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1`. -/
 theorem cutoffCharge_ne_zero (hs : 0 ≤ s) (hL : ∀ x ∈ clusterBall ω z s, laplacian ω h x = 0)
     {y : Site d} (hy : cutoffCharge ω z s h y ≠ 0) :
     y ∈ infiniteCluster ω ∧ s / 2 - 1 ≤ dist (toEuclidean y) (toEuclidean z) ∧
@@ -113,13 +94,13 @@ theorem cutoffCharge_ne_zero (hs : 0 ≤ s) (hL : ∀ x ∈ clusterBall ω z s, 
   unfold cutoffCharge
   by_cases hyV : y ∈ infiniteCluster ω
   · by_cases hin : dist (toEuclidean y) (toEuclidean z) < s / 2 - 1
-    · -- `χ = 1` at `y` and at its open neighbours, so `L(χ h)(y) = L h(y) = 0`.
+    · -- `χ = 1` at `y` and at its open neighbors, so `Δ(χ h)(y) = Δ h(y) = 0`.
       rw [← hL y (mem_clusterBall.2 ⟨hyV, by linarith⟩)]
       refine laplacian_congr ?_ fun w hw => ?_
       · rw [harmonicCutoff_of_mem (mem_clusterBall.2 ⟨hyV, by linarith⟩), one_mul]
       · rw [harmonicCutoff_of_mem (mem_clusterBall.2 ⟨mem_infiniteCluster_of_openAdj hyV hw,
           by linarith [dist_le_of_openAdj hw z]⟩), one_mul]
-    · -- `χ = 0` at `y` and at its open neighbours.
+    · -- `χ = 0` at `y` and at its open neighbors.
       have hout : 3 * s / 4 + 1 ≤ dist (toEuclidean y) (toEuclidean z) :=
         not_lt.1 fun h' => hcon ⟨hyV, not_lt.1 hin, h'⟩
       refine laplacian_eq_zero_of_forall_openAdj ?_ fun w hw => ?_
@@ -131,7 +112,7 @@ theorem cutoffCharge_ne_zero (hs : 0 ≤ s) (hL : ∀ x ∈ clusterBall ω z s, 
     · rw [harmonicCutoff_half_eq_zero hs
         (Or.inl fun hwV => hyV (mem_infiniteCluster_of_openAdj hwV hw.symm)), zero_mul]
 
-/-- **Neutrality.** The charge `L(χ h)` sums to zero over `B_s(z)`. -/
+/-- **Neutrality.** The charge `-Δ(χ h)` sums to zero over `B_s(z)`. -/
 theorem sum_cutoffCharge (hs : 4 ≤ s) : ∑ y ∈ clusterBall ω z s, cutoffCharge ω z s h y = 0 := by
   refine sum_laplacian_eq_zero_of_subset (A := clusterBall ω z (3 * s / 4)) (fun w hw => ?_)
     (clusterBall_mono z (by linarith)) fun w hw w' hww' => ?_
@@ -139,8 +120,7 @@ theorem sum_cutoffCharge (hs : 4 ≤ s) : ∑ y ∈ clusterBall ω z s, cutoffCh
   · rw [mem_clusterBall] at hw ⊢
     exact ⟨mem_infiniteCluster_of_openAdj hw.1 hww', by linarith [dist_le_of_openAdj hww' z]⟩
 
-/-- Algebraic core of the bound on the interaction term: if `E₁ ≤ 16 K t` and
-`E₂ ≤ 400 K M² t`, then `√E₁ √E₂ ≤ 80 K M t`. -/
+/-- If `E₁ ≤ 16 K t` and `E₂ ≤ 400 K M² t`, then `√E₁ √E₂ ≤ 80 K M t`. -/
 private lemma sqrt_mul_sqrt_le_of_le {E₁ E₂ K M t : ℝ} (hE₁ : 0 ≤ E₁) (hK : 0 ≤ K)
     (hM : 0 ≤ M) (ht : 0 ≤ t) (h₁ : E₁ ≤ 16 * K * t) (h₂ : E₂ ≤ 400 * K * M ^ 2 * t) :
     √E₁ * √E₂ ≤ 80 * K * M * t := by
@@ -155,9 +135,10 @@ private lemma sqrt_mul_sqrt_le_of_le {E₁ E₂ K M t : ℝ} (hE₁ : 0 ≤ E₁
     _ = 80 * K * M * t := Real.sqrt_sq (by positivity)
 
 /-- **Size of the charge.** If `h` is harmonic on `B_s(z)` with `|h| ≤ M` there, then
-`‖L(χ h)‖₁ ≤ 192 d 5^d M s^{d-2}`. By the product rule `L(χ h) = h Lχ - ∑ (∇χ)(∇h)` on
-`B_s(z)`, where `‖Lχ‖₁ = 2 E(χ) = O(s^{d-2})`, and by Cauchy–Schwarz the interaction term is at
-most `2 √E(χ) √E(h)` with both energies on `B_{4s/5}(z)` of order `s^{d-2}` (Caccioppoli). -/
+`‖Δ(χ h)‖₁ ≤ 192 d 5^d M s^{d-2}`. By the product rule `Δ(χ h) = h Δχ + ∑ (∇χ)(∇h)` on
+`B_s(z)`, where `‖Δχ‖₁ = 2 E(χ) = O(s^{d-2})`, and by Cauchy–Schwarz the cross term is at most
+`2 √E(χ) √E(h)`. Both energies on `B_{4s/5}(z)` are of order `s^{d-2}`, the second by the
+Caccioppoli inequality. -/
 theorem sum_abs_cutoffCharge_le (hd : 2 ≤ d) (hs : 40 ≤ s) (hM0 : 0 ≤ M)
     (hL : ∀ x ∈ clusterBall ω z s, laplacian ω h x = 0)
     (hM : ∀ x ∈ clusterBall ω z s, |h x| ≤ M) :
@@ -193,7 +174,7 @@ theorem sum_abs_cutoffCharge_le (hd : 2 ≤ d) (hs : 40 ≤ s) (hM0 : 0 ≤ M)
           Finset.sum_le_sum_of_subset_of_nonneg hAB fun _ _ _ => abs_nonneg _
       _ = 2 * energy ω B χ := sum_abs_laplacian_harmonicCutoff (by linarith) (by linarith)
       _ ≤ 32 * d * 5 ^ d * s ^ (d - 2) := by linarith
-  -- The interaction term.
+  -- The cross term.
   have hsupp : ∀ x i, ω (x, i) = true → χ x ≠ χ (x + unitVec i) →
       x ∈ A ∧ x + unitVec i ∈ A := by
     intro x i hω hne
@@ -232,7 +213,7 @@ theorem sum_abs_cutoffCharge_le (hd : 2 ≤ d) (hs : 40 ≤ s) (hM0 : 0 ≤ M)
     _ = 192 * d * 5 ^ d * M * s ^ (d - 2) := by ring
 
 /-- **Green representation.** If `h` is harmonic on `B_s(z)`, then on `B_{s/2}(z)` it is the
-potential `∑_y g(·, y) f(y)` of the charge `f = L(χ h)`. -/
+potential `∑_y g(·, y) f(y)` of the charge `f = -Δ(χ h)`. -/
 theorem eq_sum_mul_cutoffCharge (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hs : 4 ≤ s) (hL : ∀ x ∈ clusterBall ω z s, laplacian ω h x = 0) {x : Site d}
     (hx : x ∈ clusterBall ω z (s / 2)) :
@@ -268,9 +249,9 @@ private lemma div_five_rpow_mul_pow_eq (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) :
   ring_nf
 
 /-- **Comparison with the continuum potential.** Let `h` be harmonic on `B_s(z)` with `|h| ≤ M`
-there, and suppose the Green thresholds are at most `s / 10` in `B_{10 s}(z)`. On `B_{s/4}(z)`,
-`h` differs from the continuum potential `H = ∑_y Γ(|· - y|) f(y)` of its charge by
-`O(M s^{-1/2})`: the charges are at distance at least `s / 5`, where `(dg)` applies. -/
+there, and let `GreenScaleAt ω T z s` hold. On `B_{s/4}(z)`, `h` differs from the continuum
+potential `H = ∑_y Γ(|· - y|) f(y)` of its charge by `O(M s^{-1/2})`. The charge is supported at
+distance at least `s / 5`, where (2.4) applies. -/
 theorem abs_sub_cutoffPotential_le (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     {Cg : ℝ} (hG : HasGreenAsymptotics d a Cg ω g T) (hs : 40 ≤ s) (hT : GreenScaleAt ω T z s)
     (hM0 : 0 ≤ M) (hL : ∀ x ∈ clusterBall ω z s, laplacian ω h x = 0)
@@ -338,8 +319,8 @@ private lemma div_mul_pow_eq (hd : 2 ≤ d) {s K M c : ℝ} (hs : 0 < s) (hc : 0
 
 /-- **Bound on the continuum potential.** Let `h` be harmonic on `B_s(z)` with `|h| ≤ M` there.
 On `B_{s/4}(z)` the continuum potential `H = ∑_y Γ(|· - y|) f(y)` of its charge is bounded by a
-constant times `M`. By neutrality `H(X) = ∑_y (Γ(|X - y|) - Γ(s/2)) f(y)`, and on the charged
-annulus `Γ` changes by `O(s^{2-d})` while `‖f‖₁ = O(M s^{d-2})`. -/
+constant times `M`. By neutrality `H(X) = ∑_y (Γ(|X - y|) - Γ(s/2)) f(y)`, and on the annulus
+carrying the charge `Γ` changes by `O(s^{2-d})` while `‖f‖₁ = O(M s^{d-2})`. -/
 theorem abs_cutoffPotential_le (hd : 2 ≤ d) (ha : 0 < a) (hs : 40 ≤ s) (hM0 : 0 ≤ M)
     (hL : ∀ x ∈ clusterBall ω z s, laplacian ω h x = 0)
     (hM : ∀ x ∈ clusterBall ω z s, |h x| ≤ M) {X : Space d}
@@ -460,14 +441,13 @@ theorem harmonicOnNhd_cutoffPotential (hd : 2 ≤ d) (ha : 0 < a) (hs : 0 ≤ s)
 
 /-! ### Summary -/
 
-/-- **Discrete harmonic functions are close to continuum harmonic functions.** There is a
-constant `C`, depending only on `d`, `a` and the constant `Cg` of `(dg)`, with the following
-property. Let `g` be the normalized Green function with `(dg)` beyond the thresholds `T`, let
-`s ≥ 40`, suppose the thresholds are at most `s / 10` in `B_{10 s}(z)`, and let `h` be harmonic on
-`V ∩ B_s(z)` with `|h| ≤ M` there. Then the charge `f = L(χ h)` is carried by the annulus
-`s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1` of `V`, is neutral, has `‖f‖₁ ≤ C M s^{d-2}`, represents `h` on
-`B_{s/2}(z)`, and its continuum potential `H` is harmonic on the ball of radius `s / 2 - 1` about
-`z`, bounded by `C M` on `B_{s/4}(z)`, and within `C M s^{-1/2}` of `h` on `V ∩ B_{s/4}(z)`. -/
+/-- **Discrete harmonic functions are close to continuum harmonic functions.** Let `s ≥ 40`, let
+`GreenScaleAt ω T z s` hold, and let `h` be harmonic on `V ∩ B_s(z)` with `|h| ≤ M` there. Then
+the charge `f = -Δ(χ h)` is supported in the annulus `s / 2 - 1 ≤ |y - z| < 3 s / 4 + 1`, is
+neutral, has `‖f‖₁ ≤ C M s^{d-2}` and represents `h` on `B_{s/2}(z)`. Its continuum potential `H`
+is harmonic on the ball of radius `s / 2 - 1` about `z`, bounded by `C M` on `B_{s/4}(z)`, and
+within `C M s^{-1/2}` of `h` on `V ∩ B_{s/4}(z)`. The constant `C` depends only on `d`, `a` and
+the constant `Cg` of (2.4). -/
 theorem exists_cutoffCharge_approximation (hd : 2 ≤ d) (ha : 0 < a) (Cg : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →

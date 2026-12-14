@@ -3,7 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # The lattice `ℤ^d`
 
-Sites of the lattice are functions `Fin d → ℤ`. A nearest-neighbour bond is recorded by its
+Sites of the lattice are functions `Fin d → ℤ`. A nearest-neighbor bond is recorded by its
 lower endpoint `x` and its direction `i`; it joins `x` and `x + eᵢ`. This indexing gives each
 bond exactly one name.
 
@@ -16,7 +16,7 @@ namespace SandpileBall
 /-- A site of the lattice `ℤ^d`. -/
 abbrev Site (d : ℕ) := Fin d → ℤ
 
-/-- A nearest-neighbour bond of `ℤ^d`. The pair `(x, i)` is the bond joining `x` and `x + eᵢ`. -/
+/-- A nearest-neighbor bond of `ℤ^d`. The pair `(x, i)` is the bond joining `x` and `x + eᵢ`. -/
 abbrev Bond (d : ℕ) := Site d × Fin d
 
 /-- Euclidean space `ℝ^d`, in which the scaled sites live. -/

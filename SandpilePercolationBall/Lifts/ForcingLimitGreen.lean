@@ -2,25 +2,19 @@ import SandpilePercolationBall.Green.PotentialLimit
 import SandpilePercolationBall.Sandpile.Growth
 
 /-!
-# Green potentials of cut-off forcings
+# Green potentials of Laplacians times a cutoff
 
-Let `v_k` be functions on the sites with Laplacians `L v_k` (the forcings), `R_k → ∞` scales and
-`ψ` a continuous cut-off with compact support in an open set `O ⊆ ℝ^d`, with values in `[0, 1]`.
-The cut-off forcing `q_k(y) = L v_k(y) ψ(y / R_k)` on the infinite cluster `V`
-(`cutForcing`, truncated where `|L v_k| > M` so that it is bounded by `M` for every `k`) is a
-bounded charge carried by a fixed scaled ball, and its Green potential
-`P_k(x) = ∑_y g_{R_k}(x, y) q_k(y)` (`g_R = shiftedGreen d a R g`) has Laplacian `q_k` on `V`
-(`laplacian_finsum_shiftedGreen_mul`). Hence `v_k - P_k` is harmonic on the cluster sites `x`
-with `ψ(x / R_k) = 1`, as soon as `|L v_k| ≤ M` on the support of `ψ(· / R_k)`.
+Let `v_k` be functions on the sites, `R_k → ∞` and `ψ` a continuous cutoff with values in `[0, 1]`
+and compact support in an open set `O ⊆ ℝ^d`. The charge `q_k(y) = -Δ v_k(y) ψ(y / R_k)` on the
+infinite cluster `V` (`cutForcing`, set to zero where `|Δ v_k| > M`) is supported in a fixed
+rescaled ball, and its Green potential `P_k(x) = ∑_y g_{R_k}(x, y) q_k(y)` satisfies `-Δ P_k = q_k`
+on `V`. Hence `v_k - P_k` is harmonic at the vertices `x` with `ψ(x / R_k) = 1`, as soon as
+`|Δ v_k| ≤ M` on the support of `ψ(· / R_k)`.
 
-If the scaled forcings converge weakly to `f dX` on `O`, the scaled cut-off forcings converge
-weakly to `ψ f dX` on `ℝ^d` (`tendsto_cutForcing`), and the scaled Green potentials converge to
-the Newtonian potential `N[ψ f] = Γ ⋆ (ψ f)` uniformly on bounded scaled sets
-(`eventually_abs_finsum_shiftedGreen_cutForcing_sub_le`), by the convergence of scaled Green
-potentials of weakly convergent bounded charges
-(`eventually_abs_sum_shiftedGreen_sub_newtonPotential_le_of_rpow`).
-
-Scaled positions are taken with respect to the origin: `X_x = x / R_k`.
+If the measures of `-Δ v_k` converge weakly to `f dX` on `O`, those of `q_k` converge weakly to
+`ψ f dX` on `ℝ^d` (`tendsto_cutForcing`), and `P_k / R_k²` converges to the Newtonian potential
+`Γ ⋆ (ψ f)` uniformly on bounded rescaled sets, as in Lemma 2.6
+(`eventually_abs_finsum_shiftedGreen_cutForcing_sub_le`).
 -/
 
 open MeasureTheory Filter Topology Metric Function
@@ -31,9 +25,9 @@ variable {d : ℕ} {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ}
 
 /-! ### The Laplacian of a Green potential -/
 
-/-- The Green potential `∑_y g_R(·, y) q(y)` of a charge `q` carried by a finite subset `S` of
-the infinite cluster has Laplacian `q` on the infinite cluster. In dimension two the shift of
-`g_R` adds a constant, which does not change the Laplacian. -/
+/-- The Green potential `∑_y g_R(·, y) q(y)` of a charge `q` supported in a finite subset `S` of
+the infinite cluster has `-Δ` equal to `q` on the cluster. In dimension two `g_R` differs from `g`
+by a constant, which does not change `Δ`. -/
 theorem laplacian_finsum_shiftedGreen_mul (hg : IsNormalizedGreenFunction d a ω g)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {q : Site d → ℝ}
     (hqS : ∀ y, q y ≠ 0 → y ∈ S) (R : ℝ) {x : Site d} (hx : x ∈ infiniteCluster ω) :
@@ -51,11 +45,11 @@ theorem laplacian_finsum_shiftedGreen_mul (hg : IsNormalizedGreenFunction d a ω
   · by_contra hne
     exact hxS (hqS x (Ne.symm hne))
 
-/-! ### The cut-off forcing -/
+/-! ### The Laplacian times a cutoff -/
 
 open Classical in
-/-- The forcing `L v` on the infinite cluster, cut off by `ψ(· / R)`, and truncated to zero where
-`|L v| > M` or when the scale `R` is not positive. -/
+/-- `-Δ v` on the infinite cluster times `ψ(· / R)`, set to zero where `|Δ v| > M` or when the
+scale `R` is not positive. -/
 noncomputable def cutForcing (ω : Config d) (M R : ℝ) (ψ : Space d → ℝ) (v : Site d → ℝ)
     (y : Site d) : ℝ :=
   if 0 < R ∧ y ∈ infiniteCluster ω ∧ |laplacian ω v y| ≤ M then
@@ -74,7 +68,7 @@ theorem cutForcing_of_notMem (hy : y ∉ infiniteCluster ω) : cutForcing ω M R
   classical
   simp only [cutForcing, hy, false_and, and_false, ↓reduceIte]
 
-/-- The cut-off forcing is bounded by the truncation level. -/
+/-- `cutForcing` is bounded by `M`. -/
 theorem abs_cutForcing_le (hM : 0 ≤ M) (hψ : ∀ X, 0 ≤ ψ X ∧ ψ X ≤ 1) :
     |cutForcing ω M R ψ v y| ≤ M := by
   classical
@@ -84,8 +78,8 @@ theorem abs_cutForcing_le (hM : 0 ≤ M) (hψ : ∀ X, 0 ≤ ψ X ∧ ψ X ≤ 1
     exact (mul_le_of_le_one_right (abs_nonneg _) (hψ _).2).trans h.2.2
   · rwa [abs_zero]
 
-/-- The cut-off forcing is carried by the sites `y` of the infinite cluster whose scaled position
-`y / R` lies in the support of `ψ`, and vanishes unless `R > 0`. -/
+/-- If `cutForcing` does not vanish at `y`, then `R > 0`, `y` lies in the infinite cluster and
+`y / R` lies in the support of `ψ`. -/
 theorem cutForcing_ne_zero (h : cutForcing ω M R ψ v y ≠ 0) :
     0 < R ∧ y ∈ infiniteCluster ω ∧ R⁻¹ • toEuclidean y ∈ tsupport ψ := by
   classical
@@ -96,8 +90,8 @@ theorem cutForcing_ne_zero (h : cutForcing ω M R ψ v y ≠ 0) :
     exact h (by rw [h0, mul_zero])
   · exact absurd rfl h
 
-/-- If the support of `ψ` lies in the closed ball of radius `K`, the cut-off forcing is carried by
-the sites of the infinite cluster in the ball of radius `K R`. -/
+/-- If the support of `ψ` lies in the closed ball of radius `K`, then `cutForcing` is supported in
+the ball of radius `K R` of the infinite cluster. -/
 theorem norm_le_of_cutForcing_ne_zero {K : ℝ} (hK : tsupport ψ ⊆ closedBall 0 K)
     (h : cutForcing ω M R ψ v y ≠ 0) :
     y ∈ infiniteCluster ω ∧ ‖toEuclidean y‖ ≤ K * R := by
@@ -107,12 +101,11 @@ theorem norm_le_of_cutForcing_ne_zero {K : ℝ} (hK : tsupport ψ ⊆ closedBall
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR, inv_mul_le_iff₀ hR] at h₁
   linarith
 
-/-- **Weak convergence of the cut-off forcings.** Let `ψ` be continuous with compact support in
-`O`, and suppose that eventually `|L v_k| ≤ M` at the cluster sites `x` with `x / R_k` in the
-support of `ψ`. If the scaled forcings converge weakly to `f dX` on `O`, i.e.
-`R_k^{-d} ∑_{x ∈ V} L v_k(x) φ(x / R_k) → ∫ φ f` for every continuous `φ` with compact support in
-`O`, then the scaled cut-off forcings converge weakly to `ψ f dX` on `ℝ^d`: their pairings with
-every continuous `φ` converge to `∫ φ ψ f`. -/
+/-- **Weak convergence of the measures of `cutForcing`.** Let `ψ` be continuous with compact
+support in `O`, and suppose that eventually `|Δ v_k| ≤ M` at the vertices `x` with `x / R_k` in the
+support of `ψ`. If `-R_k^{-d} ∑_{x ∈ V} Δ v_k(x) φ(x / R_k) → ∫ φ f` for every continuous `φ` with
+compact support in `O`, then the rescaled measures of `cutForcing` converge weakly to `ψ f dX` on
+`ℝ^d`. -/
 theorem tendsto_cutForcing {O : Set (Space d)} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ)
     (hψO : tsupport ψ ⊆ O) {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) {v : ℕ → Site d → ℝ}
     (hM : ∀ᶠ k in atTop, ∀ x ∈ infiniteCluster ω, (R k)⁻¹ • toEuclidean x ∈ tsupport ψ →
@@ -151,12 +144,12 @@ theorem tendsto_cutForcing {O : Set (Space d)} (hψ : Continuous ψ) (hψc : Has
 
 /-! ### Convergence of the scaled Green potentials -/
 
-/-- **Convergence of the scaled Green potentials of the cut-off forcings.** Let `d ≥ 2`, `a > 0`,
-`g` a normalized Green function with `(dg)` beyond the thresholds `T`, which are below every
-positive power of the scale on balls of radius `K R_k`. Let `ψ` take values in `[0, 1]` with
-support in the closed ball of radius `K`, and suppose that the scaled cut-off forcings converge
-weakly to a bounded measurable density `σ` with compact support. Then for every `K'` and `ε > 0`,
-eventually, for all cluster sites `x` with `|x| ≤ K' R_k`,
+/-- **Convergence of the rescaled Green potentials.** Let `d ≥ 2`, `a > 0`, and let the normalized
+Green function `g` satisfy (2.4) beyond minimal scales `T` that are below every positive power of
+`R_k` on balls of radius `K R_k`. Let `ψ` take values in `[0, 1]` with support in the closed ball
+of radius `K`, and suppose that the rescaled measures of `cutForcing` converge weakly to a bounded
+measurable density `σ` with compact support. Then for every `K'` and `ε > 0`, eventually, for all
+vertices `x` with `|x| ≤ K' R_k`,
 `|R_k^{-2} ∑_y g_{R_k}(x, y) q_k(y) - N[σ](x / R_k)| ≤ ε`. -/
 theorem eventually_abs_finsum_shiftedGreen_cutForcing_sub_le (hd : 2 ≤ d) (ha : 0 < a)
     {C : ℝ} {T : Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g)

@@ -3,26 +3,19 @@ import SandpilePercolationBall.Lifts.LiftTaylor
 import SandpilePercolationBall.Lifts.LiftIteration
 
 /-!
-# Approximation by lifts: the estimate `(ad)`
+# Approximation of harmonic functions by lifts
 
-Section 2.1 of the proof, paragraph "Lifts". Let `L k` lift the homogeneous harmonic polynomials
-of degree `k ≤ j` at the center `z` beyond the scale `T₀`, with exponent `δ = 1/8`
-(`IsHomLift`), at a center all of whose scales `s ≥ T₀` are good (`IsGoodScale`). Then every
-function `h` harmonic on `V ∩ B_s(z)`, `s ≥ T₀`, is approximated by a lift: there is a harmonic
-polynomial `P` of degree at most `j` with
-`N_r(h - liftOf L j P) ≤ K (r / s)^{j + 1 - ν} N_s(h)` for `T₀ ≤ r ≤ s`, with `ν = δ / 2 = 1/16`
-(`exists_ballSup_sub_liftOf_le`).
+A form of (2.7). A lift of a harmonic polynomial `P` is a function harmonic on the infinite cluster
+`V` which is close to `P(· - z)`, as the function `P̃_z` of (2.6). Let `IsGoodScale` hold at all
+scales `s ≥ T₀`, let the homogeneous harmonic polynomials of degree at most `j` have lifts with
+error exponent `1/8` (`IsHomLift`), and let `N_s(h)` be the maximum of `|h|` on `V ∩ B_s(z)`. Then
+for every `h` harmonic on `V ∩ B_s(z)` there is a harmonic polynomial `P` of degree at most `j` with
+`N_r(h - liftOf L j P) ≤ K (r / s)^{j + 1 - 1/16} N_s(h)` for `T₀ ≤ r ≤ s`.
 
-The proof combines three ingredients.
-* The Taylor step (`exists_ballSup_sub_liftOf_le_taylor`): on `B_{ζ s}` the function `h` is within
-  `A (ζ^{j+1} + s^{-δ}) N_s(h)` of the lift of the Taylor polynomial of its continuum
-  approximation, which has `N_s ≤ A N_s(h)`.
-* Doubling for lifts (`exists_ballSup_liftOf_le_mul_ballSup`), with constant `C_d`.
-* The iteration over the scales `ζ^n s` (`exists_ballSup_sub_le_of_step`).
-
-We fix `ζ` small, so that `A ζ^{1/16} ≤ 1/2` and `C_d ζ^{1/16} ≤ 1/2`, and then the threshold `T₁`
-large, so that `A s^{-δ} ≤ ζ^{j + 1 - ν} / 2` for `s ≥ T₁`; then the Taylor step improves by the
-factor `ζ^{j + 1 - ν}` from `B_s` to `B_{ζ s}`.
+The paper takes this from Theorem 2 of Armstrong and Dario. Here the proof starts from the Taylor
+polynomial of the continuum harmonic function close to `h`
+(`exists_ballSup_sub_liftOf_le_taylor`), and iterates over the scales `ζ^n s` with `ζ` small, using
+doubling for lifts.
 -/
 
 open InnerProductSpace
@@ -74,13 +67,11 @@ private lemma pow_succ_eq_rpow_mul {ζ : ℝ} (hζ : 0 < ζ) (j : ℕ) :
   push_cast
   ring
 
-/-- **Approximation by lifts `(ad)`.** There are `K` and `T₁`, depending only on `d`, `a`, `θ`,
-`C₀`, `Cg`, `j` and the lift constant `C_L`, with the following property. Let `g` be the
-normalized Green function with `(dg)` beyond the thresholds `T`, let every scale `s ≥ T₀` be good
-at the center `z`, with `T₀ ≥ T₁`, and let `L k` lift the homogeneous harmonic polynomials of
-degree `k ≤ j` with constant `C_L` and exponent `1/8` beyond `T₀`. Then for every `s ≥ T₀` and
-every `h` harmonic on `V ∩ B_s(z)` there is a harmonic polynomial `P` of degree at most `j` with
-`N_r(h - liftOf L j P) ≤ K (r / s)^{j + 1 - 1/16} N_s(h)` for `T₀ ≤ r ≤ s`, and
+/-- **A form of (2.7).** There are `K` and `T₁` such that the following holds. Let `IsGoodScale`
+hold at `z` at all scales `s ≥ T₀` with `T₀ ≥ T₁`, and let `L k` lift the homogeneous harmonic
+polynomials of degree `k ≤ j` beyond `T₀`, with constant `C_L` and exponent `1/8`. Then for every
+`s ≥ T₀` and every `h` harmonic on `V ∩ B_s(z)` there is a harmonic polynomial `P` of degree at
+most `j` with `N_r(h - liftOf L j P) ≤ K (r / s)^{j + 1 - 1/16} N_s(h)` for `T₀ ≤ r ≤ s`, and
 `N_s(liftOf L j P) ≤ K N_s(h)`. -/
 theorem exists_ballSup_sub_liftOf_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) (j : ℕ) {CL : ℝ} (hCL : 0 ≤ CL) :

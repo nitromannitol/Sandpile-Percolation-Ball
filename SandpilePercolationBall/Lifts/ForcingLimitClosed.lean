@@ -1,18 +1,12 @@
 import SandpilePercolationBall.Continuum.IdentificationGrowth
 
 /-!
-# Weak solutions are closed under weak forcing limits
+# Limits of weak solutions
 
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`, and
-`O ⊆ E`. If `a Δ W_k = -f_k` weakly on `O`, the `W_k` are continuous on `O` and converge to `W`
-uniformly on compact subsets of `O`, and the densities `f_k` converge weakly to `f` on `O`
-(`∫ φ f_k → ∫ φ f` for continuous `φ` with compact support in `O`), then `a Δ W = -f` weakly on `O`
-(`IsWeakLaplacianEqOn.of_tendsto`). Both sides of the weak equation pass to the limit: the left
-side since `|∫ (W_k - W) a Δφ| ≤ ε ∫ |a Δφ|` once `|W_k - W| ≤ ε` on the support of `φ`.
-
-In other words, the set of pairs `(W, f)` solving the weak equation is closed for the topology of
-locally uniform convergence of `W` and weak convergence of `f dX`.
--/
+`O ⊆ E`. If `a Δ W_k = -f_k` weakly on `O`, the `W_k` are continuous and converge to `W` uniformly
+on compact subsets of `O`, and `∫ φ f_k → ∫ φ f` for every continuous `φ` with compact support in
+`O`, then `a Δ W = -f` weakly on `O` (`IsWeakLaplacianEqOn.of_tendsto`). -/
 
 open MeasureTheory Laplacian Set Filter Topology Metric
 
@@ -59,10 +53,10 @@ theorem tendsto_integral_mul_of_tendsto {W : E → ℝ} {Wk : ℕ → E → ℝ}
     linarith
   linarith
 
-/-- **Weak solutions are closed under weak forcing limits.** If `a Δ W_k = -f_k` weakly on `O`,
-the `W_k` are continuous on `O` and converge to `W` uniformly on compact subsets of `O`, `W` is
-continuous on `O`, and `∫ φ f_k → ∫ φ f` for every continuous `φ` with compact support in `O`,
-then `a Δ W = -f` weakly on `O`. -/
+/-- **Limits of weak solutions.** If `a Δ W_k = -f_k` weakly on `O`, the `W_k` are continuous on
+`O` and converge to `W` uniformly on compact subsets of `O`, `W` is continuous on `O`, and
+`∫ φ f_k → ∫ φ f` for every continuous `φ` with compact support in `O`, then `a Δ W = -f` weakly on
+`O`. -/
 theorem IsWeakLaplacianEqOn.of_tendsto {a : ℝ} {W f : E → ℝ} {Wk fk : ℕ → E → ℝ} {O : Set E}
     (h : ∀ᶠ k in atTop,
       IsWeakLaplacianEqOn a (Wk k) (fun X => -fk k X) O μ ∧ ContinuousOn (Wk k) O)

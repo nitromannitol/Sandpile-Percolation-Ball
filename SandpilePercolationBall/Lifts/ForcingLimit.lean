@@ -3,43 +3,26 @@ import SandpilePercolationBall.Lifts.ForcingLimitHarmonic
 import SandpilePercolationBall.Continuum.IdentificationGrowth
 
 /-!
-# Weak forcing limits
+# Weak limits of the Laplacians of rescaled functions
 
-Let `V` be the infinite cluster of a configuration `ω`, `R_k → ∞` scales, `O ⊆ ℝ^d` open and
-`v_k` functions on the sites. Suppose that
+Let `V` be the infinite cluster, `R_k → ∞`, `O ⊆ ℝ^d` open and `v_k` functions on `V`. Suppose that
 
-1. `v_k(x) / R_k² → W(x / R_k)` uniformly on the cluster sites `x` with `x / R_k` in compact
-   subsets of `O`, for a function `W` continuous on `O`;
-2. the forcings `L v_k` are bounded on the cluster sites `x` with `x / R_k` in compact subsets of
-   `O`;
-3. the scaled forcings converge weakly to `f dX` on `O`:
-   `R_k^{-d} ∑_{x ∈ V} L v_k(x) φ(x / R_k) → ∫ φ f` for every continuous `φ` with compact support
-   in `O`, where `f` is measurable and locally bounded on `O`.
+1. `v_k(x) / R_k² → W(x / R_k)` uniformly for `x / R_k` in compact subsets of `O`, for a function
+   `W` continuous on `O`;
+2. `Δ v_k` is bounded for `x / R_k` in compact subsets of `O`;
+3. the measures `-R_k^{-d} ∑_{x ∈ V} Δ v_k(x) δ_{x / R_k}` converge weakly to `f dX` on `O`, where
+   `f` is measurable and locally bounded.
 
-If the Green function of the cluster satisfies `(dg)` with the homogenized conductivity `a`
-(thresholds below every positive power of the scale) and the scaled cluster is dense, then
-`a ΔW = -f` in the sense of distributions on `O` (`isWeakLaplacianEqOn_of_tendsto_scaled`). Here
-`L` is the positive graph Laplacian, `L g(·, y) = δ_y`, and `g(x, y) ≈ Γ(|x - y|)` with `Γ` the
-fundamental solution of `-a Δ`, so that the discrete equation `L v = s` becomes `-a ΔW = f` with
-`f` the density of the forcing per unit ambient volume. With `a = θ κ` this reads
-`-κ ΔW = f / θ`.
+If the Green function satisfies (2.4), the minimal scales are below every positive power of `R_k`
+and the rescaled cluster is dense, then `a ΔW = -f` weakly on `O`
+(`isWeakLaplacianEqOn_of_tendsto_scaled`). With `a = θ κ` this reads `-κ ΔW = f / θ`.
+`isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput` assumes `HasGreenInput` and `HasDensityInput`
+instead, and `IsGoodEnvironment.isWeakLaplacianEqOn_of_tendsto` assumes `IsGoodEnvironment`.
 
-`isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput` derives the hypotheses on the Green function
-and on the density of the cluster from the Green function and density inputs (`HasGreenInput`,
-`HasDensityInput` with `θ > 0`), and `IsGoodEnvironment.isWeakLaplacianEqOn_of_tendsto` states
-the result in a good environment, with `a = θ κ`.
-
-## Proof
-
-Fix a test function `φ` and a smooth cut-off `ψ` with compact support in `O`, equal to one on a
-neighbourhood `U` of the support of `φ` (`exists_contDiff_cutoff_of_isCompact`). Split
-`v_k = P_k + h_k`, where `P_k = ∑_y g_{R_k}(·, y) L v_k(y) ψ(y / R_k)` is the Green potential of
-the cut-off forcing. By the convergence of scaled Green potentials,
-`P_k(x) / R_k² → N[ψ f](x / R_k)` uniformly on bounded scaled sets, where `N[ψ f]` is the
-Newtonian potential (`eventually_abs_finsum_shiftedGreen_cutForcing_sub_le`). The remainder `h_k`
-is harmonic at the cluster sites with `x / R_k ∈ U`, and `h_k / R_k² → H = W - N[ψ f]` locally
-uniformly on `U`, so `H` is harmonic on `U` (`harmonicOnNhd_of_tendsto_scaled`). Hence
-`∫ W a Δφ = a ∫ H Δφ + ∫ N[ψ f] a Δφ = 0 - ∫ ψ f φ = -∫ f φ`.
+For a smooth cutoff `ψ` supported in `O` and equal to one near the support of a test function, the
+proof splits `v_k = P_k + h_k`, where `P_k = -∑_y g_{R_k}(·, y) Δ v_k(y) ψ(y / R_k)`. The rescaled
+`P_k` converge to the Newtonian potential of `ψ f`, and the limit of `h_k / R_k²` is harmonic where
+`ψ = 1`.
 -/
 
 open MeasureTheory Filter Topology Metric Function Laplacian InnerProductSpace
@@ -48,14 +31,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Weak forcing limits.** Let `d ≥ 2`, `a > 0`, `g` a normalized Green function of the infinite
-cluster `V` satisfying `(dg)` (with the fundamental solution of `-a Δ`) beyond thresholds `T`,
-which are below every positive power of the scale on balls of radius `K R_k`, and suppose that the
-scaled cluster `R_k⁻¹ V` is dense. Let `O` be open, `W` continuous on `O` and `f` measurable and
-bounded on compact subsets of `O`. Suppose that `v_k(x) / R_k² → W(x / R_k)` and that the forcings
-`L v_k` are bounded, uniformly on the cluster sites with `x / R_k` in a compact subset of `O`, and
-that the scaled forcings `R_k^{-d} ∑_{x ∈ V} L v_k(x) δ_{x / R_k}` converge weakly to `f dX` on
-`O`. Then `a ΔW = -f` weakly on `O`. -/
+/-- **Weak limits of the Laplacians.** Let `d ≥ 2` and `a > 0`, and let the normalized Green
+function satisfy (2.4) beyond minimal scales `T` which are below every positive power of `R_k` on
+balls of radius `K R_k`. Suppose that the rescaled cluster `R_k⁻¹ V` is dense. Let `O` be open, `W`
+continuous on `O` and `f` measurable and bounded on compact subsets of `O`. Suppose that
+`v_k(x) / R_k² → W(x / R_k)` and that `Δ v_k` is bounded, uniformly for `x / R_k` in a compact
+subset of `O`, and that the measures `-R_k^{-d} ∑_{x ∈ V} Δ v_k(x) δ_{x / R_k}` converge weakly to
+`f dX` on `O`. Then `a ΔW = -f` weakly on `O`. -/
 theorem isWeakLaplacianEqOn_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha : 0 < a)
     {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
@@ -109,7 +91,7 @@ theorem isWeakLaplacianEqOn_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha : 0
       exact le_max_right _ _⟩
   have hσc : HasCompactSupport σ := hψc.mul_right
   have hNc : Continuous (newtonPotential d a σ) := continuous_newtonPotential hd ha hσ hσb hσc
-  -- the Green potentials of the cut-off forcings converge to the Newtonian potential
+  -- the Green potentials of `-Δ v_k` times the cut-off converge to the Newtonian potential
   have hqweak : ∀ φ' : Space d → ℝ, Continuous φ' → HasCompactSupport φ' →
       Tendsto (fun k => (R k)⁻¹ ^ d *
           ∑ᶠ y, cutForcing ω M (R k) ψ (v k) y * φ' ((R k)⁻¹ • toEuclidean y))
@@ -196,10 +178,10 @@ theorem isWeakLaplacianEqOn_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha : 0
     ring
   rw [hsplit, h₁, h₂, h₃, hneg, mul_zero, zero_add]
 
-/-- **Weak forcing limits from the Green function and density inputs.** If the Green function
-input holds with the conductivity `a > 0` and the density input holds with density `θ > 0`, then
-scaled limits `W` of functions `v_k` with bounded forcings converging weakly to `f dX` on `O`
-satisfy `a ΔW = -f` weakly on `O`. See `isWeakLaplacianEqOn_of_tendsto_scaled`. -/
+/-- **Weak limits under `HasGreenInput` and `HasDensityInput`.** If `HasGreenInput` holds with
+`a > 0` and `HasDensityInput` with `θ > 0`, then scaled limits `W` of functions `v_k` with bounded
+Laplacians converging weakly to `f dX` on `O` satisfy `a ΔW = -f` weakly on `O`. See
+`isWeakLaplacianEqOn_of_tendsto_scaled`. -/
 theorem isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
     (hθ : 0 < θ) {ω : Config d} (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω)
     {R : ℕ → ℝ} (hR : Tendsto R atTop atTop)
@@ -222,10 +204,9 @@ theorem isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput (hd : 2 ≤ d) {a θ : �
     (fun K μ hμ => eventually_threshold_le_rpow_of_tendsto hTg hR K hμ)
     (fun K δ hδ => hdens.eventually_exists_mem_ball hθ hR K hδ) hO hW hf hfb hconv hbound hweak
 
-/-- **Weak forcing limits in a good environment.** In a good environment with `κ > 0` and
-`θ = θ(p) > 0`, scaled limits `W` of functions `v_k` with bounded forcings whose scaled measures
-`R_k^{-d} ∑_{x ∈ V} L v_k(x) δ_{x / R_k}` converge weakly to `f dX` on `O` satisfy
-`θ κ ΔW = -f` weakly on `O`. -/
+/-- **Weak limits under `IsGoodEnvironment`.** With `κ > 0` and `θ = θ(p) > 0`, scaled limits `W`
+of functions `v_k` with bounded Laplacians whose measures `-R_k^{-d} ∑_{x ∈ V} Δ v_k(x) δ_{x / R_k}`
+converge weakly to `f dX` on `O` satisfy `θ κ ΔW = -f` weakly on `O`. -/
 theorem IsGoodEnvironment.isWeakLaplacianEqOn_of_tendsto (hd : 2 ≤ d) {p : unitInterval}
     {κ lam : ℝ} (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {R : ℕ → ℝ} (hR : Tendsto R atTop atTop)
@@ -246,7 +227,7 @@ theorem IsGoodEnvironment.isWeakLaplacianEqOn_of_tendsto (hd : 2 ≤ d) {p : uni
   isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput hd (mul_pos hθ hκ) hθ hω.green hω.density hR
     hO hW hf hfb hconv hbound hweak
 
-/-- Dividing a weak equation by the density: if `θ κ ΔW = σ` weakly on `O` and `θ ≠ 0`, then
+/-- Dividing a weak equation by `θ`: if `θ κ ΔW = σ` weakly on `O` and `θ ≠ 0`, then
 `κ ΔW = σ / θ` weakly on `O`. With `σ = -f` this is `-κ ΔW = f / θ`. -/
 theorem IsWeakLaplacianEqOn.div_const {θ κ : ℝ} {W σ : Space d → ℝ} {O : Set (Space d)}
     (h : IsWeakLaplacianEqOn (θ * κ) W σ O) (hθ : θ ≠ 0) :

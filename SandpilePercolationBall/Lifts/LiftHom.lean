@@ -4,25 +4,13 @@ import SandpilePercolationBall.Lifts.LiftBallSup
 /-!
 # Lifts of homogeneous harmonic polynomials
 
-Fix a center `z` and a threshold `T₀`. A *lift* of the homogeneous harmonic polynomials of degree
-`k` (Section 2.1 of the proof, paragraph "Lifts") is a linear map `L` from `homHarmonicPolys d k`
-to functions on the sites such that every `L P` is harmonic on the infinite cluster `V` and, at
-every scale `s ≥ T₀`, `|L P(x) - P(x - z)| ≤ C ‖P‖ s^{k - δ}` on `V ∩ B_s(z)` (`IsHomLift`).
-
-Given lifts `L k` in every degree `k ≤ j`, a harmonic polynomial `P` of degree at most `j` is
-lifted by lifting its homogeneous components, `liftOf L j P = ∑_{k ≤ j} L_k P_k`. Its error at
-scale `s` is at most `C ∑_k ‖P_k‖ s^{k - δ}` (`abs_liftOf_sub_le`).
-
-Lifts are first constructed polynomial by polynomial; `exists_isHomLift_of_forall_exists`
-assembles them into a linear map by lifting a basis, with a constant depending only on `d` and
-`k` (through the fixed basis and the equivalence of norms in finite dimension). In degree zero the
-constants lift themselves (`isHomLift_constLift`).
-
-## Main definitions
-
-* `IsHomLift ω z T₀ C δ k L`: `L` lifts the homogeneous harmonic polynomials of degree `k`.
-* `liftOf L j`: the induced lift of `harmonicPolys d j`.
-* `constLift d`: the lift of the constants.
+A linear map `L` from `homHarmonicPolys d k` to functions on the sites lifts the homogeneous
+harmonic polynomials of degree `k` if every `L P` is harmonic on the infinite cluster `V` and
+`|L P(x) - P(x - z)| ≤ C ‖P‖ s^{k - δ}` on `V ∩ B_s(z)` for `s ≥ T₀` (`IsHomLift`). This is a form
+of (2.6). A harmonic polynomial of degree at most `j` is lifted by lifting its homogeneous
+components (`liftOf`). It suffices to construct lifts one polynomial at a time, since lifting a
+basis gives a linear map (`exists_isHomLift_of_forall_exists`). In degree zero the constants lift to
+themselves.
 -/
 
 open InnerProductSpace Set Metric Module
@@ -139,8 +127,7 @@ theorem liftOf_of_mem_homHarmonicPolys (P : harmonicPolys d j)
 /-- **Linear lifts from individual lifts.** There is a constant `Cb`, depending only on `d` and
 `k`, with the following property. If every homogeneous harmonic polynomial `P` of degree `k` has a
 lift `F`, harmonic on the infinite cluster with `|F(x) - P(x - z)| ≤ A ‖P‖ s^{k - δ}` on
-`V ∩ B_s(z)` for `s ≥ T₀`, then there is a linear lift with constant `Cb A`. It is obtained by
-lifting a fixed basis; the coordinates in this basis are bounded by multiples of `‖P‖`. -/
+`V ∩ B_s(z)` for `s ≥ T₀`, then there is a linear lift with constant `Cb A`. -/
 theorem exists_isHomLift_of_forall_exists (d k : ℕ) :
     ∃ Cb : ℝ, 0 ≤ Cb ∧ ∀ (ω : Config d) (z : Site d) (T₀ A δ : ℝ), 0 ≤ A →
       (∀ P ∈ homHarmonicPolys d k, ∃ F : Site d → ℝ,

@@ -9,28 +9,17 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Harmonic polynomials are controlled by their values on the infinite cluster
 
-Section 2.1 of the proof (harmonic polynomials from the Green estimate) compares, at a good scale
-`s` around a center `z`, the size of a harmonic polynomial `P` of degree at most `j` with the
-supremum `N_s(P(· - z)) = sup_{V ∩ B_s(z)} |P(· - z)|` of its values on the infinite cluster `V`.
-The upper bound `N_s(P(· - z)) ≤ ∑_k s^k ‖P_k‖` is `abs_le_sum_polyNorm_mul_pow`; this file proves
-the converse `s^k ‖P_k‖ ≤ C N_s(P(· - z))`, with `C` depending only on `d`, `θ`, `C₀` and `j`.
+Let `N_s(h)` be the maximum of `|h|` over `V ∩ B_s(z)` (`ballSup`), where `V` is the infinite
+cluster. For harmonic polynomials `P` of degree at most `j` the upper bound
+`N_s(P(· - z)) ≤ ∑_k s^k ‖P_k‖` follows from `abs_le_sum_polyNorm_mul_pow`. This file proves the
+converse `s^k ‖P_k‖ ≤ C N_s(P(· - z))` at large scales where the density estimate holds. It is a
+form of the lower bound in (2.8), for the polynomial itself and with the maximum in place of an
+averaged norm.
 
-The input is the density estimate `HasDensityAt ω θ 10 C₀ z s`:
-* testing it against the tent function `max (ρ - |X - c|) 0`, the rescaled infinite cluster meets
-  every ball `B_ρ(c) ⊆ B_10` once `s` is large in terms of `ρ`
-  (`exists_mem_infiniteCluster_of_hasDensityAt`): otherwise the lattice sum vanishes while
-  `θ ∫ φ ≥ θ (ρ / 2) |B_{ρ/2}|` stays bounded below;
-* let `M` be the maximum of `|P|` on `B_{s/2}`, attained at `Y₀`. By the interior derivative
-  estimates, `s^k ‖P_k‖ ≤ (k!)⁻¹ C(d, k) 2^k M`, so `|P| ≤ A M` on `B_{2s}` and `P` is
-  `C(d, 1) A M / s`-Lipschitz on `B_s`. A site `x ∈ V` with `|x - z - Y₀| < ρ s` and `ρ` small
-  then gives `M ≤ |P(x - z)| + M / 2 ≤ N_s(P(· - z)) + M / 2`.
-
-## Main results
-
-* `exists_mem_infiniteCluster_of_hasDensityAt`: at good scales, every rescaled ball of fixed
-  radius inside `B_10` contains the rescaled position of a site of the infinite cluster.
-* `exists_pow_mul_polyNorm_homComponent_le`: `s^k ‖P_k‖ ≤ C sup_{V ∩ B_s(z)} |P(· - z)|` for
-  harmonic polynomials of degree at most `j` and `k ≤ j`.
+The density estimate is tested against a tent function, which shows that the rescaled infinite
+cluster meets every ball of a fixed radius (`exists_mem_infiniteCluster_of_hasDensityAt`). The
+interior derivative estimates then show that the maximum of `|P|` on `B_{s/2}` is at most twice the
+value of `|P|` at a nearby vertex of `V`.
 -/
 
 open Filter Topology MeasureTheory InnerProductSpace Metric Set
@@ -39,7 +28,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Occupied subballs -/
+/-! ### The cluster meets every ball -/
 
 /-- The tent function `X ↦ max (ρ - |X - c|) 0`, of height `ρ` and supported in `B_ρ(c)`. -/
 private noncomputable def tent (c : Space d) (ρ : ℝ) (X : Space d) : ℝ :=
@@ -89,9 +78,9 @@ private lemma integral_tent_ge {ρ : ℝ} (hρ : 0 < ρ) (c : Space d) :
     _ ≤ ∫ X in ball c ρ, tent c ρ X :=
         setIntegral_mono_set hint (ae_of_all _ fun X => tent_nonneg c ρ X) hsub.eventuallyLE
 
-/-- **Occupied subballs.** At a scale where the density estimate holds, every rescaled ball of
-fixed radius `ρ` inside the ball of radius `10` contains the rescaled position of a site of the
-infinite cluster, once `s` exceeds a threshold depending only on `d`, `θ`, `C₀` and `ρ`. -/
+/-- **The cluster meets every ball.** At a scale `s` where the density estimate holds, every ball
+of radius `ρ` inside the ball of radius `10` contains the rescaled position of a vertex of the
+infinite cluster, once `s` is large in terms of `d`, `θ`, `C₀` and `ρ`. -/
 theorem exists_mem_infiniteCluster_of_hasDensityAt {d : ℕ} {θ : ℝ} (hθ : 0 < θ) (C₀ : ℝ)
     {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ S : ℝ, 0 < S ∧ ∀ (ω : Config d) (z : Site d) (s : ℝ), S ≤ s →
@@ -154,9 +143,9 @@ private lemma lipschitz_bound_le {s C₁ A M ρ t : ℝ} (hs : 0 < s) (hC₁ : 0
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hρ zero_le_two) (by positivity)
     _ = M / 2 * (2 * s) := by ring
 
-/-- **Polynomials are controlled by their values on the infinite cluster.** At good scales
-`s ≥ S`, the weighted norms `s^k ‖P_k‖` of the homogeneous components of a harmonic polynomial of
-degree at most `j` are bounded by `C sup_{V ∩ B_s(z)} |P(· - z)|`. -/
+/-- **Polynomials are controlled by their values on the infinite cluster.** At scales `s ≥ S`
+where the density estimate holds, the weighted norms `s^k ‖P_k‖` of the homogeneous components of a
+harmonic polynomial of degree at most `j` are bounded by `C sup_{V ∩ B_s(z)} |P(· - z)|`. -/
 theorem exists_pow_mul_polyNorm_homComponent_le {d : ℕ} {θ : ℝ} (hθ : 0 < θ) (C₀ : ℝ) (j : ℕ) :
     ∃ C S : ℝ, 0 ≤ C ∧ 1 ≤ S ∧ ∀ (ω : Config d) (z : Site d) (s : ℝ), S ≤ s →
       HasDensityAt ω θ 10 C₀ z s → ∀ P ∈ harmonicPolys d j, ∀ k ≤ j,
@@ -214,7 +203,7 @@ theorem exists_pow_mul_polyNorm_homComponent_le {d : ℕ} {θ : ℝ} (hθ : 0 < 
     have h := HarmonicOnNhd.abs_sub_le (by positivity : (0 : ℝ) < 2 * s)
       (hP.1.mono (subset_univ _)) hgrowth hY hY'
     rwa [finrank_euclideanSpace_fin] at h
-  -- an occupied subball near the maximum point
+  -- a vertex of the cluster near the maximum point
   have hY₀n : ‖Y₀‖ ≤ s / 2 := mem_closedBall_zero_iff.1 hY₀
   have hc : ‖s⁻¹ • Y₀‖ + ρ ≤ 10 := by
     rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hs0]

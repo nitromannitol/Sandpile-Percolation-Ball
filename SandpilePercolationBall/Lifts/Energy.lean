@@ -17,31 +17,7 @@ From it follows the *Dirichlet principle*: a function harmonic on `D ⊆ A` has 
 than any function with the same values off `D`.
 
 We also record the product rule for the Laplacian, a Cauchy–Schwarz inequality for the bond
-form, and a bound on the number of sites of a ball of the infinite cluster.
-
-## Main definitions
-
-* `bondForm ω A u v`: the bond form of `u` and `v` over the open bonds with lower endpoint in
-  `A`.
-* `energy ω A u`: the Dirichlet energy of `u` over the open bonds with lower endpoint in `A`.
-* `bondProduct ω u v x`: the sum, over the open bonds at `x`, of the products of the increments
-  of `u` and `v` along the bond.
-
-## Main results
-
-* `bondForm_comm`, `energy_nonneg`, `energy_mono`, `energy_add`: elementary properties.
-* `sum_comp_sub_eq_sum`: reindexing a sum by a translation.
-* `sum_mul_laplacian_eq_bondForm`: summation by parts.
-* `energy_le_of_laplacian_eq_zero`: the Dirichlet principle.
-* `energy_le_of_abs_sub_le`: the energy of a function with bounded increments.
-* `sum_abs_mul_abs_le_sqrt_mul_sqrt`: the Cauchy–Schwarz inequality for the bond form.
-* `laplacian_mul_apply`, `sum_abs_bondProduct_le`: the product rule for the Laplacian, and a
-  bound on the error term.
-* `clusterBall_mono`, `mem_clusterBall_of_openAdj`: the balls of the infinite cluster increase
-  with the radius, and the open neighbours of a ball of radius `r` lie in the ball of radius
-  `r + 1`.
-* `card_clusterBall_le`: a ball of radius `r` of the infinite cluster has at most `(2 r + 3)^d`
-  sites.
+form, and a bound on the number of vertices of a ball of the infinite cluster.
 -/
 
 namespace SandpileBall
@@ -57,7 +33,7 @@ theorem clusterBall_mono (z : Site d) {r r' : ℝ} (h : r ≤ r') :
     clusterBall ω z r ⊆ clusterBall ω z r' := fun _ hx =>
   mem_clusterBall.2 ⟨(mem_clusterBall.1 hx).1, (mem_clusterBall.1 hx).2.trans_le h⟩
 
-/-- An open neighbour of a site of `clusterBall ω z r` lies in `clusterBall ω z (r + 1)`. -/
+/-- An open neighbor of a vertex of `clusterBall ω z r` lies in `clusterBall ω z (r + 1)`. -/
 theorem mem_clusterBall_of_openAdj {z x y : Site d} {r : ℝ} (hx : x ∈ clusterBall ω z r)
     (hxy : OpenAdj ω x y) : y ∈ clusterBall ω z (r + 1) := by
   obtain ⟨hxV, hxz⟩ := mem_clusterBall.1 hx
@@ -66,7 +42,7 @@ theorem mem_clusterBall_of_openAdj {z x y : Site d} {r : ℝ} (hx : x ∈ cluste
   have h₂ := hxy.symm.dist_toEuclidean
   linarith
 
-/-- A ball of radius `r ≥ 0` of the infinite cluster has at most `(2 r + 3)^d` sites. -/
+/-- A ball of radius `r ≥ 0` of the infinite cluster has at most `(2 r + 3)^d` vertices. -/
 theorem card_clusterBall_le (z : Site d) {r : ℝ} (hr : 0 ≤ r) :
     ((clusterBall ω z r).card : ℝ) ≤ (2 * r + 3) ^ d :=
   card_le_of_forall_dist_le z hr fun y hy => by
@@ -252,8 +228,8 @@ theorem laplacian_mul_apply (u v : Site d → ℝ) (x : Site d) :
   split_ifs <;> ring
 
 /-- Let every open bond along which `u` varies have both endpoints in `A`. Then the error terms
-of the product rule satisfy `∑_{x ∈ A} |bondProduct ω u v x| ≤ 2 ∑ |Δu| |Δv|`, the last sum
-running over the open bonds with lower endpoint in `A`. -/
+of the product rule satisfy `∑_{x ∈ A} |bondProduct ω u v x| ≤ 2 ∑ |D_e u| |D_e v|`, the last sum
+running over the open bonds `e` with lower endpoint in `A`. -/
 theorem sum_abs_bondProduct_le {A : Finset (Site d)} {u v : Site d → ℝ}
     (hA : ∀ x i, ω (x, i) = true → u x ≠ u (x + unitVec i) → x ∈ A ∧ x + unitVec i ∈ A) :
     ∑ x ∈ A, |bondProduct ω u v x| ≤

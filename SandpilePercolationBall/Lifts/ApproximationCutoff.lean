@@ -7,28 +7,12 @@ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 /-!
 # Cutting off a harmonic polynomial
 
-Let `P` be a harmonic function on `ℝ^d` (in the applications, a harmonic polynomial) and let
+Let `P` be a harmonic function on `ℝ^d`, such as a harmonic polynomial, and let
 `χ₀` be a smooth cutoff, equal to `1` on the closed ball `B_2` and to `0` outside the open ball
 `B_3`. The function `χ₀ P` is smooth with compact support and agrees with `P` on `B_2`. Its
 source `F = -a Δ(χ₀ P)` vanishes on `B_2`, where `χ₀ P = P` is harmonic, and outside `B_3`, and
 the Newtonian potential of `F` recovers `χ₀ P`. Moreover `F` and its Lipschitz constant are
 bounded by `C(d, a) sup_{B_4} |P|`.
-
-## Main definitions
-
-* `SandpileBall.polynomialCutoff`: the smooth cutoff `χ₀`.
-* `SandpileBall.cutoffSource`: the source `F = -a Δ(χ₀ P)`.
-
-## Main results
-
-* `SandpileBall.cutoffSource_eq_zero_of_norm_lt`,
-  `SandpileBall.cutoffSource_eq_zero_of_three_lt_norm`: `F` vanishes on the open ball `B_2` and
-  outside the closed ball `B_3`.
-* `SandpileBall.integral_cutoffSource`: `∫ F = 0`.
-* `SandpileBall.newtonPotential_cutoffSource`: `Γ ⋆ F = χ₀ P`.
-* `SandpileBall.newtonPotential_cutoffSource_of_norm_le`: `Γ ⋆ F = P` on `B_2`.
-* `SandpileBall.exists_abs_cutoffSource_le`: `|F| ≤ C B` and `Lip F ≤ C B` whenever `P` is
-  harmonic with `|P| ≤ B` on `B_4`, with `C` depending only on `d` and `a`.
 -/
 
 open MeasureTheory Laplacian InnerProductSpace Set Filter Topology Metric
@@ -56,8 +40,7 @@ theorem polynomialCutoff_eq_one {X : Space d} (hX : ‖X‖ ≤ 2) : polynomialC
 theorem polynomialCutoff_eq_zero {X : Space d} (hX : 3 ≤ ‖X‖) : polynomialCutoff d X = 0 :=
   ContDiffBump.zero_of_le_dist _ (by rwa [dist_zero_right])
 
-/-- The cutoff is smooth. Note that the smoothness exponent is finite or `∞`, but not `ω`: a
-nonzero function with compact support on `ℝ^d`, `d ≥ 1`, is not analytic. -/
+/-- The cutoff is smooth. -/
 theorem contDiff_polynomialCutoff {n : ℕ∞} : ContDiff ℝ n (polynomialCutoff d) :=
   ContDiffBump.contDiff _
 

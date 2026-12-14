@@ -1,29 +1,15 @@
 import SandpilePercolationBall.Shape.ConfinementDensity
 
 /-!
-# Thresholds and density of cluster sites along a general scale sequence
+# Minimal scales and density along a general sequence of radii
 
-Let `R k → ∞` be a sequence of real scales. This file records, for the origin as the center
-and the scale `R k`, the facts that `Shape.ConfinementDensity` proves for sources `o n` and the
-scale `n^{1/d}`.
+Let `R_k → ∞`.
 
-* Thresholds that are polylogarithmic in polynomial boxes are eventually below every positive
-  power `R_k^μ` on the ball of radius `K R_k` about the origin
-  (`eventually_threshold_le_rpow_of_tendsto`). Indeed such sites lie in the box of radius
-  `⌈R_k⌉^2`, so their thresholds are at most `(log ⌈R_k⌉)^{C₁} = o(R_k^μ)`.
-* Under the density input with `θ > 0`, for every `K` and `δ > 0`, eventually every point `Y`
-  with `|Y| ≤ K` is within `δ` of a rescaled site `x / R_k` of the infinite cluster
-  (`HasDensityInput.eventually_exists_mem_ball`). Otherwise, testing the density input at the
-  origin and the scale `R_k` with a tent function at `Y` would bound `θ` times a fixed positive
-  integral by `O(R_k^{-1/8})`.
-* Every point of `ℝ^d` is within distance `d` of a lattice site
-  (`exists_dist_toEuclidean_le`); rounding each coordinate gives one within `√d / 2`.
-
-## Main statements
-
-* `eventually_threshold_le_rpow_of_tendsto`
-* `HasDensityInput.eventually_exists_mem_ball`
-* `exists_dist_toEuclidean_le`
+* Minimal scales that are at most `(log l)^{C₁}` on boxes of radius `l^{C₀}` are eventually at most
+  `R_k^μ` on the ball of radius `K R_k`, for every `μ > 0`.
+* Under `HasDensityInput` with `θ > 0`, the rescaled cluster `R_k⁻¹ V` is eventually `δ`-dense in
+  the ball of radius `K`.
+* Every point of `ℝ^d` is within distance `d` of a lattice site.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -32,11 +18,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Thresholds on balls of radius `K R_k` -/
+/-! ### Minimal scales on balls of radius `K R_k` -/
 
-/-- **Thresholds at scale `R_k`.** Let `T` be thresholds that are at most `(log l)^{C₁}` on
-boxes of radius `l^{C₀}`, for every `C₀` and all large `l`, and let `R k → ∞`. Then for every
-`K` and `μ > 0`, eventually every site `y` with `|y| ≤ K R_k` has `T y ≤ R_k^μ`. -/
+/-- **Minimal scales at radius `R_k`.** Let `T` be at most `(log l)^{C₁}` on boxes of radius
+`l^{C₀}`, for every `C₀` and all large `l`, and let `R_k → ∞`. Then for every `K` and `μ > 0`,
+eventually every site `y` with `|y| ≤ K R_k` has `T y ≤ R_k^μ`. -/
 theorem eventually_threshold_le_rpow_of_tendsto {T : Site d → ℝ} {C₁ : ℝ}
     (hT : ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → T y ≤ Real.log l ^ C₁)
@@ -68,7 +54,7 @@ theorem eventually_threshold_le_rpow_of_tendsto {T : Site d → ℝ} {C₁ : ℝ
   rw [← Real.mul_rpow (by norm_num) hn₀]
   exact Real.rpow_le_rpow (by positivity) (by linarith) hμ.le
 
-/-! ### Density of cluster sites at scale `R_k` -/
+/-! ### Density of the cluster at radius `R_k` -/
 
 /-- The tent function `max (1 - ρ⁻¹ |X - Y|) 0` is `ρ⁻¹`-Lipschitz. -/
 private lemma lipschitzWith_tent' {ρ : ℝ} (hρ : 0 < ρ) (Y : Space d) :
@@ -107,14 +93,10 @@ private lemma half_mul_measureReal_le_setIntegral_tent' {ρ : ℝ} (hρ : 0 < ρ
   rw [← h₃]
   exact h₁.trans h₂
 
-/-- **Density of cluster sites at scale `R_k`.** Let `θ > 0`, let the density input hold for
-`θ` and `ω`, and let `R k → ∞`. For every `K` and `δ > 0`, eventually in `k`, every point `Y`
-with `|Y| ≤ K` is within `δ` of the rescaled position `x / R_k` of a site `x` of the infinite
-cluster.
-
-The density input applies at the origin and the scale `R_k` once `R_k` exceeds the threshold at
-the origin. If no rescaled site were within `δ` of `Y`, testing it with a tent function of radius
-`ρ = min δ 1` at `Y` would bound `θ` times a fixed positive integral by `O(R_k^{-1/8})`. -/
+/-- **Density of the cluster at radius `R_k`.** Let `θ > 0`, let `HasDensityInput d θ ω` hold and
+let `R_k → ∞`. For every `K` and `δ > 0`, eventually every point `Y` with `|Y| ≤ K` is within `δ`
+of `x / R_k` for some vertex `x` of the infinite cluster. Otherwise a tent function at `Y` would
+contradict the density estimate. -/
 theorem HasDensityInput.eventually_exists_mem_ball {θ : ℝ} {ω : Config d} (hθ : 0 < θ)
     (hdens : HasDensityInput d θ ω) {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) (K : ℝ) {δ : ℝ}
     (hδ : 0 < δ) :

@@ -6,43 +6,15 @@ import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 /-!
 # Harmonic polynomials
 
-The lifts of Section 2.1 of the proof (harmonic polynomials from the Green estimate) are indexed by
-harmonic polynomials on `ℝ^d`. By the Liouville theorem with polynomial growth
-(`HarmonicOnNhd.eq_taylorPoly_of_abs_le`), the harmonic polynomials of degree at most `j` are
-exactly the functions harmonic on the whole space with `|P(X)| ≤ B (1 + |X|)^j`; we take this as
-the definition (`harmonicPolys d j`), which makes the Taylor and Liouville estimates of
-`Continuum/HarmonicEstimatesTaylor.lean` directly available.
+The harmonic polynomials of Section 2.5. `harmonicPolys d j` consists of the functions harmonic
+on `ℝ^d` with `|P(X)| ≤ B (1 + |X|)^j`. By the Liouville theorem these are the harmonic polynomials
+of degree at most `j`.
 
-The *homogeneous component* of degree `k` of `P` is `P_k(X) = (k!)⁻¹ D^k P(0)(X, …, X)`
-(`homComponent k P`), the degree `k` term of the Taylor polynomial of `P` at the origin. The
-homogeneous harmonic polynomials of degree `k` (`homHarmonicPolys d k`) are the harmonic functions
-on the whole space with `P(t X) = t^k P(X)`.
-
-## Main definitions
-
-* `homComponent k P`: the homogeneous component `P_k`.
-* `harmonicPolys d j`, `homHarmonicPolys d k`: the spaces above, as submodules of `ℝ^d → ℝ`.
-* `homComponentLinearMap d j k`: `P ↦ P_k` as a linear map
-  `harmonicPolys d j → homHarmonicPolys d k`.
-* `polyNorm P = sup_{|X| ≤ 1} |P(X)|`.
-
-## Main results
-
-* `eq_sum_homComponent`: `P = ∑_{k ≤ j} P_k` for `P ∈ harmonicPolys d j`, where
-  `P_k ∈ homHarmonicPolys d k` (`homComponent_mem_homHarmonicPolys`), and
-  `homComponent_of_mem_homHarmonicPolys`: the components of `P ∈ homHarmonicPolys d k` are `P`
-  itself in degree `k` and zero otherwise; so the decomposition is unique.
-* `abs_le_polyNorm_mul_pow`: `|P(X)| ≤ ‖P‖ |X|^k` for `P ∈ homHarmonicPolys d k`; hence
-  `|P(X)| ≤ ∑_k ‖P_k‖ |X|^k` (`abs_le_sum_polyNorm_mul_pow`), the upper half of the scaling
-  `sup_{B_s} |P| ≍ ∑_k s^k ‖P_k‖`.
-* `polyNorm_homComponent_le_of_abs_le`: if `P` is harmonic on `B_R` with `|P| ≤ B` there, then
-  `‖P_k‖ ≤ (k!)⁻¹ C(d, k) B / R^k` (interior derivative estimates); this is the lower half of the
-  scaling and the coefficient bound for Taylor polynomials.
-* `abs_le_sum_pow_mul_polyNorm`, `sum_pow_mul_polyNorm_le`: the scaling
-  `sup_{B_s} |P| ≍ ∑_{k ≤ j} s^k ‖P_k‖` for `P ∈ harmonicPolys d j`, with constants depending only
-  on `d` and `j`.
-* `harmonicPolys d j` and `homHarmonicPolys d k` are finite-dimensional, and every linear form on
-  `homHarmonicPolys d k` is bounded by a multiple of `polyNorm` (`exists_abs_le_polyNorm`).
+Each such `P` is the sum of its homogeneous components `P_k` (`homComponent k P`), and
+`‖P‖ = sup_{|X| ≤ 1} |P(X)|` is `polyNorm`. The main estimate is
+`sup_{B_s} |P| ≍ ∑_{k ≤ j} s^k ‖P_k‖`, with constants depending only on `d` and `j`
+(`abs_le_sum_pow_mul_polyNorm`, `sum_pow_mul_polyNorm_le`). The spaces of polynomials are
+finite-dimensional.
 -/
 
 open InnerProductSpace Set Metric Module

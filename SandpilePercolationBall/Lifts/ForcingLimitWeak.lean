@@ -13,7 +13,7 @@ let `O ⊆ E`. Recall that `W` is weakly harmonic on `O` (`IsWeakHarmonicOn W O 
 stability properties of this notion.
 
 * `exists_contDiff_cutoff_of_isCompact`: for a compact `K` inside an open `O` there is a smooth
-  cutoff `0 ≤ ψ ≤ 1` with compact support in `O` and equal to `1` on an open neighbourhood of `K`.
+  cutoff `0 ≤ ψ ≤ 1` with compact support in `O` and equal to `1` on an open neighborhood of `K`.
 * `HarmonicOnNhd.isWeakHarmonicOn`: a harmonic function on an open set `O` is weakly harmonic on
   `O`. After multiplying by a cutoff equal to `1` near the support of the test function, this is
   Green's identity `∫ W Δφ = ∫ Δ W φ`.
@@ -35,7 +35,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- A **smooth cutoff** around a compact set: if `K` is compact and `K ⊆ O` with `O` open, there
 is a smooth `ψ` with `0 ≤ ψ ≤ 1`, compact support contained in `O`, and `ψ = 1` on an open
-neighbourhood `U` of `K`. -/
+neighborhood `U` of `K`. -/
 theorem exists_contDiff_cutoff_of_isCompact {K O : Set E} (hK : IsCompact K) (hO : IsOpen O)
     (hKO : K ⊆ O) : ∃ (ψ : E → ℝ) (U : Set E), IsOpen U ∧ K ⊆ U ∧
       ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ O ∧
@@ -72,7 +72,7 @@ section Haar
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
-/-- A function harmonic on (a neighbourhood of each point of) an open set `O` is weakly harmonic
+/-- A function harmonic on (a neighborhood of each point of) an open set `O` is weakly harmonic
 on `O`. -/
 theorem HarmonicOnNhd.isWeakHarmonicOn {W : E → ℝ} {O : Set E} (hO : IsOpen O)
     (h : HarmonicOnNhd W O) : IsWeakHarmonicOn W O μ := by

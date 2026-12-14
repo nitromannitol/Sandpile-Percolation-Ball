@@ -7,37 +7,18 @@ import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Green.Asymptotics
 
 /-!
-# Lattice lifts of harmonic polynomials at one scale
+# Approximating a harmonic polynomial on the cluster at one scale
 
-Second half of the paragraph "Approximation in both directions" of Section 2.1 (harmonic
-polynomials from the Green estimate). Let `P` be harmonic on `ℝ^d` with `|P| ≤ B` on the ball of
-radius `4`, let `χ₀` be the smooth cutoff equal to one on `B_2` and vanishing off `B_3`, and
-`F = -a Δ(χ₀ P)` (`cutoffSource`), so that `Γ ⋆ F = χ₀ P` and `F` vanishes off the annulus
-`2 ≤ |Y| ≤ 3`. At the center `z` and scale `s`, the *local lift*
-`H_s(x) = θ⁻¹ s⁻² ∑_{y ∈ V} g_s(x, y) F((y - z) / s)` (`localLift`) is harmonic on `V ∩ B_{2s}(z)`
-(`laplacian_localLift`), and at a good scale (`IsGoodScale`) it is within `C B s^{-1/8}` of
-`P((· - z) / s)` on `V ∩ B_s(z)` (`exists_abs_localLift_sub_le`).
+Let `P` be harmonic on `ℝ^d` with `|P| ≤ B` on the ball of radius `4`, let `χ₀` be a smooth cutoff
+equal to one on `B_2` and vanishing off `B_3`, and let `F = -a Δ(χ₀ P)`, so that `Γ ⋆ F = χ₀ P` and
+`F` vanishes off the annulus `2 ≤ |Y| ≤ 3`. For a center `z` and a scale `s` let
+`H_s(x) = θ⁻¹ s⁻² ∑_{y ∈ V} g_s(x, y) F((y - z) / s)` (`localLift`). Then `H_s` is harmonic on
+`V ∩ B_{2s}(z)`, and if `IsGoodScale` holds at `z` and `s`, it is within `C B s^{-1/8}` of
+`P((· - z) / s)` on `V ∩ B_s(z)`.
 
-The proof uses the separation of the observation sites (`|x - z| < s`) from the charged sites
-(`2 s ≤ |y - z| ≤ 3 s`):
-* the Green step (`abs_sum_shiftedGreen_sub_sum_le`): by `(dg)` and the scaling identity of
-  `Γ`, `s^{-2} g_s(x, y) = s^{-d} Γ(|X_x - Y_y|) + O(s^{-2} s^{3/2 - d})`, and there are `O(s^d)`
-  charged sites, so the error is `O(B s^{-1/2})`;
-* the density step (`abs_inv_pow_mul_sum_sub_integral_le`): the test `Y ↦ Γ(|X - Y|) F(Y)` is
-  bounded and Lipschitz uniformly in `|X| ≤ 1`, so the density estimate replaces the lattice
-  sum by `θ ∫ Γ(|X - Y|) F(Y) dY = θ P(X)` up to `O(B s^{-1/8})`.
-
-The exponent `1/8` is that of the density estimate; the manuscript's `δ = 1/16` is weaker.
-
-## Main definitions
-
-* `localLift d a θ ω g P z s`: the local lift `H_s`.
-
-## Main results
-
-* `laplacian_localLift`: `L H_s = 0` on `V ∩ B_{2s}(z)`.
-* `exists_abs_localLift_sub_le`: `|H_s(x) - P((x - z) / s)| ≤ C B s^{-1/8}` on `V ∩ B_s(z)`.
-* `exists_localLift_approximation`: both statements together.
+The proof replaces `s^{-2} g_s` by `s^{-d} Γ` with the Green function estimate (2.4), at cost
+`O(B s^{-1/2})`, and then the sum over `V` by `θ` times the integral with the density estimate of
+Lemma 2.1(c), at cost `O(B s^{-1/8})`.
 -/
 
 namespace SandpileBall
@@ -47,10 +28,10 @@ open Finset Metric MeasureTheory Laplacian InnerProductSpace
 variable {d : ℕ} {a θ : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
   {P : Space d → ℝ} {z : Site d} {s : ℝ}
 
-/-- The local lift `H_s(x) = θ⁻¹ s⁻² ∑_{y ∈ V} g_s(x, y) F((y - z) / s)` of `P` at the center
+/-- The approximation `H_s(x) = θ⁻¹ s⁻² ∑_{y ∈ V} g_s(x, y) F((y - z) / s)` of `P` at the center
 `z` and scale `s`, where `F = cutoffSource d a P = -a Δ(χ₀ P)` and `g_s = shiftedGreen d a s g`.
-The sum runs over the sites of the infinite cluster `V` in `B_{4s}(z)`, which carry all the
-charge since `F` vanishes off the ball of radius `3`. -/
+The sum runs over the vertices of the infinite cluster `V` in `B_{4s}(z)`, which contain the
+support of the charge. -/
 noncomputable def localLift (d : ℕ) (a θ : ℝ) (ω : Config d) (g : Site d → Site d → ℝ)
     (P : Space d → ℝ) (z : Site d) (s : ℝ) (x : Site d) : ℝ :=
   θ⁻¹ * (s⁻¹ ^ 2 * ∑ y ∈ clusterBall ω z (4 * s),
@@ -61,8 +42,8 @@ lemma norm_inv_smul_toEuclidean_sub (hs : 0 < s) (x z : Site d) :
     ‖s⁻¹ • (toEuclidean x - toEuclidean z)‖ = dist (toEuclidean x) (toEuclidean z) / s := by
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hs, dist_eq_norm, inv_mul_eq_div]
 
-/-- **Harmonicity of the local lift.** `L H_s = 0` on `V ∩ B_{2s}(z)`: the Laplacian of the
-potential is its charge `θ⁻¹ s⁻² F((· - z) / s)`, which vanishes on `B_{2s}(z)`. -/
+/-- **Harmonicity of `H_s`.** `Δ H_s = 0` on `V ∩ B_{2s}(z)`: `-Δ H_s` is
+`θ⁻¹ s⁻² F((· - z) / s)`, which vanishes on `B_{2s}(z)`. -/
 theorem laplacian_localLift (hg : IsNormalizedGreenFunction d a ω g) (hΔP : ∀ X, Δ P X = 0)
     (hs : 0 < s) {x : Site d} (hx : x ∈ clusterBall ω z (2 * s)) :
     laplacian ω (localLift d a θ ω g P z s) x = 0 := by
@@ -82,7 +63,7 @@ theorem laplacian_localLift (hg : IsNormalizedGreenFunction d a ω g) (hΔP : �
     linarith)
   split_ifs <;> simp [hFx]
 
-/-! ### The Green function step -/
+/-! ### From the Green function to `Γ` -/
 
 /-- `s^d s^{-2} s^{2 - d - 1/2} = s^{-1/2}` for `s > 0`. -/
 private lemma pow_mul_inv_pow_mul_rpow_eq {s : ℝ} (hs : 0 < s) (d : ℕ) :
@@ -92,11 +73,11 @@ private lemma pow_mul_inv_pow_mul_rpow_eq {s : ℝ} (hs : 0 < s) (d : ℕ) :
   congr 1
   ring
 
-/-- **The Green function step.** Let `F` be bounded by `B_F` and vanish outside the scaled annulus
-`2 ≤ |Y| ≤ 3`. For `x ∈ V ∩ B_s(z)`, replacing the scaled Green function
-`s^{-2} g_s(x, y)` by the scaled kernel `s^{-d} Γ(|X_x - Y_y|)` in the potential of the charge
-`F((· - z) / s)` costs at most `|C| B_F 11^d s^{-1/2}`: the charged sites are at distance at least
-`s` from `x`, where `(dg)` applies, by the scaling identity of `Γ`. -/
+/-- **From the Green function to `Γ`.** Let `F` be bounded by `B_F` and vanish outside the scaled
+annulus `2 ≤ |Y| ≤ 3`. For `x ∈ V ∩ B_s(z)`, replacing `s^{-2} g_s(x, y)` by
+`s^{-d} Γ(|X_x - Y_y|)` in the potential of the charge `F((· - z) / s)` costs at most
+`|C| B_F 11^d s^{-1/2}`. The support of the charge is at distance at least `s` from `x`, where
+(2.4) applies. -/
 theorem abs_sum_shiftedGreen_sub_sum_le (hd : 2 ≤ d) {Cg : ℝ}
     (hG : HasGreenAsymptotics d a Cg ω g T) (hs : 1 ≤ s) (hT : GreenScaleAt ω T z s)
     {F : Space d → ℝ} {BF : ℝ} (hF : ∀ Y, |F Y| ≤ BF) (hF0 : ∀ Y, F Y ≠ 0 → 2 ≤ ‖Y‖)
@@ -175,7 +156,7 @@ theorem abs_sum_shiftedGreen_sub_sum_le (hd : 2 ≤ d) {Cg : ℝ}
     _ = |Cg| * BF * 11 ^ d * (s ^ d * s⁻¹ ^ 2 * s ^ (2 - (d : ℝ) - 1 / 2)) := by ring
     _ = |Cg| * BF * 11 ^ d * s ^ (-(1 / 2 : ℝ)) := by rw [pow_mul_inv_pow_mul_rpow_eq hs0]
 
-/-! ### The density step -/
+/-! ### From the sum to the integral -/
 
 /-- The kernel `Y ↦ Γ(|X - Y|)` with the radius clamped to `[1, 4]`. It is bounded and Lipschitz,
 and agrees with `Γ(|X - Y|)` where `1 ≤ |X - Y| ≤ 4`. -/
@@ -223,12 +204,12 @@ private lemma abs_clampedKernel_le (hd : 2 ≤ d) (ha : 0 < a) (X Y : Space d) :
           |fundamentalSolution d a 1| := abs_add_le _ _
     _ ≤ |fundamentalSolution d a 1| + 3 / (d * unitBallVolume d * a) := by linarith
 
-/-- **The density step.** Let `F` be bounded by `B_F`, `L_F`-Lipschitz, and vanish outside the
-scaled annulus `2 ≤ |Y| ≤ 3`, and let `|X| ≤ 1`. If the density estimate holds at the center `z`
-and scale `s`, the scaled sum `s^{-d} ∑_{y ∈ V} Γ(|X - Y_y|) F(Y_y)`, `Y_y = (y - z) / s`, is within
-`|C₀| (L + B) s^{-1/8}` of `θ ∫ Γ(|X - Y|) F(Y) dY`, where `L` and `B` are the Lipschitz constant
-and the bound of the test `Y ↦ Γ(|X - Y|) F(Y)`. This test is smooth since the singularity of `Γ`
-at `Y = X` lies off the support of `F`; we use the kernel with radius clamped to `[1, 4]`. -/
+/-- **From the sum over `V` to the integral.** Let `F` be bounded by `B_F`, `L_F`-Lipschitz, and
+vanish outside the scaled annulus `2 ≤ |Y| ≤ 3`, and let `|X| ≤ 1`. If the density estimate holds
+at the center `z` and scale `s`, the scaled sum `s^{-d} ∑_{y ∈ V} Γ(|X - Y_y|) F(Y_y)`, where
+`Y_y = (y - z) / s`, is within `|C₀| (L + B) s^{-1/8}` of `θ ∫ Γ(|X - Y|) F(Y) dY`. Here `L` and
+`B` are the Lipschitz constant and the bound of the test `Y ↦ Γ(|X - Y|) F(Y)`. The singularity of
+`Γ` at `Y = X` lies off the support of `F`, so `Γ` is taken with the radius clamped to `[1, 4]`. -/
 theorem abs_inv_pow_mul_sum_sub_integral_le (hd : 2 ≤ d) (ha : 0 < a) {C₀ : ℝ} (hs : 0 < s)
     (hdens : HasDensityAt ω θ 10 C₀ z s) {F : Space d → ℝ} {BF LF : ℝ} (hLF0 : 0 ≤ LF)
     (hF : ∀ Y, |F Y| ≤ BF) (hLF : ∀ Y Y', |F Y - F Y'| ≤ LF * ‖Y - Y'‖)
@@ -294,7 +275,7 @@ theorem abs_inv_pow_mul_sum_sub_integral_le (hd : 2 ≤ d) (ha : 0 < a) {C₀ : 
     linarith [hF3 Y (right_ne_zero_of_mul hne)]
   have h := hdens φ ⟨_, hLφ0⟩ (KΓ * BF) 0 10 (LipschitzWith.of_dist_le_mul hφL) hφb
     (fun Y hY => hφ3 Y (by linarith)) (by simp)
-  -- The sum over the sites of `V` in the scaled ball of radius `10` is the sum over `B_{4s}(z)`.
+  -- The sum over the vertices of `V` in the scaled ball of radius `10` is the sum over `B_{4s}(z)`.
   have hset : {y | y ∈ infiniteCluster ω ∧
         s⁻¹ • (toEuclidean y - toEuclidean z) ∈ ball (0 : Space d) 10} ∩
         Function.support (fun y => φ (s⁻¹ • (toEuclidean y - toEuclidean z))) =
@@ -324,17 +305,12 @@ theorem abs_inv_pow_mul_sum_sub_integral_le (hd : 2 ≤ d) (ha : 0 < a) {C₀ : 
     (mul_le_mul (le_abs_self _) (le_of_eq rfl) ?_ (abs_nonneg _)) (by positivity))
   exact add_nonneg hLφ0 (by positivity)
 
-/-! ### The local lift approximates the polynomial -/
+/-! ### Comparison with the polynomial -/
 
-/-- **Continuum to discrete.** Let `P` be harmonic on `ℝ^d` (`C²` with `ΔP = 0`) with
-`|P| ≤ B` on the closed ball of radius `4`. At a good center `z` and scale `s ≥ 1`, the local lift
-`H_s` is within `C B s^{-1/8}` of `P((· - z) / s)` on `V ∩ B_s(z)`, with `C` depending only on
-`d`, `a`, `θ`, the density constant `C₀` and the Green constant `Cg`.
-
-Write `F = -a Δ(χ₀ P)`, so that `Γ ⋆ F = χ₀ P = P` on `B_2` (`newtonPotential_cutoffSource`). The
-Green step replaces `s^{-2} g_s` by the scaled kernel at cost `O(B s^{-1/2})`, the charged sites
-being at distance at least `s` from `x`; the density step replaces the lattice sum of the scaled
-kernel by `θ Γ ⋆ F` at cost `O(B s^{-1/8})`. -/
+/-- **Continuum to discrete.** Let `P` be harmonic on `ℝ^d` with `|P| ≤ B` on the closed ball of
+radius `4`. If `IsGoodScale` holds at `z` and `s ≥ 1`, then `H_s` is within `C B s^{-1/8}` of
+`P((· - z) / s)` on `V ∩ B_s(z)`, where `C` depends only on `d`, `a`, `θ`, the density constant
+`C₀` and the Green constant `Cg`. -/
 theorem exists_abs_localLift_sub_le (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       HasGreenAsymptotics d a Cg ω g T →
@@ -395,12 +371,10 @@ theorem exists_abs_localLift_sub_le (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (
           |C₀| * ((CF / (d * unitBallVolume d * a) + KΓ * CF) + KΓ * CF)) * B *
             s ^ (-(1 / 8 : ℝ)) := by ring
 
-/-- **Lattice lifts of harmonic polynomials at one scale.** There is a constant `C`, depending
-only on `d`, `a`, `θ`, the density constant `C₀` and the constant `Cg` of `(dg)`, with the
-following property. Let `g` be the normalized Green function with `(dg)` beyond the thresholds
-`T`, and let `P` be harmonic on `ℝ^d` with `|P| ≤ B` on the closed ball of radius `4`. At a good
-center `z` and scale `s ≥ 1`, the local lift `H_s` is harmonic on `V ∩ B_{2s}(z)` and within
-`C B s^{-1/8}` of `P((· - z) / s)` on `V ∩ B_s(z)`. -/
+/-- **Harmonic polynomials on the cluster at one scale.** Let `P` be harmonic on `ℝ^d` with
+`|P| ≤ B` on the closed ball of radius `4`, and let `IsGoodScale` hold at `z` and `s ≥ 1`. Then
+`H_s` is harmonic on `V ∩ B_{2s}(z)` and within `C B s^{-1/8}` of `P((· - z) / s)` on
+`V ∩ B_s(z)`. -/
 theorem exists_localLift_approximation (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
       IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →

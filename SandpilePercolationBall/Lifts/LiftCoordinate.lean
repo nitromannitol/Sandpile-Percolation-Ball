@@ -2,22 +2,18 @@ import SandpilePercolationBall.Lifts.LiftLiouville
 import SandpilePercolationBall.Percolation.LaplacianMap
 
 /-!
-# The coordinate lift
+# The harmonic coordinates
 
-Section 2.1 of the proof, paragraph "Lifts", consequence (c): the *coordinate lift*
-`Φ : ℤ^d → ℝ^d`, the lift of the identity map. We say that `Φ` is a coordinate lift at the center
-`z` (`IsCoordinateLift`) if it is harmonic on the infinite cluster `V` and, for every coordinate
-`i`, `N_s(Φ_i - (x - z)_i) = o(s)` as `s → ∞`. Since `ℝ^d` is finite-dimensional, the
-componentwise condition is the same as `N_s(Φ - (x - z)) = o(s)` for the Euclidean norm.
+`Φ : ℤ^d → ℝ^d` are harmonic coordinates at the center `z` (`IsCoordinateLift`) if `Φ` is harmonic
+on the infinite cluster `V` and, for every coordinate `i`, `N_s(Φ_i - (x - z)_i) = o(s)` as
+`s → ∞`, where `N_s` is the maximum over `V ∩ B_s(z)`.
 
-* `IsCoordinateLift.of_center`: being a coordinate lift does not depend on the center.
-* `IsLift.isCoordinateLift`: the lifts of the coordinates `X ↦ X i` (`coordPoly`) form a coordinate
-  lift (`coordinateLift`), since their errors are `O(s^{1 - 1/8})`.
-* `IsLift.exists_eq_add`: two coordinate lifts differ by a constant vector on `V`, by Liouville
-  applied to each coordinate of their difference. In particular coordinate lifts at two centers
-  differ by a constant vector on `V`.
-* `exists_isCoordinateLift`, `exists_eq_add_of_isCoordinateLift`: the same statements at a center
-  all of whose large scales are good.
+* The property does not depend on `z` (`IsCoordinateLift.of_center`).
+* The lifts of the coordinates `X ↦ X i` give harmonic coordinates (`coordinateLift`).
+* Two harmonic coordinates differ by a constant vector on `V`, by Liouville applied to each
+  coordinate of their difference (`IsLift.exists_eq_add`).
+* `exists_isCoordinateLift` and `exists_eq_add_of_isCoordinateLift` are the same statements under
+  `IsGoodScale`.
 -/
 
 open InnerProductSpace Asymptotics Filter Topology Laplacian
@@ -53,16 +49,15 @@ noncomputable def coordPoly (i : Fin d) : homHarmonicPolys d 1 :=
 theorem coordPoly_apply (i : Fin d) (X : Space d) : (coordPoly i : Space d → ℝ) X = X i :=
   rfl
 
-/-- The coordinates of the graph Laplacian of a vector-valued function are the graph Laplacians
-of its coordinates. -/
+/-- `Δ` acts coordinatewise on vector-valued functions. -/
 theorem laplacian_apply_coord (ω : Config d) (Φ : Site d → Space d) (x : Site d) (i : Fin d) :
     laplacian ω Φ x i = laplacian ω (fun y => Φ y i) x :=
   map_laplacian (EuclideanSpace.proj (𝕜 := ℝ) i) ω Φ x
 
-/-! ### Coordinate lifts -/
+/-! ### Harmonic coordinates -/
 
-/-- `Φ` is a *coordinate lift* at the center `z`: it is harmonic on the infinite cluster, and for
-every coordinate `i`, `N_s(Φ_i - (x - z)_i) = o(s)` as `s → ∞`. -/
+/-- `Φ` are harmonic coordinates at `z`: `Φ` is harmonic on the infinite cluster, and for every
+coordinate `i`, `N_s(Φ_i - (x - z)_i) = o(s)` as `s → ∞`. -/
 structure IsCoordinateLift (ω : Config d) (z : Site d) (Φ : Site d → Space d) : Prop where
   laplacian_eq_zero : ∀ x ∈ infiniteCluster ω, laplacian ω Φ x = 0
   isLittleO : ∀ i : Fin d,
@@ -92,7 +87,7 @@ theorem ballSup_le_ballSup_add_dist {ω : Config d} {z z' : Site d} {s : ℝ} (h
   refine mem_clusterBall.2 ⟨hxV, ?_⟩
   linarith [dist_triangle (toEuclidean x) (toEuclidean z) (toEuclidean z')]
 
-/-- **Coordinate lifts do not depend on the center.** -/
+/-- **Harmonic coordinates do not depend on the center.** -/
 theorem IsCoordinateLift.of_center {ω : Config d} {z z' : Site d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z' Φ) : IsCoordinateLift ω z Φ := by
   refine ⟨hΦ.laplacian_eq_zero, fun i => ?_⟩
@@ -133,8 +128,8 @@ theorem IsCoordinateLift.of_center {ω : Config d} {z z' : Site d} {Φ : Site d 
   have h₆ : ε * s = ε / 2 * s + ε / 2 * s := by ring
   linarith
 
-/-- The coordinate lift built from lifts `L₁` of the homogeneous harmonic polynomials of degree
-one: its `i`-th coordinate is the lift of `X ↦ X i`. -/
+/-- The map `Φ` built from lifts `L₁` of the homogeneous harmonic polynomials of degree one: its
+`i`-th coordinate is the lift of `X ↦ X i`. -/
 noncomputable def coordinateLift (L₁ : homHarmonicPolys d 1 →ₗ[ℝ] (Site d → ℝ)) :
     Site d → Space d :=
   fun x => WithLp.toLp 2 fun i => L₁ (coordPoly i) x
@@ -148,7 +143,7 @@ namespace IsLift
 
 variable {ω : Config d} {z : Site d} {T₀ C : ℝ} {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}
 
-/-- **Existence of the coordinate lift.** The lifts of the coordinates form a coordinate lift. -/
+/-- **Existence of harmonic coordinates.** The lifts of the coordinates are harmonic coordinates. -/
 theorem isCoordinateLift (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) :
     IsCoordinateLift ω z (coordinateLift (L 1)) := by
   have hL₁ := hL.isHomLift 1 le_rfl
@@ -163,8 +158,8 @@ theorem isCoordinateLift (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) :
     rw [Nat.cast_one] at h
     exact h
 
-/-- **Uniqueness of the coordinate lift.** Two coordinate lifts at the center `z` differ by a
-constant vector on the infinite cluster. -/
+/-- **Uniqueness of harmonic coordinates.** Two harmonic coordinates at `z` differ by a constant
+vector on the infinite cluster. -/
 theorem exists_eq_add (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) {Φ Ψ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z Φ) (hΨ : IsCoordinateLift ω z Ψ) :
     ∃ c : Space d, ∀ x ∈ infiniteCluster ω, Ψ x = Φ x + c := by
@@ -195,9 +190,9 @@ theorem exists_eq_add (hL : IsLift ω z T₀ C 1 L) (hT₀ : 0 < T₀) {Φ Ψ : 
 
 end IsLift
 
-/-- **The coordinate lift.** At a center `z` all of whose scales `s ≥ T₀` are good, there is a
-coordinate lift `Φ`, and every coordinate lift `Ψ` at `z` differs from `Φ` by a constant vector on
-the infinite cluster. -/
+/-- **Harmonic coordinates under `IsGoodScale`.** If `IsGoodScale` holds at `z` at all scales
+`s ≥ T₀`, there are harmonic coordinates `Φ` at `z`, and all others differ from `Φ` by a constant
+vector on the infinite cluster. -/
 theorem exists_isCoordinateLift {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ)
     {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
@@ -212,9 +207,9 @@ theorem exists_isCoordinateLift {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 
   exact ⟨coordinateLift (L 1), hL.isCoordinateLift hT₀, fun Ψ hΨ =>
     hL.exists_eq_add hT₀ (hL.isCoordinateLift hT₀) hΨ⟩
 
-/-- **Coordinate lifts at two centers.** If `Φ` is a coordinate lift at `z` and `Ψ` one at `z'`,
-where all scales `s ≥ T₀` are good at `z`, then `Φ` and `Ψ` differ by a constant vector on the
-infinite cluster. -/
+/-- **Harmonic coordinates at two centers.** Let `Φ` be harmonic coordinates at `z` and `Ψ` at
+`z'`, where `IsGoodScale` holds at `z` at all scales `s ≥ T₀`. Then `Φ` and `Ψ` differ by a
+constant vector on the infinite cluster. -/
 theorem exists_eq_add_of_isCoordinateLift {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)

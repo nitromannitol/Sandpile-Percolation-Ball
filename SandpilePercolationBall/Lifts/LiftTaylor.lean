@@ -5,32 +5,18 @@ import SandpilePercolationBall.Continuum.HarmonicEstimatesPolynomial
 /-!
 # The Taylor step
 
-Section 2.1 of the proof (harmonic polynomials from the Green estimate) approximates functions
-harmonic on the infinite cluster `V` by lifts of harmonic polynomials, scale by scale. This file
-provides one step of this approximation, at the center `z` and the scale `s`. Write
-`N_s(h) = sup_{V ∩ B_s(z)} |h|` (`ballSup`), let `h` be harmonic on `V ∩ B_s(z)`, and suppose
-that the homogeneous harmonic polynomials of every degree `k ≤ j` have lifts `L k` with constant
-`C_L` and exponent `0 ≤ δ ≤ 1 / 2` beyond the scale `T₀ ≤ s` (`IsHomLift`).
+A lift of a harmonic polynomial `P` is a function harmonic on the infinite cluster `V` which is
+close to `P(· - z)`, as the function `P̃_z` of (2.6). This file proves one step of the
+approximation of harmonic functions on `V` by lifts, at the center `z` and the scale `s`. Let
+`N_s(h)` be the maximum of `|h|` over `V ∩ B_s(z)` (`ballSup`), let `h` be harmonic on
+`V ∩ B_s(z)`, and suppose that the homogeneous harmonic polynomials of every degree `k ≤ j` have
+lifts beyond the scale `T₀ ≤ s`, with constant `C_L` and exponent `0 ≤ δ ≤ 1 / 2` (`IsHomLift`).
+Then the lift of some harmonic polynomial `P` of degree at most `j` is within
+`C (1 + C_L) (ζ^{j+1} + s^{-δ}) N_s(h)` of `h` on `V ∩ B_{ζ s}(z)`, for `0 < ζ ≤ 1 / 8`.
 
-By `exists_cutoffCharge_approximation`, `h` is within `C N_s(h) s^{-1/2}` of a continuum function
-`H` on `V ∩ B_{s/4}(z)`, where `H` is harmonic on the ball of radius `s / 4` about `z` and bounded
-by `C N_s(h)` there. Let `W(Y) = H(z + Y)`, which is harmonic on the ball of radius `s / 4` about
-the origin, and let `P = T_j W = ∑_{k ≤ j} W_k` be the Taylor polynomial of order `j` of `W` at
-the origin, a harmonic polynomial of degree at most `j`. Then:
-
-* by the interior derivative estimates, `‖P_k‖ s^k ≤ C N_s(h)` for every `k ≤ j`;
-* by the Taylor estimate for harmonic functions, `|W(Y) - P(Y)| ≤ C N_s(h) (|Y| / s)^{j+1}` for
-  `|Y| ≤ s / 8`;
-* by the estimate of the lifts, `|liftOf L j P(x) - P(x - z)| ≤ C_L ∑_k ‖P_k‖ s^{k - δ}` on
-  `V ∩ B_s(z)`, which is at most `C C_L N_s(h) s^{-δ}`.
-
-Hence the lift of `P` approximates `h` on `V ∩ B_{ζ s}(z)`, `0 < ζ ≤ 1 / 8`, within
-`C (1 + C_L) (ζ^{j+1} + s^{-δ}) N_s(h)`, and `N_s(liftOf L j P) ≤ C (1 + C_L) N_s(h)`. The constant
-`C` depends only on `d`, `a`, the constant of `(dg)` and `j`.
-
-## Main results
-
-* `exists_ballSup_sub_liftOf_le_taylor`: the Taylor step.
+Here `P` is the Taylor polynomial at `z` of a continuum harmonic function `H` close to `h`, given
+by `exists_cutoffCharge_approximation`. The error consists of the distance from `h` to `H`, the
+Taylor remainder, and the distance from `P` to its lift.
 -/
 
 open InnerProductSpace Laplacian Metric Filter Topology
@@ -98,15 +84,12 @@ private lemma one_add_mul_le {C₁ A K CL M : ℝ} (hC₁ : 0 ≤ C₁) (hA : 0 
 
 /-! ### The Taylor step -/
 
-/-- **Taylor step.** There is a constant `C`, depending only on `d`, `a`, the constant `Cg` of
-`(dg)` and `j`, with the following property. Let `L k` lift the homogeneous harmonic polynomials
-of every degree `k ≤ j` with constant `C_L` and exponent `0 ≤ δ ≤ 1 / 2` beyond the scale
-`T₀ ≤ s`, let `s ≥ 40` with the Green thresholds at most `s / 10` in `B_{10 s}(z)`, and let `h` be
-harmonic on `V ∩ B_s(z)`. Then there is a harmonic polynomial `P` of degree at most `j` (the
-Taylor polynomial of order `j` at `z` of the continuum approximation of `h`) whose lift
-approximates `h` on `V ∩ B_{ζ s}(z)` for every `0 < ζ ≤ 1 / 8`,
-`N_{ζ s}(h - liftOf L j P) ≤ C (1 + C_L) (ζ^{j+1} + s^{-δ}) N_s(h)`, and whose lift is
-controlled at scale `s`, `N_s(liftOf L j P) ≤ C (1 + C_L) N_s(h)`. -/
+/-- **Taylor step.** Let the homogeneous harmonic polynomials of every degree `k ≤ j` have lifts
+`L k` beyond the scale `T₀ ≤ s`, with constant `C_L` and exponent `0 ≤ δ ≤ 1 / 2`, and let `h` be
+harmonic on `V ∩ B_s(z)`, where `s ≥ 40` and `GreenScaleAt ω T z s` holds. Then there is a harmonic
+polynomial `P` of degree at most `j` with
+`N_{ζ s}(h - liftOf L j P) ≤ C (1 + C_L) (ζ^{j+1} + s^{-δ}) N_s(h)` for every `0 < ζ ≤ 1 / 8`
+and `N_s(liftOf L j P) ≤ C (1 + C_L) N_s(h)`. -/
 theorem exists_ballSup_sub_liftOf_le_taylor {d : ℕ} {a : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (Cg : ℝ)
     (j : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),

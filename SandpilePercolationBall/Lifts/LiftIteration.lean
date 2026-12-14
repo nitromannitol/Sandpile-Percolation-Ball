@@ -3,31 +3,14 @@ import SandpilePercolationBall.Lifts.LiftBallSup
 /-!
 # Iteration of the approximation step
 
-Section 2.1 of the proof (harmonic polynomials from the Green estimate) approximates functions
-harmonic on the infinite cluster `V` by elements of a space `S` of harmonic functions, scale by
-scale. With `N_s(h) = sup_{V ∩ B_s(z)} |h|` (`ballSup`), the *approximation step* at scale `s`
-provides, for every `h` harmonic on `V ∩ B_s(z)`, some `Q ∈ S` with
-
-* `N_{ζ s}(h - Q) ≤ ζ^κ N_s(h)` (gain of the factor `ζ^κ` on the smaller ball),
-* `N_s(Q) ≤ C_q N_s(h)` (control of the approximant),
-
-where `0 < ζ < 1` and `κ ≥ 0`. If moreover `S` has polynomial growth of degree `j` in the sense
-of the doubling bound `N_r(Q) ≤ C_d (r / t)^j N_t(Q)` for `T₀ ≤ t ≤ r`, and the gain beats the
-growth, `C_d ζ^{κ - j} ≤ 1 / 2`, then iterating the step down the scales `s, ζ s, ζ² s, …`
-gives a single `Q ∈ S` approximating `h` at all scales between `T₀` and `s`:
-`N_r(h - Q) ≤ ζ^{-κ} (1 + 3 C_q) (r / s)^κ N_s(h)` for `T₀ ≤ r ≤ s`, with
-`N_s(Q) ≤ 2 C_q N_s(h)`.
-
-The proof is an induction on the number of steps `n`, for the scales `T₀ ≤ s < T₀ ζ^{-n}`. At a
-scale `s` with `ζ s < T₀` one takes `Q = 0`. Otherwise one applies the step at `s`, giving
-`Q₀`, then the induction hypothesis at `ζ s` to the harmonic function `h - Q₀`, giving `Q'`, and
-takes `Q = Q₀ + Q'`. The doubling bound transports the control of `Q'` from `B_{ζ s}(z)` to
-`B_s(z)`, at the cost of `C_d ζ^{-j}`, which the gain `ζ^κ` compensates.
-
-## Main results
-
-* `exists_ballSup_sub_le_of_step`: the iteration of the approximation step.
--/
+Let `S` be a space of functions harmonic on the infinite cluster `V`, and let `N_s(h)` be the
+maximum of `|h|` on `V ∩ B_s(z)`. Suppose that for every `s ≥ T₀` and every `h` harmonic on
+`V ∩ B_s(z)` some `Q ∈ S` satisfies `N_{ζ s}(h - Q) ≤ ζ^κ N_s(h)` and `N_s(Q) ≤ C_q N_s(h)`, where
+`0 < ζ < 1` and `κ ≥ 0`. Suppose also that `N_r(Q) ≤ C_d (r / t)^j N_t(Q)` for `Q ∈ S` and
+`T₀ ≤ t ≤ r`, with `C_d ζ^{κ - j} ≤ 1 / 2`. Then a single `Q ∈ S` approximates `h` at all scales
+between `T₀` and `s`: `N_r(h - Q) ≤ ζ^{-κ} (1 + 3 C_q) (r / s)^κ N_s(h)` for `T₀ ≤ r ≤ s`, with
+`N_s(Q) ≤ 2 C_q N_s(h)` (`exists_ballSup_sub_le_of_step`). The proof is an induction on the number
+of scales `s, ζ s, …`. -/
 
 namespace SandpileBall
 
@@ -82,15 +65,12 @@ private lemma div_mul_pow_le_inv_pow {r s : ℝ} (hζ0 : 0 < ζ) (hs : 0 < s) (h
 
 /-! ### The iteration -/
 
-/-- **Iteration of the approximation step.** Let `S` be a space of functions harmonic on the
-infinite cluster `V`, with polynomial growth of degree `j` between the scales `T₀ ≤ t ≤ r`:
-`N_r(Q) ≤ C_d (r / t)^j N_t(Q)` for `Q ∈ S`. Assume the approximation step: at every scale
-`s ≥ T₀`, every `h` harmonic on `V ∩ B_s(z)` is approximated on `V ∩ B_{ζ s}(z)` by some `Q ∈ S`
-up to the factor `ζ^κ`, `N_{ζ s}(h - Q) ≤ ζ^κ N_s(h)`, with `N_s(Q) ≤ C_q N_s(h)`. If
-`0 < ζ < 1`, `κ ≥ 0` and `C_d ζ^{κ - j} ≤ 1 / 2`, then for every `s ≥ T₀` and every `h` harmonic
-on `V ∩ B_s(z)` there is a single `Q ∈ S` with
-`N_r(h - Q) ≤ ζ^{-κ} (1 + 3 C_q) (r / s)^κ N_s(h)` for all `T₀ ≤ r ≤ s`, and
-`N_s(Q) ≤ 2 C_q N_s(h)`. -/
+/-- **Iteration of the approximation step.** Let `S` consist of functions harmonic on the infinite
+cluster with doubling of degree `j` and constant `C_d`. Suppose that at every scale `s ≥ T₀` every
+`h` harmonic on `V ∩ B_s(z)` has `Q ∈ S` with `N_{ζ s}(h - Q) ≤ ζ^κ N_s(h)` and
+`N_s(Q) ≤ C_q N_s(h)`, where `C_d ζ^{κ - j} ≤ 1 / 2`. Then for every `s ≥ T₀` and every such `h`
+there is one `Q ∈ S` with `N_r(h - Q) ≤ ζ^{-κ} (1 + 3 C_q) (r / s)^κ N_s(h)` for all
+`T₀ ≤ r ≤ s`, and `N_s(Q) ≤ 2 C_q N_s(h)`. -/
 theorem exists_ballSup_sub_le_of_step {d j : ℕ} {ω : Config d} {z : Site d} {T₀ ζ κ Cq Cd : ℝ}
     (S : Submodule ℝ (Site d → ℝ))
     (hS : ∀ Q ∈ S, ∀ x ∈ infiniteCluster ω, laplacian ω Q x = 0)

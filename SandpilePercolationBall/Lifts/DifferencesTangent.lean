@@ -2,45 +2,23 @@ import SandpilePercolationBall.Lifts.DifferencesPoisson
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 
 /-!
-# Tangent planes of solutions of `L H = t`
+# Differences of solutions of `-Δ H = t`
 
-Section 2.1 of the proof, paragraph "Differences", display `(tangent)`, in deterministic form.
-Let `D = V ∩ B_ρ(z₀)` be a ball of the infinite cluster `V` and let `H` solve `L H = t` on `D`.
+A deterministic form of Lemma 5.9. Let `D = V ∩ B_ρ(z₀)` and let `H` solve `-Δ H = t` on `D`.
 
-**Values.** Let `IsLift ω z₀ T₀ C j L` with `T₀ ≤ ρ`, and let `P` be a harmonic polynomial of
-degree at most `j`. If `|H - P(· - z₀)| ≤ E` on the exit set of `D`, then on `D`
-`|H - P(· - z₀) - t τ_D| ≤ E + 2 C ∑_{k ≤ j} ‖P_k‖ (ρ + 1)^{k - 1/8}`
-(`IsLift.abs_sub_sub_mul_torsion_le`). Indeed `H - Q - t τ_D` is harmonic on `D` for the lift `Q`
-of `P`, and on the exit set of `D`, where `τ_D` vanishes, it is at most `E` plus the lift error,
-so the comparison principle bounds it on `D` (`abs_sub_sub_mul_torsion_le`). Together with the
-torsion estimate `(torsion)`,
-`τ_D(w) = (ρ² - |w - z₀|²) / (2 d κ) + O(ρ^{2 - δ})`, this is the first assertion of `(tangent)`:
-`H` is close to `P_t(X) = P(X - z₀) + t (ρ² - |X - z₀|²) / (2 d κ)`.
+**Values.** Assume `IsLift ω z₀ T₀ C j L` with `T₀ ≤ ρ`, and let `P` be a harmonic polynomial of
+degree at most `j`. If `|H - P(· - z₀)| ≤ E` on `∂D`, then on `D`
+`|H - P(· - z₀) - t τ_D| ≤ E + 2 C ∑_{k ≤ j} ‖P_k‖ (ρ + 1)^{k - 1/8}`,
+by the comparison principle applied to `H - Q - t τ_D`, where `Q` is the lift of `P`. With Lemma 2.7
+this shows that `H` is close to `P(X - z₀) + t (ρ² - |X - z₀|²) / (2 d κ)`.
 
-**Differences.** Let `IsLift ω x T₀ C 1 L`, let `y ∈ V` be at distance at most one from `x`, and
-let `T₀ ≤ s₀ ≤ s` with the torsion bound `τ ≤ C_t r²` on the balls `V ∩ B_r(x)`, `r ∈ [s₀, s]`,
-as in `(poisd)`. If `|L H| ≤ M` and `|H - c - ⟪G, · - x⟫| ≤ K` on `V ∩ B_s(x)`, then
-`|D_e H - ⟪G, ξ_e⟫| ≤ C_p s₀ ((K + 2 C |G| s^{1 - 1/8}) / s + C_t M s)`
-(`IsLift.abs_sub_sub_inner_le_of_abs_sub_le`), with `C_p = 6 (C² (1 + 2 C) + 2 C) + 4`: apply
-`(poisd)` to `H - c - ⟪G, Φ - Φ(x)⟫`, using that the coordinate lift `Φ` is within
-`C s^{1 - 1/8}` of the coordinates on `V ∩ B_s(x)`. If `H` is within `E` of a function `W` on
-`V ∩ B_s(x)` whose derivative is `B`-Lipschitz, the second-order Taylor bound
-`|W(X) - W(x) - DW(x)(X - x)| ≤ B |X - x|²` (`abs_sub_sub_fderiv_le_mul_norm_sq`) gives
-`K = E + B s²` and `G = ∇W(x)` (`IsLift.abs_sub_sub_fderiv_le`). This is the second assertion
-of `(tangent)`: `D_e H = DW(x) ξ_e + O(s₀ ((E + B s² + |DW(x)| s^{1 - 1/8}) / s + C_t |t| s))`.
-
-With `ρ = R l`, `P` replaced by `R² P(·/R)`, `W = R² P_t(·/R)` (so that `B = O(1)` and
-`|DW| = O(R)`), the torsion estimate with a power rate, and `s = R^{1 - δ/2}`, the errors are
-`O(R^{2 - δ})` for the values and `O(s₀ R^{1 - γ})` for the differences.
-
-## Main results
-
-* `abs_sub_sub_mul_torsion_le`: comparison for `L H = t` with a harmonic function on a finite set.
-* `IsLift.abs_sub_sub_mul_torsion_le`, `exists_abs_sub_sub_mul_torsion_le`: the values.
-* `abs_sub_sub_fderiv_le_mul_norm_sq`: the second-order Taylor bound for a function with
-  Lipschitz derivative.
-* `IsLift.abs_sub_sub_inner_le_of_abs_sub_le`, `IsLift.abs_sub_sub_fderiv_le`,
-  `exists_abs_sub_sub_fderiv_le`: the differences.
+**Differences.** Assume `IsLift` at degree one at `x`, let `e = (x, y)` be a pair, and let
+`T₀ ≤ s₀ ≤ s` with torsion functions at most `C_t r²` on the balls `V ∩ B_r(x)`, `r ∈ [s₀, s]`.
+Let `H` be within `E` of a function `W` on `V ∩ B_s(x)` whose derivative is `B`-Lipschitz, and let
+`|Δ H| ≤ M` there. Then
+`D_e H = DW(x) ξ_e + O(s₀ ((E + B s² + |DW(x)| s^{1 - 1/8}) / s + C_t M s))`.
+The proof applies the form of Lemma 2.8 to `H` minus the linear function of the harmonic
+coordinates `Φ` with gradient `DW(x)`, using that `Φ` is within `C s^{1 - 1/8}` of the coordinates.
 -/
 
 open InnerProductSpace Metric
@@ -51,9 +29,8 @@ variable {d : ℕ}
 
 /-! ### Values -/
 
-/-- **Comparison for `L H = t`.** Let `D` be a finite set of sites of the infinite cluster, let
-`L H = t` and `L Q = 0` on `D`. If `|H - Q| ≤ E` on the exit set of `D`, then
-`|H - Q - t τ_D| ≤ E` on `D`. -/
+/-- **Comparison for `-Δ H = t`.** Let `D` be a finite set of vertices of the infinite cluster, let
+`-Δ H = t` and `Δ Q = 0` on `D`. If `|H - Q| ≤ E` on `∂D`, then `|H - Q - t τ_D| ≤ E` on `D`. -/
 theorem abs_sub_sub_mul_torsion_le {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {H Q : Site d → ℝ} {t E : ℝ}
     (hH : ∀ z ∈ D, laplacian ω H z = t) (hQ : ∀ z ∈ D, laplacian ω Q z = 0)
@@ -76,9 +53,9 @@ theorem abs_sub_sub_mul_torsion_le {ω : Config d} {D : Finset (Site d)}
     (fun z hz => by rw [hb z hz]; exact (abs_le.1 (hE z hz)).1) hw
   exact abs_le.2 ⟨h₂, h₁⟩
 
-/-- **Values of solutions of `L H = t` with polynomial exterior values.** Let
+/-- **Values of solutions of `-Δ H = t` with polynomial boundary values.** Let
 `IsLift ω z₀ T₀ C j L` with `T₀ ≤ ρ`, let `P` be a harmonic polynomial of degree at most `j`, and
-let `L H = t` on `D = V ∩ B_ρ(z₀)` with `|H - P(· - z₀)| ≤ E` on the exit set of `D`. Then on `D`,
+let `-Δ H = t` on `D = V ∩ B_ρ(z₀)` with `|H - P(· - z₀)| ≤ E` on `∂D`. Then on `D`,
 `|H - P(· - z₀) - t τ_D| ≤ E + 2 C ∑_{k ≤ j} ‖P_k‖ (ρ + 1)^{k - 1/8}`. -/
 theorem IsLift.abs_sub_sub_mul_torsion_le {ω : Config d} {z₀ : Site d} {T₀ C : ℝ} {j : ℕ}
     {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)} (hL : IsLift ω z₀ T₀ C j L) {ρ : ℝ}
@@ -164,9 +141,9 @@ variable {ω : Config d} {x y : Site d} {T₀ C : ℝ}
   {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)}
 
 /-- **Differences from a first-order approximation.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`,
-let `x, y` be sites of the infinite cluster at distance at most one, `Φ` a coordinate lift at
-`x`, and `T₀ ≤ s₀ ≤ s` with the torsion of `V ∩ B_r(x)` at most `C_t r²` for `r ∈ [s₀, s]`. If
-`|L H| ≤ M` and `|H - c - ⟪G, · - x⟫| ≤ K` on `V ∩ B_s(x)`, then
+let `x, y` be vertices of the infinite cluster at distance at most one, `Φ` harmonic coordinates at
+`x`, and `T₀ ≤ s₀ ≤ s` with the torsion function of `V ∩ B_r(x)` at most `C_t r²` for
+`r ∈ [s₀, s]`. If `|Δ H| ≤ M` and `|H - c - ⟪G, · - x⟫| ≤ K` on `V ∩ B_s(x)`, then
 `|D_e H - ⟪G, ξ_e⟫| ≤ C_p s₀ ((K + 2 C |G| s^{1 - 1/8}) / s + C_t M s)`, where
 `C_p = 6 (C² (1 + 2 C) + 2 C) + 4`. -/
 theorem abs_sub_sub_inner_le_of_abs_sub_le (hL : IsLift ω x T₀ C 1 L) (hT₀ : 1 < T₀)
@@ -220,11 +197,11 @@ theorem abs_sub_sub_inner_le_of_abs_sub_le (hL : IsLift ω x T₀ C 1 L) (hT₀ 
     ring
   rwa [h₄] at hf
 
-/-- **`(tangent)`, differences.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be sites of
-the infinite cluster at distance at most one, `Φ` a coordinate lift at `x`, and `T₀ ≤ s₀ ≤ s` with
-the torsion of `V ∩ B_r(x)` at most `C_t r²` for `r ∈ [s₀, s]`. Let `W` be differentiable on the
-closed ball of radius `s` about `x`, with `‖DW(V) - DW(x)‖ ≤ B |V - x|` there. If `|L H| ≤ M` and
-`|H - W| ≤ E` on `V ∩ B_s(x)`, then
+/-- **A form of Lemma 5.9.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be vertices of
+the infinite cluster at distance at most one, `Φ` harmonic coordinates at `x`, and `T₀ ≤ s₀ ≤ s`
+with the torsion function of `V ∩ B_r(x)` at most `C_t r²` for `r ∈ [s₀, s]`. Let `W` be
+differentiable on the closed ball of radius `s` about `x`, with `‖DW(V) - DW(x)‖ ≤ B |V - x|`
+there. If `|Δ H| ≤ M` and `|H - W| ≤ E` on `V ∩ B_s(x)`, then
 `|D_e H - DW(x) ξ_e| ≤ C_p s₀ ((E + B s² + 2 C ‖DW(x)‖ s^{1 - 1/8}) / s + C_t M s)`, where
 `C_p = 6 (C² (1 + 2 C) + 2 C) + 4`. -/
 theorem abs_sub_sub_fderiv_le (hL : IsLift ω x T₀ C 1 L) (hT₀ : 1 < T₀)
@@ -269,14 +246,11 @@ theorem abs_sub_sub_fderiv_le (hL : IsLift ω x T₀ C 1 L) (hT₀ : 1 < T₀)
 
 end IsLift
 
-/-! ### At centers with good scales -/
+/-! ### Under `IsGoodScale` -/
 
-/-- **`(tangent)`, values, at a center with good scales.** For every degree `j` there are `C` and
-`T₁ ≥ 1`, depending only on `d`, `a`, `θ`, `C₀`, `Cg` and `j`, with the following property. Let
-`g` be the normalized Green function with `(dg)` beyond the thresholds `T`, and let `z₀` be a
-site all of whose scales `s ≥ T₀` are good, with `T₀ ≥ T₁`. Let `ρ ≥ T₀`, let `P` be a harmonic
-polynomial of degree at most `j`, and let `L H = t` on `D = V ∩ B_ρ(z₀)` with
-`|H - P(· - z₀)| ≤ E` on the exit set of `D`. Then on `D`,
+/-- **Values under `IsGoodScale`.** Let `IsGoodScale` hold at `z₀` at all scales `s ≥ T₀` with `T₀`
+large. Let `ρ ≥ T₀`, let `P` be a harmonic polynomial of degree at most `j`, and let `-Δ H = t` on
+`D = V ∩ B_ρ(z₀)` with `|H - P(· - z₀)| ≤ E` on `∂D`. Then on `D`,
 `|H - P(· - z₀) - t τ_D| ≤ E + C ∑_{k ≤ j} ‖P_k‖ (ρ + 1)^{k - 1/8}`. -/
 theorem exists_abs_sub_sub_mul_torsion_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) (j : ℕ) :
@@ -299,14 +273,12 @@ theorem exists_abs_sub_sub_mul_torsion_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < 
   have h := hL.abs_sub_sub_mul_torsion_le hρ P hH hE hw
   rwa [← mul_assoc] at h
 
-/-- **`(tangent)`, differences, at a center with good scales.** There are `C` and `T₁ ≥ 2`,
-depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the
-normalized Green function with `(dg)` beyond the thresholds `T`, let `x` be a site of the infinite
-cluster all of whose scales `s ≥ T₀` are good, with `T₀ ≥ T₁`, let `Φ` be a coordinate lift at
-`x`, and let `y` be a site of the infinite cluster at distance at most one from `x`. Let
-`T₀ ≤ s₀ ≤ s` with the torsion of `V ∩ B_r(x)` at most `C_t r²` for `r ∈ [s₀, s]`. Let `W` be
-differentiable on the closed ball of radius `s` about `x`, with `‖DW(V) - DW(x)‖ ≤ B |V - x|`
-there, `B ≥ 0`. If `|L H| ≤ M` and `|H - W| ≤ E` on `V ∩ B_s(x)`, then
+/-- **Differences under `IsGoodScale`.** Let `IsGoodScale` hold at `x` at all scales `s ≥ T₀` with
+`T₀` large, let `Φ` be harmonic coordinates at `x`, and let `y` be a vertex of the infinite cluster
+at distance at most one from `x`. Let `T₀ ≤ s₀ ≤ s` with the torsion function of `V ∩ B_r(x)` at
+most `C_t r²` for `r ∈ [s₀, s]`, and let `W` be differentiable on the closed ball of radius `s`
+about `x`, with `‖DW(V) - DW(x)‖ ≤ B |V - x|` there. If `|Δ H| ≤ M` and `|H - W| ≤ E` on
+`V ∩ B_s(x)`, then
 `|D_e H - DW(x) ξ_e| ≤ C s₀ ((E + B s² + ‖DW(x)‖ s^{1 - 1/8}) / s + C_t M s)`. -/
 theorem exists_abs_sub_sub_fderiv_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :

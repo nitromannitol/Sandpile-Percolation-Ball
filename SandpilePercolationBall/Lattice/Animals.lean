@@ -384,8 +384,8 @@ theorem card_le_mul_animalConst_pow {𝒜 : Finset (Finset (Site d))} {Z : Finse
         exact ⟨hcard, hzA, hconn⟩
 
 open scoped Classical in
-/-- The `supAdj k`-connected sets of `N` sites containing the site `z` (lattice animals rooted
-at `z`). Such sets lie in the box of radius `N k` about `z`; see `mem_animalsAt`. -/
+/-- The `supAdj k`-connected sets of `N` sites containing the site `z`: the lattice animals
+rooted at `z`. Such sets lie in the box of radius `N k` about `z`; see `mem_animalsAt`. -/
 noncomputable def animalsAt (k N : ℕ) (z : Site d) : Finset (Finset (Site d)) :=
   (boxFinsetAt z (N * k)).powerset.filter fun A => #A = N ∧ z ∈ A ∧ IsConnectedFor (supAdj k) A
 
@@ -430,7 +430,7 @@ theorem card_animalsMeeting_le (k N R : ℕ) :
 
 open scoped Classical in
 /-- **Lattice animals containing the origin.** The `supAdj k`-connected sets of `N` sites
-containing `0` (all of which lie in the box of radius `N k`) number at most
+containing `0` number at most
 `animalConst d k ^ N`. -/
 theorem card_connected_finsets_le (d k N : ℕ) :
     #((boxFinset (d := d) (N * k)).powerset.filter

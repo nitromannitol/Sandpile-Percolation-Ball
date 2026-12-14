@@ -3,29 +3,17 @@ import SandpilePercolationBall.Lifts.DifferencesTangent
 import SandpilePercolationBall.Green.TorsionRate
 
 /-!
-# Values of solutions of `L H = t` on scaled balls at a power rate
+# Solutions of `-Δ H = t` on scaled balls, with a power rate
 
-First assertion of display `(tangent)` of the linear estimates, in deterministic form. Let `V`
-be the infinite cluster, let `P` be a harmonic polynomial of degree at most two, `X₀ ∈ ℝ^d`,
-`ρ > 0`, and let `z₀` be a site within a fixed distance of `R X₀`. Let `L H = t` on
-`D = V ∩ B_{R ρ}(z₀)`, with exterior values within `M R` of `R² P(· / R)`. Then on `D`,
+The estimate for `H` in the proof of Lemma 5.9, in deterministic form. Let `V` be the infinite
+cluster, let `P` be a harmonic polynomial of degree at most two, let `X₀ ∈ ℝ^d`, `ρ > 0`, and let
+`z₀` be a vertex within a fixed distance of `R X₀`. Let `-Δ H = t` on `D = V ∩ B_{R ρ}(z₀)`, and
+let `H` be within `M R` of `R² P(· / R)` on `exitSet ω D`. Then on `D`,
 `H = R² P_t(· / R) + O(R^{2 - 1/(16 d)})`, where
-`P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` (`tangentProfile`).
+`P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)` is `tangentProfile`.
 
-## Proof
-
-Recenter `R² P(· / R)` at `z₀`: `Q(Y) = R² P((Y + z₀) / R)` is a harmonic polynomial of degree
-at most two (`mul_comp_add_smul_mem_harmonicPolys`) with `|Q| ≤ C R²` on the ball of radius
-`s = R ρ + 1`, so that `∑_k s^k ‖Q_k‖ ≤ C R²` (`sum_pow_mul_polyNorm_le`). The comparison with the
-lift of `Q` (`exists_abs_sub_sub_mul_torsion_le`) gives
-`|H - Q(· - z₀) - t τ_D| ≤ M R + C ∑_k ‖Q_k‖ s^{k - 1/8} ≤ M R + C R² s^{-1/8}` on `D`. The torsion
-estimate with a rate (`exists_abs_torsion_clusterBall_sub_le_rpow`) replaces `τ_D` by
-`((R ρ)² - |· - z₀|²) / (2 d κ)` at cost `O(R^{2 - 1/(16 d)})`, and moving the center from `z₀`
-to `R X₀` costs `O(R)`.
-
-## Main results
-
-* `exists_abs_sub_sq_mul_tangentProfile_le`: the values in `(tangent)`.
+As in the paper, `H - t τ_D` is compared with the lift of a polynomial, and the torsion function
+`τ_D` is close to a paraboloid. Here the polynomial is `R² P(· / R)` recentered at `z₀`.
 -/
 
 open Metric
@@ -49,15 +37,11 @@ private lemma abs_norm_sub_sq_sub_le {w z₀ Z : Space d} {r c : ℝ}
   rw [sq_sub_sq, abs_mul, mul_comm]
   exact mul_le_mul h₁ h₂ (abs_nonneg _) ((abs_nonneg _).trans h₁)
 
-/-- **`(tangent)`, values, at a power rate.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be a harmonic
-polynomial of degree at most two, `X₀ ∈ ℝ^d`, `ρ > 0`, and `t, M, C_z` real. There are `C ≥ 0`
-and `T₁ ≥ 9`, depending only on `d`, `θ`, `κ`, `C₀`, `C_g`, `P`, `X₀`, `ρ`, `t`, `M` and `C_z`,
-with the following property. Let `g` be the normalized Green function for the conductivity `θ κ`
-with `(dg)` beyond the thresholds `T`. Let `R ≥ 1`, let `z₀` be a site with `|z₀ - R X₀| ≤ C_z`
-all of whose scales `s ≥ T₀` are good, with `T₁ ≤ T₀ ≤ R ρ`, and suppose that the thresholds are
-at most `(R ρ)^{1/(4d)}` on `D = V ∩ B_{R ρ}(z₀)`. If `L H = t` on `D` and
-`|H - R² P(· / R)| ≤ M R` on the exit set of `D`, then on `D`
-`|H - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}`, where `P_t = tangentProfile d κ t ρ X₀ P`. -/
+/-- **The estimate for `H` in Lemma 5.9.** Let `P` be a harmonic polynomial of degree at most two,
+and let `z₀` be a vertex within `C_z` of `R X₀` at which `IsGoodScale` holds at all scales
+`s ≥ T₀`, where `T₁ ≤ T₀ ≤ R ρ`. Suppose that the minimal scales are at most `(R ρ)^{1/(4d)}` on
+`D = V ∩ B_{R ρ}(z₀)`. If `-Δ H = t` on `D` and `|H - R² P(· / R)| ≤ M R` on `exitSet ω D`, then
+`|H - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}` on `D`, where `P_t = tangentProfile d κ t ρ X₀ P`. -/
 theorem exists_abs_sub_sq_mul_tangentProfile_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) (C₀ Cg : ℝ) (P : harmonicPolys d 2) (X₀ : Space d) {ρ : ℝ} (hρ : 0 < ρ)
     (t M Cz : ℝ) :

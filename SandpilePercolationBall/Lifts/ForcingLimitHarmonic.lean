@@ -5,26 +5,16 @@ import SandpilePercolationBall.Lifts.ForcingLimitWeak
 /-!
 # Scaled limits of discrete harmonic functions are harmonic
 
-Let `V` be the infinite cluster, `g` a normalized Green function satisfying `(dg)` beyond
-thresholds `T` that are below every positive power of the scale on balls of radius `K R_k`
-(`R_k → ∞`), and suppose that the scaled cluster `R_k⁻¹ V` is dense. Let `h_k` be harmonic on the
-cluster sites `x` whose scaled positions `x / R_k` lie in an open set `U`, and suppose that
-`h_k(x) / R_k² → H(x / R_k)` uniformly on cluster sites with `x / R_k` in compact subsets of `U`,
-for a function `H` continuous on `U`. Then `H` is harmonic on `U`
-(`harmonicOnNhd_of_tendsto_scaled`).
+Let `g` satisfy (2.4) beyond minimal scales that are below every positive power of `R_k` on balls of
+radius `K R_k`, where `R_k → ∞`, and suppose that the rescaled cluster `R_k⁻¹ V` is dense. Let `h_k`
+be harmonic at the vertices `x` with `x / R_k` in an open set `U`, and suppose that
+`h_k(x) / R_k² → H(x / R_k)` uniformly for `x / R_k` in compact subsets of `U`, with `H` continuous.
+Then `H` is harmonic on `U` (`harmonicOnNhd_of_tendsto_scaled`).
 
-## Proof
-
-Harmonicity is local. Fix `Z₀ ∈ U` and `r > 0` with `B̄_r(Z₀) ⊆ U`, a lattice site `z_k` within
-distance `d` of `R_k Z₀` and the scale `s_k = r R_k / 2`. The function `h_k` is harmonic on
-`V ∩ B_{s_k}(z_k)` and bounded there by `B R_k²`. By the harmonic approximation of Section 2.1
-(`exists_cutoffCharge_approximation`) there is a continuum harmonic function `H_k` on the ball of
-radius `s_k / 4` about `z_k`, bounded by `C B R_k²`, with `|h_k - H_k| ≤ C B R_k² s_k^{-1/2}` on
-the cluster sites of that ball. The rescaled functions `G_k(X) = R_k^{-2} H_k(R_k X)` are weakly
-harmonic on `B_ρ(Z₀)`, `ρ = r / 64` (`IsWeakHarmonicOn.comp_smul`), uniformly Lipschitz there by
-the interior gradient estimate, and close to `H` at the scaled cluster sites. Since the scaled
-cluster is dense, `G_k → H` uniformly on `B_ρ(Z₀)`, so `H` is weakly harmonic there
-(`IsWeakHarmonicOn.of_tendsto`), hence harmonic by Weyl's lemma.
+Near a point of `U`, `exists_cutoffCharge_approximation` gives continuum harmonic functions within
+`O(R_k² s_k^{-1/2})` of `h_k`, where `s_k` is a multiple of `R_k`. Their rescalings are uniformly
+Lipschitz, so they converge uniformly to `H`, which is therefore weakly harmonic and, by Weyl's
+lemma, harmonic.
 -/
 
 open MeasureTheory Filter Topology Metric Function InnerProductSpace
@@ -55,10 +45,10 @@ lemma dist_inv_smul_eq {R : ℝ} (hR : 0 < R) (u X : Space d) :
   conv_lhs => rw [← inv_smul_smul₀ hR.ne' X]
   rw [dist_smul₀, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hR)]
 
-/-- **Local harmonicity of scaled limits.** Let `d ≥ 2`, `a > 0`, `g` a normalized Green function
-with `(dg)` beyond thresholds `T` below every positive power of the scale on balls of radius
-`K R_k`, and suppose the scaled cluster `R_k⁻¹ V` is dense. If `h_k` is eventually harmonic on the
-cluster sites `x` with `x / R_k ∈ B̄_r(Z₀)` and `h_k(x) / R_k² → H(x / R_k)` uniformly there, with
+/-- **Local harmonicity of scaled limits.** Let `d ≥ 2`, `a > 0`, let the normalized Green function
+`g` satisfy (2.4) beyond minimal scales below every positive power of `R_k` on balls of radius
+`K R_k`, and suppose the rescaled cluster `R_k⁻¹ V` is dense. If `h_k` is eventually harmonic at
+the vertices `x` with `x / R_k ∈ B̄_r(Z₀)` and `h_k(x) / R_k² → H(x / R_k)` uniformly there, with
 `H` continuous on `B̄_r(Z₀)`, then `H` is weakly harmonic on `B_{r/64}(Z₀)`. -/
 theorem isWeakHarmonicOn_ball_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha : 0 < a)
     {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
@@ -99,7 +89,7 @@ theorem isWeakHarmonicOn_ball_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha :
   set Lc : ℝ := 16 * c₁ * C₀ * B / r with hLc_def
   have hLc : 0 ≤ Lc := by positivity
   have hs : Tendsto s atTop atTop := hR.const_mul_atTop (by positivity)
-  -- the good scales
+  -- the scales at which `GreenScaleAt` holds
   set K₁ : ℝ := ‖Z₀‖ + 6 * r with hK₁_def
   have hgood : ∀ᶠ k in atTop, max (max 1 (80 / r)) (64 * d / r) ≤ R k ∧
       (∀ y : Site d, ‖toEuclidean y‖ ≤ K₁ * R k → T y ≤ R k ^ (1 / 2 : ℝ)) ∧
@@ -112,7 +102,7 @@ theorem isWeakHarmonicOn_ball_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha :
       hT K₁ (1 / 2) (by norm_num), eventually_rpow_half_le_mul hR (by positivity : 0 < r / 20),
       hharm, hconv 1 one_pos] with k h₁ h₂ h₃ h₄ h₅
     exact ⟨h₁, h₂, h₃, h₄, h₅⟩
-  -- consequences at a good scale
+  -- consequences at such a scale
   have hkey : ∀ᶠ k in atTop, 0 < R k ∧ (d : ℝ) ≤ r / 64 * R k ∧
       HarmonicOnNhd (Hc k) (ball (toEuclidean (z k)) (s k / 4)) ∧
       (∀ y ∈ ball (toEuclidean (z k)) (s k / 4), |Hc k y| ≤ C₀ * (B * R k ^ 2)) ∧
@@ -281,7 +271,7 @@ theorem isWeakHarmonicOn_ball_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha :
             field_simp
             ring
         _ ≤ Lc * η := mul_le_mul_of_nonneg_left hxX.le hLc
-    -- the harmonic approximation at the cluster site
+    -- the harmonic approximation at the vertex of the cluster
     have e₂ : |G k Y - h k x / R k ^ 2| ≤ ε / 4 := by
       have hRY : R k • Y = toEuclidean x := smul_inv_smul₀ hR0.ne' _
       have hxc : x ∈ clusterBall ω (z k) (s k / 4) := mem_clusterBall.2 ⟨hxV, by linarith⟩
@@ -308,12 +298,12 @@ theorem isWeakHarmonicOn_ball_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha :
     (closedBall_subset_closedBall (by simp only [hρ_def]; linarith)))) fun K _ hK ε hε => ?_
   filter_upwards [hlim ε hε] with k hk X hX using hk X (hK hX)
 
-/-- **Scaled limits of discrete harmonic functions are harmonic.** Let `d ≥ 2`, `a > 0`, `g` a
-normalized Green function with `(dg)` beyond thresholds `T` that are below every positive power of
-the scale on balls of radius `K R_k`, and suppose that the scaled cluster `R_k⁻¹ V` is dense. Let
-`U` be open and `H` continuous on `U`. If, for every compact `K ⊆ U`, eventually `h_k` is harmonic
-at the cluster sites `x` with `x / R_k ∈ K`, and `h_k(x) / R_k² → H(x / R_k)` uniformly on these
-sites, then `H` is harmonic on `U`. -/
+/-- **Scaled limits of discrete harmonic functions are harmonic.** Let `d ≥ 2`, `a > 0`, let the
+normalized Green function `g` satisfy (2.4) beyond minimal scales that are below every positive
+power of `R_k` on balls of radius `K R_k`, and suppose that the rescaled cluster `R_k⁻¹ V` is
+dense. Let `U` be open and `H` continuous on `U`. If, for every compact `K ⊆ U`, eventually `h_k`
+is harmonic at the vertices `x` with `x / R_k ∈ K`, and `h_k(x) / R_k² → H(x / R_k)` uniformly on
+these vertices, then `H` is harmonic on `U`. -/
 theorem harmonicOnNhd_of_tendsto_scaled (hd : 2 ≤ d) {a C : ℝ} (ha : 0 < a) {ω : Config d}
     {g : Site d → Site d → ℝ} {T : Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)

@@ -9,32 +9,20 @@ import Mathlib.Topology.Instances.Real.Lemmas
 # An asymptotic Arzelà–Ascoli theorem on a compact set
 
 Let `K` be a compact subset of a pseudometric space. We prove two compactness statements for
-sequences of real functions which are uniformly bounded and equicontinuous on `K` only
-*asymptotically*: for every `ε > 0` there is `δ > 0` such that, for all large indices `k`, the
-`k`-th function oscillates by at most `ε` between any two points of `K` at distance less than
-`δ`. Exact equicontinuity is not assumed, so that the statements apply to functions which are
-regular only down to a scale that tends to zero, such as rescaled functions on a lattice.
+sequences of real functions which are bounded and equicontinuous on `K` only *asymptotically*: for
+every `ε > 0` there is `δ > 0` such that, for all large indices `k`, the `k`-th function oscillates
+by at most `ε` between any two points of `K` at distance less than `δ`. Exact equicontinuity is
+not assumed, so the statements apply to rescaled functions on a lattice.
 
-The first statement concerns functions `w k : α → ℝ`. A subsequence converges uniformly on `K`
-to a function which is uniformly continuous on `K`. The proof follows the classical one: `K` is
-separable, so it contains a sequence `q` with dense range; a diagonal extraction (here obtained
-from the sequential compactness of the product of intervals `[-B, B]^ℕ`) makes the values at
-every `q n` converge; and the asymptotic equicontinuity, together with a finite `δ`-net of `K`
-extracted from the `q n`, upgrades this pointwise convergence to a uniform Cauchy property.
+The first statement concerns functions `w k : α → ℝ`: a subsequence converges uniformly on `K` to
+a function which is uniformly continuous on `K`. The proof is the classical one, with a diagonal
+extraction over a dense sequence of `K`.
 
 The second statement is a discrete version: the `k`-th function `f k` is defined on a set of
-indices `S k`, whose positions `pos k x` lie in `K` and become dense in `K` as `k → ∞`. We
-transfer `f k` to a function on `K` by evaluating it at an index whose position is almost
-closest to the given point, apply the first statement, and obtain a uniformly continuous limit
-`W` on `K` with `f (φ k) x - W (pos (φ k) x) → 0` uniformly in `x ∈ S (φ k)`.
-
-## Main results
-
-* `SandpileBall.exists_subseq_tendstoUniformlyOn_of_eventually_equicontinuous`: a bounded,
-  asymptotically equicontinuous sequence of real functions has a subsequence converging
-  uniformly on `K` to a uniformly continuous function.
-* `SandpileBall.exists_subseq_tendsto_of_eventually_equicontinuous`: the version for functions
-  defined on moving sets of indices whose positions become dense in `K`.
+indices `S k`, whose positions `pos k x` lie in `K` and become dense in `K` as `k → ∞`. We extend
+`f k` to `K` by evaluating it at an index whose position is almost closest to the given point,
+apply the first statement, and obtain a uniformly continuous limit `W` on `K` with
+`f (φ k) x - W (pos (φ k) x) → 0` uniformly in `x ∈ S (φ k)`.
 -/
 
 open Filter Topology Metric Set

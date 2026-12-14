@@ -6,7 +6,7 @@ import SandpilePercolationBall.Lifts.Energy
 Let `r₁ ≤ r₂`. The *harmonic cutoff* `harmonicCutoff ω z r₁ r₂` is the function equal to `1` on
 the ball `clusterBall ω z r₁` of the infinite cluster, `0` off `clusterBall ω z r₂`, and harmonic
 on the annulus `clusterBall ω z r₂ \ clusterBall ω z r₁`. It takes values in `[0, 1]` by the
-maximum principle, and its Laplacian is nonnegative where it equals `1` and nonpositive where it
+maximum principle, and `Δ` of it is nonpositive where it equals `1` and nonnegative where it
 equals `0`. Summation by parts and the neutrality of its Laplacian then identify the total
 variation of its Laplacian with twice its energy. By the Dirichlet principle, its energy is at
 most that of the piecewise linear cutoff in the distance to `z`, whose increments along open
@@ -17,21 +17,6 @@ bounded by `M` there, on the smaller ball `clusterBall ω z (4 s / 5)`: if `ψ` 
 increments of size `O(1 / s)`, then along each open bond
 `(ψ_x h_x - ψ_y h_y)^2 = (ψ_x^2 h_x - ψ_y^2 h_y) (h_x - h_y) + h_x h_y (ψ_x - ψ_y)^2`, and the
 first terms sum to zero by summation by parts.
-
-## Main definitions
-
-* `harmonicCutoff ω z r₁ r₂`: the harmonic cutoff between `clusterBall ω z r₁` and
-  `clusterBall ω z r₂`.
-
-## Main results
-
-* `harmonicCutoff_of_mem`, `harmonicCutoff_of_notMem`, `laplacian_harmonicCutoff`,
-  `harmonicCutoff_nonneg`, `harmonicCutoff_le_one`: the defining properties.
-* `sum_abs_laplacian_harmonicCutoff`: the total variation of the Laplacian of the harmonic cutoff
-  is twice its energy.
-* `energy_harmonicCutoff_le`, `energy_harmonicCutoff_half_le`: energy bounds for the harmonic
-  cutoff.
-* `energy_le_of_laplacian_eq_zero_of_abs_le`: the Caccioppoli inequality.
 -/
 
 namespace SandpileBall
@@ -189,7 +174,7 @@ theorem harmonicCutoff_le_one (x : Site d) : harmonicCutoff ω z r₁ r₂ x ≤
   · exact (harmonicCutoff_mem_Icc_of_notMem_sdiff hx).2
 
 /-- The total variation of the Laplacian of the harmonic cutoff over a ball containing the outer
-ball and its open neighbours is twice its energy. -/
+ball and its open neighbors is twice its energy. -/
 theorem sum_abs_laplacian_harmonicCutoff (hr : r₁ ≤ r₂) (hR : r₂ + 1 ≤ R) :
     ∑ x ∈ clusterBall ω z R, |laplacian ω (harmonicCutoff ω z r₁ r₂) x| =
       2 * energy ω (clusterBall ω z R) (harmonicCutoff ω z r₁ r₂) := by
@@ -206,7 +191,7 @@ theorem sum_abs_laplacian_harmonicCutoff (hr : r₁ ≤ r₂) (hR : r₂ + 1 ≤
         (openAdj_add_unitVec hω).symm) χ
   -- Neutrality of the Laplacian.
   have hneutral : ∑ x ∈ A, laplacian ω χ x = 0 := sum_laplacian_eq_zero_of_subset hχ₂ h₂A h₂A'
-  -- The sign of the Laplacian: `|Δχ| = (2 χ - 1) Δχ`.
+  -- The sign of the Laplacian: `|Δχ| = (1 - 2 χ) Δχ`.
   have hpt : ∀ x, |laplacian ω χ x| = 2 * (χ x * laplacian ω χ x) - laplacian ω χ x := by
     intro x
     by_cases h₁ : x ∈ clusterBall ω z r₁
@@ -226,7 +211,7 @@ theorem sum_abs_laplacian_harmonicCutoff (hr : r₁ ≤ r₂) (hR : r₂ + 1 ≤
   rw [sum_congr rfl fun x _ => hpt x, sum_sub_distrib, ← mul_sum, hparts, hneutral, sub_zero]
 
 /-- **Energy of the harmonic cutoff.** Over a ball containing the outer ball and its open
-neighbours, the energy of the harmonic cutoff is at most `d |B| / (r₂ - r₁)^2`, with `|B|` the
+neighbors, the energy of the harmonic cutoff is at most `d |B| / (r₂ - r₁)^2`, with `|B|` the
 number of sites of the ball. -/
 theorem energy_harmonicCutoff_le (hr : r₁ < r₂) (hR : r₂ + 1 ≤ R) :
     energy ω (clusterBall ω z R) (harmonicCutoff ω z r₁ r₂) ≤
@@ -269,7 +254,7 @@ theorem energy_harmonicCutoff_half_le (hd : 2 ≤ d) (hs : 4 ≤ s) :
 
 /-- **Caccioppoli inequality**, with general radii: let `r + 1 ≤ a < b` and `b + 1 ≤ s`. A
 function harmonic on `clusterBall ω z s` and bounded by `M` there has energy at most
-`d |B| M^2 / (b - a)^2` over `clusterBall ω z r`, with `|B|` the number of sites of
+`d |B| M^2 / (b - a)^2` over `clusterBall ω z r`, with `|B|` the number of vertices of
 `clusterBall ω z s`. -/
 private theorem energy_le_of_laplacian_eq_zero_of_abs_le_aux {r a b : ℝ} (hra : r + 1 ≤ a)
     (hab : a < b) (hbs : b + 1 ≤ s) {h : Site d → ℝ}

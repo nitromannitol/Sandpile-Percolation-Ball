@@ -6,13 +6,8 @@ import SandpilePercolationBall.Lattice.Basic
 /-!
 # Calculus facts for rescaled `C²` functions
 
-Two elementary calculus facts about functions on Euclidean space are collected here.
-
-* A function of class `C²` has a derivative which is bounded and Lipschitz on every closed ball
-  (`exists_norm_fderiv_le_and_sub_le`).
-* For a differentiable function `F` and a scale `R`, the rescaled function
-  `V ↦ R² F(V / R)` is differentiable, and its derivative at `V` is `R DF(V / R)`
-  (`differentiable_sq_mul_comp_inv_smul`, `fderiv_sq_mul_comp_inv_smul`).
+A function of class `C²` on `ℝ^d` has a bounded and Lipschitz derivative on every closed ball.
+For a differentiable `F` and `R ≠ 0`, the derivative of `V ↦ R² F(V / R)` at `V` is `R DF(V / R)`.
 -/
 
 namespace SandpileBall

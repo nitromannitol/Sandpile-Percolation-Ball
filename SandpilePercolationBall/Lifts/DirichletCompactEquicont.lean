@@ -4,35 +4,18 @@ import SandpilePercolationBall.Lifts.ForcingLimitHarmonic
 import SandpilePercolationBall.Lifts.ForcingLimitGreen
 
 /-!
-# Asymptotic equicontinuity of Dirichlet solutions on large balls
+# Asymptotic equicontinuity of solutions on large balls
 
-Let `V` be the infinite cluster of a configuration `ω` satisfying the Green function input with
-conductivity `a > 0` and the density input with density `θ > 0`, let `R_k → ∞` and
-`D_k = clusterBall ω 0 R_k`. Let `u_k` satisfy `|L u_k| ≤ M` on `D_k`, with exterior values
-`o(R_k²)` on the exit sets of `D_k`. Suppose that the scaled forcings
-`R_k^{-d} ∑_{y ∈ D_k} L u_k(y) δ_{y / R_k}` converge weakly to a bounded density `σ` with compact
-support. Then the `u_k` are asymptotically equicontinuous at scale `R_k`: for every `ε > 0` there
-is `δ > 0` such that, for all large `k`, `|u_k(x) - u_k(y)| ≤ ε R_k²` whenever `x, y ∈ D_k` and
-`|x - y| < δ R_k` (`exists_eventually_abs_sub_le_of_tendsto_ballForcing`).
+Let `HasGreenInput` hold with `a > 0` and `HasDensityInput` with `θ > 0`, let `R_k → ∞` and
+`D_k = V ∩ B_{R_k}`. Let `|Δ u_k| ≤ M` on `D_k`, with `u_k = o(R_k²)` on `∂D_k`, and suppose that
+the measures `-R_k^{-d} ∑_{y ∈ D_k} Δ u_k(y) δ_{y / R_k}` converge weakly to a bounded density `σ`
+with compact support. Then for every `ε > 0` there is `δ > 0` such that, for all large `k`,
+`|u_k(x) - u_k(y)| ≤ ε R_k²` whenever `x, y ∈ D_k` and `|x - y| < δ R_k`.
 
-## Proof
-
-Split `u_k = P_k + h_k`, where `P_k = ∑_{y ∈ D_k} g_{R_k}(·, y) L u_k(y)` is the Green potential of
-the forcing on `D_k` (`ballPotential`; the forcing is truncated at level `M`, `ballForcing`), so
-that `h_k` is harmonic on `D_k`.
-
-* By the convergence of scaled Green potentials of weakly convergent bounded charges,
-  `P_k(x) / R_k² → N[σ](x / R_k)` uniformly on `|x| ≤ 2 R_k`, where the Newtonian potential
-  `N[σ]` is continuous, hence uniformly continuous on the ball of radius `2`. So the `P_k` are
-  asymptotically equicontinuous on `D_k` and `O(R_k²)` there.
-* The torsion barrier gives `u_k = O(R_k²)` on `D_k`, and `|u_k| ≤ ε R_k² / 2` at the sites with
-  `|x| ≥ (1 - η₀) R_k`, for some `η₀ > 0`. Hence `h_k = O(R_k²)` on `D_k`.
-* At sites `x` with `|x| < (1 - η) R_k`, `η = η₀ / 2`, the function `h_k` is harmonic on the
-  cluster ball of radius `s = η R_k` about `x`, so the interior oscillation estimate
-  `exists_abs_sub_le_of_harmonic` gives
-  `|h_k(x) - h_k(y)| ≤ C R_k² (|x - y| / s + s^{-1/2})` for `|x - y| < s / 8`.
-* If `x` or `y` lies within `η R_k` of the sphere and `|x - y| < η R_k`, both lie within `η₀ R_k`
-  of the sphere, where both values of `u_k` are at most `ε R_k² / 2`.
+The proof splits `u_k = P_k + h_k`, where `P_k = -∑_{y ∈ D_k} g_{R_k}(·, y) Δ u_k(y)` and `h_k` is
+harmonic on `D_k`. As in Lemma 2.6, `P_k / R_k²` converges uniformly to the Newtonian potential of
+`σ`. Comparison with the torsion function gives `h_k = O(R_k²)` and shows that `u_k` is small near
+the sphere. Away from the sphere, `exists_abs_sub_le_of_harmonic` bounds the oscillation of `h_k`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -41,15 +24,15 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### The forcing on a ball and its Green potential -/
+/-! ### The Laplacian on a ball and its Green potential -/
 
 open Classical in
-/-- The forcing `L u` on the ball `clusterBall ω 0 R`, truncated to zero where `|L u| > M`. -/
+/-- `-Δ u` on the ball `clusterBall ω 0 R`, set to zero off the ball and where `|Δ u| > M`. -/
 noncomputable def ballForcing (ω : Config d) (M R : ℝ) (u : Site d → ℝ) (y : Site d) : ℝ :=
   if y ∈ clusterBall ω 0 R ∧ |laplacian ω u y| ≤ M then laplacian ω u y else 0
 
-/-- The Green potential `∑_y g_R(·, y) q(y)` of the forcing `q = ballForcing ω M R u` on the ball
-`clusterBall ω 0 R`, with the Green function `g_R = shiftedGreen d a R g` at scale `R`. -/
+/-- The Green potential `∑_y g_R(·, y) q(y)` of `q = ballForcing ω M R u`, with the Green function
+`g_R = shiftedGreen d a R g` at scale `R`. -/
 noncomputable def ballPotential (d : ℕ) (a : ℝ) (g : Site d → Site d → ℝ) (ω : Config d)
     (M R : ℝ) (u : Site d → ℝ) (x : Site d) : ℝ :=
   ∑ᶠ y, shiftedGreen d a R g x y * ballForcing ω M R u y
@@ -61,7 +44,7 @@ theorem ballForcing_of_mem (hy : y ∈ clusterBall ω 0 R) (hM : |laplacian ω u
   classical
   simp only [ballForcing, hy, hM, and_self, ↓reduceIte]
 
-/-- The ball forcing is carried by the ball. -/
+/-- `ballForcing` is supported in the ball. -/
 theorem mem_clusterBall_of_ballForcing_ne_zero (h : ballForcing ω M R u y ≠ 0) :
     y ∈ clusterBall ω 0 R := by
   classical
@@ -70,7 +53,7 @@ theorem mem_clusterBall_of_ballForcing_ne_zero (h : ballForcing ω M R u y ≠ 0
   · exact hc.1
   · exact absurd rfl h
 
-/-- The ball forcing is bounded by `max M 0`. -/
+/-- `ballForcing` is bounded by `max M 0`. -/
 theorem abs_ballForcing_le : |ballForcing ω M R u y| ≤ max M 0 := by
   classical
   unfold ballForcing
@@ -79,8 +62,8 @@ theorem abs_ballForcing_le : |ballForcing ω M R u y| ≤ max M 0 := by
   · rw [abs_zero]
     exact le_max_right _ _
 
-/-- The Green potential of the ball forcing has Laplacian `L u` at the sites of the ball where
-`|L u| ≤ M`. -/
+/-- The Green potential `w` of `ballForcing` satisfies `Δ w = Δ u` at the sites of the ball where
+`|Δ u| ≤ M`. -/
 theorem laplacian_ballPotential {a : ℝ} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a ω g) {x : Site d} (hx : x ∈ clusterBall ω 0 R)
     (hM : |laplacian ω u x| ≤ M) :
@@ -112,13 +95,12 @@ lemma mul_div_le_of_le_div {A δ η ε : ℝ} (hA : 0 ≤ A) (hδ₀ : 0 ≤ δ)
 
 /-! ### Asymptotic equicontinuity -/
 
-/-- **Asymptotic equicontinuity of Dirichlet solutions on large balls.** Let `d ≥ 2`, let the
-Green function input hold with conductivity `a > 0` and the density input with density `θ > 0`,
-let `R_k → ∞` and `D_k = clusterBall ω 0 R_k`. Let `u_k` satisfy eventually `|L u_k| ≤ M` on
-`D_k`, with exterior values `o(R_k²)`, and suppose that the scaled ball forcings converge weakly to
-a bounded measurable density `σ` with compact support. Then for every `ε > 0` there is `δ > 0`
-such that, eventually, `|u_k(x) - u_k(y)| ≤ ε R_k²` for all `x, y ∈ D_k` with
-`|x - y| < δ R_k`. -/
+/-- **Asymptotic equicontinuity on large balls.** Let `d ≥ 2`, let `HasGreenInput d a ω` and
+`HasDensityInput d θ ω` hold with `a, θ > 0`, let `R_k → ∞` and `D_k = clusterBall ω 0 R_k`. Let
+`|Δ u_k| ≤ M` on `D_k` for large `k`, with boundary values `o(R_k²)`, and suppose that the rescaled
+measures of `ballForcing` converge weakly to a bounded measurable density `σ` with compact
+support. Then for every `ε > 0` there is `δ > 0` such that, eventually,
+`|u_k(x) - u_k(y)| ≤ ε R_k²` for all `x, y ∈ D_k` with `|x - y| < δ R_k`. -/
 theorem exists_eventually_abs_sub_le_of_tendsto_ballForcing (hd : 2 ≤ d) {a θ : ℝ}
     (ha : 0 < a) (hθ : 0 < θ) (hgreen : HasGreenInput d a ω) (hdens : HasDensityInput d θ ω)
     {R : ℕ → ℝ} (hR : Tendsto R atTop atTop) {M : ℝ} {u : ℕ → Site d → ℝ}
@@ -176,7 +158,7 @@ theorem exists_eventually_abs_sub_le_of_tendsto_ballForcing (hd : 2 ≤ d) {a θ
   obtain ⟨δN, hδN, hNδ⟩ := Metric.uniformContinuousOn_iff.1
     ((isCompact_closedBall (0 : Space d) 2).uniformContinuousOn_of_continuous hNc.continuousOn)
     (ε / 8) (by positivity)
-  -- the barrier bounds
+  -- the bounds from the torsion function
   obtain ⟨Cu, hCu⟩ := exists_eventually_abs_le_mul_sq hd ha hθ hgreen hdens hR hL hext
   obtain ⟨η₀, hη₀, hη₀4, hη₀b⟩ := exists_eventually_abs_le_of_le_norm hd ha hθ hgreen hdens hR
     hL hext (by positivity : 0 < ε / 2)

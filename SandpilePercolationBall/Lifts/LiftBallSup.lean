@@ -3,20 +3,10 @@ import SandpilePercolationBall.Lifts.Energy
 /-!
 # Suprema over balls of the infinite cluster
 
-Section 2.1 of the proof (harmonic polynomials from the Green estimate) measures functions on the
-infinite cluster `V` at a fixed center `z` by `N_s(h) = sup_{V ∩ B_s(z)} |h|`. This file defines
-`N_s` (`ballSup`) and its elementary properties: it is a seminorm in `h`, nondecreasing in `s`,
-and only depends on the values of `h` on `V ∩ B_s(z)`.
-
-It also records that the Laplacian of the open bonds commutes with pointwise limits
-(`tendsto_laplacian`), so that a pointwise limit of functions which are eventually harmonic at a
-site is harmonic there (`laplacian_eq_zero_of_tendsto`).
-
-## Main definitions
-
-* `ballSup ω z s h`: the supremum `N_s(h)` of `|h|` over `V ∩ B_s(z)`, and `0` if this set is
-  empty.
--/
+For a function `h` on the sites let `N_s(h)` be the maximum of `|h|` on `V ∩ B_s(z)`, where `V` is
+the infinite cluster (`ballSup`). It is a seminorm in `h` and nondecreasing in `s`. A pointwise
+limit of functions which are eventually harmonic at a vertex is harmonic there
+(`laplacian_eq_zero_of_tendsto`). -/
 
 open Filter Topology
 
@@ -24,8 +14,8 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d} {z x : Site d} {r s M : ℝ} {h h' h'' : Site d → ℝ}
 
-/-- `N_s(h) = sup_{V ∩ B_s(z)} |h|`: the largest value of `|h|` at the sites of the infinite
-cluster within distance `s` of `z`, and `0` if there are no such sites. -/
+/-- `N_s(h) = sup_{V ∩ B_s(z)} |h|`: the largest value of `|h|` at the vertices of the infinite
+cluster within distance `s` of `z`, and `0` if there are no such vertices. -/
 noncomputable def ballSup (ω : Config d) (z : Site d) (s : ℝ) (h : Site d → ℝ) : ℝ :=
   ((clusterBall ω z s).sup fun x => ‖h x‖₊ : NNReal)
 
@@ -114,7 +104,7 @@ theorem ballSup_sum_le {ι : Type*} (t : Finset ι) (f : ι → Site d → ℝ) 
 
 /-! ### Pointwise limits of harmonic functions -/
 
-/-- The Laplacian of the open bonds commutes with pointwise limits. -/
+/-- `Δ` commutes with pointwise limits. -/
 theorem tendsto_laplacian {ι : Type*} {l : Filter ι} {u : ι → Site d → ℝ} {f : Site d → ℝ}
     (hu : ∀ y, Tendsto (fun n => u n y) l (𝓝 (f y))) (x : Site d) :
     Tendsto (fun n => laplacian ω (u n) x) l (𝓝 (laplacian ω f x)) := by
