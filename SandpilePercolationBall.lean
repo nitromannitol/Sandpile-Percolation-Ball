@@ -17,3 +17,5 @@ import SandpilePercolationBall.Sandpile.Growth
 import SandpilePercolationBall.Continuum.WeakPoisson
 import SandpilePercolationBall.Continuum.MaximumPrinciple
 import SandpilePercolationBall.Probability.TorusLine
+import SandpilePercolationBall.Green.Asymptotics
+import SandpilePercolationBall.Green.NearSource

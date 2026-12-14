@@ -170,7 +170,9 @@ Proved so far, without `sorry` and with only the standard axioms:
   the configuration.
 * **Green functions.** Maximum principle on the cluster; uniqueness and almost sure existence of
   the normalized Green function; representation of finitely supported functions as Green
-  potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one.
+  potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one;
+  from the Dario–Gu Green estimate, almost surely the bound `(dg)` beyond thresholds that are
+  polylogarithmic in polynomial boxes, and a polynomial bound near the pole.
 * **Integer comparison (Section 3.1).** The comparison principle `(mp)`; existence and
   uniqueness of stable burnable (recurrent) representatives and of phase potentials on finite
   subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
