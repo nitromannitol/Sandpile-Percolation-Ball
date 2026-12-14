@@ -31,14 +31,12 @@ as `n → ∞`:
   converge to `B` in the Hausdorff distance;
 - for every `ε > 0`, eventually every vertex within rescaled distance `b − ε` of `o` topples;
 - `u_n(x)/R²` converges, locally uniformly away from the source, to an explicit radial function
-  that vanishes outside `B`, and it tends to infinity as `(x − o)/R → 0`;
-- `u_n(x)/R² − R^{d−2} g_R(x, o)` converges uniformly on `V`, at the source too, where `g_R` is the
-  Green function of `V`, shifted by a multiple of `log R` when `d = 2`.
+  that vanishes outside `B`.
 
 The limits hold simultaneously for all sources `o` within distance `CR` of the origin, for every
-`C`. The limiting functions involve the diffusivity `κ` of the random walk on `V`, which exists by
+`C`. The limiting function involves the diffusivity `κ` of the random walk on `V`, which exists by
 the invariance principle of Berger and Biskup and of Mathieu and Piatnitski. The paper gives the
-formulas.
+formula.
 
 ## The theorem in Lean
 
@@ -54,11 +52,11 @@ unique. The objects of the paper have these names:
 | open bonds, `deg`, `−Δ`, `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
 | `κ` | `IsHomogenizedDiffusivity` | [`Walk/Diffusivity.lean`](SandpilePercolationBall/Walk/Diffusivity.lean) |
 | toppling, `u_n`, `η_n` | `fire`, `IsLegalSequence`, `IsOdometer`, `heights` | [`Sandpile/Basic.lean`](SandpilePercolationBall/Sandpile/Basic.lean) |
-| `b` and the limiting functions | `ballRadius`, `odometerProfile`, `poleProfile` | [`Continuum/Profile.lean`](SandpilePercolationBall/Continuum/Profile.lean) |
-| `R`, the rescaled position, the Green function | `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | [`Main/Statement.lean`](SandpilePercolationBall/Main/Statement.lean) |
+| `b` and the limiting function | `ballRadius`, `odometerProfile` | [`Continuum/Profile.lean`](SandpilePercolationBall/Continuum/Profile.lean) |
+| `R` and the rescaled position | `scale`, `scaledPosition` | [`Main/Statement.lean`](SandpilePercolationBall/Main/Statement.lean) |
 
-The odometer function, `κ` and the Green function enter the statement through their defining
-properties, and the library proves that each exists and is unique. `IsHomogenizedDiffusivity d p κ`
+The odometer function and `κ` enter the statement through their defining properties, and the
+library proves that each exists and is unique. `IsHomogenizedDiffusivity d p κ`
 says that `κ > 0` and that the random walk on `V` satisfies the central limit theorem with
 generator `κΔ`.
 
