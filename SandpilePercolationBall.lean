@@ -152,3 +152,4 @@ import SandpilePercolationBall.LocalDensity.ChildComparisonHarmonic
 import SandpilePercolationBall.LocalDensity.ChildComparisonLimit
 import SandpilePercolationBall.Green.VisibleDiscreteKernel
 import SandpilePercolationBall.Green.VisibleDiscreteTestClose
+import SandpilePercolationBall.LocalDensity.Protect
