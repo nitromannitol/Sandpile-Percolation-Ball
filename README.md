@@ -1,44 +1,54 @@
-# The sandpile on the supercritical percolation cluster is a ball
+# The sandpile on the supercritical percolation cluster
 
-A Lean 4 formalization, built on [Mathlib](https://github.com/leanprover-community/mathlib4), of
-the shape theorem for the single-source Abelian sandpile on the infinite cluster of
-supercritical bond percolation on `ℤ^d`.
+[![CI](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml)
+[![Comparator audit](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/comparator.yml)
 
-## The theorem
+A Lean 4 formalization of Theorem 1.1 of the paper
 
-Fix `d ≥ 2` and `p_c(d) < p < 1`. Let `V` be the infinite cluster of independent bond
-percolation with parameter `p` on `ℤ^d`, let `θ = ℙ(0 ∈ V)`, and let `κΔ` be the homogenized
-generator of the random walk on `V` that jumps at rate one along each open bond. Put `a = θκ`,
-and let `ω_d` be the volume of the unit ball of `ℝ^d`.
+> Ahmed Bou-Rabee, *The sandpile on the supercritical percolation cluster*.
 
-Place `n` grains at a site `o ∈ V`. A site of `V` carrying at least its degree in grains may
-fire, sending one grain along each open bond. Let `u_n(x)` be the number of times `x` fires
-before the pile is stable, and `s_n = nδ_o − L u_n` the final heights, where
-`Lh(x) = Σ_{y∼x} (h(x) − h(y))`. Write `R = n^{1/d}` and `X_x = (x − o)/R`.
+On the infinite cluster of supercritical bond percolation on `ℤ^d`, the Abelian sandpile started
+from `n` chips at one vertex grows, almost surely, into a Euclidean ball. Lean proves this theorem,
+and the results of other papers that its proof uses, with no hypothesis beyond the setting of the
+paper.
 
-There is a deterministic `ρ = ρ(d, p) > 0` such that, with `b = (ω_d ρ)^{−1/d}`, almost surely,
-as `n → ∞`:
+## The paper
 
-1. `n⁻¹ Σ_{x∈V} s_n(x) δ_{X_x}` converges weakly to `ρ 1_{B_b} dX`;
-2. the fired set `{X_x : u_n(x) > 0}` and the occupied set `{X_x : s_n(x) > 0}` converge to the
-   closed ball `B̄_b` in Hausdorff distance;
-3. for every `0 < ε < b`, eventually every `x ∈ V` with `|X_x| < b − ε` has fired;
-4. `R^{−2} u_n(x) → U(X_x)` locally uniformly off the origin on cluster sites, where for
-   `r = |X|`
-   `U(X) = Γ(r) − Γ(b) + ρ(r² − b²)/(2da)` for `0 < r < b`, `U(X) = 0` for `r ≥ b`, and
-   `Γ(r) = −log r/(2πa)` if `d = 2`, `Γ(r) = r^{2−d}/(d(d−2)ω_d a)` if `d > 2`;
-5. `R^{−2} u_n(x_n) → ∞` along every sequence of cluster sites with `X_{x_n} → 0`;
-6. uniformly on `V`, including at the pole,
-   `R^{−2} u_n(x) − R^{d−2} g_R(x, o) = (U − Γ)(X_x) + o(1)`, where `g` is the Green function of
-   `V` normalized at infinity by `Γ`, `g_R = g + 1_{d=2} (log R)/(2πa)`, and `U − Γ` takes its
-   continuous value at the origin.
+Fix `d ≥ 2` and `p_c(d) < p < 1`. Each bond of `ℤ^d` is open independently with probability `p`,
+and `V` is the infinite open cluster, which is unique almost surely. The Laplacian
+`Lh(x) = Σ_{y∼x} (h(x) − h(y))` sums over the open bonds at `x`. Let `θ = ℙ(0 ∈ V)`. The random
+walk on `V` that crosses each open bond at rate one converges, after diffusive rescaling, to a
+Brownian motion with generator `κΔ` for a deterministic `κ > 0` (Dario and Gu). Let `a = θκ` and
+let `ω_d` be the volume of the unit ball of `ℝ^d`.
 
-These hold simultaneously for all sources `o` with `|o| ≤ CR`, for each fixed `C`.
+A vertex `x` of `V` carrying at least `deg(x)` chips may *topple*, which sends one chip along each
+open bond at `x`. Start with `n` chips at `o ∈ V` and topple until no vertex can topple. Let
+`u_n(x)` be the number of topplings at `x` (the *odometer*) and `η_n = nδ_o − Lu_n` the final
+configuration. Let `R = n^{1/d}` and `X_x = (x − o)/R`. Let `g` be the Green function of `L` on `V`,
+normalized at infinity by the function `Γ` below, and `g_R = g + 1_{d=2} (log R)/(2πa)`.
 
-## The Lean statement
+**Theorem 1.1.** There is a deterministic `ρ = ρ(d, p) > 0`. Let `b = (ω_d ρ)^{−1/d}`. Almost
+surely, as `n → ∞`:
 
-The headline theorem is `SandpileBall.sandpile_limit_ball` in
-[`SandpilePercolationBall/Main/Theorem.lean`](SandpilePercolationBall/Main/Theorem.lean):
+1. `n⁻¹ Σ_{x∈V} η_n(x) δ_{X_x}` converges weakly to `ρ 1_{B_b} dX`;
+2. the toppled set `{X_x : u_n(x) > 0}` and the occupied set `{X_x : η_n(x) > 0}` converge to the
+   closed ball `B̄_b` in the Hausdorff distance;
+3. for every `0 < ε < b`, eventually every `x ∈ V` with `|X_x| < b − ε` topples;
+4. `R^{−2} u_n(x) → U(X_x)` locally uniformly off the origin on `V`, where, with `r = |X|`,
+   `U(X) = Γ(r) − Γ(b) + ρ(r² − b²)/(2da)` for `0 < r < b` and `U(X) = 0` for `r ≥ b`, and
+   `Γ(r) = −log r/(2πa)` if `d = 2` and `Γ(r) = r^{2−d}/(d(d−2)ω_d a)` if `d > 2`;
+5. the rescaled odometers diverge along every sequence with `X_x → 0`;
+6. uniformly on `V`, including at the source, `R^{−2} u_n(x) − R^{d−2} g_R(x, o) = (U − Γ)(X_x) + o(1)`,
+   with the continuous extension of `U − Γ` at zero.
+
+For every `C > 0` these assertions hold simultaneously for all `o ∈ V` with `|o| ≤ CR`.
+
+## The main theorem in Lean
+
+Theorem 1.1 is `SandpileBall.sandpile_limit_ball` in
+[`SandpilePercolationBall/Main/Theorem.lean`](SandpilePercolationBall/Main/Theorem.lean). Its only
+hypotheses are the setting of the paper, `2 ≤ d` and `p_c(d) < p < 1`. It also asserts that the
+homogenized diffusivity `κ` exists and is unique.
 
 ```lean
 theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
@@ -88,271 +98,193 @@ theorem sandpile_limit_ball (d : ℕ) (hd : 2 ≤ d) (p : unitInterval)
                   (scaledPosition d (o n) n x)| < ε)
 ```
 
-### How the objects are defined
-
-| Object | Lean | File |
+| Paper | Lean | File |
 | --- | --- | --- |
-| sites, bonds, `ℤ^d ↪ ℝ^d` | `Site`, `Bond`, `toEuclidean` | `Lattice/Basic.lean` |
-| bond percolation `ℙ_p`, `p_c(d)`, `θ(p)` | `percolation`, `criticalProbability`, `percolationProbability` | `Percolation/Basic.lean` |
-| open bonds, degree, `L`, the infinite cluster `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | `Percolation/Basic.lean` |
-| `κ`: `κΔ` is the homogenized generator of the walk | `IsHomogenizedDiffusivity` | `Walk/Diffusivity.lean` |
-| firing rule, odometer `u_n`, heights `s_n` | `IsLegalSequence`, `IsOdometer`, `heights` | `Sandpile/Basic.lean` |
-| `ω_d`, `Γ`, `b`, `U`, `U − Γ` | `unitBallVolume`, `fundamentalSolution`, `ballRadius`, `odometerProfile`, `poleProfile` | `Continuum/Profile.lean` |
-| `a = θκ`, `R`, `X_x`, `g`, `g_R` | `homogenizedConductivity`, `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | `Main/Statement.lean` |
+| sites and bonds of `ℤ^d`, `ℤ^d ⊂ ℝ^d` | `Site`, `Bond`, `toEuclidean` | [`Lattice/Basic.lean`](SandpilePercolationBall/Lattice/Basic.lean) |
+| the law of the bonds, `p_c(d)`, `θ` | `percolation`, `criticalProbability`, `percolationProbability` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
+| open bonds, `deg`, `L`, `V` | `openGraph`, `degree`, `laplacian`, `infiniteCluster` | [`Percolation/Basic.lean`](SandpilePercolationBall/Percolation/Basic.lean) |
+| `κ` | `IsHomogenizedDiffusivity` | [`Walk/Diffusivity.lean`](SandpilePercolationBall/Walk/Diffusivity.lean) |
+| toppling, the odometer `u_n`, the final configuration `η_n` | `fire`, `IsLegalSequence`, `IsOdometer`, `heights` | [`Sandpile/Basic.lean`](SandpilePercolationBall/Sandpile/Basic.lean) |
+| `ω_d`, `Γ`, `b`, `U`, `U − Γ` | `unitBallVolume`, `fundamentalSolution`, `ballRadius`, `odometerProfile`, `poleProfile` | [`Continuum/Profile.lean`](SandpilePercolationBall/Continuum/Profile.lean) |
+| `a`, `R`, `X_x`, `g`, `g_R` | `homogenizedConductivity`, `scale`, `scaledPosition`, `IsNormalizedGreenFunction`, `shiftedGreen` | [`Main/Statement.lean`](SandpilePercolationBall/Main/Statement.lean) |
 
-Some conventions deserve a word.
+How to read the statement:
 
-* `V` is the set of sites whose open cluster is infinite. Almost surely there is exactly one
-  infinite cluster, so this is the infinite cluster.
-* `p_c(d)` is defined as `sup {p : θ(p) = 0}`. Since `θ` is nondecreasing
-  (`monotone_percolationProbability`), it is also `inf {p : θ(p) > 0}`, and `p_c(d) < 1` for
-  `d ≥ 2` (`criticalProbability_lt_one` in
-  [`Percolation/CriticalBound.lean`](SandpilePercolationBall/Percolation/CriticalBound.lean)), so
-  the hypotheses of the theorem can be met.
-* The odometer is not a function defined by a formula: the theorem holds for every `u` such that
-  `u n` counts the firings of a legal firing sequence that starts from `n` grains at `o n` and
-  ends with a configuration stable on `V`. Such a `u n` exists and is unique
-  (`exists_isOdometer`, `IsOdometer.unique`).
-* `κ` is characterized by the central limit theorem of the walk: `IsHomogenizedDiffusivity d p κ`
-  says that `κ > 0` and that for almost every configuration with `0 ∈ V` the walk from `0`, with
-  rate one along each open bond, satisfies `E₀[exp(i⟨ξ, X_t⟩/√t)] → exp(−κ|ξ|²)` as `t → ∞`.
-  This is the statement that `κΔ` is the generator of the limiting Brownian motion. The walk's
-  transition operator is written through the lazy one-step operator `P = I − L/(2d)` as
-  `e^{−tL} = Σ_k e^{−2dt}(2dt)^k/k! P^k`. On the full lattice the definition gives `κ = 1`
-  (`isHomogenizedDiffusivity_one`). The headline asserts that for `p_c(d) < p < 1` exactly one
-  `κ` has this property: existence is `exists_isHomogenizedDiffusivity` (from the local limit
-  theorem of Dario and Gu, see below) and uniqueness is `IsHomogenizedDiffusivity.unique`.
-* The Green function `g` is likewise characterized by its equation and its normalization at
-  infinity (`IsNormalizedGreenFunction`). It is unique on `V` (`IsNormalizedGreenFunction.eq`),
-  and it exists almost surely (`ae_exists_isNormalizedGreenFunction`, from the Green function
-  estimate of Dario and Gu).
-* Formula (4) of the source, which expresses `ρ` through the wired recurrent identity on balls,
-  follows the theorem in the source and is not part of it; it is not formalized here.
-* Weak convergence is tested against all bounded continuous functions, and Hausdorff distance is
-  the extended Hausdorff distance, which is infinite when exactly one of the two sets is empty.
+- `percolation d p` is the product of Bernoulli laws on the bonds, with `p : unitInterval`.
+  `infiniteCluster ω` is the set of sites whose open cluster is infinite; almost surely there is
+  exactly one infinite cluster. `criticalProbability d` is `sup {p : θ(p) = 0}`. Since `θ` is
+  nondecreasing, it is also `inf {p : θ(p) > 0}`, and it is less than `1` for `d ≥ 2`
+  (`monotone_percolationProbability` and `criticalProbability_lt_one` in
+  [`Percolation/CriticalBound.lean`](SandpilePercolationBall/Percolation/CriticalBound.lean)).
+- `IsHomogenizedDiffusivity d p κ` says that `κ > 0` and that for almost every configuration with
+  `0 ∈ V` the walk from `0`, with rate one along each open bond, satisfies
+  `E₀[exp(i⟨ξ, X_t⟩/√t)] → exp(−κ|ξ|²)` as `t → ∞`: the walk satisfies the central limit theorem
+  with the generator `κΔ`. Its transition operator is `e^{−tL} = Σ_k e^{−2dt}(2dt)^k/k! P^k`, with
+  `P = I − L/(2d)`. On the full lattice the definition gives `κ = 1`
+  (`isHomogenizedDiffusivity_one`).
+- The theorem holds for every `u` such that `u n` counts the topplings of a legal sequence of
+  topplings that starts from `n` chips at `o n` and ends with a configuration that is stable on
+  `V`. Such a `u n` exists and is unique (`exists_isOdometer`, `IsOdometer.unique`).
+- The theorem holds for every `g` that satisfies the equation of the Green function on `V` and its
+  normalization at infinity (`IsNormalizedGreenFunction`). Such a `g` is unique
+  (`IsNormalizedGreenFunction.eq`) and exists almost surely
+  (`ae_exists_isNormalizedGreenFunction`).
+- The sources `o n` form a sequence with `|o n| ≤ C R` for all large `n`, which expresses the
+  uniformity over sources. Weak convergence is tested against all bounded continuous functions,
+  and the Hausdorff distance is the extended Hausdorff distance.
 
-## Published results used by the proof
+The proof has three parts: the local density theorem (`local_density` in
+[`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)), which gives the
+density `λ = ρ/θ` of chips per vertex of `V`; the almost sure estimates on the cluster that the rest
+of the proof uses, collected in `IsGoodEnvironment` (`ae_isGoodEnvironment` in
+[`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)); and the deduction of
+Theorem 1.1 from them, which is deterministic (`shape_of_isGoodEnvironment` in
+[`Shape/Theorem.lean`](SandpilePercolationBall/Shape/Theorem.lean)).
 
-The headline theorem has no hypothesis beyond `2 ≤ d` and `p_c(d) < p < 1`. The source cites three
-results of P. Dario and C. Gu, *Quantitative homogenization of the parabolic and elliptic Green's
-functions on percolation clusters*, Ann. Probab. 49 (2021),
-[arXiv:1909.10439v4](https://arxiv.org/abs/1909.10439v4). They are stated in
-[`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean) and
-[`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean), and all
-three are proved here.
+## Results of other papers
 
-| Result | Source | Proved by |
+The proof uses three results of P. Dario and C. Gu, *Quantitative homogenization of the parabolic
+and elliptic Green's functions on percolation clusters*, Ann. Probab. 49 (2021),
+[arXiv:1909.10439](https://arxiv.org/abs/1909.10439). All three are proved in Lean.
+
+| Result | Dario and Gu | Lean |
 | --- | --- | --- |
-| good cube estimate `GoodCubeEstimate d p` (due to Penrose and Pisztora) | Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) | `goodCubeEstimate` in [`Percolation/GoodCube.lean`](SandpilePercolationBall/Percolation/GoodCube.lean) |
-| concentration of the density of `V` in triadic cubes, used only through the stretched exponential tail `DensityTail d p` | Proposition A.1 | `densityTail_of_goodCube` in [`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean) |
-| quantitative estimate of the Green function `GreenFunctionEstimate d p κ` | Theorem 2, estimates (1.10)–(1.11), with `ḡ` from (1.9) and `σ̄² = 2κ` | `greenFunctionEstimate` in [`Green/GreenFunction.lean`](SandpilePercolationBall/Green/GreenFunction.lean) |
+| the good cube estimate, due to Penrose and Pisztora | Definitions 2.1 and 2.2, Proposition 2.4 | `goodCubeEstimate` in [`Percolation/GoodCube.lean`](SandpilePercolationBall/Percolation/GoodCube.lean) |
+| the concentration of the density of `V` in triadic cubes, used through its stretched exponential tail | Proposition A.1 | `densityTail_of_goodCube` in [`Percolation/DensityTailProof.lean`](SandpilePercolationBall/Percolation/DensityTailProof.lean) |
+| the quantitative estimate of the Green function | Theorem 2, estimates (1.10) and (1.11) | `greenFunctionEstimate` in [`Green/GreenFunction.lean`](SandpilePercolationBall/Green/GreenFunction.lean) |
 
-* The good cube estimate uses, for `d ≥ 3`, Pisztora's crossing estimate from the slab
-  percolation theorem of Grimmett and Marstrand, and for `d = 2` Kesten's rectangle crossing
-  estimate, both from the vendored formalizations described below.
-* The density tail follows from the good cube estimate by Hoeffding's inequality on independent
-  blocks.
-* The Green function estimate comes from Theorem 1 of Dario and Gu, the quantitative local limit
-  theorem for the heat kernel of the walk on `V` with some variance `σ > 0`, which the vendored
-  formalizations prove in every dimension `d ≥ 2`
+The statements are in [`Percolation/DarioGu.lean`](SandpilePercolationBall/Percolation/DarioGu.lean)
+and [`Percolation/DensityTail.lean`](SandpilePercolationBall/Percolation/DensityTail.lean).
+
+- The good cube estimate uses, for `d ≥ 3`, Pisztora's crossing estimate from the slab percolation
+  theorem of Grimmett and Marstrand, and for `d = 2` Kesten's crossing estimate for rectangles, both
+  from the copied modules described below. The density tail follows from it by Hoeffding's
+  inequality on independent blocks.
+- The Green function estimate follows from Theorem 1 of Dario and Gu, the quantitative local limit
+  theorem for the heat kernel of the walk on `V`, which the copied modules of Percolation-Rigidity
+  prove in every dimension `d ≥ 2`
   ([`Green/HeatKernelHolds.lean`](SandpilePercolationBall/Green/HeatKernelHolds.lean)). The local
-  limit theorem implies the central limit theorem of the walk with `κ = σ/2`
-  (`isHomogenizedDiffusivity_of_heatKernelBody` in
-  [`Walk/DiffusivityOfHeatKernel.lean`](SandpilePercolationBall/Walk/DiffusivityOfHeatKernel.lean)),
-  and Theorem 2 holds with the diffusivity `σ/2` (`greenFunctionEstimate_of_heatKernelBody` in
-  [`Green/GreenFromHeatKernel.lean`](SandpilePercolationBall/Green/GreenFromHeatKernel.lean),
-  following the proof of Theorem 2 in Percolation-Rigidity with the variance kept explicit).
-  Since `κ` is unique, Theorem 2 holds with the homogenized diffusivity.
+  limit theorem implies the central limit theorem of the walk, which gives the existence of `κ`
+  (`exists_isHomogenizedDiffusivity`); uniqueness is `IsHomogenizedDiffusivity.unique`.
 
-### Vendored formalizations
+## Scope
 
-Some results are taken from other formalizations by Ahmed Bou-Rabee: Lattice-Probability,
-Percolation-Cluster-Homogenization and Percolation-Rigidity. They are built against older
-versions of Lean and Mathlib, so the modules used here are copied into [`vendor/`](vendor/), with
-their original module names and a header naming the source repository and commit, and ported.
-[`vendor/README.md`](vendor/README.md) lists the sources, commits and licences, including code
-from other authors that those repositories themselves contain.
+- **Theorem 1.1.** The formalization covers Theorem 1.1. Theorem 1.2 of the paper, on the sandpile
+  on `ℤ^d`, and the paper's remarks are outside its scope.
+- **The objects.** The odometer, `κ` and the Green function enter the statement through their
+  defining properties, as described above, and the theorem asserts or proves that each exists and
+  is unique.
 
-## Status
+## Checking the proofs
 
-The headline theorem is proved, with no `sorry` and no hypothesis beyond the setting. It depends
-only on the axioms `propext`, `Classical.choice` and `Quot.sound`, as the axiom check below
-reports.
-
-The proof of the headline has three parts:
-
-* `local_density` ([`LocalDensity/Theorem.lean`](SandpilePercolationBall/LocalDensity/Theorem.lean)),
-  Theorem 2 of the source, proved in Sections 3–7: the median claim and Propositions `row` and
-  `test` give the conclusion (`local_density_of_cancelFinite` in
-  [`LocalDensity/ListGoodMeasFinal.lean`](SandpilePercolationBall/LocalDensity/ListGoodMeasFinal.lean)),
-  with the estimate (cancel) for the phases of Section 7 (`cancelFiniteInput_of_goodCube` in
-  [`Percolation/CancelFinite.lean`](SandpilePercolationBall/Percolation/CancelFinite.lean));
-* `ae_isGoodEnvironment` ([`Shape/Environment.lean`](SandpilePercolationBall/Shape/Environment.lean)):
-  almost every configuration satisfies the properties collected in `IsGoodEnvironment` (unique
-  infinite cluster, Green function and density estimates above polylogarithmic thresholds, and
-  the conclusion of the local density theorem);
-* `shape_of_isGoodEnvironment` ([`Shape/Theorem.lean`](SandpilePercolationBall/Shape/Theorem.lean)),
-  the deterministic part of Section 1: in a good environment all conclusions of the headline hold
-  with `ρ = θ lam`.
-
-The source proof is organized as follows, and the formalization follows the same order.
-
-1. Shape from a local density (sandpile basics, growth, compactness, identification).
-2. Linear estimates on the cluster from the results of Dario and Gu.
-3. Integer comparison and the local density theorem.
-4. Where a compact potential can be nonzero.
-5. Cancellation by changing distant bonds.
-6. Detecting a pole by its first moment.
-7. Simultaneous tests.
-
-The main ingredients, by topic:
-
-* **Sandpile.** Existence and uniqueness of the odometer, conservation of mass, stability and
-  burnability of the final heights, at most `n + 1` fired sites (`Sandpile/`); the one-step
-  observation relating fired and occupied sites, and the strict superharmonicity of
-  `u + s/(2d+1)` where it is positive off the source (`Sandpile/OneStep.lean`); the torsion
-  function of finite parts of the cluster, and the growth estimate `(7)` by repeated doubling,
-  deterministically from torsion bounds on balls (`Sandpile/Torsion.lean`, `Sandpile/Growth.lean`).
-* **Shape in a good environment (Section 1).** Almost every configuration is good
-  (`ae_isGoodEnvironment`); in a good environment, the torsion estimate `(10)` on balls of the
-  cluster uniformly over centers and radii above polylogarithmic thresholds, the growth estimate
-  `(7)` for positive odometers, the Green representation `(conv)` of the odometer, the bounds
-  on the pole term near and far from the source, and the hypotheses of the local density theorem
-  for `-u_n` on fired balls (`Shape/`).
-* **Percolation.** From the good-cube estimate: measurability of cube events, translation
-  invariance, almost sure existence and uniqueness of the infinite cluster, `θ(p) > 0`;
-  mutual independence of functions of disjoint sets of bonds, and the tail of the density of
-  the cluster in triadic cubes by Hoeffding's inequality. From that tail: convergence of the
-  rescaled counting measure of the cluster to `θ`
-  times Lebesgue measure, uniformly over centers at distance `O(s)` at scale `s`, also for counts
-  in balls; the same with error `O(s^{-1/8})` for Lipschitz tests, at every center above a
-  threshold that is polylogarithmic in polynomial boxes. The pointwise ergodic theorem for cube
-  averages of shifts of an integrable function of the configuration.
-* **Green functions.** Maximum principle on the cluster; uniqueness and almost sure existence of
-  the normalized Green function; representation of finitely supported functions as Green
-  potentials of their Laplacians; decay of potentials of neutral charges; edge drops at most one;
-  from the Dario–Gu Green estimate, almost surely the bound `(dg)` beyond thresholds that are
-  polylogarithmic in polynomial boxes, and a polynomial bound near the pole; convergence of
-  rescaled Green potentials of weakly convergent bounded charges to Newtonian potentials,
-  uniformly on bounded rescaled sets.
-* **Integer comparison (Section 3.1).** The comparison principle `(mp)`; existence and
-  uniqueness of stable burnable (recurrent) representatives and of phase potentials on finite
-  subsets of the cluster; Haar laws on annihilators `Λ^⊥ ⊆ 𝕋^S` with Fourier coefficients the
-  indicators of `Λ`, their consistency under restriction, Fourier uniqueness and Lévy continuity
-  on tori, and the equidistribution of the fractional parts of `c + tφ`.
-* **Choosing one scalar (Section 3.2).** Annealed laws of rescaled phase potentials, their
-  tightness and the weak equations of their limits; medians of anchored values along
-  subsequences; a compact family of limit profiles with many designated points when the limit
-  law is not constant; the cell lemma, valid row choices and their count; the comparison of
-  child potentials with the Laplacian coefficients of their cells; the forcing of every limit
-  is at least half the density; and the median claim itself: given Proposition `row`, the
-  anchored phase potentials concentrate along a subsequence on `lam` times the torsion
-  function, with `lam ≥ 1/2` (`exists_median_limit` in `LocalDensity/MedianClaim.lean`).
-* **Linear algebra and counting (Sections 4.1 and 4.4).** One-sided spectral sparsification;
-  the counting bound `(id)` for words determined by deletion relations; exponential bounds on
-  the number of lattice animals and of lattice paths of bounded total length.
-* **Continuum and diffusivity.** Elementary properties of the limiting profile, including the
-  identification of the homogenized Green function of Dario and Gu with `Γ`; the radial mean
-  value identity, Weyl's lemma for continuous weakly harmonic functions (so weak solutions of
-  `-κΔW = λ` are smooth classical solutions), the maximum principle for continuous weakly
-  subharmonic functions on bounded open sets; the weak equation `-aΔΓ = δ₀`, and continuity,
-  the weak equation and the behaviour at infinity of Newtonian potentials of bounded compactly
-  supported densities; the explicit potential of a uniform ball and the weak equation
-  `aΔU = ρ 1_{B_b} - δ₀` of the profile; a Liouville theorem for continuous weakly harmonic
-  functions vanishing at infinity; interior derivative estimates, Taylor expansion and harmonic
-  Taylor polynomials of harmonic functions, and the Liouville theorem for harmonic functions of
-  polynomial growth; quadratic growth of nonnegative solutions of `0 ≤ aΔU ≤ M` away from
-  their zeros, the vanishing of the density on the zero set under nondegeneracy, and the
-  identification of the limiting profile with `U` by comparison with the obstacle problem;
-  the normalization `κ = 1` of the diffusivity on the full lattice.
-* **Linear estimates (Section 2).** Symmetry of the Green function; harmonic measure on finite
-  balls of the cluster with the mean value identity and the torsion comparison; energy
-  identities; discrete-to-continuum and continuum-to-discrete approximation of harmonic
-  functions at good scales; lifts of harmonic polynomials of every degree with the
-  approximation estimate `(ad)`, the sublinear Liouville theorem and the coordinate lift `Φ`,
-  unique up to constants (`Lifts/`); identification of scaled limits of potentials with weakly
-  converging bounded charges as weak solutions of the homogenized equation; the formulas for
-  changing finitely many conductances, including for coordinate lifts, and effective
-  resistance bounds through bypasses (`Green/Flip*.lean`).
-* **Continuum lemmas replacing Calderón–Zygmund theory.** `C¹` regularity and Lipschitz bounds
-  for weak solutions with bounded forcing through Newtonian potentials; `L²` Hessian bounds of
-  mollified solutions; second-order expansion at Lebesgue points of the forcing by harmonic
-  quadratics; the critical set of a weak solution carries no forcing; averages over cells and
-  rounding with a common offset; no nonzero dipole plus trace-free Hessian kernel agrees with a
-  harmonic polynomial on an open set (`Continuum/`).
-* **Tests at the actual phases (Section 3.3).** The local density theorem follows from
-  Propositions `row` and `test` (`local_density_of_row_test` in
-  `LocalDensity/AssemblyMedian.lean`, through `local_density_of_props` in
-  `LocalDensity/Assembly.lean`; the statements are in `LocalDensity/Props.lean`). On a row, the
-  Haar law of the phases is the product of the local laws, and annealed probabilities of
-  local events at separated centres are close to products. Ingredients: the bounded forcing
-  density of every scaled limit, and a rational gap point with a harmonic quadratic and a
-  nondegenerate gradient where the density is not constant; stationary thresholds with an
-  integrable `d`-th
-  moment for the torsion bound and the lift approximations; phase shifts by harmonic functions;
-  lower bounds for heights of burnable configurations; membership in the failed test event from
-  a stencil bound; the Lipschitz bound `(lip)` for slopes of supports through harmonic
-  measure; the slope volume count of maximizers through the ergodic theorem
-  (`LocalDensity/`).
-* **Where a compact potential can be nonzero (Section 4).** Edge isoperimetry and
-  diameter bounds; connectivity of minimal cuts and their count; flow decompositions; the
-  exponential form of the deletion counting bound; the drop identity for closing a bond with a
-  bypass; sparse failures of local tests along large connected sets of tiles; regular tiles
-  and their failure probabilities; observation and test norms, and the decay of distant
-  observations; the jets inequality for one or two dipoles; the continuum visibility bound
-  (the field of one or two normalized dipoles stays away from every harmonic polynomial on a
-  ball of fixed radius), the test norm bound by the jets quantity, and the field of one or two
-  dipoles at any separation `s ≥ l^α / 2` as a multiple of the continuum kernel (a second-order
-  expansion for close dipoles); good scales of all large sizes from one regular tile, and the
-  lower bound of the observation norm of such fields; the perimeter bound `(perim)`, by
-  switching letters on monotone paths of the witness potential at far regular boundary edges
-  and counting originals through deletion relations; thin extensions and the splitting of rows
-  from the perimeter bound, which with the mass moment estimate gives Proposition `row`
-  (`exists_rowProperty` in `Percolation/PerimConcreteMain.lean`).
-* **Cancellation (Section 5).** Iterated twin differences and the bound on
-  characteristic functions of phases with small mixed interactions across blocks of Bernoulli
-  bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion; the reveal
-  of retained candidate bonds and expectations as averages over their bits; mixed kernels of
-  the Green function; the local gradient near a signal witness; the supply of bonds with
-  bypasses and lift drops in prescribed open sets; blocks of slots with their sign, size,
-  kernel and row sum bounds; killed quantities; the second reference and changes of many
-  bonds; endpoint replacement in the mixed difference of a block; regularity events failing
-  with probability at most `exp(-(log D)^8)`; the estimate `(cancel)` for linear phases
-  (`cancel_linear`) and for the phases of Section 7 with several poles and the tangent
-  correction (`cancel_finite`).
-* **First moments (Section 6).** Small-interval bounds from characteristic function
-  bounds; cosine kernels on compact groups; the doubling index for families of norms; shells
-  bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
-  potentials in failing layers; heavy current paths through failing layers; flux choices
-  along them and the uniqueness of the original after a deletion; the passing layer estimate
-  `(pass)`, with a regular event failing with probability at most `exp(-(log D)^2)`; the
-  determinant lower bound; the signal witness found by a doubling search; the cut identity;
-  the small-interval bound `(sinc)` on the reveal and the mass moment estimate
-  `(massmoment)`; exceptional patterns, the stationary marking, and the base case and induction
-  step proving `(protect)`; local pattern tests.
-* **Simultaneous tests (Section 7).** The majorant of a failed local test by a neutral
-  trigonometric polynomial with controlled coefficients, and measurability of test events;
-  recursive sparse patterns, lists of positions and the entropy bound for labelled lists;
-  nested annuli, simultaneous norms, a doubling-free index and the signal witness it gives;
-  the lower bound of simultaneous norms by protected first moments; the tangent estimate
-  almost surely at all large scales; the catching of violations by list events, their
-  majorants and their null measurability; the bound on list events by `(cancel)`, and
-  Proposition `test` by Borel–Cantelli.
-* **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
-* **The walk on the cluster.** The central limit theorem from a local limit theorem with Gaussian
-  error bounds, through Riemann sums over the cluster; uniqueness of the homogenized diffusivity;
-  the identification of the heat kernel of the walk with that of the vendored formalizations
-  (`Walk/LocalLimit*.lean`, `Walk/HeatKernelBridge.lean`, `Walk/DiffusivityUnique.lean`).
+- **No `sorry`.** The library has none, and the CI build fails on any warning. The comparator
+  challenge under [`SandpileBallAudit/`](SandpileBallAudit/) contains one intentional `sorry`, in
+  place of the proof of its theorem, and the matching solution gives the proof.
+- **Standard axioms only.** [`SandpileBallAudit/Axioms.lean`](SandpileBallAudit/Axioms.lean) prints
+  the axioms of Theorem 1.1 and of its comparator solution, and fails on any axiom other than
+  `propext`, `Classical.choice` and `Quot.sound`.
+- **Independent check of the statement.**
+  [`SandpileBallAudit/Ball/Challenge.lean`](SandpileBallAudit/Ball/Challenge.lean) imports only
+  Mathlib and restates Theorem 1.1 with every definition it uses, and
+  [`Solution.lean`](SandpileBallAudit/Ball/Solution.lean) proves it from the library.
+  [leanprover/comparator](https://github.com/leanprover/comparator) checks that the two statements
+  agree, that only the standard axioms are used, and replays the proof through an independent
+  implementation of the Lean kernel.
+- **Continuous integration.** The **CI** workflow builds the library, enforces zero warnings, builds
+  the comparator pair and checks the axioms; it does not run on changes to documentation alone.
+  The **Comparator audit** workflow runs the comparator after each successful CI run on `main`.
 
 ## Building
 
-Install [elan](https://github.com/leanprover/elan), then run
+Install [elan](https://github.com/leanprover/elan). The toolchain is pinned in
+[`lean-toolchain`](lean-toolchain), and Lake fetches Mathlib.
 
-```sh
-lake exe cache get
-lake build
-lake env lean scripts/CheckAxioms.lean
+```bash
+lake exe cache get                          # prebuilt Mathlib
+lake build                                  # the library, with the copied modules it uses
+lake build SandpileBallAudit                # the comparator pair and the axiom report
+lake env lean SandpileBallAudit/Axioms.lean # the axioms of Theorem 1.1
 ```
 
-The last command prints the axioms used by the headline theorem and fails unless they are among
-`propext`, `Classical.choice` and `Quot.sound`. Continuous integration runs the same steps.
+`import SandpilePercolationBall.Main.Theorem` loads Theorem 1.1 and what it uses. The copied
+modules have no prebuilt cache, so the first build compiles them as well as the library.
+
+### Running the comparator
+
+The comparator pair has the configuration
+[`SandpileBallAudit/Ball/comparator.json`](SandpileBallAudit/Ball/comparator.json), which permits
+exactly `propext`, `Classical.choice` and `Quot.sound` and enables the nanoda kernel. Build
+`leanprover/comparator`, `lean4export`, `landrun` and `nanoda` at the revisions listed in
+[`.github/workflows/comparator.yml`](.github/workflows/comparator.yml), then run from the
+repository root
+
+```bash
+COMPARATOR_BIN=<comparator> COMPARATOR_LANDRUN=<landrun> \
+COMPARATOR_LEAN4EXPORT=<lean4export> COMPARATOR_NANODA=<nanoda_bin> \
+  ./scripts/run_comparators.sh
+```
+
+The four variables default to the paths under `~/tools` where the workflow builds these tools. The
+script builds the library and the audit modules, runs the comparator on every pair and fails if a
+pair is missing or rejected; its logs are kept under `.lake/comparator-logs/`.
+
+## Repository layout
+
+`SandpilePercolationBall/` and `SandpilePercolationBall.lean` contain 613 Lean files with 140,358
+lines; `vendor/` contains 1,794 copied Lean files.
+
+```text
+SandpilePercolationBall.lean  the root module
+SandpilePercolationBall/
+  Main/                       the statement of Theorem 1.1 and its proof from the three parts
+  Lattice/, Percolation/      the lattice, bond percolation, the infinite cluster and the results
+                              of Dario and Gu
+  Sandpile/                   the sandpile, its odometer, termination and growth estimates
+  Walk/                       the walk on the cluster, its central limit theorem and κ
+  Green/                      Green functions on the cluster and their estimates
+  Continuum/                  the limiting profile and the continuum lemmas
+  Lifts/                      harmonic functions on the cluster close to harmonic polynomials
+  LocalDensity/               the local density theorem
+  Shape/                      the good environment and the shape theorem
+  Combinatorics/, LinearAlgebra/, Probability/
+                              counting, sparsification and probability lemmas
+SandpileBallAudit/            the axiom report and the comparator pair of Theorem 1.1
+vendor/                       modules copied from three other formalizations, see below
+scripts/                      run_comparators.sh and prefetch_toolchain.py
+```
+
+## Copied code
+
+Some modules are copied from three other formalizations by Ahmed Bou-Rabee, with attribution, and
+not through a Lake dependency, because those repositories are built with older versions of Lean and
+Mathlib. The
+modules are under [`vendor/`](vendor/), with their original module names, and are ported to the
+Lean and Mathlib versions of this repository. Each copied file starts with a header naming its
+source repository, commit and path. The changes are limited to porting, and no statement is changed
+in substance; [`vendor/README.md`](vendor/README.md) lists the two places where code is also
+omitted.
+
+| Source | Commit | Files in this repository |
+| --- | --- | --- |
+| [Lattice-Probability](https://github.com/nitromannitol/Lattice-Probability/tree/7512f4fbbc3e3d3ecf3e1af8a450ca7f4f082069) (Apache License 2.0) | `7512f4fbbc3e3d3ecf3e1af8a450ca7f4f082069` | the 194 modules under `vendor/lattice-probability/` |
+| [Percolation-Cluster-Homogenization](https://github.com/nitromannitol/Percolation-Cluster-Homogenization/tree/51e38b875e2fdebe3a4ec08b84595ff060be59ea) (Apache License 2.0) | `51e38b875e2fdebe3a4ec08b84595ff060be59ea` | the 1,028 modules under `vendor/percolation-cluster-homogenization/` |
+| [Percolation-Rigidity](https://github.com/nitromannitol/Percolation-Rigidity/tree/bd2cb8821ce8e6b94c7efba1405c3bbc90e1822b) (Apache License 2.0) | `bd2cb8821ce8e6b94c7efba1405c3bbc90e1822b` | the 572 modules under `vendor/percolation-rigidity/` |
+
+Percolation-Cluster-Homogenization itself contains modules copied from
+[formal-math](https://github.com/anthropics/formal-math), [openai/math](https://github.com/openai/math),
+Lattice-High-Contrast-Homogenization (all three under the Apache License 2.0) and Leonardo Bonanno's
+[lean-formalizations](https://github.com/leobon12/lean-formalizations), and Lattice-Probability
+contains files adapted from other repositories. [`vendor/README.md`](vendor/README.md) lists them,
+with their licences.
+
+## Authors and citation
+
+The paper is by **Ahmed Bou-Rabee**. To cite the formalization, use [`CITATION.cff`](CITATION.cff).
+It is built on [Lean 4](https://lean-lang.org) and
+[Mathlib](https://github.com/leanprover-community/mathlib4).
+
+## License
+
+The Lean library, software and documentation are distributed under the
+[Apache License 2.0](LICENSE). The copied modules listed in [Copied code](#copied-code) keep the
+terms of their sources. Cited third-party works and dependencies retain their own licenses.
