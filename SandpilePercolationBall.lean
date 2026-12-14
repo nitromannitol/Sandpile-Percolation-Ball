@@ -161,3 +161,4 @@ import SandpilePercolationBall.LocalDensity.PropTestLower
 import SandpilePercolationBall.LocalDensity.MedianClaim
 import SandpilePercolationBall.LocalDensity.AssemblyMedian
 import SandpilePercolationBall.Green.VisibleCloseRegimes
+import SandpilePercolationBall.LocalDensity.PassRegularPass
