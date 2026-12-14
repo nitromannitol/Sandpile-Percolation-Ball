@@ -22,3 +22,4 @@ import SandpilePercolationBall.Green.NearSource
 import SandpilePercolationBall.Percolation.DensityAt
 import SandpilePercolationBall.Continuum.NewtonBall
 import SandpilePercolationBall.LinearAlgebra.Deletions
+import SandpilePercolationBall.Lattice.Animals
