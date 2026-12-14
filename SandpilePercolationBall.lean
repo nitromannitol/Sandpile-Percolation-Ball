@@ -108,3 +108,5 @@ import SandpilePercolationBall.LocalDensity.StationaryThreshold
 import SandpilePercolationBall.LocalDensity.Props
 import SandpilePercolationBall.Combinatorics.PathPieces
 import SandpilePercolationBall.LocalDensity.HeavyPath
+import SandpilePercolationBall.LinearAlgebra.BlockWalksCancel
+import SandpilePercolationBall.LinearAlgebra.BlockWalksParams
