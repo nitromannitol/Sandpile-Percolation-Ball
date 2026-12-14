@@ -5,42 +5,23 @@ import SandpilePercolationBall.Shape.LimitLemmasDensity
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
-# The forcing of limit profiles is at least half the density
+# The right side of the limit equation is at least half the density
 
-Let `V` be the infinite cluster of `ω`, `D ⊆ V` finite, and `r` a phase with `L r = 0` in `𝕋`
-on `D`. The Laplacian of the phase potential `v = v_D(r)` is an integer valued function which is
-burnable on `D`, so the burning bound (`sum_heights_ge_of_isBurnable`) gives, for every `E ⊆ D`
-and every finite `B` containing the sites of `E` with an open neighbour outside `E`,
-```
-  #E - 2 d · #B ≤ 2 ∑_{x ∈ E} L v(x)
-```
-(`card_sub_two_mul_card_le_two_mul_sum_laplacian`). Only neighbours outside `E` count: a site of
-`E` all of whose neighbours lie in `D` may carry no grain.
+This file is the continuum side of the bound `λ ≥ 1/2` of Proposition 7.4. Let `D` be a finite set
+of vertices of the infinite cluster `V`, let `Δ r = 0` in `𝕋` on `D`, and let `v = v_D(r)`. The
+integer function `-Δv` has no forbidden subconfiguration on `D`, so (3.1) gives, for every `E ⊆ D`
+and every finite `B` containing the vertices of `E` with an open neighbor outside `E`,
+`#E - 2 d · #B ≤ 2 ∑_{x ∈ E} (-Δv(x))`.
 
-Scaled by `m^{-d}` with `E = V ∩ m B`, `B` a ball, the boundary term is `O(m^{d-1})` and `#E`
-is `θ |B| m^d + o(m^d)`, so the forcing `f` of a scaled limit satisfies `∫_B f ≥ θ |B| / 2`
-whenever `B̄` lies in the unit ball. This file records the continuum side of that argument.
+Scaled by `m^{-d}` with `E = V ∩ m B`, where `B` is a ball, the boundary term is `O(m^{d-1})` and
+`#E = θ |B| m^d + o(m^d)`. Hence the right side `f` of a scaled limit satisfies
+`∫_B f ≥ θ |B| / 2` for every ball with `B̄` in the unit ball, and `f ≥ θ / 2` almost everywhere by
+Lebesgue's differentiation theorem (`ae_le_of_forall_le_setIntegral_ball`).
 
-* `ae_le_of_forall_le_setIntegral_ball`: let `U` be open and `0 ≤ g ≤ M` measurable. If
-  `a (b |B_{r'}(c)| - (b - 1) |B_r(c)|) ≤ ∫_{B_s(c)} g` whenever `0 < r' < r < s` and
-  `B̄_s(c) ⊆ U`, then `a ≤ g` almost everywhere on `U`. Taking `r' = s - 2τ`, `r = s - τ` and
-  `τ → 0` gives `a |B| ≤ ∫_B g` for every ball `B` with `B̄ ⊆ U`, and Lebesgue's differentiation
-  theorem (`ae_mem_Icc_of_forall_setIntegral_ball`) concludes.
-* `limitProfilesLower d θ κ`: the limit profiles (`limitProfiles`) whose forcing `f` satisfies
-  moreover `f ≥ θ / 2` almost everywhere in the unit ball.
-* `isClosed_limitProfilesLower`: for `d ≥ 1` they form a closed set. If `W_k → W` uniformly,
-  `W` is a limit profile with some forcing `g` (`isClosed_limitProfiles`). For a smooth bump `φ`
-  equal to one on `B̄_{r'}(c)` with support `B_r(c)`, `B̄_r(c)` in the unit ball, the weak
-  equations give `∫ g φ = lim ∫ f_k φ ≥ θ / 2 ∫ φ ≥ θ |B_{r'}(c)| / 2`, which is the hypothesis
-  of the previous item with `b = 1`.
-
-**Constant forcing** (`one_half_le_of_mem_limitProfilesLower`). If `θ > 0` and a limit profile
-with the lower bound solves `-κ ΔW = λ` weakly on a nonempty open subset `O` of the unit ball,
-then `λ ≥ 1 / 2`: comparing with `θ κ ΔW = -f` gives `f = θ λ` almost everywhere on `O`
-(`ae_eq_mul_of_integral_mul_laplacian_eq`), and `f ≥ θ / 2` there. In particular
-(`one_half_le_two_mul_mul_of_mem_limitProfilesLower`), if the profile is the paraboloid
-`d_* (1 - |X|²)`, which solves `-κ ΔW = 2 d κ d_*`, then `λ = 2 d κ d_* ≥ 1 / 2`. This is the
-normalization of the claim (median): `v_m ≈ λ τ_m` with `τ_m / m² → (1 - |X|²) / (2 d κ)`.
+The limit profiles satisfying this bound (`limitProfilesLower`) form a closed set. If such a
+profile solves `-κ ΔW = λ` weakly on a nonempty open subset of the unit ball, then `f = θ λ` there,
+so `λ ≥ 1 / 2`. For the profile `d_* (1 - |X|²)` of Proposition 7.4 this gives
+`λ = 2 d κ d_* ≥ 1 / 2`.
 -/
 
 open MeasureTheory Filter Topology Metric Set Laplacian
@@ -51,10 +32,10 @@ variable {d : ℕ}
 
 /-! ### The discrete lower bound -/
 
-/-- **Lower bound on the heights of a phase potential.** Let `D` be a finite set of sites of the
-infinite cluster and `r` a phase with `L r = 0` in `𝕋` on `D`, and let `v = v_D(r)`. For every
-`E ⊆ D` and every finite `B` containing the sites of `E` which have an open neighbour outside `E`,
-`#E - 2d · #B ≤ 2 ∑_{x ∈ E} L v(x)`. -/
+/-- **Lower bound for the heights.** Let `D` be a finite set of vertices of the infinite cluster,
+`Δ r = 0` in `𝕋` on `D` and `v = v_D(r)`. For every `E ⊆ D` and every finite `B` containing the
+vertices of `E` which have an open neighbor outside `E`,
+`#E - 2d · #B ≤ 2 ∑_{x ∈ E} (-Δv(x))`. -/
 theorem card_sub_two_mul_card_le_two_mul_sum_laplacian {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {r : Site d → UnitAddCircle}
     (hr : ∀ x ∈ D, laplacian ω r x = 0) {E B : Finset (Site d)} (hED : E ⊆ D)
@@ -216,7 +197,7 @@ theorem isClosed_limitProfilesLower (hd : 1 ≤ d) (θ κ : ℝ) :
     _ ≤ ∫ X, g X * φ X := hlimit
     _ ≤ ∫ X in ball c s, g X := h₂
 
-/-! ### Constant forcing -/
+/-! ### Constant right side -/
 
 /-- **The paraboloid.** `X ↦ d_* (1 - |X|²)` solves `-κ ΔW = 2 d κ d_*` in the sense of
 distributions on every set. -/
@@ -244,7 +225,7 @@ theorem isWeakPoissonSolution_mul_one_sub_norm_sq (κ dstar : ℝ) (O : Set (Spa
     integral_const_mul, h0, hGreen]
   ring
 
-/-- **Constant forcing is at least `1 / 2`.** Let `θ > 0` and let `W` be a limit profile with
+/-- **A constant right side is at least `1 / 2`.** Let `θ > 0` and let `W` be a limit profile with
 the lower bound. If `-κ ΔW = λ` weakly on a nonempty open subset of the unit ball, then
 `λ ≥ 1 / 2`. -/
 theorem one_half_le_of_mem_limitProfilesLower {θ κ lam : ℝ} (hθ : 0 < θ)

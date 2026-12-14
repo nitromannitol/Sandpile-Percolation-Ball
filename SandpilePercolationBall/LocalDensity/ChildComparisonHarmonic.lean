@@ -5,16 +5,11 @@ import SandpilePercolationBall.Continuum.WeakPoisson
 /-!
 # The harmonic part of a cell polynomial is a harmonic quadratic
 
-For a net member `F` of class `C²` the function
+For a `C²` function `F` the polynomial
 `H(X) = (T₂F(X₀)(X) - F(X₀)) + τ ⟨λ, X - X₀⟩ + d_C |X - X₀|²` vanishes at `X₀` and equals
 `ℓ(X - X₀) + b(X - X₀, X - X₀) / 2` with `ℓ = DF(X₀) + τ ⟨λ, ·⟩` and
-`b = D²F(X₀) + 2 d_C ⟨·, ·⟩`. The form `b` is symmetric since `F` is `C²`, and its trace is
+`b = D²F(X₀) + 2 d_C ⟨·, ·⟩`. The form `b` is symmetric and its trace is
 `ΔF(X₀) + 2 d d_C = 0`, so `H` is a harmonic polynomial of degree at most two.
-
-## Main statements
-
-* `cellHarmonic_self`: `H(X₀) = 0`.
-* `isHarmonicQuadratic_cellHarmonic`: `H` is a harmonic quadratic.
 -/
 
 open Laplacian InnerProductSpace Set
@@ -23,7 +18,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The harmonic part of the polynomial of a cell vanishes at the centre. -/
+/-- The harmonic part of the polynomial of a cell vanishes at the center. -/
 theorem cellHarmonic_self (F : Space d → ℝ) (X₀ : Space d) (τ : ℝ) (lab : Fin d → ℤ) :
     cellHarmonic F X₀ τ lab X₀ = 0 := by
   simp [cellHarmonic, taylorPoly, Finset.sum_range_succ, iteratedFDeriv_two_apply,
@@ -80,8 +75,8 @@ private theorem sum_cellForm (F : Space d → ℝ) (X₀ : Space d) :
     field_simp
     ring
 
-/-- The harmonic part of the polynomial of a cell is a harmonic polynomial of degree at most
-two, for a net member `F` of class `C²`. -/
+/-- The harmonic part of a cell polynomial is a harmonic polynomial of degree at most two, for `F`
+of class `C²`. -/
 theorem isHarmonicQuadratic_cellHarmonic {F : Space d → ℝ} (hF : ContDiff ℝ 2 F)
     (X₀ : Space d) (τ : ℝ) (lab : Fin d → ℤ) :
     IsHarmonicQuadratic (cellHarmonic F X₀ τ lab) := by

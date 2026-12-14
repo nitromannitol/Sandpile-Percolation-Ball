@@ -1,24 +1,16 @@
 import SandpilePercolationBall.LocalDensity.CompactFamilyPairs
 
 /-!
-# Designated sets of a forcing
+# Superlevel sets of a function
 
-For an integrable function `f` on a measure space, a measurable set `J`, a continuous `Ψ : ℝ → ℝ`
-and `c ∈ ℝ`, consider the measure of the set `{X ∈ J : Ψ(f(X)) > c}`. For the contradiction
-argument of Section 3.2 this is used with `Ψ(y) = σ (y / (2 d a) - d_*)`, `c = 6 ν`, `σ = ±1`.
+For an integrable function `f`, a measurable set `J`, a continuous `Ψ : ℝ → ℝ` and `c ∈ ℝ`,
+consider the measure of the set `{X ∈ J : Ψ(f(X)) > c}`. Step 3 in the proof of Proposition 7.4
+corresponds to `Ψ(y) = σ (y / (2 d a) - d_*)` and `c = 6 ν` with `σ = ±1`.
 
-## Main results
-
-* `isOpen_setOf_lt_measure`: for every `t`, the set of `f ∈ L¹` with `μ{X ∈ J : Ψ(f(X)) > c} > t`
-  is open. Indeed, if `f_n → f` in `L¹`, then along a subsequence `f_n → f` almost everywhere, so
-  `1_{Ψ(f) > c} ≤ liminf 1_{Ψ(f_n) > c}` almost everywhere, and Fatou's lemma gives
-  `μ{Ψ(f) > c} ≤ liminf μ{Ψ(f_n) > c}`: the measure is lower semicontinuous.
-* `exists_rat_cube_mem_subset_ball`: every point of the open unit ball lies in a closed cube with
-  rational corner and rational side contained in the ball.
-* `exists_designated_of_not_ae_eq`: if `f ≠ 2 d a d_*` on a subset of the unit ball of positive
-  measure, then there are a rational closed cube `J ⊆ B₁`, a sign `σ` and a rational `ν > 0` with
-  `|{X ∈ J : σ (f(X) / (2 d a) - d_*) > 6 ν}| > 0`. Indeed the set where `f ≠ 2 d a d_*` is the
-  countable union of these sets.
+This measure is lower semicontinuous in `f ∈ L¹`, by Fatou's lemma along a subsequence converging
+almost everywhere. If `f ≠ 2 d a d_*` on a subset of the unit ball of positive measure, then
+`|{X ∈ J : σ (f(X) / (2 d a) - d_*) > 6 ν}| > 0` for some closed cube `J ⊆ B₁` with rational corner
+and side, some sign `σ` and some rational `ν > 0`.
 -/
 
 open MeasureTheory Filter Topology Metric Set
@@ -111,13 +103,13 @@ theorem exists_rat_cube_mem_subset_ball {X : Space d} (hX : X ∈ ball (0 : Spac
 
 end Cubes
 
-/-! ### Designated sets -/
+/-! ### Superlevel sets on rational cubes -/
 
 section Designated
 
-/-- **Designated sets.** Let `a > 0`, `d ≥ 1`. If `f ≠ 2 d a d_*` on a subset of positive measure
-of the open unit ball, then there are a closed cube `J` with rational corner and side `L > 0`,
-contained in the unit ball, a sign `σ ∈ {1, -1}` and a rational `ν > 0` such that
+/-- **A superlevel set of positive measure.** Let `a > 0`, `d ≥ 1`. If `f ≠ 2 d a d_*` on a subset
+of positive measure of the open unit ball, then there are a closed cube `J` with rational corner and
+side `L > 0`, contained in the unit ball, a sign `σ ∈ {1, -1}` and a rational `ν > 0` such that
 `{X ∈ J : 6 ν < σ (f(X) / (2 d a) - d_*)}` has positive measure. -/
 theorem exists_designated_of_not_ae_eq (hd : 0 < d) {a dstar : ℝ} (ha : 0 < a)
     {f : Space d → ℝ}

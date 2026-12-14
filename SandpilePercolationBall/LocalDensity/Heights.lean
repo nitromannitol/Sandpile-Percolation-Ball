@@ -1,34 +1,21 @@
 import SandpilePercolationBall.LocalDensity.Recurrent
 
 /-!
-# Lower bounds for burnable heights
+# Lower bounds for heights with no forbidden subconfiguration
 
-Let `η` be burnable on a set `F` of sites and let `E ⊆ F` be finite. By the burning bound
-(`IsBurnable.sum_degreeIn_le`), twice the total height on `E` is at least the sum over `x ∈ E` of
-the number of open neighbours of `x` inside `E`. When `E` lies in the infinite cluster, every site
-of `E` has at least one open bond, and the open bonds that leave `E` start at sites of `E` having an
-open neighbour outside `E`, each carrying at most `2 d` of them. Hence
-```
-  #E - 2 d · #B ≤ 2 ∑_{x ∈ E} η x
-```
-for every finite `B` containing the sites of `E` that have an open neighbour outside `E`. This is
-the lower bound on the density of heights used to show that the forcing limit is at least half the
-density of the infinite cluster.
-
-## Main statements
-
-* `one_le_degree_of_mem_infiniteCluster`: every site of the infinite cluster has an open bond.
-* `degree_le_two_mul`: every site has at most `2 d` open bonds.
-* `degreeIn_eq_degree_of_forall`: a site all of whose open neighbours lie in `E` has all its open
-  bonds inside `E`.
-* `sum_heights_ge_of_isBurnable`: the inequality above.
+This file is a form of (3.1). Let `η` have no forbidden subconfiguration on a set `F` of vertices
+and let `E ⊆ F` be a finite subset of the infinite cluster. Twice `∑_{x ∈ E} η x` is at least the
+sum over `x ∈ E` of the number of open neighbors of `x` inside `E`. Every vertex of `E` has an open
+bond, and at most `2 d` of them, so for every finite `B` containing the vertices of `E` with an open
+neighbor outside `E`, `#E - 2 d · #B ≤ 2 ∑_{x ∈ E} η x`. This gives the lower bound on the right
+side of the limit equation.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-- Every site of the infinite cluster has at least one open bond. -/
+/-- Every vertex of the infinite cluster has at least one open bond. -/
 theorem one_le_degree_of_mem_infiniteCluster {x : Site d} (hx : x ∈ infiniteCluster ω) :
     1 ≤ degree ω x := by
   obtain ⟨a, ha, b, -, hab⟩ := exists_openAdj_mem_notMem (Finset.mem_singleton_self x) hx
@@ -36,14 +23,14 @@ theorem one_le_degree_of_mem_infiniteCluster {x : Site d} (hx : x ∈ infiniteCl
   subst ha
   exact (one_le_degreeIn (Finset.mem_singleton_self b) hab).trans (degreeIn_le_degree _ _)
 
-/-- Every site has at most `2 d` open bonds. -/
+/-- Every vertex has at most `2 d` open bonds. -/
 theorem degree_le_two_mul (ω : Config d) (x : Site d) : degree ω x ≤ 2 * d := by
   unfold degree bondIndicator
   calc ∑ i : Fin d, ((if ω (x, i) then 1 else 0) + (if ω (x - unitVec i, i) then 1 else 0))
       ≤ ∑ _i : Fin d, 2 := Finset.sum_le_sum fun i _ => by split_ifs <;> simp
     _ = 2 * d := by simp [mul_comm]
 
-/-- If every open neighbour of `x` lies in `E`, then every open bond at `x` leads into `E`. -/
+/-- If every open neighbor of `x` lies in `E`, then every open bond at `x` leads into `E`. -/
 theorem degreeIn_eq_degree_of_forall {E : Finset (Site d)} {x : Site d}
     (h : ∀ y, OpenAdj ω x y → y ∈ E) : degreeIn ω E x = degree ω x := by
   rw [← openDegreeIn_eq_degreeIn]
@@ -60,9 +47,9 @@ theorem degreeIn_eq_degree_of_forall {E : Finset (Site d)} {x : Site d}
     · simp [hb, h₂ hb]
     · simp [hb]
 
-/-- At a site `x` of the infinite cluster, the number of open neighbours of `x` inside `E` is at
+/-- At a vertex `x` of the infinite cluster, the number of open neighbors of `x` inside `E` is at
 least `1`, or at least `1 - 2 d` if `x` lies in `B`, provided `x` lies in `B` as soon as it has an
-open neighbour outside `E`. -/
+open neighbor outside `E`. -/
 theorem one_sub_le_degreeIn {E B : Finset (Site d)} {x : Site d} (hxV : x ∈ infiniteCluster ω)
     (hB : ∀ y, OpenAdj ω x y → y ∉ E → x ∈ B) :
     1 - 2 * (d : ℤ) * (if x ∈ B then 1 else 0) ≤ degreeIn ω E x := by
@@ -79,9 +66,9 @@ theorem one_sub_le_degreeIn {E B : Finset (Site d)} {x : Site d} (hxV : x ∈ in
     rw [degreeIn_eq_degree_of_forall hall]
     exact h1
 
-/-- **Lower bound on burnable heights.** Let `η` be burnable on `F` and let `E ⊆ F` be a finite
-set of sites of the infinite cluster. If `B` contains every site of `E` that has an open neighbour
-outside `E`, then `#E - 2 d · #B ≤ 2 ∑_{x ∈ E} η x`. -/
+/-- **Lower bound on the heights.** Let `η` have no forbidden subconfiguration on `F` and let
+`E ⊆ F` be a finite set of vertices of the infinite cluster. If `B` contains every vertex of `E`
+that has an open neighbor outside `E`, then `#E - 2 d · #B ≤ 2 ∑_{x ∈ E} η x`. -/
 theorem sum_heights_ge_of_isBurnable {η : Site d → ℤ} {F : Set (Site d)}
     (hb : IsBurnable ω η F) {E B : Finset (Site d)} (hEF : (E : Set (Site d)) ⊆ F)
     (hEV : (E : Set (Site d)) ⊆ infiniteCluster ω)

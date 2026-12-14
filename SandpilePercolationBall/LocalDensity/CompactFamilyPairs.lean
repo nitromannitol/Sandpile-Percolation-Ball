@@ -3,31 +3,15 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
-# Limit profiles together with their forcing
+# Limit profiles together with their densities
 
-Let `B₁` be the open unit ball of `ℝᵈ`, `B̄₁` the closed one, and `L¹(B₁)` the space of integrable
-functions on `B₁` with the `L¹` norm. For `θ, κ ∈ ℝ`, the *profile pairs* (`profilePairs d θ κ`)
-are the pairs `(W, f) ∈ C(B̄₁) × L¹(B₁)` with `W = 0` on the unit sphere, `0 ≤ f ≤ (2d - 1) θ`
-almost everywhere, and `θ κ ΔW = -f` weakly in `B₁` (for the extension `extendBall W` of `W` to
-`ℝᵈ`). These are the limit profiles of `LawsProfile` together with their forcing.
+The pairs `profilePairs d θ κ` are the `(W, f) ∈ C(B̄₁) × L¹(B₁)` with `W = 0` on the unit sphere,
+`0 ≤ f ≤ (2d - 1) θ` almost everywhere and `θ κ ΔW = -f` weakly in `B₁`. They are the limit
+profiles of `LawsProfile` together with the right side `f` of their equation.
 
-## Main results
-
-* `isClosed_profilePairs`: the profile pairs form a closed subset of `C(B̄₁) × L¹(B₁)`.
-* `eq_of_mem_profilePairs`: **the profile determines the forcing.** If `(W, f)` and `(W, f')`
-  are profile pairs, then `f = f'` in `L¹(B₁)`: the two weak equations give `∫ (f - f') φ = 0`
-  for every test function `φ` supported in `B₁`, and smooth compactly supported functions
-  separate locally integrable functions.
-* `exists_mem_profilePairs_of_mem_limitProfiles`: every limit profile `W` has a forcing `f` with
-  `(W, f)` a profile pair.
-
-## Proof of closedness
-
-The boundary condition is closed for uniform convergence. Convergence in `L¹` implies almost
-everywhere convergence along a subsequence, so the bounds on `f` are closed. For a test function
-`φ`, both sides of the weak equation are continuous: `W ↦ ∫ extendBall W · θ κ Δφ` is Lipschitz for
-the uniform distance, and `f ↦ ∫_{B₁} f φ` is Lipschitz for the `L¹` distance since `φ` is
-bounded.
+The pairs form a closed set, since convergence in `L¹` gives almost everywhere convergence along a
+subsequence and both sides of the weak equation are continuous. The profile `W` determines `f`,
+since the weak equation gives `∫ (f - f') φ = 0` for every test function `φ` supported in `B₁`.
 -/
 
 open MeasureTheory Filter Topology Metric Set Laplacian
@@ -118,9 +102,9 @@ end Ball
 
 /-! ### Profile pairs -/
 
-/-- The profile pairs: pairs `(W, f)` of a continuous function on the closed unit ball and an
-integrable function on the open unit ball such that `W` vanishes on the unit sphere,
-`0 ≤ f ≤ (2 d - 1) θ` almost everywhere, and `θ κ ΔW = -f` weakly in the open unit ball. -/
+/-- The pairs `(W, f)` of a continuous function on the closed unit ball and an integrable function
+on the open unit ball such that `W` vanishes on the unit sphere, `0 ≤ f ≤ (2 d - 1) θ` almost
+everywhere, and `θ κ ΔW = -f` weakly in the open unit ball. -/
 def profilePairs (d : ℕ) (θ κ : ℝ) :
     Set (C(closedBall (0 : Space d) 1, ℝ) × Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1))) :=
   {p | (∀ X : closedBall (0 : Space d) 1, ‖(X : Space d)‖ = 1 → p.1 X = 0) ∧
@@ -156,7 +140,7 @@ theorem isClosed_profilePairs (d : ℕ) (θ κ : ℝ) : IsClosed (profilePairs d
     simp only [neg_mul, integral_neg]
     exact tendsto_nhds_unique hL (hR.neg.congr fun n => (heq n).symm)
 
-/-- **The profile determines the forcing.** If `(W, f)` and `(W, f')` are profile pairs, then
+/-- **The profile determines the right side.** If `(W, f)` and `(W, f')` are profile pairs, then
 `f = f'` in `L¹(B₁)`. -/
 theorem eq_of_mem_profilePairs {W : C(closedBall (0 : Space d) 1, ℝ)}
     {f f' : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1))} (h : (W, f) ∈ profilePairs d θ κ)
@@ -191,8 +175,7 @@ theorem eq_of_mem_profilePairs {W : C(closedBall (0 : Space d) 1, ℝ)}
   filter_upwards [(ae_restrict_iff' measurableSet_ball).2 hzero] with X hX
   exact sub_eq_zero.1 hX
 
-/-- **Every limit profile has a forcing.** If `W` is a limit profile, there is `f ∈ L¹(B₁)` with
-`(W, f)` a profile pair. -/
+/-- Every limit profile `W` has an `f ∈ L¹(B₁)` with `(W, f)` a profile pair. -/
 theorem exists_mem_profilePairs_of_mem_limitProfiles {W : C(closedBall (0 : Space d) 1, ℝ)}
     (hW : W ∈ limitProfiles d θ κ) :
     ∃ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)), (W, f) ∈ profilePairs d θ κ := by

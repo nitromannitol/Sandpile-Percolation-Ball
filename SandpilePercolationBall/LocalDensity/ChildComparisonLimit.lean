@@ -3,16 +3,10 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
-# The error of the child comparison vanishes
+# The error of the comparison on small balls vanishes
 
-With the child radius `m = ⌊l / (K k)⌋` the ratio `l / m` stays bounded by `2 K k`, and `1 / m → 0`.
-Hence, if the interpolation error `e₁(l) → 0`, the lift error satisfies `e₄(l) / l² → 0` and the
-anchor distance satisfies `ρ(l) / l → 0`, then the error `ε_{l,k}` of the child comparison tends
-to zero as `l → ∞`.
-
-## Main results
-
-* `tendsto_childError`: `childError c D A (e₁ l) (e₄ l) (ρ l) l (l / (K k)) → 0` as `l → ∞`.
+With the small radius `m = ⌊l / (K k)⌋`, the ratio `l / m` is bounded by `2 K k` and `1 / m → 0`.
+Hence `childError` tends to zero as `l → ∞` if `e₁(l) → 0`, `e₄(l) / l² → 0` and `ρ(l) / l → 0`.
 -/
 
 open Filter Topology
@@ -48,17 +42,16 @@ private lemma div_div_le {N : ℕ} (hN : 0 < N) :
       linarith
     _ = 2 * N * ((l / N : ℕ) : ℝ) := by ring
 
-/-- **The error of the child comparison vanishes as `l → ∞`.** At fixed `K k > 0`, with the child
-radius `m = ⌊l / (K k)⌋` and fixed constants `c, D, A`, if the interpolation error `e₁(l) → 0`,
-the lift error satisfies `e₄(l) / l² → 0` and the anchor distance satisfies `ρ(l) / l → 0`, then
-the error of the child comparison tends to zero. -/
+/-- **The error of the comparison vanishes as `l → ∞`.** At fixed `K k > 0` and `c, D, A`, with
+`m = ⌊l / (K k)⌋`, if `e₁(l) → 0`, `e₄(l) / l² → 0` and `ρ(l) / l → 0`, then `childError` tends to
+zero. -/
 theorem tendsto_childError {K k : ℕ} (hKk : 0 < K * k) (c D A : ℝ) {e₁ e₄ ρ : ℕ → ℝ}
     (he₁ : Tendsto e₁ atTop (𝓝 0))
     (he₄ : Tendsto (fun l : ℕ => e₄ l / (l : ℝ) ^ 2) atTop (𝓝 0))
     (hρ : Tendsto (fun l : ℕ => ρ l / (l : ℝ)) atTop (𝓝 0)) :
     Tendsto (fun l : ℕ => childError c D A (e₁ l) (e₄ l) (ρ l) l (l / (K * k))) atTop (𝓝 0) := by
   set N : ℕ := K * k with hNdef
-  -- the child radius, its inverse and the ratio `u = l / m`
+  -- the small radius, its inverse and the ratio `u = l / m`
   set m : ℕ → ℝ := fun l => ((l / N : ℕ) : ℝ) with hm
   set u : ℕ → ℝ := fun l => (l : ℝ) / m l with hu
   set w : ℕ → ℝ := fun l => 1 / m l with hw

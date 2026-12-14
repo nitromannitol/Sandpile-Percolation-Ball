@@ -5,38 +5,19 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import Mathlib.MeasureTheory.Measure.Prokhorov
 
 /-!
-# Continuous interpolation of scaled potentials and scaled heights
+# Continuous interpolation of rescaled functions and heights
 
-Let `D = D_m = V ∩ B_m(0)` and let `v` be a function on the sites. The scaled values
-`v(x) / m²` sit at the scaled positions `x / m` of the closed unit ball `B̄₁`. They are
-interpolated by Gaussian averages at the scale `m^{-1/2}`:
-```
-  Ṽ_m(X) = ∑_{x ∈ D} w_x(X) v(x) / m² / ∑_{x ∈ D} w_x(X),   w_x(X) = exp(-m |x / m - X|²),
-```
-a continuous function on `B̄₁` (`scaledInterp`); it is `0` when `D` is empty. For fixed `D` it
-depends continuously on the values on `D` (`interpMap`).
+Let `D = D_m = V ∩ B_m(0)` and let `v` be a function on the vertices. The values `v(x) / m²` at the
+points `x / m` are interpolated by Gaussian averages at the scale `m^{-1/2}`,
+`Ṽ_m(X) = ∑_{x ∈ D} w_x(X) v(x) / m² / ∑_{x ∈ D} w_x(X)`, `w_x(X) = exp(-m |x / m - X|²)`,
+which gives a continuous function on `B̄₁` (`scaledInterp`).
 
-**Interpolation of uniform limits** (`eventually_abs_gaussAverage_sub_le`). Suppose that the
-values `a_k(x)` on `D_k` are uniformly close to `W(x / m_k)` for a bounded uniformly continuous
-`W`, and that the scaled sets `D_k / m_k` are eventually `δ`-dense in `B̄₁` for every `δ > 0`.
-Then the averages converge to `W` uniformly on `B̄₁`. Indeed at a point `X` there is a site
-within `δ` of `X`, of weight at least `exp(-m δ²)`, while the at most `(2m + 3)^d` sites farther
-than `2δ` have weights at most `exp(-4 m δ²)`; their relative contribution is at most a multiple
-of `(2m + 3)^d exp(-3 m δ²) → 0`, and the sites within `2δ` carry values close to `W(X)`.
+If the values `a_k` on `D_k` are uniformly close to `W(x / m_k)` for a bounded uniformly continuous
+`W`, and the sets `D_k / m_k` are eventually `δ`-dense in `B̄₁` for every `δ > 0`, then the averages
+converge to `W` uniformly on `B̄₁` (`eventually_abs_gaussAverage_sub_le`).
 
-The scaled heights of a potential are the finite measures
-`μ_m = m^{-d} ∑_{x ∈ D_m} (L v(x))⁺ δ_{x / m}` on `B̄₁` (`scaledHeights`); their masses are at
-most `5^d M` when `L v ≤ M` on `D_m` (`scaledHeights_mass_le`).
-
-## Main definitions
-
-* `gaussWeight`, `gaussAverage`, `interpMap`, `scaledInterp`, `scaledHeights`.
-
-## Main statements
-
-* `continuous_gaussAverage`, `scaledInterp_apply`.
-* `eventually_abs_gaussAverage_sub_le`: interpolation of uniform limits.
-* `scaledHeights_mass_le`, `isCompact_setOfPred_scaledHeights`.
+The file also defines the rescaled heights, the finite measures
+`μ_m = m^{-d} ∑_{x ∈ D_m} (-Δv(x))⁺ δ_{x / m}` on `B̄₁` (`scaledHeights`), and bounds their mass.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -50,7 +31,7 @@ variable {d : ℕ}
 
 section Average
 
-/-- The Gaussian weight `exp(-m |x / m - X|²)` of the site `x` at the point `X`, at scale `m`. -/
+/-- The Gaussian weight `exp(-m |x / m - X|²)` of the vertex `x` at the point `X`, at scale `m`. -/
 noncomputable def gaussWeight (m : ℕ) (x : Site d) (X : Space d) : ℝ :=
   Real.exp (-((m : ℝ) * ‖(m : ℝ)⁻¹ • toEuclidean x - X‖ ^ 2))
 
@@ -61,7 +42,7 @@ theorem continuous_gaussWeight (m : ℕ) (x : Site d) : Continuous (gaussWeight 
   unfold gaussWeight
   fun_prop
 
-/-- Weights of sites within `δ` of `X` are at least `exp(-m δ²)`. -/
+/-- Weights of vertices within `δ` of `X` are at least `exp(-m δ²)`. -/
 theorem exp_le_gaussWeight {m : ℕ} {x : Site d} {X : Space d} {δ : ℝ}
     (h : dist ((m : ℝ)⁻¹ • toEuclidean x) X ≤ δ) :
     Real.exp (-((m : ℝ) * δ ^ 2)) ≤ gaussWeight m x X := by
@@ -69,7 +50,7 @@ theorem exp_le_gaussWeight {m : ℕ} {x : Site d} {X : Space d} {δ : ℝ}
   rw [Real.exp_le_exp, neg_le_neg_iff, ← dist_eq_norm]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg h 2) (Nat.cast_nonneg m)
 
-/-- Weights of sites at distance at least `δ ≥ 0` from `X` are at most `exp(-m δ²)`. -/
+/-- Weights of vertices at distance at least `δ ≥ 0` from `X` are at most `exp(-m δ²)`. -/
 theorem gaussWeight_le_exp {m : ℕ} {x : Site d} {X : Space d} {δ : ℝ} (hδ : 0 ≤ δ)
     (h : δ ≤ dist ((m : ℝ)⁻¹ • toEuclidean x) X) :
     gaussWeight m x X ≤ Real.exp (-((m : ℝ) * δ ^ 2)) := by
@@ -141,10 +122,9 @@ theorem tendsto_pow_mul_exp_neg_mul (d : ℕ) {c : ℝ} (hc : 0 < c) :
         mul_le_mul_of_nonneg_right h₃ (Real.exp_pos _).le
     _ = (5 / c) ^ d * ((c * m) ^ d * Real.exp (-(c * m))) := by ring
 
-/-- **Localization of Gaussian averages.** Suppose that some site of `D` is within `δ` of `X`
-at scale `m`, that the values at sites within `2δ` of `X` are within `η` of `c`, and that all
-values are within `B` of `c`. Then the Gaussian average is within
-`η + |D| exp(-3 m δ²) B` of `c`. -/
+/-- **Localization of Gaussian averages.** Suppose that some vertex of `D` is within `δ` of `X` at
+scale `m`, that the values at vertices within `2δ` of `X` are within `η` of `c`, and that all values
+are within `B` of `c`. Then the Gaussian average is within `η + |D| exp(-3 m δ²) B` of `c`. -/
 theorem abs_gaussAverage_sub_le_of_near {D : Finset (Site d)} {m : ℕ} {a : D → ℝ} {X : Space d}
     {c δ η B : ℝ} (hδ : 0 ≤ δ) (hη : 0 ≤ η) (hB : 0 ≤ B)
     (hnear : ∀ x : D, dist ((m : ℝ)⁻¹ • toEuclidean (x : Site d)) X < 2 * δ → |a x - c| ≤ η)
@@ -196,10 +176,10 @@ theorem abs_gaussAverage_sub_le_of_near {D : Finset (Site d)} {m : ℕ} {a : D �
   linarith
 
 /-- **Interpolation of uniform limits.** Let `m_k → ∞`, let `D_k` be finite sets with at most
-`(2 m_k + 3)^d` sites, and let `W` be bounded by `B` and uniformly continuous. Suppose that the
+`(2 m_k + 3)^d` vertices, and let `W` be bounded by `B` and uniformly continuous. Suppose that the
 values `a_k` on `D_k` are uniformly close to `W(x / m_k)`, and that for every `δ > 0`, eventually
-every point of the closed unit ball is within `δ` of a scaled site `x / m_k`, `x ∈ D_k`. Then the
-Gaussian averages of `a_k` converge to `W` uniformly on the closed unit ball. -/
+every point of the closed unit ball is within `δ` of a rescaled vertex `x / m_k`, `x ∈ D_k`. Then
+the Gaussian averages of `a_k` converge to `W` uniformly on the closed unit ball. -/
 theorem eventually_abs_gaussAverage_sub_le {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
     {D : ℕ → Finset (Site d)} (hDcard : ∀ k, ((D k).card : ℝ) ≤ (2 * (m k : ℝ) + 3) ^ d)
     {a : (k : ℕ) → D k → ℝ} {W : Space d → ℝ} (hWu : UniformContinuous W) {B : ℝ}
@@ -250,7 +230,7 @@ theorem eventually_abs_gaussAverage_sub_le {m : ℕ → ℕ} (hm : Tendsto m atT
 
 end Average
 
-/-! ### The interpolation of scaled potentials -/
+/-! ### The interpolation of rescaled functions -/
 
 section Interp
 
@@ -283,11 +263,11 @@ theorem scaledInterp_apply (ω : Config d) (m : ℕ) (v : Site d → ℝ)
 
 end Interp
 
-/-! ### Scaled heights -/
+/-! ### Rescaled heights -/
 
 section Heights
 
-/-- The scaled heights `μ_m = m^{-d} ∑_{x ∈ D_m} (L v(x))⁺ δ_{x / m}` of a potential `v`, a
+/-- The rescaled heights `μ_m = m^{-d} ∑_{x ∈ D_m} (-Δv(x))⁺ δ_{x / m}` of a function `v`, a
 finite measure on the closed unit ball. -/
 noncomputable def scaledHeights (ω : Config d) (m : ℕ) (v : Site d → ℝ) :
     FiniteMeasure (closedBall (0 : Space d) 1) :=
@@ -298,8 +278,8 @@ noncomputable def scaledHeights (ω : Config d) (m : ℕ) (v : Site d → ℝ) :
     exact ENNReal.sum_lt_top.2 fun x _ => by
       simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, ENNReal.ofReal_lt_top]⟩
 
-/-- **Mass of the scaled heights.** If `L v ≤ M` on `D_m`, with `M ≥ 0`, then the scaled heights
-have mass at most `5^d M`. -/
+/-- **Mass of the rescaled heights.** If `-Δv ≤ M` on `D_m`, with `M ≥ 0`, then the rescaled
+heights have mass at most `5^d M`. -/
 theorem scaledHeights_mass_le {ω : Config d} {m : ℕ} {v : Site d → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hL : ∀ x ∈ clusterBall ω 0 m, laplacian ω v x ≤ M) :
     (scaledHeights ω m v).mass ≤ Real.toNNReal (5 ^ d * M) := by

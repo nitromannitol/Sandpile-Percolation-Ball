@@ -3,43 +3,22 @@ import SandpilePercolationBall.Combinatorics.FlowDecomposition
 import SandpilePercolationBall.LocalDensity.MassMomentDeterminant
 
 /-!
-# A heavy flow path through a large drop
+# A flow path through a large drop
 
-Let `w` vanish off a finite set `D` of sites, and let `W = D ∪ ∂D`, where the exit set `∂D`
-consists of the sites outside `D` with an open neighbour in `D`. Orient the positive currents of
-`w` downhill: along an open bond `(a, b)` between sites of `W` the current from `a` to `b` is
-`(w a - w b)_+`. Its net outflow at a site `a` of `W` is `∑_{b ∼ a} (w a - w b) = L w (a)`: for
-`a ∈ D` every open neighbour of `a` lies in `W`, and for `a ∈ ∂D` the open neighbours outside `W`
-lie outside `D`, where `w` vanishes as it does at `a`. The current is acyclic, since `w` strictly
-decreases along it. Its arcs of positive current have an endpoint in `D`, so there are at most
-`4 d #D` of them.
+Let `w` vanish off a finite set `D`, and let `W = D ∪ ∂D`, where `∂D` is `exitSet`. Orient each open
+bond of `W` downhill and give it the current `|w a - w b|`. The net outflow at a vertex `a` of `W`
+is `-Δw(a)`, the current is acyclic, and at most `4 d #D` arcs carry positive current. By the
+decomposition of acyclic flows, through every open bond `(x, y)` with `w y < w x` runs a simple open
+path along which `w` strictly decreases, from a vertex with `-Δw > 0` to a vertex with `-Δw < 0`,
+every bond of which has a drop at least `(w x - w y) / (4 d #D)`.
 
-By the decomposition of acyclic flows (`exists_heavy_flowPath`), through every open bond `(x, y)`
-with `w y < w x` runs a simple open path along which `w` strictly decreases, from a site of
-positive divergence `L w > 0` to a site of negative divergence `L w < 0`, every bond of which
-carries a drop of `w` at least `(w x - w y) / (4 d #D)`.
-
-*Application to a failing layer.* For the killed solution `w` of `L w = f` on `D = V ∩ Q_b(z)`,
-the divergence is `f` on `D` and the exterior flux on the exit set, which lies outside `Q_b(z)`.
-If `f` is carried by `S ⊆ Q_n(z)`, the two ends of the path lie in `S` or outside `Q_b(z)`: the
-path continues both ways out of the layer `Q_b(z) ∖ Q_n(z)`, in which the divergence vanishes.
-Starting from the open bond with a large drop near the shell at radius `t` given by
-`exists_openAdj_killedPotential_le_sub_of_fail`, this gives a path through it every bond of which
-carries a drop at least `A / (8 d (2 b + 1)^d (2 (t + 2 (P + 1)) + 1)^d)`, where
-`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`. For the layer `(n, b]` with `r = ⌊(n + b) / 2⌋` and the shell
-at `t = n + ⌊(b - n) / 4⌋`, the bond lies in the first half-layer `Q_r(z) ∖ Q_n(z)` and the
-bounds read `A / (2 (2 b + 1)^d)` for the bond and `A / (8 d (2 b + 1)^{2d})` along the path.
-
-## Main statements
-
-* `pathArcs_map`, `mem_pathArcs_iff`: arcs of mapped lists, and arcs as splittings of a list.
-* `laplacian_eq_sum_ite_openAdj`: the Laplacian at `x` as a sum over a finite set containing the
-  open neighbours of `x` at which the function differs from its value at `x`.
-* `exists_heavy_currentPath`: the heavy path through a bond for a function vanishing off `D`.
-* `exists_heavy_path_killedPotential_of_fail`: the heavy path of the killed solution in a failing
-  layer, through a bond with a large drop near the shell at radius `t`.
-* `exists_heavy_path_killedPotential_of_fail_layer`: the same for the layer `(n, b]`, with the
-  bond in the first half-layer.
+Now let `-Δw = f` on `D = V ∩ Q_b(z)` with `w = 0` off `D` and `f` supported in `Q_n(z)`. The ends
+of the path lie in the support of `f` or outside `Q_b(z)`, so the path crosses the layer
+`Q_b(z) ∖ Q_n(z)`. Starting from a bond with a large drop near the shell at radius `t`, given by
+`exists_openAdj_killedPotential_le_sub_of_fail`, every bond of the path has a drop at least
+`A / (8 d (2 b + 1)^d (2 (t + 2 (P + 1)) + 1)^d)`, where
+`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`. For `r = ⌊(n + b) / 2⌋` and `t = n + ⌊(b - n) / 4⌋` the bond
+lies in the first half-layer `Q_r(z) ∖ Q_n(z)`.
 -/
 
 open Filter Topology Finset
@@ -104,8 +83,8 @@ end Arcs
 /-! ### The Laplacian as a sum over a finite set -/
 
 open Classical in
-/-- **The Laplacian as a finite sum.** If `h` takes the value `h x` at every open neighbour of `x`
-outside the finite set `s`, then `L h (x) = ∑_{y ∈ s, y ∼ x} (h x - h y)`. -/
+/-- **The Laplacian as a finite sum.** If `h` takes the value `h x` at every open neighbor of `x`
+outside the finite set `s`, then `-Δh(x) = ∑_{y ∈ s, y ∼ x} (h x - h y)`. -/
 theorem laplacian_eq_sum_ite_openAdj {G : Type*} [AddCommGroup G] (s : Finset (Site d))
     (h : Site d → G) {x : Site d} (hs : ∀ y, OpenAdj ω x y → y ∉ s → h x = h y) :
     laplacian ω h x = ∑ y ∈ s, if OpenAdj ω x y then h x - h y else 0 := by
@@ -126,14 +105,14 @@ theorem laplacian_eq_sum_ite_openAdj {G : Type*} [AddCommGroup G] (s : Finset (S
 
 /-! ### The heavy path of a current -/
 
-/-- **A heavy path of the current.** Let `w` vanish off a finite set `D`, and let `(x, y)` be an
-open bond between sites of `D ∪ ∂D` (`∂D = exitSet ω D`) with `w y < w x`. Then there is a simple
-path `p` of open bonds of `D ∪ ∂D` through `(x, y)`, along which `w` strictly decreases, from a
-site `s` with `L w (s) > 0` to a site `e` with `L w (e) < 0`, every bond `(a, b)` of which carries
-a drop `w a - w b ≥ (w x - w y) / (4 d #D)`.
+/-- **A path of the current.** Let `w` vanish off a finite set `D`, and let `(x, y)` be an open
+bond of `D ∪ ∂D`, where `∂D = exitSet ω D`, with `w y < w x`. Then there is a simple path `p` of
+open bonds of `D ∪ ∂D` through `(x, y)`, along which `w` strictly decreases, from a vertex `s` with
+`-Δw(s) > 0` to a vertex `e` with `-Δw(e) < 0`, every bond `(a, b)` of which has a drop
+`w a - w b ≥ (w x - w y) / (4 d #D)`.
 
-The path comes from the decomposition of the downhill current `(w a - w b)_+` of `w` along the
-open bonds of `D ∪ ∂D`, whose net outflow is `L w`, into at most `4 d #D` paths. -/
+The path comes from the decomposition of the downhill current `(w a - w b)_+` into at most `4 d #D`
+paths. -/
 theorem exists_heavy_currentPath {D : Finset (Site d)} {w : Site d → ℝ}
     (hw : ∀ x, x ∉ D → w x = 0) {x y : Site d} (hxy : OpenAdj ω x y)
     (hx : x ∈ D ∪ exitSet ω D) (hy : y ∈ D ∪ exitSet ω D) (hlt : w y < w x) :
@@ -160,7 +139,7 @@ theorem exists_heavy_currentPath {D : Finset (Site d)} {w : Site d → ℝ}
     obtain ⟨h, hlt'⟩ := (hφpos a b).1 hab
     simp only [hφ, h, ↓reduceIte]
     exact max_eq_left (by linarith)
-  -- The net outflow of the current is the Laplacian of `w`.
+  -- The net outflow of the current is `-Δw`.
   have hnet : ∀ a : W, netFlow φ a = laplacian ω w a := by
     intro a
     have hterm : ∀ b : W, φ a b - φ b a = if OpenAdj ω a b then w a - w b else 0 := by
@@ -209,7 +188,7 @@ theorem exists_heavy_currentPath {D : Finset (Site d)} {w : Site d → ℝ}
         exact Or.inr (mem_image.2 ⟨(e.2, p), mem_product.2 ⟨h₂, mem_univ _⟩, Prod.ext hp rfl⟩)
     · simp only [Prod.mk.injEq] at h
       exact Prod.ext (Subtype.ext h.1) (Subtype.ext h.2)
-  -- The heavy path of the decomposition through `(x, y)`.
+  -- The path of the decomposition through `(x, y)`.
   have hxy' : 0 < φ ⟨x, hx⟩ ⟨y, hy⟩ := (hφpos _ _).2 ⟨hxy, hlt⟩
   obtain ⟨s, e, p, c, hp, hs, he, hxyp, hc, hpc⟩ := exists_heavy_flowPath hφ0
     (h := fun a : W => w a) (fun a b hab => ((hφpos a b).1 hab).2) hxy'
@@ -243,27 +222,21 @@ theorem exists_heavy_currentPath {D : Finset (Site d)} {w : Site d → ℝ}
       _ ≤ c := hc
       _ ≤ w a' - w b' := h₁
 
-/-! ### The heavy path in a failing layer -/
+/-! ### The path in a failing layer -/
 
 section Layer
 
 variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **A large drop and a heavy flow path.** In dimension `d ≥ 2`, let `g` be the normalized Green
-function with `a > 0` satisfying `(dg)`, and `u` the potential of a neutral charge `f` carried by
-a finite set `S` of sites of the infinite cluster in `Q_t(z)`, the infinite cluster meeting
-`Q_t(z)`. Let `t ≤ r < b` with `t + 2 (P + 1) ≤ b`, let `w` be the killed solution of `L w = f`
-on `V ∩ Q_b(z)`, `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|` and `M(s) = sup_{V ∖ Q_s(z)} |u|`. Assume
-that the layer fails, `M(b) < δ M(r)` with `0 ≤ δ ≤ 1/12`, and that at every site `c` of the
-lattice shell `{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be pre-good and
-`T(c) ≤ P`. Write `L₀ = (2 (t + 2 (P + 1)) + 1)^d`. Then there are
-* an open bond `(x, y)` within sup distance `2 (P + 1)` of the lattice shell, with
-  `w x - w y ≥ A / (2 L₀)`;
-* a simple open path `p = p₁ ++ x :: y :: p₂` of sites of the infinite cluster through it, along
-  which `w` strictly decreases, from a site `s` with `L w (s) > 0` to a site `e` with
-  `L w (e) < 0`, each of which lies in `S` or outside `Q_b(z)`;
-* such that every bond `(v, v')` of `p` carries a drop `w v - w v' ≥ A / (8 d (2 b + 1)^d L₀)`.
--/
+/-- **A large drop and a flow path.** Let `d ≥ 2`, let `u` be the potential of a neutral charge `f`
+carried by a finite set `S` of vertices of the infinite cluster in `Q_t(z)`, and let `w` solve
+`-Δw = f` on `V ∩ Q_b(z)` with zero boundary values. Let `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|` and
+`M(s) = sup_{V ∖ Q_s(z)} |u|`, and assume that the layer fails, `M(b) < δ M(r)` with
+`0 ≤ δ ≤ 1/12`, and that the minimal scales on the shell `{|c - z|_∞ = t}` are at most `P`. Then
+there are an open bond `(x, y)` within sup distance `2 (P + 1)` of the shell, with
+`w x - w y ≥ A / (2 L₀)` where `L₀ = (2 (t + 2 (P + 1)) + 1)^d`, and a simple open path through it,
+along which `w` strictly decreases, with ends in `S` or outside `Q_b(z)`, every bond of which has a
+drop at least `A / (8 d (2 b + 1)^d L₀)`. -/
 theorem exists_heavy_path_killedPotential_of_fail (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}
@@ -315,7 +288,7 @@ theorem exists_heavy_path_killedPotential_of_fail (hd : 2 ≤ d) (ha : 0 < a)
       (mem_union_left _ hxD) (mem_union_left _ (hmemD y hyV hyQ)) (by linarith)
   have hWV : ∀ v ∈ D ∪ exitSet ω D, v ∈ infiniteCluster ω := fun v hv =>
     (mem_union.1 hv).elim (fun h => hDV h) fun h => coe_exitSet_subset_infiniteCluster hDV h
-  -- The divergence vanishes on `V ∩ Q_b(z)` off `S`, and the exit set lies outside `Q_b(z)`.
+  -- `-Δw` vanishes on `V ∩ Q_b(z)` off `S`, and the exit set lies outside `Q_b(z)`.
   have hend : ∀ v ∈ D ∪ exitSet ω D, laplacian ω w v ≠ 0 → v ∈ S ∨ v ∉ latticeCube z b := by
     intro v hv hne
     rcases mem_union.1 hv with hvD | hvX
@@ -344,17 +317,11 @@ theorem exists_heavy_path_killedPotential_of_fail (hd : 2 ≤ d) (ha : 0 < a)
         div_le_div₀ (by linarith) hdrop (by positivity) (by gcongr)
     _ ≤ w v - w v' := hcur v v' hvv'
 
-/-- **A heavy flow path in a failing layer.** The case of
-`exists_heavy_path_killedPotential_of_fail` for the layer `(n, b]`, with `r = ⌊(n + b) / 2⌋` and
-the shell at `t = n + ⌊(b - n) / 4⌋`, and with `f` carried by `S ⊆ Q_n(z)`. Assume
-`16 (P + 1) ≤ b - n`, the layer fails, `M(b) < δ M(r)` with `0 ≤ δ ≤ 1/12`, and at every site
-`c` of the lattice shell `{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be
-pre-good and `T(c) ≤ P`. Then there are an open bond `(x, y)` in
-the first half-layer `Q_r(z) ∖ Q_n(z)`, within sup distance `2 (P + 1)` of the lattice shell, with
-`w x - w y ≥ A / (2 (2 b + 1)^d)`, and a simple open path through it along which `w` strictly
-decreases, from a site of positive divergence to a site of negative divergence, both in `Q_n(z)`
-or outside `Q_b(z)`, every bond `(v, v')` of which carries `w v - w v' ≥ A / (8 d (2 b + 1)^{2d})`.
-In particular the path continues both ways out of the first half-layer. -/
+/-- **A flow path in a failing layer.** The case of `exists_heavy_path_killedPotential_of_fail` for
+the layer `(n, b]`, with `r = ⌊(n + b) / 2⌋`, the shell at `t = n + ⌊(b - n) / 4⌋`, `f` carried by
+`S ⊆ Q_n(z)` and `16 (P + 1) ≤ b - n`. The bond `(x, y)` lies in the first half-layer
+`Q_r(z) ∖ Q_n(z)` and has `w x - w y ≥ A / (2 (2 b + 1)^d)`, both ends of the path lie in `Q_n(z)`
+or outside `Q_b(z)`, and every bond of the path has a drop at least `A / (8 d (2 b + 1)^{2d})`. -/
 theorem exists_heavy_path_killedPotential_of_fail_layer (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}

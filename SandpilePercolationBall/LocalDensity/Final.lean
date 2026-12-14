@@ -6,17 +6,12 @@ import SandpilePercolationBall.LocalDensity.ProtectStep
 /-!
 # Assembly of the local density theorem
 
-Proposition `row` holds with a positive constant `A` (`exists_rowProperty_one_le`). Given the
-estimate (cancel) in its finite form, the failure bounds of (protect) and the null measurability
-of the list events of Section 7, Proposition `test` follows (`prop_test_of_all`), and with it the
-conclusion of the local density theorem (`local_density_of_row_test`).
-
-## Main statements
-
-* `exists_rowProperty_one_le`: Proposition `row` with `1 ≤ A`.
-* `local_density_of_cancel_protect`: the conclusion of the local density theorem from the finite
-  form of (cancel), the failure bounds of (protect) and the null measurability of list events.
-* `local_density_of_cancel`: the same with the failure bounds of (protect) proved.
+`exists_rowProperty_one_le` gives a form of Propositions 3.4 and 3.5. A form of Proposition 3.6, and
+with it Theorem 3.3, follows from three inputs: the bound on the conditional expectation of the
+character of the pairing (`CancelFiniteInput`, compare Lemma 6.8), the probability bounds for
+nonzero sums of charges along a row (`ProtectFailureInput`, compare Lemma 5.5) and the null
+measurability of the list events (`ListGoodNullMeasurable`). `local_density_of_cancel` proves the
+second input.
 -/
 
 open MeasureTheory Filter Topology
@@ -25,9 +20,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Proposition `row` with a positive constant.** For `d ≥ 2`, `p < 1`, `κ > 0`, the good-cube
-and Green function estimates and the density tail, Proposition `row` holds for some `A ≥ 1`, `K`
-and events `E`. -/
+/-- **A form of Propositions 3.4 and 3.5.** `RowProperty` holds for some `A ≥ 1`, `K` and events
+`E`. -/
 theorem exists_rowProperty_one_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
@@ -40,12 +34,9 @@ theorem exists_rowProperty_one_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p 
   unfold splitA
   omega
 
-/-- **The local density theorem from (cancel), (protect) and measurability.** Let `d ≥ 2`,
-`p < 1`, `κ` the homogenized diffusivity, and assume the good-cube and Green function estimates
-and the density tail. Suppose that (cancel) holds in its finite form for the regularity events of
-the cancellation estimate, that the failure bounds of (protect) hold whenever Proposition `row`
-does, and that the list events of Section 7 are null measurable. Then the conclusion of the local
-density theorem holds. -/
+/-- **Theorem 3.3 from three inputs**: the finite form of the bound on the conditional character,
+the failure bounds for sums of charges along a row, and the null measurability of the list
+events. -/
 theorem local_density_of_cancel_protect (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
@@ -83,9 +74,8 @@ theorem local_density_of_cancel_protect (hd : 2 ≤ d) {p : unitInterval} (hp₁
       (hmeas A K E)
   exact local_density_of_row_test hd hκ hgood hdens hgreen hrow htest
 
-/-- **The local density theorem from (cancel) and measurability.** As
-`local_density_of_cancel_protect`, with the failure bounds of (protect) proved
-(`protectFailureInput_of_all`). -/
+/-- **Theorem 3.3 from two inputs.** As `local_density_of_cancel_protect`, with the failure bounds
+for sums of charges along a row proved by `protectFailureInput_of_all`. -/
 theorem local_density_of_cancel (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)

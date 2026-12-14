@@ -6,51 +6,21 @@ import SandpilePercolationBall.Combinatorics.FilledThickening
 /-!
 # A large drop near a shell
 
-Let `V = infiniteCluster ω`. The *lattice shell* `{y ∈ ℤ^d : |y - z|_∞ = t}` is the boundary of
-the cube `Q_t(z)`; the shell `S_t(z)` of `Green/Shells.lean` is its intersection with `V`.
+Let `V = infiniteCluster ω`. The *lattice shell* `{y ∈ ℤ^d : |y - z|_∞ = t}` is the boundary of the
+cube `Q_t(z)`, and `S_t(z)` is its intersection with `V`.
 
-*Chaining along a shell.* For `d ≥ 2` the lattice shell is connected for nearest-neighbour
-adjacency: two of its sites on a common face are joined inside that face, and any two faces are
-joined through at most one intermediate face. Assume that at every site `c` of the lattice shell
-the connectivity threshold is at most `P`, so that `Q_P(c)` contains a site `v(c)` of `V` (a
-crossing witness of the cube of size `T(c)`), and two sites of `V ∩ Q_{P+1}(c)` are joined by an
-open path in `Q_{2P+2}(c)`. Following a nearest-neighbour path `c₀, c₁, …, c_m` of the lattice
-shell, the sites `v(cₖ)` and `v(cₖ₊₁)` both lie in `Q_{P+1}(cₖ)`, so they are joined by an open
-path within sup distance `2 (P + 1)` of the lattice shell. Hence any two sites `x₁, x₂` of
-`S_t(z)` are joined by an open path in this neighbourhood.
+For `d ≥ 2` the lattice shell is connected. If the minimal scale is at most `P` at every vertex `c`
+of the lattice shell, then each `Q_P(c)` contains a vertex of `V`, and following a path in the shell
+joins any two vertices of `S_t(z)` by an open path within sup distance `2 (P + 1)` of the shell.
+If `w x₁ - w x₂ ≥ Δ > 0` for two such vertices, then some bond of the path has
+`w x - w y ≥ Δ / (2 (t + 2 (P + 1)) + 1)^d`, since a simple path has fewer bonds than the number of
+vertices of the cube containing it.
 
-*A large drop.* A simple open path in a finite set `R` has fewer than `#R` bonds. If
-`w x₁ - w x₂ ≥ Δ > 0` along such a path, some bond `(x, y)` of the path carries
-`w x - w y ≥ Δ / #R`. With `R = Q_{t + 2(P+1)}(z)` this is `Δ / (2 (t + 2 (P + 1)) + 1)^d`.
-
-*Application to a failing layer.* Let `u` be the potential of a neutral charge carried by
-`V ∩ Q_t(z)`, `M(s) = sup_{V ∖ Q_s(z)} |u|`, and for `t ≤ r` let `w` be the killed solution of
-`L w = f` on `V ∩ Q_b(z)` and `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`. On the shell `S_t(z)` the
-potential `u` has oscillation at least `M(t) ≥ M(r)` (`shell_osc_ge`), and `|w - u| ≤ M(b)` on
-`V`, while `A ≤ M(r) + M(b)`. Hence `w x₁ - w x₂ ≥ A - 3 M(b)` for two sites of the shell, and
-some open bond near the shell carries a drop of `w` at least
-`(A - 3 M(b)) / (2 (t + 2 (P + 1)) + 1)^d`. If the layer fails, `M(b) < δ M(r)` with
-`δ ≤ 1/12`, then `11 M(b) < A`, and the drop is at least `A / (2 (2 (t + 2 (P + 1)) + 1)^d)`.
-
-## Main definitions
-
-* `latticeShell z t`: the lattice shell `{y : |y - z|_∞ = t}`.
-* `shellNeighbourhood z t K`: the sites within sup distance `K` of the lattice shell.
-
-## Main statements
-
-* `isConnectedOn_latticeShell`: for `d ≥ 2` the lattice shell is nearest-neighbour connected.
-* `exists_mem_infiniteCluster_mem_latticeCube_of_connThreshold_le`: `Q_P(c)` contains a site of
-  the infinite cluster when `T(c) ≤ P`.
-* `reachable_shellNeighbourhood_of_mem_shellSites`: two sites of `S_t(z)` are joined by an open
-  path within sup distance `2 (P + 1)` of the lattice shell.
-* `exists_openAdj_le_sub_of_reachable`: a drop `Δ` between two sites joined by an open path in a
-  finite set `R` gives an open bond with drop at least `Δ / #R`.
-* `exists_openAdj_le_sub_of_mem_shellSites`: a drop `Δ` between two sites of `S_t(z)` gives an
-  open bond near the shell with drop at least `Δ / (2 (t + 2 (P + 1)) + 1)^d`.
-* `annulusMax_le_exteriorSup_add`: `A ≤ M(r) + M(b)`.
-* `exists_openAdj_killedPotential_le_sub`, `exists_openAdj_killedPotential_le_sub_of_fail`: the
-  large drop of the killed solution near the shell `S_t(z)`.
+For a failing layer, let `u` be the potential of a neutral charge carried by `V ∩ Q_t(z)`,
+`M(s) = sup_{V ∖ Q_s(z)} |u|`, `-Δw = f` on `V ∩ Q_b(z)` with zero boundary values and
+`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`. The oscillation of `u` on `S_t(z)` is at least `M(r)` and
+`|w - u| ≤ M(b)`. If `M(b) < δ M(r)` with `δ ≤ 1/12`, some open bond near the shell has a drop of
+`w` at least `A / (2 (2 (t + 2 (P + 1)) + 1)^d)`.
 -/
 
 open Filter Topology Finset
@@ -59,7 +29,7 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Lattice shells and their neighbourhoods -/
+/-! ### Lattice shells and their neighborhoods -/
 
 section LatticeShell
 
@@ -76,7 +46,7 @@ theorem mem_latticeShell : y ∈ latticeShell z t ↔ y ∈ latticeCube z t ∧ 
 theorem mem_latticeShell_of_mem_shellSites (h : y ∈ shellSites ω z t) : y ∈ latticeShell z t :=
   (mem_shellSites.1 h).2
 
-/-- The sites within sup distance `K` of the lattice shell `{|y - z|_∞ = t}`. -/
+/-- The vertices within sup distance `K` of the lattice shell `{|y - z|_∞ = t}`. -/
 def shellNeighbourhood (z : Site d) (t K : ℕ) : Set (Site d) :=
   {y | ∃ c ∈ latticeShell z t, y ∈ latticeCube c K}
 
@@ -88,7 +58,7 @@ theorem latticeCube_subset_shellNeighbourhood {c : Site d} (hc : c ∈ latticeSh
     latticeCube c K ⊆ shellNeighbourhood z t K :=
   fun _ hy => ⟨c, hc, hy⟩
 
-/-- The neighbourhood of radius `K` of the lattice shell of radius `t` lies in `Q_{t+K}(z)`. -/
+/-- The neighborhood of radius `K` of the lattice shell of radius `t` lies in `Q_{t+K}(z)`. -/
 theorem shellNeighbourhood_subset_latticeCube (z : Site d) (t K : ℕ) :
     shellNeighbourhood z t K ⊆ latticeCube z (t + K) := by
   rintro y ⟨c, ⟨hc, -⟩, hy⟩ i
@@ -98,7 +68,7 @@ theorem shellNeighbourhood_subset_latticeCube (z : Site d) (t K : ℕ) :
   push_cast
   constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
 
-/-- The neighbourhood of radius `K` of the lattice shell of radius `t` avoids the cube `Q_m(z)`
+/-- The neighborhood of radius `K` of the lattice shell of radius `t` avoids the cube `Q_m(z)`
 when `m + K < t`. -/
 theorem notMem_latticeCube_of_mem_shellNeighbourhood {m : ℕ} (hy : y ∈ shellNeighbourhood z t K)
     (hm : m + K < t) : y ∉ latticeCube z m := by
@@ -110,8 +80,8 @@ theorem notMem_latticeCube_of_mem_shellNeighbourhood {m : ℕ} (hy : y ∈ shell
   rw [abs_le] at h₁ h₂
   rcases abs_cases (c i - z i) with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
 
-/-- Two sites of the cube `Q_t(z)` sharing a coordinate `i` with `|a i - z i| = t` are joined by
-a nearest-neighbour path in the lattice shell: the sites between them keep this coordinate. -/
+/-- Two vertices of the cube `Q_t(z)` sharing a coordinate `i` with `|a i - z i| = t` are joined by
+a nearest-neighbor path in the lattice shell: the vertices between them keep this coordinate. -/
 theorem reflTransGen_latticeShell_of_apply_eq {a b : Site d} (ha : a ∈ latticeCube z t)
     (hb : b ∈ latticeCube z t) {i : Fin d} (hai : |a i - z i| = t) (hab : a i = b i) :
     Relation.ReflTransGen
@@ -127,13 +97,13 @@ theorem reflTransGen_latticeShell_of_apply_eq {a b : Site d} (ha : a ∈ lattice
       have hyi : y i = a i := by omega
       rw [hyi, hai]
 
-/-- **The lattice shell is connected.** In dimension `d ≥ 2`, any two sites of the lattice shell
-`{|y - z|_∞ = t}` are joined by a nearest-neighbour path in the lattice shell. -/
+/-- **The lattice shell is connected.** In dimension `d ≥ 2`, any two vertices of the lattice shell
+`{|y - z|_∞ = t}` are joined by a nearest-neighbor path in the lattice shell. -/
 theorem isConnectedOn_latticeShell (hd : 2 ≤ d) (z : Site d) (t : ℕ) :
     IsConnectedOn LatticeAdj (latticeShell z t) := by
   have : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
-  -- Sites on faces orthogonal to distinct directions `i ≠ j` are joined through the corner
-  -- site obtained by copying the `j`-th coordinate.
+  -- Vertices on faces orthogonal to distinct directions `i ≠ j` are joined through the corner
+  -- vertex obtained by copying the `j`-th coordinate.
   have key : ∀ a ∈ latticeShell z t, ∀ b ∈ latticeShell z t, ∀ i j, i ≠ j →
       |a i - z i| = t → |b j - z j| = t →
       Relation.ReflTransGen
@@ -177,9 +147,9 @@ end LatticeShell
 
 section Chain
 
-/-- **Sites of the infinite cluster near a centre.** In dimension `d ≥ 1`, if only finitely many
-cubes of center `c` fail to be pre-good and `T(c) ≤ P`, the cube `Q_P(c)` contains a site of the
-infinite cluster: a crossing witness of the cube of center `c` and size `T(c)`. -/
+/-- **Vertices of the infinite cluster near a center.** In dimension `d ≥ 1`, if only finitely many
+cubes of center `c` fail to be pre-good and `T(c) ≤ P`, the cube `Q_P(c)` contains a vertex of the
+infinite cluster. -/
 theorem exists_mem_infiniteCluster_mem_latticeCube_of_connThreshold_le (hd : 1 ≤ d) {c : Site d}
     (hfin : ∀ᶠ N in atTop, IsPreGoodCube ω c N) {P : ℕ} (hP : connThreshold ω c ≤ P) :
     ∃ v ∈ infiniteCluster ω, v ∈ latticeCube c P := by
@@ -188,16 +158,16 @@ theorem exists_mem_infiniteCluster_mem_latticeCube_of_connThreshold_le (hd : 1 �
   exact ⟨v, hv.mem_infiniteCluster hd (one_le_connThreshold ω c)
     (forall_isPreGoodCube_of_connThreshold_le hfin le_rfl), latticeCube_mono hP hv.1⟩
 
-/-- **Chaining along a shell.** In dimension `d ≥ 2`, assume that at every site `c` of the
+/-- **Chaining along a shell.** In dimension `d ≥ 2`, assume that at every vertex `c` of the
 lattice shell `{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be pre-good and
-`T(c) ≤ P`. Then any two sites of the shell `S_t(z)` of the infinite cluster are joined by an
-open path within sup distance `2 (P + 1)` of the lattice shell. -/
+`T(c) ≤ P`. Then any two vertices of `S_t(z)` are joined by an open path within sup distance
+`2 (P + 1)` of the lattice shell. -/
 theorem reachable_shellNeighbourhood_of_mem_shellSites (hd : 2 ≤ d) {z : Site d} {t P : ℕ}
     (hT : ∀ c ∈ latticeShell z t,
       (∀ᶠ N in atTop, IsPreGoodCube ω c N) ∧ connThreshold ω c ≤ P)
     {x₁ x₂ : Site d} (hx₁ : x₁ ∈ shellSites ω z t) (hx₂ : x₂ ∈ shellSites ω z t) :
     (openGraphIn ω (shellNeighbourhood z t (2 * (P + 1)))).Reachable x₁ x₂ := by
-  -- A site `v c` of the infinite cluster in `Q_P(c)`, equal to `c` when `c` itself is in the
+  -- A vertex `v c` of the infinite cluster in `Q_P(c)`, equal to `c` when `c` itself is in the
   -- infinite cluster.
   have hv : ∀ c ∈ latticeShell z t, ∃ v ∈ infiniteCluster ω,
       v ∈ latticeCube c P ∧ (c ∈ infiniteCluster ω → v = c) := by
@@ -208,7 +178,7 @@ theorem reachable_shellNeighbourhood_of_mem_shellSites (hd : 2 ≤ d) {z : Site 
         (by omega) (hT c hc).1 (hT c hc).2
       exact ⟨v, hvV, hvc, fun h => absurd h hcV⟩
   choose! v hvV hvc hvself using hv
-  -- Neighbouring sites of the lattice shell give joined sites of the infinite cluster.
+  -- Neighboring vertices of the lattice shell give joined vertices of the infinite cluster.
   have hstep : ∀ a b, a ∈ latticeShell z t → b ∈ latticeShell z t → LatticeAdj a b →
       (openGraphIn ω (shellNeighbourhood z t (2 * (P + 1)))).Reachable (v a) (v b) := by
     intro a b ha hb hab
@@ -261,7 +231,7 @@ theorem sub_le_length_mul_of_walk {K : ℝ} :
     push_cast
     linarith
 
-/-- The sites visited by a walk of `openGraphIn ω Q` starting in `Q` lie in `Q`. -/
+/-- The vertices visited by a walk of `openGraphIn ω Q` starting in `Q` lie in `Q`. -/
 theorem mem_of_mem_support_walk :
     ∀ {u v : Site d} (p : (openGraphIn ω Q).Walk u v), u ∈ Q → ∀ x ∈ p.support, x ∈ Q := by
   intro u v p
@@ -311,14 +281,11 @@ end Drop
 
 /-! ### A large drop near a shell -/
 
-/-- **A large drop near a shell.** In dimension `d ≥ 2`, assume that at every site `c` of the
+/-- **A large drop near a shell.** In dimension `d ≥ 2`, assume that at every vertex `c` of the
 lattice shell `{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be pre-good and
-`T(c) ≤ P`. If two sites `x₁, x₂` of the shell `S_t(z)` satisfy `w x₁ - w x₂ ≥ Δ > 0`, then
-some open bond `(x, y)` of the infinite cluster, within sup distance `2 (P + 1)` of the lattice
-shell, carries a drop `w x - w y ≥ Δ / (2 (t + 2 (P + 1)) + 1)^d`.
-
-The denominator is the number of sites of `Q_{t + 2(P+1)}(z)`, which bounds the number of bonds
-of a simple open path joining `x₁` to `x₂` near the shell. -/
+`T(c) ≤ P`. If two vertices `x₁, x₂` of `S_t(z)` satisfy `w x₁ - w x₂ ≥ Δ > 0`, then some open bond
+`(x, y)` of the infinite cluster, within sup distance `2 (P + 1)` of the lattice shell, has
+`w x - w y ≥ Δ / (2 (t + 2 (P + 1)) + 1)^d`. -/
 theorem exists_openAdj_le_sub_of_mem_shellSites (hd : 2 ≤ d) {z : Site d} {t P : ℕ}
     (hT : ∀ c ∈ latticeShell z t,
       (∀ᶠ N in atTop, IsPreGoodCube ω c N) ∧ connThreshold ω c ≤ P)
@@ -341,15 +308,16 @@ theorem exists_openAdj_le_sub_of_mem_shellSites (hd : 2 ≤ d) {z : Site d} {t P
   push_cast at hdrop'
   exact hdrop'
 
-/-! ### A large drop of the killed solution in a failing layer -/
+/-! ### A large drop of the solution with zero boundary values in a failing layer -/
 
 section Layer
 
 variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **The annulus maximum is controlled by the exterior suprema.** Let `L u = f` on `V ∩ Q_b(z)`,
-with `u → 0` at infinity along the infinite cluster, and let `w` be the killed solution of
-`L w = f` on `V ∩ Q_b(z)`. Then `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w| ≤ M(r) + M(b)`. -/
+/-- **The maximum on the annulus is controlled by the exterior suprema.** Let `-Δu = f` on
+`V ∩ Q_b(z)`, with `u → 0` at infinity along the infinite cluster, and let `w` solve `-Δw = f` on
+`V ∩ Q_b(z)` with zero boundary values. Then
+`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w| ≤ M(r) + M(b)`. -/
 theorem annulusMax_le_exteriorSup_add {f u : Site d → ℝ} {z : Site d} {r b : ℕ}
     (hu : ∀ x ∈ cubeSites ω z b, laplacian ω u x = f x)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0)) :
@@ -364,15 +332,11 @@ theorem annulusMax_le_exteriorSup_add {f u : Site d → ℝ} {z : Site d} {r b :
   have h₃ := abs_sub_abs_le_abs_sub (killedPotential ω (cubeSites ω z b) f x) (u x)
   linarith
 
-/-- **A large drop of the killed solution near a shell.** In dimension `d ≥ 2`, let `g` be the
-normalized Green function with `a > 0` satisfying `(dg)`, and `u` the potential of a neutral
-charge `f` carried by a finite set `S` of sites of the infinite cluster in `Q_t(z)`, the infinite
-cluster meeting `Q_t(z)`. For `t ≤ r`, let `w` be the killed solution of `L w = f` on
-`V ∩ Q_b(z)`, `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|` and `M(s) = sup_{V ∖ Q_s(z)} |u|`. Assume
-that at every site `c` of the lattice shell `{|c - z|_∞ = t}` only finitely many cubes of center
-`c` fail to be pre-good and `T(c) ≤ P`, and that `3 M(b) < A`. Then some open bond `(x, y)` of
-the infinite cluster within sup distance `2 (P + 1)` of the lattice shell carries a drop
-`w x - w y ≥ (A - 3 M(b)) / (2 (t + 2 (P + 1)) + 1)^d`. -/
+/-- **A large drop near a shell for the potential of a charge.** Let `d ≥ 2`, let `u` be the
+potential of a neutral charge `f` carried by a finite set of vertices of the infinite cluster in
+`Q_t(z)`, and let `w`, `A` and `M` be as above, with `t ≤ r`. If the minimal scales on the shell are
+at most `P` and `3 M(b) < A`, then some open bond within sup distance `2 (P + 1)` of the lattice
+shell has `w x - w y ≥ (A - 3 M(b)) / (2 (t + 2 (P + 1)) + 1)^d`. -/
 theorem exists_openAdj_killedPotential_le_sub (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}
@@ -405,11 +369,10 @@ theorem exists_openAdj_killedPotential_le_sub (hd : 2 ≤ d) (ha : 0 < a)
   exact exists_openAdj_le_sub_of_mem_shellSites hd hT hx₁ hx₂ (by linarith)
     (by linarith [h₁.1, h₁.2, h₂.1, h₂.2])
 
-/-- **A large drop of the killed solution in a failing layer.** Under the hypotheses of
-`exists_openAdj_killedPotential_le_sub`, with `t ≤ r < b`, assume that the layer fails:
-`M(b) < δ M(r)` with `0 ≤ δ ≤ 1/12`. Then `A > 0`, and some open bond `(x, y)` of the infinite
-cluster within sup distance `2 (P + 1)` of the lattice shell `{|y - z|_∞ = t}` carries a drop
-`w x - w y ≥ A / (2 (2 (t + 2 (P + 1)) + 1)^d)`. -/
+/-- **A large drop in a failing layer.** Under the hypotheses of
+`exists_openAdj_killedPotential_le_sub` with `t ≤ r < b`, assume that `M(b) < δ M(r)` with
+`0 ≤ δ ≤ 1/12`. Then `A > 0`, and some open bond `(x, y)` within sup distance `2 (P + 1)` of the
+lattice shell has `w x - w y ≥ A / (2 (2 (t + 2 (P + 1)) + 1)^d)`. -/
 theorem exists_openAdj_killedPotential_le_sub_of_fail (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}

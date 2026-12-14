@@ -3,47 +3,28 @@ import SandpilePercolationBall.LocalDensity.ChildComparisonPoly
 import SandpilePercolationBall.LocalDensity.ChildComparisonError
 
 /-!
-# The child comparison on a row of cells
+# The comparison on the small balls along a row of cells
 
-Fix a cube `J = cube b L` tiled by cells of side `1 / k`, the scale `h = 1 / (K k)` with an
-integer `K ≥ 4`, a parent radius `l` and the child radius `m = ⌊l / (K k)⌋ = ⌊h l⌋`. A choice `χ`
-(`CellChoice`) selects a row of cells in the direction `j`; the cell at position `t` of the row has
-centre `X_t = Y + (t / k) e_j`, where `Y` is the base point of the row (`rowBase`).
+This file is a form of Step 6 in the proof of Proposition 7.4. A cube is tiled by cells of side
+`1 / k`, with `h = 1 / (K k)` for an integer `K ≥ 4`, the large ball has radius `l` and the small
+balls have radius `m = ⌊l / (K k)⌋ = ⌊h l⌋`. A `CellChoice` selects a row of cells in the direction
+`j`. The cell at position `t` has center `X_t = Y + (t / k) e_j`, where `Y` is `rowBase`.
 
-**Children.** The child at position `t` is the cluster ball `V ∩ B_m(z_t)` about the rounded
-centre `z_t = ⌊l Y⌋ + t ⌊l / k⌋ e_j` (`childCentre`). The rounding is common to the row, so
-* distinct children of a row in the first direction are at sup distance at least
-  `⌊l / k⌋ ≥ K m` (`isRow_image_childCentre`): they form a row as in Proposition `row`;
-* `|z_t - l X_t| ≤ d + t ≤ d + n`, `n = cellCount L k` (`dist_childCentre_le`), a bound
-  independent of `l`.
+The small ball at position `t` is `V ∩ B_m(z_t)` with `z_t = ⌊l Y⌋ + t ⌊l / k⌋ e_j`
+(`childCentre`). The rounding is common to the row, so the centers of a row in the first direction
+form a row with spacing at least `K m`, as in Proposition 3.5, and `|z_t - l X_t| ≤ d + n` with
+`n = cellCount L k`, independently of `l`.
 
-**The child comparison** (`child_comparison`). Let `v = v_{D_l(0)}(r)` with `L r = 0` on
-`D_l(0)`, let `Ṽ` be within `e₁` of `v(x) / l²` at the scaled sites `x / l` of `D_l(0)` and
-within `ζ h²` of `W` on `J`, and let `χ` be valid for `W` with tolerance `δ h²` (`IsValidChoice`):
-on every good cell `C` (non-exceptional and designated), `W` is within `δ h²` of
-`p_C = c_C + H_C - d_C |X - X_C|²` on `B̄_{2h}(X_C)` (`cellPoly_eq`). Let `J_C` be harmonic on the
-child ball and within `e₄` of `x ↦ l² H_C(x / l)` on `V ∩ B_{m+1}(z_C)`, and let some site of `V`
-lie within `ρ < m` of `z_C`. If `l ≥ (1 + d + n) K k` and `R₀ l + d + n + m + 1 ≤ l`, where
-`|X| ≤ R₀` on `J`, then at the anchor `y_C` of the child ball (its site nearest to `z_C`)
+The comparison `child_comparison` states that if `Ṽ` is close to `v_l(x) / l²` on the large ball and
+to `W` on the cube, and if the choice is valid for `W`, then at the vertex `y_t` of each good small
+ball nearest to its center
 ```
-  |v_{D_m(z_C)}(r - J_C)(y_C) / m² - d_C| ≤ 2 (ζ + δ) + ε_{l,k},
-  ε_{l,k} = 2 (ζ + δ) ((1 + 1/m)² - 1)
-              + (2 l² e₁ + 2 e₄ + |d_C| ((ρ + A)² + (1 + A)(2m + 1 + A)) + 1) / m²
+  |v_{D_m(z_t)}(r - J_t)(y_t) / m² - d_t| ≤ 2 (ζ + δ) + ε_{l,k},
 ```
-with `A = d + n` (`childError`). With the tolerance `δ = 2 d ζ + 2 ε` of
-`exists_isValidChoice_of_isCellApprox`, `2 (ζ + δ) = C_d ζ + ε_k` with `C_d = 2 (2d + 1)` and
-`ε_k = 4 ε` (the `ε` of the cell lemma), and `ε_{l,k}` tends to zero as `l → ∞` at fixed `k`
-when `e₁ → 0`, `e₄ = o(l²)` and `ρ = o(l)`, since `d_C`, `A` are fixed and `m ~ l / (K k)`.
-
-## Main definitions
-
-* `rowBase`, `childCentre`: the base point of a row and the rounded centres of the children.
-
-## Main statements
-
-* `closedBall_cellCenter_subset_cube`: for `K ≥ 4`, `B̄_{2h}(X_C)` lies in the cube.
-* `cellCenter_rowCell`, `dist_childCentre_le`, `isRow_image_childCentre`: the children.
-* `child_comparison`: the child comparison.
+where `J_t` is harmonic and close to `l²` times the harmonic part of the cell polynomial, and
+`ε_{l,k}` is `childError`. With the tolerance `δ = 2 d ζ + 2 ε` of
+`exists_isValidChoice_of_isCellApprox`, `2 (ζ + δ) = 2 (2d + 1) ζ + 4 ε`, and `ε_{l,k}` tends to
+zero as `l → ∞` at fixed `k` when `e₁ → 0`, `e₄ = o(l²)` and `ρ = o(l)`.
 -/
 
 open Metric Laplacian Finset
@@ -61,7 +42,7 @@ private lemma norm_le_sum_abs_apply (w : Space d) : ‖w‖ ≤ ∑ i, |w i| := 
     _ = ∑ i, ‖w i‖ := Real.sqrt_sq (Finset.sum_nonneg fun i _ => norm_nonneg _)
     _ = ∑ i, |w i| := by simp only [Real.norm_eq_abs]
 
-/-- For `K ≥ 4`, the closed ball of radius `2 / (K k)` about the centre of a cell lies in the
+/-- For `K ≥ 4`, the closed ball of radius `2 / (K k)` about the center of a cell lies in the
 cell, hence in the cube. -/
 theorem closedBall_cellCenter_subset_cube (b : Fin d → ℝ) {L : ℝ} (hL : 0 ≤ L) {k : ℕ}
     (hk : 0 < k) {K : ℝ} (hK : 4 ≤ K) (i : Fin d → Fin (cellCount L k)) :
@@ -84,20 +65,20 @@ theorem closedBall_cellCenter_subset_cube (b : Fin d → ℝ) {L : ℝ} (hL : 0 
   have e₂ : (((i l : ℕ) : ℝ) + 1 / 2) / k + 1 / 2 / k = (((i l : ℕ) : ℝ) + 1) / k := by ring
   constructor <;> linarith
 
-/-! ### Rounded centres of the children -/
+/-! ### Rounded centers of the small balls -/
 
 section Centre
 
 variable {n : ℕ}
 
-/-- The base point `Y` of the row `row` of cells in the direction `j`: the centre of the cell at
+/-- The base point `Y` of the row `row` of cells in the direction `j`: the center of the cell at
 position `t` is `Y + (t / k) e_j`. -/
 noncomputable def rowBase (b : Fin d → ℝ) (k : ℕ) (j : Fin d)
     (row : {l : Fin d // l ≠ j} → Fin n) : Space d :=
   WithLp.toLp 2 fun i =>
     if h : i = j then b i + 1 / 2 / k else b i + (((row ⟨i, h⟩ : ℕ) : ℝ) + 1 / 2) / k
 
-/-- The centre of the cell at position `t` of a row is `Y + (t / k) e_j`. -/
+/-- The center of the cell at position `t` of a row is `Y + (t / k) e_j`. -/
 theorem cellCenter_rowCell (b : Fin d → ℝ) (k : ℕ) (j : Fin d)
     (row : {l : Fin d // l ≠ j} → Fin n) (t : Fin n) (i : Fin d) :
     cellCenter b k (rowCell j row t) i =
@@ -109,8 +90,8 @@ theorem cellCenter_rowCell (b : Fin d → ℝ) (k : ℕ) (j : Fin d)
     ring
   · simp only [rowBase, rowCell_of_ne _ _ h, h, dite_false, ite_false, add_zero]
 
-/-- The rounded centre `z_t = ⌊l Y⌋ + t ⌊l / k⌋ e_j` of the child at position `t` of the row
-`row` in the direction `j`, for the parent radius `l`. -/
+/-- The rounded center `z_t = ⌊l Y⌋ + t ⌊l / k⌋ e_j` of the small ball at position `t` of the row
+`row` in the direction `j`, for the large radius `l`. -/
 noncomputable def childCentre (b : Fin d → ℝ) (k : ℕ) (j : Fin d)
     (row : {l : Fin d // l ≠ j} → Fin n) (l : ℕ) (t : Fin n) : Site d :=
   fun i => ⌊(l : ℝ) * rowBase b k j row i⌋ + if i = j then (((t : ℕ) * (l / k) : ℕ) : ℤ) else 0
@@ -152,7 +133,7 @@ theorem abs_childCentre_sub_le (hk : 0 < k) (t : Fin n) (i : Fin d) :
     rw [abs_le]
     constructor <;> linarith
 
-/-- **Displacement of the rounded centres.** `|z_t - l X_t| ≤ d + n`. -/
+/-- **Displacement of the rounded centers.** `|z_t - l X_t| ≤ d + n`. -/
 theorem dist_childCentre_le (hk : 0 < k) (t : Fin n) :
     dist (toEuclidean (childCentre b k j row l t)) ((l : ℝ) • cellCenter b k (rowCell j row t)) ≤
       d + n := by
@@ -170,10 +151,9 @@ theorem dist_childCentre_le (hk : 0 < k) (t : Fin n) :
   have ht : ((t : ℕ) : ℝ) ≤ n := by exact_mod_cast t.isLt.le
   linarith
 
-/-- **Spacing of the children.** For a row in the first direction, the rounded centres of the
-children at any set of positions form a row at spacing `K ⌊l / (K k)⌋`: they share their other
-coordinates, and distinct ones differ by a nonzero multiple of `⌊l / k⌋ ≥ K ⌊l / (K k)⌋` in the
-first coordinate. -/
+/-- **Spacing of the small balls.** For a row in the first direction, the rounded centers at any set
+of positions form a row with spacing `K ⌊l / (K k)⌋`: they share their other coordinates, and
+distinct ones differ by a nonzero multiple of `⌊l / k⌋` in the first coordinate. -/
 theorem isRow_image_childCentre (hj : (j : ℕ) = 0) (T : Finset (Fin n)) (K : ℕ) :
     IsRow (T.image (childCentre b k j row l)) (K * (l / (K * k))) := by
   constructor
@@ -204,20 +184,14 @@ theorem isRow_image_childCentre (hj : (j : ℕ) = 0) (T : Finset (Fin n)) (K : �
 
 end Centre
 
-/-! ### The child comparison -/
+/-! ### The comparison -/
 
-/-- **Child comparison.** Let `χ` be a choice of a row of cells in the direction `j`, valid for
-`W` with label scale `ζ h` and tolerance `δ h²`, where `h = 1 / (K k)` with `K ≥ 4`, and let
-`m = ⌊l / (K k)⌋ > 0`. Assume `|X| ≤ R₀` on the cube, `l ≥ (1 + d + n) K k` and
-`R₀ l + d + n + m + 1 ≤ l`, with `n = cellCount L k`. Let `v_l = v_{D_l(0)}(r)` with `L r = 0` on
-`D_l(0)`, and let `Ṽ` satisfy `|Ṽ(x / l) - v_l(x) / l²| ≤ e₁` on `D_l(0)` and `|Ṽ - W| ≤ ζ h²` on
-the cube. For each good position `t`, with child centre `z_t`, cell centre `X_t`, and
-`d_t = -ΔF(X_t) / (2d)`, let `J_t` be harmonic on `D_m(z_t)` and within `e₄` of
-`x ↦ l² H_t(x / l)` on `V ∩ B_{m+1}(z_t)` (`H_t = cellHarmonic`), and let some site of `V` lie
-within `ρ < m` of `z_t`. Then the value of `v_{D_m(z_t)}(r - J_t)` at the anchor of `D_m(z_t)`
-satisfies `|v / m² - d_t| ≤ 2 (ζ + δ) + ε_{l,k}`, where `ε_{l,k} = childError` is
-`2 (ζ + δ) ((1 + 1/m)² - 1) + (2 l² e₁ + 2 e₄ + |d_t| ((ρ + A)² + (1 + A)(2m + 1 + A)) + 1) / m²`
-with `A = d + n`. -/
+/-- **Comparison on the small balls of a row.** Let the choice `χ` be valid for `W` with label
+scale `ζ h` and tolerance `δ h²`, where `h = 1 / (K k)`. Let `Ṽ` be within `e₁` of `v_l(x) / l²` on
+the large ball and within `ζ h²` of `W` on the cube, and for each good position `t` let `J_t` be
+harmonic on the small ball and within `e₄` of `x ↦ l² H_t(x / l)`, where `H_t = cellHarmonic`.
+Then, for large `l`, the value of `v_{D_m(z_t)}(r - J_t) / m²` at the vertex of the small ball
+nearest to `z_t` is within `2 (ζ + δ) + childError` of `d_t = -ΔF(X_t) / (2d)`. -/
 theorem child_comparison {ω : Config d} {b : Fin d → ℝ} {L : ℝ} (hL : 0 ≤ L) {K k l m : ℕ}
     (hk : 0 < k) (hK : 4 ≤ K) (hm : m = l / (K * k)) (hm0 : 0 < m) {j : Fin d}
     {χ : CellChoice d (cellCount L k) j} {dstar ν σ ζ δ m₀ : ℝ} {W Vt : Space d → ℝ}
@@ -269,7 +243,7 @@ theorem child_comparison {ω : Config d} {b : Fin d → ℝ} {L : ℝ} (hL : 0 �
     linarith
   have hX₀ : X₀ ∈ cube b L := cellCenter_mem_cube b hL hk _
   have ha : dist (toEuclidean z) ((l : ℝ) • X₀) ≤ d + cellCount L k := dist_childCentre_le hk t
-  -- the child ball and its stencil lie in the parent ball
+  -- the small ball and its boundary lie in the large ball
   have hz : ‖toEuclidean z‖ + m + 1 ≤ l := by
     have h₃ : ‖(l : ℝ) • X₀‖ ≤ l * R₀ := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos hl]
@@ -278,7 +252,7 @@ theorem child_comparison {ω : Config d} {b : Fin d → ℝ} {L : ℝ} (hL : 0 �
       rw [dist_eq_norm]
       exact norm_le_norm_add_norm_sub' _ _
     linarith
-  -- the scaled sites of the child ball and of its stencil lie in `B̄_{2h}(X₀)`
+  -- the scaled sites of the small ball and of its boundary lie in `B̄_{2h}(X₀)`
   have hball : ∀ x, x ∈ clusterBall ω z m ∨ x ∈ stencil ω (clusterBall ω z m) →
       (l : ℝ)⁻¹ • toEuclidean x ∈ closedBall X₀ (2 / (K * k)) := by
     intro x hx

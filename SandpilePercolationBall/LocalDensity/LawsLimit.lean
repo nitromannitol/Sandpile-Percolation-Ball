@@ -8,29 +8,18 @@ import SandpilePercolationBall.Lifts.ForcingLimit
 import SandpilePercolationBall.Shape.TorsionEstimateWeak
 
 /-!
-# Scaled limits of phase potentials along sequences of radii
+# Scaled limits of the functions `v_D(r)` along sequences of radii
 
-Fix a configuration `ω` for which the Green function input holds with the conductivity `θ κ` and
-the density input with the density `θ`, where `θ, κ > 0`. For radii `m` and phases `r` let
-`v_m(r) = v_{D_m}(r)` be the phase potential on `D_m = V ∩ B_m(0)` (`ballPhasePotential`) and
-`Ṽ_m(r) ∈ C(B̄₁)` its interpolation (`scaledInterp`).
+Fix a configuration `ω` for which the Green function estimate with conductivity `θ κ` and the
+density estimate with density `θ` hold, where `θ, κ > 0`. Let `v_m(r) = v_{D_m}(r)` on `D_m = V ∩
+B_m(0)` (`ballPhasePotential`) and `Ṽ_m(r) ∈ C(B̄₁)` its interpolation.
 
-Whatever the phase, `|L v_m(r)| ≤ 2d` on `D_m` and `|v_m(r)| ≤ 1` off `D_m`; if `L r = 0` in `𝕋`
-on `D_m`, then `0 ≤ L v_m(r) ≤ 2d - 1` on `D_m`.
-
-**Theorem** (`exists_subseq_tendsto_scaledInterp`). For radii `m_k → ∞` and arbitrary phases
-`r_k`, along a subsequence `v_{m_k}(r_k)(x) / m_k² → W(x / m_k)` uniformly on `D_{m_k}`, for a
-continuous `W` vanishing off the open unit ball, and `Ṽ_{m_k}(r_k) → W` uniformly on `B̄₁`.
-
-The first part is the compactness of scaled Dirichlet solutions; the second is the interpolation
-of uniform limits, since the scaled cluster balls become dense in `B̄₁`.
-
-**Theorem** (`exists_subseq_tendsto_scaledInterp_mem_limitProfiles`). If moreover `L r_k = 0` in
-`𝕋` on `D_{m_k}`, then the limit along a further subsequence is a limit profile: the scaled
-charges `m^{-d} ∑_{x ∈ D_m} L v_m(x) δ_{x / m}` converge weakly along a subsequence to a measure
-`ν`, which is dominated by `(2d - 1) θ` times Lebesgue measure since `L v_m ≤ 2d - 1` and the
-cluster has density `θ`; hence `ν = f dX` with `0 ≤ f ≤ (2d - 1) θ`, and the weak forcing limit
-theorem gives `θ κ ΔW = -f` weakly in the unit ball.
+For radii `m_k → ∞` and arbitrary `r_k`, along a subsequence `v_{m_k}(r_k)(x) / m_k² - W(x / m_k)`
+tends to zero uniformly on `D_{m_k}` for a continuous `W` vanishing off the open unit ball, and
+`Ṽ_{m_k}(r_k) → W` uniformly on `B̄₁`. If moreover `Δ r_k = 0` in `𝕋` on `D_{m_k}`, then along a
+further subsequence the measures `m^{-d} ∑_{x ∈ D_m} (-Δv_m(x)) δ_{x / m}` converge weakly to
+`f dX` with `0 ≤ f ≤ (2d - 1) θ`, since `-Δv_m ≤ 2d - 1` and the cluster has density `θ`, and
+`θ κ ΔW = -f` weakly in the unit ball.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -39,25 +28,25 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Bounds on phase potentials -/
+/-! ### Bounds on `v_D(r)` -/
 
 section Bounds
 
 variable {ω : Config d} {D : Finset (Site d)} {r : Site d → UnitAddCircle}
 
-/-- The phase potential on `D_m = V ∩ B_m(0)`. -/
+/-- The function `v_D(r)` on `D = D_m = V ∩ B_m(0)`. -/
 noncomputable def ballPhasePotential (ω : Config d) (m : ℕ) (r : Site d → UnitAddCircle) :
     Site d → ℝ :=
   phasePotential ω (clusterBall ω 0 m) r
 
-/-- Off `D`, the phase potential is the representative of the phase in `[0, 1)`. -/
+/-- Off `D`, `v_D(r)` is the representative of `r` in `[0, 1)`. -/
 theorem abs_phasePotential_le_one_of_notMem {x : Site d} (hx : x ∉ D) :
     |phasePotential ω D r x| ≤ 1 := by
   rw [phasePotential_of_notMem hx, abs_of_nonneg (fracRep_nonneg _)]
   exact (fracRep_lt_one _).le
 
-/-- For a phase with `L r = 0` in `𝕋` on `D ⊆ V`, the Laplacian of the phase potential is stable
-on `D`, hence lies in `[0, 2d - 1]`. -/
+/-- If `Δ r = 0` in `𝕋` on `D ⊆ V`, then `-Δv_D(r)` is stable on `D`, hence lies in
+`[0, 2d - 1]`. -/
 theorem laplacian_phasePotential_mem_Icc (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (hr : ∀ x ∈ D, laplacian ω r x = 0) {x : Site d} (hx : x ∈ D) :
     0 ≤ laplacian ω (phasePotential ω D r) x ∧
@@ -69,7 +58,7 @@ theorem laplacian_phasePotential_mem_Icc (hD : (D : Set (Site d)) ⊆ infiniteCl
   rw [hs x hx]
   exact ⟨by exact_mod_cast h0, by exact_mod_cast h3⟩
 
-/-- The Laplacian of a phase potential is at most `2d` in absolute value on `D`. -/
+/-- `|Δv_D(r)|` is at most `2d` on `D`. -/
 theorem abs_laplacian_phasePotential_le (ω : Config d) (D : Finset (Site d))
     (r : Site d → UnitAddCircle) {x : Site d} (hx : x ∈ D) :
     |laplacian ω (phasePotential ω D r) x| ≤ 2 * d := by
@@ -98,7 +87,7 @@ end Bounds
 
 section Pairing
 
-/-- A cluster site whose scaled position lies in the open unit ball lies in `D_R`. -/
+/-- A vertex of the cluster whose scaled position lies in the open unit ball lies in `D_R`. -/
 theorem mem_clusterBall_of_smul_mem_ball {ω : Config d} {R : ℝ} (hR : 0 < R) {x : Site d}
     (hx : x ∈ infiniteCluster ω) (h : R⁻¹ • toEuclidean x ∈ ball (0 : Space d) 1) :
     x ∈ clusterBall ω 0 R := by
@@ -107,7 +96,7 @@ theorem mem_clusterBall_of_smul_mem_ball {ω : Config d} {R : ℝ} (hR : 0 < R) 
   rw [mem_clusterBall, toEuclidean_zero, dist_zero_right]
   exact ⟨hx, h⟩
 
-/-- For test functions supported in the unit ball, the scaled pairing of the charges `h 1_{D_R}`
+/-- For test functions supported in the unit ball, the scaled pairing of the functions `h 1_{D_R}`
 is the scaled sum over the cluster. -/
 theorem scaledPairing_ite_eq {ω : Config d} {R : ℝ} (hR : 0 < R) (h : Site d → ℝ)
     {g : Space d → ℝ} (hg : tsupport g ⊆ ball (0 : Space d) 1) :
@@ -126,7 +115,7 @@ theorem scaledPairing_ite_eq {ω : Config d} {R : ℝ} (hR : 0 < R) (h : Site d 
   · have hyD : y ∉ clusterBall ω 0 R := fun h' => hyV (mem_clusterBall.1 h').1
     simp only [hyD, ↓reduceIte, zero_mul, Set.indicator_of_notMem hyV]
 
-/-- Charges at most `M` on `D` and vanishing off `D` have scaled pairings with a nonnegative test
+/-- Functions at most `M` on `D` and vanishing off `D` have scaled pairings with a nonnegative test
 function at most `M` times the scaled count of `D`. -/
 theorem scaledPairing_le_mul_finsum_ite {l : ℝ} (hl : 0 ≤ l) {D : Finset (Site d)}
     {g : Site d → ℝ} {φ : Space d → ℝ} (hφ : ∀ X, 0 ≤ φ X) {M : ℝ}
@@ -191,10 +180,9 @@ variable (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ) {ω : Config
   (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)
 include hd hθ hκ hgreen hdens
 
-/-- **Scaled limits of phase potentials.** For radii `m_k → ∞` and arbitrary phases `r_k`, along
-a subsequence the scaled phase potentials converge uniformly on `D_{m_k}` to a continuous `W`
-vanishing off the open unit ball, and their interpolations converge to `W` uniformly on the
-closed unit ball. -/
+/-- **Scaled limits of `v_D(r)`.** For radii `m_k → ∞` and arbitrary `r_k`, along a subsequence
+the rescaled functions converge uniformly on `D_{m_k}` to a continuous `W` vanishing off the open
+unit ball, and their interpolations converge to `W` uniformly on the closed unit ball. -/
 theorem exists_subseq_tendsto_scaledInterp {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
     (r : ℕ → Site d → UnitAddCircle) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ W : Space d → ℝ, ∃ hW : Continuous W,
@@ -232,9 +220,9 @@ theorem exists_subseq_tendsto_scaledInterp {m : ℕ → ℕ} (hm : Tendsto m atT
   rw [scaledInterp_apply, ContinuousMap.restrict_apply, ContinuousMap.coe_mk]
   exact hk X X.2
 
-/-- **Scaled limits are limit profiles.** For radii `m_k → ∞` and phases `r_k` with `L r_k = 0`
-in `𝕋` on `D_{m_k}`, along a subsequence the interpolations `Ṽ_{m_k}(r_k)` converge uniformly on
-the closed unit ball to a limit profile. -/
+/-- **Scaled limits are limit profiles.** For radii `m_k → ∞` and `r_k` with `Δ r_k = 0` in `𝕋` on
+`D_{m_k}`, along a subsequence the interpolations `Ṽ_{m_k}(r_k)` converge uniformly on the closed
+unit ball to a limit profile. -/
 theorem exists_subseq_tendsto_scaledInterp_mem_limitProfiles {m : ℕ → ℕ}
     (hm : Tendsto m atTop atTop) (r : ℕ → Site d → UnitAddCircle)
     (hr : ∀ k, ∀ x ∈ clusterBall ω 0 (m k), laplacian ω (r k) x = 0) :
@@ -251,7 +239,7 @@ theorem exists_subseq_tendsto_scaledInterp_mem_limitProfiles {m : ℕ → ℕ}
       0 ≤ laplacian ω (ballPhasePotential ω (m (φ k)) (r (φ k))) x ∧
         laplacian ω (ballPhasePotential ω (m (φ k)) (r (φ k))) x ≤ 2 * d - 1 :=
     fun k _ hx => laplacian_phasePotential_mem_Icc (coe_clusterBall_subset 0 _) (hr (φ k)) hx
-  -- the scaled charges
+  -- the scaled measures
   set F : ℕ → Site d → ℝ := fun k y => if y ∈ clusterBall ω 0 (m (φ k)) then
     laplacian ω (ballPhasePotential ω (m (φ k)) (r (φ k))) y else 0 with hF_def
   have hF0 : ∀ k y, 0 ≤ F k y := fun k y => by

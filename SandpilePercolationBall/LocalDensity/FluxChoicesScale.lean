@@ -2,28 +2,15 @@ import SandpilePercolationBall.LocalDensity.FluxChoices
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Choices along the heavy path in the source's parameters
+# Bonds with a large drop at scale `D`
 
-At scale `D`, a layer `(n, b]` of the radii from `D` to `2D` has width `b - n ≥ c₁ D / log D`,
-and pieces are cut at displacement `t = ⌈D^γ⌉`. The bounds of `exists_fluxChoices` then read as
-follows, for `D` large depending on `d, γ, β₀, c₁`.
+At scale `D`, a layer `(n, b]` of the radii from `D` to `2D` has width `b - n ≥ c₁ D / log D`, and
+paths are cut at displacement `t = ⌈D^γ⌉`, where `0 < γ < 1/10` and `γ (d - 1) < β₀`. For `D` large
+depending on `d, γ, β₀, c₁`, the bounds of `exists_fluxChoices` then read:
 
-* *Count.* With `S = ⌊(b - n) / 16⌋ ≥ (b - n - 15) / 16`, `t + 1 ≤ D^γ + 2` and
-  `κ = 1/10 - γ > 0`, write `D = D^{9/10} D^γ D^κ`. Since `log D = o(D^κ)`, eventually
-  `111 log D ≤ c₁ D^κ`, so that `S ≥ (111 D^{9/10 + γ} - 15) / 16 ≥ 6 D^{9/10 + γ}
-  ≥ (D^{9/10} + 1)(t + 1)`, and `⌊S / (t + 1)⌋ ≥ D^{9/10}`. This needs `γ < 1/10`.
-* *Current.* For `b ≤ 2D`, `8 d (2 b + 1)^{2d} ≤ 8 d 5^{2d} D^{2d} ≤ D^{3d}` once
-  `D ≥ 8 d 5^{2d}`, so `A / (8 d (2 b + 1)^{2d}) ≥ D^{-3d} A`.
-* *Lift drop.* With `v = D^γ ≤ t ≤ 2 v`, `2 (2t + 3)^d ≤ 2 · 5^d t^d ≤ 10^d v^{d-1} t`, so
-  `t / (2 (2t + 3)^d) ≥ 10^{-d} D^{-γ (d - 1)} ≥ D^{-β₀}` once `D^{β₀ - γ (d - 1)} ≥ 10^d`. This
-  needs the exponent relation `γ (d - 1) < β₀`.
-
-## Main statements
-
-* `eventually_rpow_le_floor_fluxCount`, `eventually_one_div_pow_le_fluxCurrent`,
-  `eventually_rpow_neg_le_fluxLift`: the three numeric bounds.
-* `eventually_exists_fluxChoices`: at least `D^{9/10}` distinct open bonds of the infinite cluster
-  well inside the first half-layer, with `|D_e w| ≥ D^{-3d} A`, `|ξ_e| ≥ D^{-β₀}` and a bypass.
+* there are at least `⌊S / (t + 1)⌋ ≥ D^{9/10}` selected bonds, where `S = ⌊(b - n) / 16⌋`;
+* their drops of `w` are at least `A / (8 d (2 b + 1)^{2d}) ≥ D^{-3d} A`;
+* their drops of `Φ` are at least `t / (2 (2t + 3)^d) ≥ D^{-β₀}`.
 -/
 
 open Filter Topology Finset Asymptotics
@@ -32,9 +19,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Numeric cores -/
+/-! ### Numeric bounds -/
 
-/-- Numeric core of the count: if `D = X Y Z` with `X, Y ≥ 1`, `111 ℓ ≤ c₁ Z`,
+/-- The inequality behind the count: if `D = X Y Z` with `X, Y ≥ 1`, `111 ℓ ≤ c₁ Z`,
 `c₁ D / ℓ ≤ W ≤ 16 S + 15` and `0 < t ≤ Y + 2`, then `X + 1 ≤ S / t`. -/
 private theorem add_one_le_div_of_log_le {c₁ D X Y Z ℓ W S t : ℝ} (hX : 1 ≤ X) (hY : 1 ≤ Y)
     (hD : D = X * Y * Z) (hℓ : 0 < ℓ) (hlog : 111 * ℓ ≤ c₁ * Z) (hW : c₁ * D / ℓ ≤ W)
@@ -52,7 +39,7 @@ private theorem add_one_le_div_of_log_le {c₁ D X Y Z ℓ W S t : ℝ} (hX : 1 
   rw [le_div_iff₀ ht]
   linarith
 
-/-- Numeric core of the lift drop: if `1 ≤ t ≤ 2 v` and `10^{k+1} v^k ≤ K`, then
+/-- The inequality behind the drop of `Φ`: if `1 ≤ t ≤ 2 v` and `10^{k+1} v^k ≤ K`, then
 `1 / K ≤ t / (2 (2t + 3)^{k+1})`. -/
 private theorem one_div_le_div_of_pow_le {k : ℕ} {t v K : ℝ} (ht : 1 ≤ t) (htv : t ≤ 2 * v)
     (hK : 10 ^ (k + 1) * v ^ k ≤ K) (hK0 : 0 < K) :
@@ -103,7 +90,7 @@ theorem eventually_rpow_le_floor_fluxCount {γ c₁ : ℝ} (hγ : 0 < γ) (hγ�
   have hcore := add_one_le_div_of_log_le hX hY hXYZ hℓ hlog' hW hS (by positivity) ht'
   linarith [Nat.sub_one_lt_floor (((W / 16 : ℕ) : ℝ) / (⌈D ^ γ⌉₊ + 1))]
 
-/-- **The current.** For `d ≥ 1` and `D` large, every `b ≤ 2D` gives
+/-- **The drop of `w`.** For `d ≥ 1` and `D` large, every `b ≤ 2D` gives
 `D^{-3d} ≤ 1 / (8 d (2 b + 1)^{2d})`. -/
 theorem eventually_one_div_pow_le_fluxCurrent (hd : 1 ≤ d) :
     ∀ᶠ D : ℝ in atTop, ∀ b : ℕ, (b : ℝ) ≤ 2 * D →
@@ -121,7 +108,7 @@ theorem eventually_one_div_pow_le_fluxCurrent (hd : 1 ≤ d) :
     _ ≤ D ^ d * D ^ (2 * d) := by gcongr
     _ = D ^ (3 * d) := by rw [← pow_add]; ring_nf
 
-/-- **The lift drop.** For `d ≥ 1`, `γ > 0` and `γ (d - 1) < β₀`, for `D` large,
+/-- **The drop of `Φ`.** For `d ≥ 1`, `γ > 0` and `γ (d - 1) < β₀`, for `D` large,
 `D^{-β₀} ≤ t / (2 (2t + 3)^d)` with `t = ⌈D^γ⌉`. -/
 theorem eventually_rpow_neg_le_fluxLift (hd : 1 ≤ d) {γ β₀ : ℝ} (hγ : 0 < γ)
     (hβ : γ * (d - 1) < β₀) :
@@ -150,17 +137,15 @@ theorem eventually_rpow_neg_le_fluxLift (hd : 1 ≤ d) {γ β₀ : ℝ} (hγ : 0
   rw [Real.rpow_neg hD0.le, ← one_div]
   exact one_div_le_div_of_pow_le (by linarith) ht2 hK (Real.rpow_pos_of_pos hD0 β₀)
 
-/-! ### Choices in the source's parameters -/
+/-! ### The selected bonds at scale `D` -/
 
-/-- **Choices along the heavy path at scale `D`.** Let `d ≥ 2`, `0 < γ < 1/10`,
-`γ (d - 1) < β₀` and `c₁ > 0`. For `D` large, in the setting of `exists_fluxChoices` with
-`t = ⌈D^γ⌉` (bypasses for the open bonds with lift drop at least `t / (2 (2t + 3)^d)`), for a
-failing layer `(n, b]` with `b - n ≥ c₁ D / log D` and `b ≤ 2 D`, there are at
-least `D^{9/10}` distinct open bonds `j = (v, i)` whose endpoints `v, v + eᵢ` lie in the infinite
-cluster and in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, `r = ⌊(n + b) / 2⌋`, `m = ⌊(b - n) / 32⌋`, with
-* `|w v - w (v + eᵢ)| ≥ D^{-3d} A`,
-* `‖Φ v - Φ (v + eᵢ)‖ ≥ D^{-β₀}`,
-* after closing `j`, a bypass of length at most `ℓ_B` inside `Q_{ρ_B}(v)`. -/
+/-- **The selected bonds at scale `D`.** Let `d ≥ 2`, `0 < γ < 1/10`, `γ (d - 1) < β₀` and
+`c₁ > 0`. For `D` large, in the setting of `exists_fluxChoices` with `t = ⌈D^γ⌉`, for a failing
+layer `(n, b]` with `b - n ≥ c₁ D / log D` and `b ≤ 2 D`, there are at least `D^{9/10}` distinct
+open bonds `j = (v, i)` of the infinite cluster in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, where
+`r = ⌊(n + b) / 2⌋` and `m = ⌊(b - n) / 32⌋`, with `|w v - w (v + eᵢ)| ≥ D^{-3d} A`,
+`‖Φ v - Φ (v + eᵢ)‖ ≥ D^{-β₀}`, and endpoints joined after closing `j` by an open path of length at
+most `ℓ_B` inside `Q_{ρ_B}(v)`. -/
 theorem eventually_exists_fluxChoices (hd : 2 ≤ d) {γ β₀ c₁ : ℝ} (hγ : 0 < γ)
     (hγ₁ : γ < 1 / 10) (hβ : γ * (d - 1) < β₀) (hc₁ : 0 < c₁) :
     ∀ᶠ D : ℝ in atTop, ∀ {ω : Config d} {a C : ℝ} {g : Site d → Site d → ℝ}

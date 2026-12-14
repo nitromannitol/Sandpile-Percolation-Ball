@@ -2,36 +2,22 @@ import SandpilePercolationBall.LocalDensity.ForcingLower
 import SandpilePercolationBall.LocalDensity.LawsSupport
 
 /-!
-# Scaled limits of phase potentials have forcing at least half the density
+# Scaled limits have right side at least half the density
 
-Assume `d ≥ 2`, `θ, κ > 0`, and that the Green function input with the conductivity `θ κ` and the
-density input with the density `θ` hold. Let `D_m = V ∩ B_m(0)` and `v_m(r) = v_{D_m}(r)`.
+Let `d ≥ 2` and `θ, κ > 0`, assume the Green function estimate with conductivity `θ κ` and the
+density estimate with density `θ`, and let `D_m = V ∩ B_m(0)` and `v_m = v_{D_m}(r)`. This file
+proves that the limit profiles of the `v_m` satisfy `θ κ ΔW = -f` with `f ≥ θ / 2`, as in Step 8 of
+the proof of Proposition 7.4.
 
-**Theorem** (`exists_subseq_tendsto_scaledInterp_mem_limitProfilesLower`). For radii `m_k → ∞`
-and phases `r_k` with `L r_k = 0` in `𝕋` on `D_{m_k}`, along a subsequence the interpolations
-`Ṽ_{m_k}(r_k)` converge uniformly to a limit profile whose forcing `f` satisfies moreover
-`f ≥ θ / 2` almost everywhere in the unit ball.
-
-The scaled charges `μ_k = m_k^{-d} ∑_{x ∈ D_{m_k}} L v_{m_k}(x) δ_{x / m_k}` converge weakly along
-a subsequence to `f dX`, and `θ κ ΔW = -f` weakly in the unit ball, as for `limitProfiles`. The
-Laplacian `L v_m` is an integer valued function, burnable on `D_m`. Let `0 < r' < r < s` with
-`B̄_s(c)` in the unit ball and `φ` a cut-off equal to one on `B̄_r(c)` and vanishing off
-`B_s(c)`. The sites `x ∈ V` with `x / m ∈ B_r(c)` lie in `D_m`, and the burnable bound
-(`eventually_sum_ge_of_isBurnable`) gives eventually
-`2 m^{-d} ∑ L v_m ≥ θ (2d |B_{r'}(c)| - (2d - 1) |B_r(c)|) - ε` over them. Since `L v_m ≥ 0`
-and `0 ≤ φ ≤ 1`, the pairing of `μ_k` with `φ` is at least that sum, so
-`∫_{B_s(c)} f ≥ ∫ φ f ≥ θ (2d |B_{r'}(c)| - (2d - 1) |B_r(c)|) / 2`, and
+The measures `m^{-d} ∑_{x ∈ D_m} (-Δv_m(x)) δ_{x / m}` converge weakly along a subsequence to
+`f dX`, as for `limitProfiles`. Since `-Δv_m` is an integer function with no forbidden
+subconfiguration on `D_m`, its sum over the vertices in a ball is bounded below by
+`eventually_sum_ge_of_isBurnable`, which passes to the limit, and
 `ae_le_of_forall_le_setIntegral_ball` gives `f ≥ θ / 2` almost everywhere in the unit ball.
 
-**Theorem** (`eventually_scaledInterp_mem_of_limitProfilesLower_subset`). For every open `U`
-containing `limitProfilesLower d θ κ`, for all large `m`, `Ṽ_m(r) ∈ U` for every phase `r` with
-`L r = 0` in `𝕋` on `D_m`.
-
-**Theorem** (`ae_mem_limitProfilesLower_of_tendsto`). If the Green function and density inputs
-hold almost surely, every weak limit `Q` of the laws of `Ṽ_{m_k}`, `m_k → ∞`, is concentrated on
-`limitProfilesLower d θ κ`: under the phase law `L r = 0` on `D_m` almost surely, so the annealed
-probability that `Ṽ_m` lies in the open `δ`-thickening of this closed set tends to one, and the
-portmanteau theorem concludes.
+It follows that for every open `U` containing `limitProfilesLower d θ κ` the interpolations `Ṽ_m(r)`
+lie in `U` for all large `m`, and, when the two estimates hold almost surely, that every weak limit
+of the laws of `Ṽ_m` is concentrated on `limitProfilesLower d θ κ`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -47,9 +33,9 @@ variable (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ) {ω : Config
   (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)
 include hd hθ hκ hgreen hdens
 
-/-- **Scaled limits are limit profiles with the lower bound.** For radii `m_k → ∞` and phases
-`r_k` with `L r_k = 0` in `𝕋` on `D_{m_k}`, along a subsequence the interpolations `Ṽ_{m_k}(r_k)`
-converge uniformly on the closed unit ball to a limit profile whose forcing is at least `θ / 2`
+/-- **Scaled limits are limit profiles with the lower bound.** For radii `m_k → ∞` and functions
+`r_k` with `Δ r_k = 0` in `𝕋` on `D_{m_k}`, along a subsequence the interpolations `Ṽ_{m_k}(r_k)`
+converge uniformly on the closed unit ball to a limit profile whose right side is at least `θ / 2`
 almost everywhere in the unit ball. -/
 theorem exists_subseq_tendsto_scaledInterp_mem_limitProfilesLower {m : ℕ → ℕ}
     (hm : Tendsto m atTop atTop) (r : ℕ → Site d → UnitAddCircle)
@@ -63,14 +49,14 @@ theorem exists_subseq_tendsto_scaledInterp_mem_limitProfilesLower {m : ℕ → �
   have hM : (0 : ℝ) ≤ 2 * d - 1 := by linarith
   have hl : Tendsto (fun k => (m (ι k) : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (hm.comp hι.tendsto_atTop)
-  -- the Laplacians are integer valued, stable and burnable on `D_m`
+  -- `-Δv` is integer valued, stable and without forbidden subconfiguration on `D_m`
   choose s hs _ hburn using fun k =>
     exists_laplacian_phasePotential (coe_clusterBall_subset (ω := ω) 0 (m k : ℝ)) (hr k)
   have hIcc : ∀ k, ∀ x ∈ clusterBall ω 0 (m (ι k)),
       0 ≤ laplacian ω (ballPhasePotential ω (m (ι k)) (r (ι k))) x ∧
         laplacian ω (ballPhasePotential ω (m (ι k)) (r (ι k))) x ≤ 2 * d - 1 :=
     fun k _ hx => laplacian_phasePotential_mem_Icc (coe_clusterBall_subset 0 _) (hr (ι k)) hx
-  -- the scaled charges
+  -- the scaled measures
   set F : ℕ → Site d → ℝ := fun k y => if y ∈ clusterBall ω 0 (m (ι k)) then
     laplacian ω (ballPhasePotential ω (m (ι k)) (r (ι k))) y else 0 with hF_def
   have hF0 : ∀ k y, 0 ≤ F k y := fun k y => by
@@ -243,7 +229,7 @@ theorem exists_subseq_tendsto_scaledInterp_mem_limitProfilesLower {m : ℕ → �
 
 /-- **Uniform proximity to the limit profiles with the lower bound.** For every open set `U` of
 continuous functions on the closed unit ball containing `limitProfilesLower d θ κ`, for all large
-`m`, `Ṽ_m(r) ∈ U` for every phase `r` with `L r = 0` in `𝕋` on `D_m`. -/
+`m`, `Ṽ_m(r) ∈ U` for every `r` with `Δ r = 0` in `𝕋` on `D_m`. -/
 theorem eventually_scaledInterp_mem_of_limitProfilesLower_subset
     {U : Set C(closedBall (0 : Space d) 1, ℝ)} (hU : IsOpen U)
     (hGU : limitProfilesLower d θ κ ⊆ U) :
@@ -271,7 +257,7 @@ include hd hθ hκ hgreen hdens
 
 /-- **Limit laws are concentrated on the limit profiles with the lower bound.** If the laws of
 the interpolations `Ṽ_{m_k}` converge weakly to `Q` along radii `m_k → ∞`, then `Q`-almost every
-`W` is a limit profile whose forcing is at least `θ / 2` almost everywhere in the unit ball. -/
+`W` is a limit profile whose right side is at least `θ / 2` almost everywhere in the unit ball. -/
 theorem ae_mem_limitProfilesLower_of_tendsto {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
     {Q : ProbabilityMeasure C(closedBall (0 : Space d) 1, ℝ)}
     (hQ : Tendsto (fun k => interpLaw p (m k)) atTop (𝓝 Q)) :

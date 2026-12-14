@@ -3,39 +3,24 @@ import SandpilePercolationBall.LocalDensity.CellChoice
 /-!
 # Existence of a valid choice of a row of cells
 
-Let `W, F` satisfy the conclusions `IsCellApprox b L K k d_* ν α σ ε W F s` of the cell lemma, with
-`n = ⌊L k⌋` cells per side, `h = 1/(K k)` and `ε` small compared with `α`. Fix a direction `j`,
-a label scale `ζ > 0` and thresholds `θ₁, θ₂ > 0`. Then there is a choice `χ` with net member `F`
-(`exists_isValidChoice_of_isCellApprox`):
-
-* at most `θ₁ n` exceptional positions and labels in `[-B, B]^d` with total variation at most
-  `θ₂ n` along the row, where `B ≥ ε K k / ζ + 1`;
-* on every good cell `C` of the row, `|W - p_C| ≤ (2 d ζ + 2 ε) h²` on `B̄_{2h}(X_C)`;
-* at least `α k / (4 L^{d-1})` good positions.
+This file is a form of Step 4 in the proof of Proposition 7.4. Let `W` and `F` satisfy the
+conclusions `IsCellApprox` of the cell approximation, with `n = ⌊L k⌋` cells per side, `h = 1/(K k)`
+and `ε` small compared with `α`. For a direction `j`, a label scale `ζ > 0` and thresholds
+`θ₁, θ₂ > 0` there is a valid choice with at most `θ₁ n` exceptional positions, labels in
+`[-B, B]^d` with total variation at most `θ₂ n` along the row, where `B ≥ ε K k / ζ + 1`, accuracy
+`(2 d ζ + 2 ε) h²` on every good cell and at least `α k / (4 L^{d-1})` good positions.
 
 ## Proof
 
-Round the slopes with a common offset `U` (`exists_offset_rounding`): the labels
-`λ_C = ⌊s_C / (ζ h) + U⌋` have total variation over the successive pairs at most
-`ε k^{d-1} / (ζ h) = ε K k^d / ζ`, and `|s_C - ζ h λ_C| ≤ ζ h` coordinatewise, so that on
-`B̄_{2h}(X_C)` the rounding costs `d ζ h · 2h`. On a cell where `W - F` is near an affine function
-with slope `s_C` up to `ε h²`, the Taylor accuracy (3) then gives
-`|W - p_C| ≤ ε h² + ε h² + 2 d ζ h²`, with the constant of `p_C` equal to the affine constant plus
-`F(X_C)`. The labels are bounded by `|s_C| / (ζ h) + 1 ≤ ε K k / ζ + 1` by (5).
+Round the slopes `s_C` with a common offset `U`. The labels `λ_C = ⌊s_C / (ζ h) + U⌋` have total
+variation over successive pairs at most `ε k^{d-1} / (ζ h) = ε K k^d / ζ`, and
+`|s_C - ζ h λ_C| ≤ ζ h` coordinatewise, so the rounding costs `d ζ h · 2h` on `B̄_{2h}(X_C)`.
 
-Rows are selected by Markov's inequality. The rows with more than `θ₁ n` exceptional cells, or
-with variation more than `θ₂ n`, number at most `ε k^d / (θ₁ n) + ε K k^d / (ζ θ₂ n)`, so they
-contain at most `(ε / θ₁ + ε K / (ζ θ₂)) k^d` cells. The designated non-exceptional cells number at
-least `(α / 2 - ε) k^d`, so at least `(α / 4) k^d` of them lie on the remaining rows, and one of
-these `≤ n^{d-1}` rows contains at least `(α / 4) k^d / n^{d-1} ≥ α k / (4 L^{d-1})` of them.
-
-## Main statements
-
-* `SandpileBall.exists_row_of_sum_le`: choosing a row by Markov's inequality.
-* `SandpileBall.exists_abs_sub_cellPoly_le`: accuracy of the polynomial of a cell.
-* `SandpileBall.exists_isValidChoice_of_bounds`: existence of a valid choice from the five
-  conclusions of the cell lemma, for a grid of `n^d` cells.
-* `SandpileBall.exists_isValidChoice_of_isCellApprox`: the same from `IsCellApprox`.
+A row is selected by Markov's inequality. The rows with more than `θ₁ n` exceptional cells, or with
+variation more than `θ₂ n`, contain at most `(ε / θ₁ + ε K / (ζ θ₂)) k^d` cells. There are at least
+`(α / 2 - ε) k^d` cells with `4ν < σ (d_C - d_*)` which are not exceptional, so at least
+`(α / 4) k^d` of them lie on the remaining rows, and one of the at most `n^{d-1}` rows contains at
+least `α k / (4 L^{d-1})` of them.
 -/
 
 open Metric Laplacian Finset
@@ -215,14 +200,14 @@ theorem exists_abs_sub_cellPoly_le {W F : Space d → ℝ} {X₀ : Space d} {ρ 
 /-! ### Existence of a valid choice -/
 
 open Classical in
-/-- **Existence of a valid choice**, from the conclusions of the cell lemma for a grid of `n^d`
-cells. Assume (1) at most `ε k^d` cells where `W - F` is not within `ε h²` of an affine function
-with slope `s_C` on `B̄_{2h}(X_C)`, (2) a total variation of the slopes at most `ε k^{d-1}` in the
-direction `j`, (3) `|F - T₂F(X_C)| ≤ ε h²` on every `B̄_{2h}(X_C)`, (4) at least `(α/2) k^d`
-designated cells and (5) `|s_C| ≤ ε`. If `12 ε ≤ α`, `12 ε ≤ α θ₁` and `12 ε K ≤ α ζ θ₂`, there is
-a choice with net member `F`, at most `θ₁ n` exceptional positions and labels in `[-B, B]^d` with
-variation at most `θ₂ n` along the row (`ε K k / ζ + 1 ≤ B`), valid for `W` with tolerance
-`(2 d ζ + 2 ε) h²` and at least `(α/4) k^d / n^{d-1}` good positions. -/
+/-- **Existence of a valid choice**, from the conclusions of the cell approximation for a grid of
+`n^d` cells. Assume (1) at most `ε k^d` cells where `W - F` is not within `ε h²` of an affine
+function with slope `s_C` on `B̄_{2h}(X_C)`, (2) a total variation of the slopes at most `ε k^{d-1}`
+in the direction `j`, (3) `|F - T₂F(X_C)| ≤ ε h²` on every `B̄_{2h}(X_C)`, (4) at least `(α/2) k^d`
+cells with `4ν < σ (d_C - d_*)` and (5) `|s_C| ≤ ε`. If `12 ε ≤ α`, `12 ε ≤ α θ₁` and
+`12 ε K ≤ α ζ θ₂`, there is a choice with net member `F`, at most `θ₁ n` exceptional positions and
+labels in `[-B, B]^d` with variation at most `θ₂ n` along the row (`ε K k / ζ + 1 ≤ B`), valid for
+`W` with tolerance `(2 d ζ + 2 ε) h²` and at least `(α/4) k^d / n^{d-1}` good positions. -/
 theorem exists_isValidChoice_of_bounds {n : ℕ} {b : Fin d → ℝ} {K : ℝ} {k : ℕ}
     {dstar ν α σ ε : ℝ} {W F : Space d → ℝ} {s : (Fin d → Fin n) → Fin d → ℝ} (j : Fin d)
     (h₁ : (#(univ.filter fun i => ¬ IsNearAffine (fun X => W X - F X) (cellCenter b k i)
@@ -359,12 +344,12 @@ theorem exists_isValidChoice_of_bounds {n : ℕ} {b : Fin d → ℝ} {K : ℝ} {
     rw [div_le_iff₀ (by positivity)]
     exact hrgood
 
-/-- **Existence of a valid choice.** If `W, F, s` satisfy the conclusions `IsCellApprox` of the
-cell lemma, with `12 ε ≤ α`, `12 ε ≤ α θ₁` and `12 ε K ≤ α ζ θ₂`, then for every direction `j` and
-every finite set `𝒩 ∋ F` there is a choice with net member `F`, at most `θ₁ n` exceptional
-positions and labels in `[-B, B]^d` with variation at most `θ₂ n` along the row
-(`n = ⌊L k⌋`, `ε K k / ζ + 1 ≤ B`), which is valid for `W` with tolerance `(2 d ζ + 2 ε) h²` and at
-least `α k / (4 L^{d-1})` good positions. -/
+/-- **Existence of a valid choice.** If `W, F, s` satisfy the conclusions `IsCellApprox` of the cell
+approximation, with `12 ε ≤ α`, `12 ε ≤ α θ₁` and `12 ε K ≤ α ζ θ₂`, then for every direction `j`
+and every finite set `𝒩 ∋ F` there is a choice with net member `F`, at most `θ₁ n` exceptional
+positions and labels in `[-B, B]^d` with variation at most `θ₂ n` along the row (`n = ⌊L k⌋`,
+`ε K k / ζ + 1 ≤ B`), which is valid for `W` with tolerance `(2 d ζ + 2 ε) h²` and at least
+`α k / (4 L^{d-1})` good positions. -/
 theorem exists_isValidChoice_of_isCellApprox {b : Fin d → ℝ} {L K : ℝ} {k : ℕ}
     {dstar ν α σ ε : ℝ} {W F : Space d → ℝ} {s : (Fin d → Fin (cellCount L k)) → Fin d → ℝ}
     (hcell : IsCellApprox b L K k dstar ν α σ ε W F s) (hk : 0 < k) (hK : 0 < K) (hα : 0 < α)

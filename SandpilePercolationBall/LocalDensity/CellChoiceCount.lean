@@ -5,25 +5,14 @@ import SandpilePercolationBall.LinearAlgebra.DeletionsExp
 /-!
 # Counting the choices of a row of cells
 
-The set `cellChoices n 𝒩 j m₁ B m₂` consists of a net member in `𝒩`, one of the `n^{d-1}` rows,
-a set of at most `m₁` exceptional positions among the `n` positions of the row, and labels in
-`[-B, B]^d` with total variation at most `m₂` along the row. The labels are determined by the
-first label, in `[-B, B]^d`, and by the increments, a vector of `ℤ^{n d}` of `ℓ¹` norm at most
-`m₂`; hence (`card_cellChoices_le`)
+This file counts the set `cellChoices`, as in Step 3 in the proof of Proposition 7.4. The labels
+along a row are determined by the first label, in `[-B, B]^d`, and by the increments, a vector of
+`ℤ^{n d}` of `ℓ¹` norm at most `m₂`. Hence
 `#choices ≤ |𝒩| n^{d-1} (∑_{i ≤ m₁} (n choose i)) (2B+1)^d 2^{m₂} (n d + m₂ choose m₂)`.
 
-With `∑_{i ≤ m} (J choose i) ≤ exp (A m + J / A)` for `A ≥ 1`, this is at most
+Since `∑_{i ≤ m} (J choose i) ≤ exp (A m + J / A)` for `A ≥ 1`, this is at most
 `|𝒩| N^{d-1} (2B+1)^d exp (c N)` for `n ≤ N`, `0 < c ≤ 1`, `m₁ ≤ c² N / 36` and
-`m₂ ≤ c² N / (36 (d + 1))` (`card_cellChoices_le_exp`).
-
-## Main statements
-
-* `SandpileBall.card_rowLabels_le`: counting the labels along a row.
-* `SandpileBall.card_cellChoices_le`: the exact product bound.
-* `SandpileBall.card_cellChoices_le_exp`, `SandpileBall.card_cellChoices_floor_le_exp`,
-  `SandpileBall.exists_card_cellChoices_le_exp`: the
-  number of choices is `|𝒩| N^{d-1} (2B+1)^d exp (c N)` when the number of exceptional positions
-  and the variation of the labels are small multiples of `N`.
+`m₂ ≤ c² N / (36 (d + 1))`.
 -/
 
 open Finset

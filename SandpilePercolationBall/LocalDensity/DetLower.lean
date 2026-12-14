@@ -2,45 +2,23 @@ import SandpilePercolationBall.LocalDensity.MassMoment
 import SandpilePercolationBall.Green.Shells
 
 /-!
-# The determinant lower bound for the far field
+# A lower bound for the potential outside a cube
 
-Let `V = infiniteCluster ω`, `L = laplacian ω`, and `M(t) = sup_{V ∖ Q_t(z)} |u|`
-(`exteriorSup`), where `u` solves `L u = f` on `V` for an integer charge `f` vanishing on `V`
-outside the cube `Q_t(z)`, tends to zero at infinity along `V`, and does not vanish at all but
-finitely many sites of `V`. Let `D = V ∩ Q_t(z)` (`cubeSites ω z t`), `L_D` the integer matrix of
-the Laplacian with zero exterior values on `D` (`dirichletMatrix`), and `w = G_D f` the killed
-potential of `f` on `D`.
+A form of Lemma 5.3. Let `-Δu = f` on the infinite cluster `V`, where `f` is an integer charge
+vanishing outside `Q_t(z)`, let `u` tend to zero at infinity and not vanish at all but finitely many
+vertices, and let `M(t)` be the supremum of `|u|` over `V` outside `Q_t(z)` (`exteriorSup`). Let
+`D = V ∩ Q_t(z)`, let `L_D` be the matrix of `-Δ` on functions vanishing off `D`
+(`dirichletMatrix`), and let `w = G_D f`.
 
-* *Rationality.* `det L_D · w` is an integer at every site, by Cramer's rule, and
-  `|det L_D| ≤ (2 d + 1) ^ #D ≤ (2 d + 1) ^ ((2 t + 1) ^ d)` by Hadamard's inequality, the rows
-  of `L_D` having Euclidean norm at most `√((2 d)² + 2 d) ≤ 2 d + 1`.
-* *A nonzero exterior flux.* If the Laplacian of `w` vanished at every site of the exit set of
-  `D`, then `w` would be a finitely supported solution of `L w = f` on `V`; by uniqueness of
-  decaying solutions `u = w` on `V`, so `u` would vanish at all but finitely many sites of `V`.
-  Hence `L w (y) ≠ 0` at some exit site `y`, and since `L w (y)` is an integer combination of the
-  values of `w`, `1 ≤ |det L_D| · |L w (y)|`.
-* *Boundary comparison.* `w - u` is harmonic on `D` with exterior values those of `-u`, so
-  `|w - u| ≤ M(t)` on `D` by the maximum principle, and `|w - u| = |u| ≤ M(t)` on `V ∖ D`. As
-  `L u (y) = 0`, `|L w (y)| = |L (w - u) (y)| ≤ 2 d · 2 M(t) = 4 d M(t)`.
+By Cramer's rule `det L_D · w` is an integer, and `|det L_D| ≤ (2 d + 1) ^ ((2 t + 1) ^ d)` by
+Hadamard's inequality. If `Δw` vanished at every vertex of the exit set of `D`, then `w` would be a
+finitely supported solution of `-Δw = f`, hence equal to `u`. So `Δw(y) ≠ 0` at some exit vertex
+`y`, and `1 ≤ |det L_D| · |Δw(y)|`. Since `w - u` is harmonic on `D`, the maximum principle gives
+`|Δw(y)| ≤ 4 d M(t)`. Hence `1 ≤ 4 d (2 d + 1) ^ ((2 t + 1) ^ d) M(t)`, and for `t ≤ 2 D`,
+`M(t) ≥ exp (-6 d 5 ^ d D ^ d)`.
 
-Hence `1 ≤ 4 d (2 d + 1) ^ ((2 t + 1) ^ d) M(t)`. For `t ≤ 2 D` this gives
-`M(t) ≥ (4 d)⁻¹ (2 d + 1) ^ (-(4 D + 1) ^ d) ≥ exp (-C₂ D ^ d)` with `C₂ = 6 d 5 ^ d`.
-
-For the potential `u = ∑_{y ∈ S} g(·, y) f(y)` of a neutral integer charge carried by a finite
-set `S ⊆ V`, with `g` the Green function normalized at infinity, `u` tends to zero at infinity in
-every dimension `d ≥ 2` (in dimension two by neutrality), and `L u = f 1_S` on `V`. This gives
-the bound `M(t) ≥ exp (-C₂ D ^ d)` for `D ≤ t ≤ 2 D` and `S ⊆ Q_{D/4}(z)`.
-
-## Main statements
-
-* `abs_det_dirichletMatrix_cubeSites_le`: `|det L_D| ≤ (2 d + 1) ^ ((2 t + 1) ^ d)`.
-* `exists_mem_exitSet_cubeSites_flux`: an exit site `y` of `D` with
-  `1 ≤ |det L_D| · |L w (y)|` and `|L w (y)| ≤ 4 d M(t)`.
-* `one_le_four_mul_pow_mul_exteriorSup`: `1 ≤ 4 d (2 d + 1) ^ ((2 t + 1) ^ d) M(t)`.
-* `exp_neg_le_exteriorSup`: `M(t) ≥ exp (-6 d 5 ^ d R ^ d)` for `t ≤ 2 R`, `R ≥ 1`.
-* `M_ge_inv_pow`, `M_ge_exp`: for the potential of a neutral integer charge carried by
-  `V ∩ Q_{D/4}(z)` and not vanishing at all but finitely many sites of `V`, and `D ≤ t ≤ 2 D`,
-  `M(t) ≥ (4 d (2 d + 1) ^ ((4 D + 1) ^ d))⁻¹` and `M(t) ≥ exp (-6 d 5 ^ d D ^ d)`.
+This applies to `u = ∑_{y ∈ S} g(·, y) f(y)` with `f` a neutral integer charge on a finite set
+`S ⊆ V` and `g` the Green function normalized at infinity.
 -/
 
 open Filter Topology
@@ -60,16 +38,16 @@ theorem abs_det_dirichletMatrix_cubeSites_le (ω : Config d) (z : Site d) (t : �
   (abs_det_dirichletMatrix_le ω _).trans
     (pow_le_pow_right₀ (by omega) (card_cubeSites_le_pow ω z t))
 
-/-! ### Exterior fluxes on cubes -/
+/-! ### Exit fluxes on cubes -/
 
 section Cube
 
 variable {z : Site d} {t : ℕ} {f : Site d → ℤ} {u : Site d → ℝ}
 
-/-- **A nonzero exterior flux, bounded by the far field.** Let `f` be an integer charge vanishing
-on `V` outside `Q_t(z)`, and `L u = f` on `V` with `u → 0` at infinity along `V`, where `u` does
-not vanish at all but finitely many sites of `V`. Let `D = V ∩ Q_t(z)` and `w = G_D f`. Then at
-some site `y` of the exit set of `D`, `1 ≤ |det L_D| · |L w (y)|` and `|L w (y)| ≤ 4 d M(t)`. -/
+/-- **A nonzero exit flux.** Let `-Δu = f` on `V` with `f` an integer charge vanishing outside
+`Q_t(z)` and `u → 0` at infinity, where `u` does not vanish at all but finitely many vertices. Let
+`D = V ∩ Q_t(z)` and `w = G_D f`. Then at some vertex `y` of the exit set of `D`,
+`1 ≤ |det L_D| · |Δw(y)|` and `|Δw(y)| ≤ 4 d M(t)`. -/
 theorem exists_mem_exitSet_cubeSites_flux
     (hf : ∀ x ∈ infiniteCluster ω, x ∉ latticeCube z t → f x = 0)
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)
@@ -83,7 +61,7 @@ theorem exists_mem_exitSet_cubeSites_flux
   classical
   set D := cubeSites ω z t with hD_def
   have hD : (D : Set (Site d)) ⊆ infiniteCluster ω := coe_cubeSites_subset ω z t
-  -- Sites of `V` outside `D` lie outside `Q_t(z)`.
+  -- Vertices of `V` outside `D` lie outside `Q_t(z)`.
   have hout : ∀ x ∈ infiniteCluster ω, x ∉ D → x ∉ latticeCube z t :=
     fun x hx hxD hxt => hxD (mem_cubeSites.2 ⟨hxt, hx⟩)
   -- The charge `f 1_D` agrees with `f` on `V` and vanishes off `D`.
@@ -129,7 +107,7 @@ theorem one_le_four_mul_pow_mul_exteriorSup
         mul_le_mul h3 h2 (abs_nonneg _) (by positivity)
     _ = 4 * d * (2 * d + 1) ^ ((2 * t + 1) ^ d) * exteriorSup ω z t u := by ring
 
-/-- **The far field is not too small** (`M(t) ≥ e^{-C₂ R^d}`). Under the hypotheses of
+/-- **The potential outside the cube is not too small.** Under the hypotheses of
 `exists_mem_exitSet_cubeSites_flux`, if `t ≤ 2 R` and `R ≥ 1`, then
 `M(t) ≥ exp (-6 d 5 ^ d R ^ d)`. -/
 theorem exp_neg_le_exteriorSup {R : ℕ} (hR : 1 ≤ R) (ht : t ≤ 2 * R)
@@ -161,7 +139,7 @@ section Green
 variable {a : ℝ} {g : Site d → Site d → ℝ} {S : Finset (Site d)} {f : Site d → ℤ}
 
 /-- The potential `u = ∑_{y ∈ S} g(·, y) f(y)` of a neutral integer charge carried by a finite
-set `S ⊆ V` tends to zero at infinity along `V`, and `L u = f 1_S` on `V`. -/
+set `S ⊆ V` tends to zero at infinity along `V`, and `-Δu = f 1_S` on `V`. -/
 theorem IsNormalizedGreenFunction.tendsto_and_laplacian_sum_mul_intCast (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
     (hneutral : ∑ y ∈ S, f y = 0) :
@@ -172,10 +150,10 @@ theorem IsNormalizedGreenFunction.tendsto_and_laplacian_sum_mul_intCast (hd : 2 
   rw [hg.laplacian_sum_mul hS _ hx]
   split_ifs <;> simp
 
-/-- **The far field of the potential of a neutral integer charge.** Let `g` be the Green function
-of `V` normalized at infinity, `d ≥ 2`, and `f` a neutral integer charge carried by a finite set
-`S ⊆ V ∩ Q_t(z)`. If its potential `u = ∑_{y ∈ S} g(·, y) f(y)` does not vanish at all but
-finitely many sites of `V`, then `1 ≤ 4 d (2 d + 1) ^ ((2 t + 1) ^ d) M(t)`. -/
+/-- **The lower bound for the potential of a neutral integer charge.** Let `g` be the Green function
+of `V` normalized at infinity and `f` a neutral integer charge on a finite set `S ⊆ V ∩ Q_t(z)`. If
+`u = ∑_{y ∈ S} g(·, y) f(y)` does not vanish at all but finitely many vertices of `V`, then
+`1 ≤ 4 d (2 d + 1) ^ ((2 t + 1) ^ d) M(t)`. -/
 theorem IsNormalizedGreenFunction.one_le_four_mul_pow_mul_exteriorSup (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
     (hneutral : ∑ y ∈ S, f y = 0) {z : Site d} {t : ℕ} (hSt : ∀ y ∈ S, y ∈ latticeCube z t)
@@ -189,11 +167,8 @@ theorem IsNormalizedGreenFunction.one_le_four_mul_pow_mul_exteriorSup (hd : 2 �
   have hxS : x ∉ S := fun hxS => hxt (hSt x hxS)
   simp only [hxS, ↓reduceIte]
 
-/-- **The determinant lower bound, explicit form.** Let `g` be the Green function of `V`
-normalized at infinity, `d ≥ 2`, and `f` a neutral integer charge carried by a finite set
-`S ⊆ V ∩ Q_{D/4}(z)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` does not vanish at all but
-finitely many sites of `V`. For `D ≤ t ≤ 2 D`,
-`M(t) = sup_{V ∖ Q_t(z)} |u| ≥ (4 d (2 d + 1) ^ ((4 D + 1) ^ d))⁻¹`. -/
+/-- **The lower bound, explicit form.** For `S ⊆ V ∩ Q_{D/4}(z)` and `D ≤ t ≤ 2 D`,
+`M(t) ≥ (4 d (2 d + 1) ^ ((4 D + 1) ^ d))⁻¹`, where `M(t) = sup_{V ∖ Q_t(z)} |u|`. -/
 theorem M_ge_inv_pow (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) (hneutral : ∑ y ∈ S, f y = 0) {z : Site d}
     {D t : ℕ} (hDt : D ≤ t) (htD : t ≤ 2 * D) (hSD : ∀ y ∈ S, y ∈ latticeCube z (D / 4))
@@ -215,11 +190,8 @@ theorem M_ge_inv_pow (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     _ ≤ 4 * d * (2 * d + 1) ^ ((4 * D + 1) ^ d) * M := by gcongr
     _ = M * (4 * d * (2 * d + 1) ^ ((4 * D + 1) ^ d)) := mul_comm _ _
 
-/-- **The determinant lower bound** (`M(t) ≥ e^{-C₂ D^d}` with `C₂ = 6 d 5 ^ d`). Let `g`
-be the Green function of `V` normalized at infinity, `d ≥ 2`, and `f` a neutral integer charge
-carried by a finite set `S ⊆ V ∩ Q_{D/4}(z)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` does
-not vanish at all but finitely many sites of `V`. For `1 ≤ D ≤ t ≤ 2 D`,
-`M(t) = sup_{V ∖ Q_t(z)} |u| ≥ exp (-6 d 5 ^ d D ^ d)`. -/
+/-- **The lower bound, exponential form.** For `S ⊆ V ∩ Q_{D/4}(z)` and `1 ≤ D ≤ t ≤ 2 D`,
+`M(t) ≥ exp (-6 d 5 ^ d D ^ d)`, where `M(t) = sup_{V ∖ Q_t(z)} |u|`. -/
 theorem M_ge_exp (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a ω g)
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) (hneutral : ∑ y ∈ S, f y = 0) {z : Site d}
     {D t : ℕ} (hD : 1 ≤ D) (hDt : D ≤ t) (htD : t ≤ 2 * D)

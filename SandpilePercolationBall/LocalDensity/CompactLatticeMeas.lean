@@ -3,46 +3,21 @@ import SandpilePercolationBall.Percolation.Density
 import Mathlib.Data.Finsupp.Encodable
 
 /-!
-# Measurability of the lattices of representable charges
+# Measurability of the groups of charges with compact potentials
 
-For a finite set `S` of sites, the lattice `LL(S) = compactLattice ω S` of compactly representable
-integer charges on `S` depends on the bond configuration `ω`. This file proves that this
-dependence is measurable, so that the Haar probabilities of phases on its annihilator are random
-variables and the annealed probabilities `annealedProb` are integrals of measurable functions.
+For a finite set `S` of vertices, the group `compactLattice ω S` of integer charges on `S` with a
+compact potential, the group `L(S)` of Section 3.3, depends on the bond configuration `ω`. This file
+proves that the dependence is measurable, so that the Haar probabilities of fractional parts on its
+annihilator are random variables and `annealedProb` is the integral of a measurable function.
 
-* **Rational witnesses.** The equations `L w = f` have integer coefficients. Composing a real
-  witness with an additive retraction `ℝ → ℚ` (a `ℚ`-linear left inverse of `ℚ → ℝ`) gives a
-  rational witness with no larger support. Hence `f ∈ LL(S)` if and only if `f` is represented by
-  a finitely supported rational function, and the event `{ω | f ∈ LL(S)}` is a countable union,
-  over the rational witnesses `w`, of the events "`w` is supported in the infinite cluster and
-  `L w = f`". Each of these is a countable intersection of events determined by finitely many
-  bonds or of the measurable events `{x ∈ C∞}`.
-* **Countably many lattices.** Every subgroup of `ℤ^S` is finitely generated, so there are
-  countably many of them, and `LL(S) = Λ` is the countable conjunction over `f ∈ ℤ^S` of
-  `f ∈ LL(S) ↔ f ∈ Λ`. A function of `ω` and of `LL(S)` which is measurable in `ω` for each fixed
-  lattice is therefore measurable.
+The equations `-Δ w = f` have integer coefficients, so a charge has a compact potential if and only
+if it has a rational one, and the event `{ω | f ∈ L(S)}` is a countable union over these. Since
+`ℤ^S` has only countably many subgroups, a function of `ω` and `L(S)` which is measurable in `ω` for
+each fixed group is measurable.
 
-The same holds for the lattices `representableLattice ω S P` of charges represented by witnesses
-supported in a fixed set `P`, and for sets `S ω` depending measurably on `ω` with countably many
-values, such as `S_z = cubeSites ω z (m + 1)`. The latter covers the local lattices
-`localLattice ω z m A`, whose type of charges depends on `ω`: their measurability is stated on
-each event `{ω | S_z = T}` for a fixed finite set `T`, where they are lattices of charges on `T`.
-
-## Main statements
-
-* `mem_representableLattice_iff_exists_rat`: rational witnesses suffice.
-* `measurableSet_mem_representableLattice`, `measurableSet_mem_compactLattice`,
-  `measurableSet_mem_localLattice`: membership of a fixed charge is a measurable event.
-* `countable_addSubgroup_of_isNoetherian`: a countable Noetherian group has countably many
-  subgroups; in particular `ℤ^S` does.
-* `measurableSet_compactLattice_eq`: the event `{ω | LL(S) = Λ}` is measurable.
-* `measurable_haar_compactLattice`: `ω ↦ haarAnnihilator (LL(S)) B` is measurable for every set
-  `B` of phases.
-* `measurable_haar_compactLattice_preimage`, `measurable_haar_compactLattice_dep`,
-  `measurable_localHaar`: the same for events `B ω` depending measurably on `ω` (and for sets
-  `S ω` depending on `ω`); this is the measurability of the integrand of `annealedProb`.
-* `annealedProb_union_le`, `annealedProb_le_add_of_forall_mem`: subadditivity, and comparison of
-  annealed probabilities which are ordered outside an event of small probability.
+The same holds for the groups `representableLattice ω S P` of charges with potentials supported in a
+fixed set `P`, and for finite sets `S ω` which depend measurably on `ω`, such as
+`S_z = cubeSites ω z (m + 1)`. This covers the groups `localLattice ω z m A`.
 -/
 
 open MeasureTheory
@@ -52,7 +27,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Rational witnesses -/
+/-! ### Rational potentials -/
 
 section Rational
 
@@ -65,8 +40,8 @@ theorem exists_addMonoidHom_real_rat : ∃ π : ℝ →+ ℚ, ∀ q : ℚ, π q 
 
 variable {ω : Config d} {S : Finset (Site d)} {P : Set (Site d)}
 
-/-- **Rational witnesses.** An integer charge `f` on `S` is represented by a finitely supported
-real function on `V ∩ P` if and only if it is represented by a finitely supported rational one. -/
+/-- **Rational potentials.** An integer charge `f` on `S` has a finitely supported real potential
+supported in `V ∩ P` if and only if it has a rational one. -/
 theorem mem_representableLattice_iff_exists_rat {f : S → ℤ} :
     f ∈ representableLattice ω S P ↔ ∃ w : Site d →₀ ℚ,
       (∀ x ∈ w.support, x ∈ P ∧ x ∈ infiniteCluster ω) ∧
@@ -96,7 +71,7 @@ end Rational
 
 section Membership
 
-/-- The Laplacian of a fixed function at a site `x` only depends on the bonds at `x`. -/
+/-- The Laplacian of a fixed function at a vertex `x` only depends on the bonds at `x`. -/
 theorem laplacian_congr_config {G : Type*} [AddCommGroup G] {ω ω' : Config d} (h : Site d → G)
     {x : Site d}
     (hω : ∀ i : Fin d, ω (x, i) = ω' (x, i) ∧ ω (x - unitVec i, i) = ω' (x - unitVec i, i)) :
@@ -105,7 +80,7 @@ theorem laplacian_congr_config {G : Type*} [AddCommGroup G] {ω ω' : Config d} 
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [(hω i).1, (hω i).2]
 
-/-- For a fixed real function `h`, a site `x` and a value `c`, the event `L h (x) = c` is
+/-- For a fixed real function `h`, a vertex `x` and a value `c`, the event `-Δ h (x) = c` is
 measurable. -/
 theorem measurable_laplacian_eq (h : Site d → ℝ) (x : Site d) (c : ℝ) :
     Measurable fun ω : Config d => laplacian ω h x = c := by
@@ -130,13 +105,13 @@ theorem measurableSet_mem_representableLattice (S : Finset (Site d)) (P : Set (S
       measurable_const.and (measurable_mem_infiniteCluster x)
   · exact Measurable.forall fun x => measurable_laplacian_eq _ x _
 
-/-- **Measurability of `LL(S)`.** Membership of a fixed integer charge in the lattice
-`compactLattice ω S` of compactly representable charges is a measurable event. -/
+/-- **Measurability of `L(S)`.** Membership of a fixed integer charge in `compactLattice ω S` is a
+measurable event. -/
 theorem measurableSet_mem_compactLattice (S : Finset (Site d)) (f : S → ℤ) :
     MeasurableSet {ω : Config d | f ∈ compactLattice ω S} :=
   measurableSet_mem_representableLattice S Set.univ f
 
-/-- The event that the sites of the infinite cluster in the cube `Q_n(z)` form a given finite
+/-- The event that the vertices of the infinite cluster in the cube `Q_n(z)` form a given finite
 set is measurable. -/
 theorem measurableSet_cubeSites_eq (z : Site d) (n : ℕ) (T : Finset (Site d)) :
     MeasurableSet {ω : Config d | cubeSites ω z n = T} := by
@@ -145,7 +120,7 @@ theorem measurableSet_cubeSites_eq (z : Site d) (n : ℕ) (T : Finset (Site d)) 
     (measurable_const.and (measurable_mem_infiniteCluster x)).iff measurable_const)
 
 /-- Transport of a charge along an equality of finite sets does not affect membership in the
-lattice of representable charges. -/
+group of charges with compact potentials. -/
 theorem mem_representableLattice_congr {ω : Config d} {P : Set (Site d)}
     {U T : Finset (Site d)} (h : U = T) (f : T → ℤ) :
     (fun x : U => f ⟨x, h ▸ x.2⟩) ∈ representableLattice ω U P ↔
@@ -153,7 +128,7 @@ theorem mem_representableLattice_congr {ω : Config d} {P : Set (Site d)}
   subst h
   rfl
 
-/-- **Measurability of the local lattice.** Fix a finite set `T`. The event that
+/-- **Measurability of the local group.** Fix a finite set `T`. The event that
 `S_z = cubeSites ω z (m + 1)` equals `T` and that a fixed charge `f` on `T`, read as a charge on
 `S_z`, lies in `localLattice ω z m A`, is measurable. -/
 theorem measurableSet_mem_localLattice (z : Site d) (m A : ℕ) (T : Finset (Site d))
@@ -173,7 +148,7 @@ theorem measurableSet_mem_localLattice (z : Site d) (m A : ℕ) (T : Finset (Sit
 
 end Membership
 
-/-! ### Countably many lattices -/
+/-! ### Countably many subgroups -/
 
 section Countable
 
@@ -186,7 +161,7 @@ instance countable_addSubgroup_of_isNoetherian (M : Type*) [AddCommGroup M] [Cou
   have := hsurj.countable
   exact AddSubgroup.toIntSubmodule.injective.countable
 
-/-- If `key` has countably many values and measurable fibres, and `F i` is measurable for each
+/-- If `key` has countably many values and measurable fibers, and `F i` is measurable for each
 value `i`, then `a ↦ F (key a) a` is measurable. -/
 theorem measurable_apply_of_measurableSet_fiber {α ι β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] [Countable ι] {key : α → ι} (hkey : ∀ i, MeasurableSet {a | key a = i})
@@ -205,7 +180,7 @@ theorem measurableSet_representableLattice_eq (S : Finset (Site d)) (P : Set (Si
     (measurableSet_setOfPred.1 (measurableSet_mem_representableLattice S P f)).iff
       measurable_const)
 
-/-- The event that `LL(S) = compactLattice ω S` is a given subgroup `Λ` is measurable. -/
+/-- The event that `L(S) = compactLattice ω S` is a given subgroup `Λ` is measurable. -/
 theorem measurableSet_compactLattice_eq (S : Finset (Site d)) (Λ : AddSubgroup (S → ℤ)) :
     MeasurableSet {ω : Config d | compactLattice ω S = Λ} :=
   measurableSet_representableLattice_eq S Set.univ Λ
@@ -219,11 +194,11 @@ theorem measurable_comp_representableLattice (S : Finset (Site d)) (P : Set (Sit
 
 end Countable
 
-/-! ### Measurability of the Haar probabilities of phases -/
+/-! ### Measurability of the Haar probabilities of fractional parts -/
 
 section Haar
 
-/-- For a set `B` of phases on `S`, the Haar probability of `B` on the annihilator of
+/-- For a set `B` of fractional parts on `S`, the Haar probability of `B` on the annihilator of
 `representableLattice ω S P` is measurable in `ω`. -/
 theorem measurable_haar_representableLattice (S : Finset (Site d)) (P : Set (Site d))
     (B : Set (S → UnitAddCircle)) :
@@ -231,34 +206,33 @@ theorem measurable_haar_representableLattice (S : Finset (Site d)) (P : Set (Sit
   measurable_comp_representableLattice (F := fun Λ _ => haarAnnihilator Λ B) S P
     fun _ => measurable_const
 
-/-- **Measurability of the Haar law of phases.** For a set `B` of phases on `S`, the Haar
-probability of `B` on the annihilator of `LL(S) = compactLattice ω S` is measurable in `ω`. No
-measurability of `B` is needed, since `LL(S)` takes countably many values. -/
+/-- **Measurability of the Haar law.** For a set `B` of fractional parts on `S`, the Haar
+probability of `B` on the annihilator of `L(S) = compactLattice ω S` is measurable in `ω`. No
+measurability of `B` is needed, since `L(S)` takes countably many values. -/
 theorem measurable_haar_compactLattice (S : Finset (Site d)) (B : Set (S → UnitAddCircle)) :
     Measurable fun ω : Config d => haarAnnihilator (compactLattice ω S) B :=
   measurable_haar_representableLattice S Set.univ B
 
-/-- For a measurable set `E` of pairs `(ω, r)` of a configuration and a phase on `S`, the Haar
-probability of the section `{r | (ω, r) ∈ E}` on the annihilator of
+/-- For a measurable set `E` of pairs `(ω, r)` of a configuration and a function `r` on `S` with
+values in `𝕋`, the Haar probability of the section `{r | (ω, r) ∈ E}` on the annihilator of
 `representableLattice ω S P` is measurable in `ω`. -/
 theorem measurable_haar_representableLattice_preimage (S : Finset (Site d)) (P : Set (Site d))
     {E : Set (Config d × (S → UnitAddCircle))} (hE : MeasurableSet E) :
     Measurable fun ω => haarAnnihilator (representableLattice ω S P) (Prod.mk ω ⁻¹' E) :=
   measurable_comp_representableLattice S P fun _ => measurable_measure_prodMk_left hE
 
-/-- For a measurable set `E` of pairs `(ω, r)` of a configuration and a phase on `S`, the Haar
-probability of the section `{r | (ω, r) ∈ E}` on the annihilator of `LL(S)` is measurable
-in `ω`. -/
+/-- For a measurable set `E` of pairs `(ω, r)`, with `r` a function on `S` with values in `𝕋`, the
+Haar probability of the section `{r | (ω, r) ∈ E}` on the annihilator of `L(S)` is measurable in
+`ω`. -/
 theorem measurable_haar_compactLattice_preimage (S : Finset (Site d))
     {E : Set (Config d × (S → UnitAddCircle))} (hE : MeasurableSet E) :
     Measurable fun ω => haarAnnihilator (compactLattice ω S) (Prod.mk ω ⁻¹' E) :=
   measurable_haar_representableLattice_preimage S Set.univ hE
 
-/-- **Random sets of sites.** Let `S ω` be a finite set of sites depending measurably on `ω`
-(each event `{S ω = T}` is measurable), and let `E T` be, for each finite set `T`, a measurable
-set of pairs `(ω, r)` of a configuration and a phase on `T`. Then the Haar probability of the
-section of `E (S ω)` at `ω` on the annihilator of `representableLattice ω (S ω) P` is measurable
-in `ω`. -/
+/-- **Random sets of vertices.** Let `S ω` be a finite set of vertices depending measurably on `ω`,
+and let `E T` be, for each finite set `T`, a measurable set of pairs `(ω, r)` with `r : T → 𝕋`.
+Then the Haar probability of the section of `E (S ω)` at `ω` on the annihilator of
+`representableLattice ω (S ω) P` is measurable in `ω`. -/
 theorem measurable_haar_representableLattice_dep {S : Config d → Finset (Site d)}
     (hS : ∀ T, MeasurableSet {ω | S ω = T}) (P : Set (Site d))
     {E : (T : Finset (Site d)) → Set (Config d × (T → UnitAddCircle))}
@@ -269,11 +243,9 @@ theorem measurable_haar_representableLattice_dep {S : Config d → Finset (Site 
       haarAnnihilator (representableLattice ω T P) (Prod.mk ω ⁻¹' E T)) hS
     fun T => measurable_haar_representableLattice_preimage T P (hE T)
 
-/-- **Measurability of the annealed integrand.** Let `S ω` be a finite set of sites depending
-measurably on `ω`, and let `E T` be, for each finite set `T`, a measurable set of pairs `(ω, r)`
-of a configuration and a phase on `T`. Then `ω ↦ haarAnnihilator (LL(S ω)) (B ω)` is
-measurable, where `B ω = {r | (ω, r) ∈ E (S ω)}`. This is the integrand of
-`annealedProb p S B`. -/
+/-- **Measurability of the annealed integrand.** Let `S ω` and `E T` be as above. Then
+`ω ↦ haarAnnihilator (L(S ω)) (B ω)` is measurable, where `B ω = {r | (ω, r) ∈ E (S ω)}`. This is
+the integrand of `annealedProb p S B`. -/
 theorem measurable_haar_compactLattice_dep {S : Config d → Finset (Site d)}
     (hS : ∀ T, MeasurableSet {ω | S ω = T})
     {E : (T : Finset (Site d)) → Set (Config d × (T → UnitAddCircle))}

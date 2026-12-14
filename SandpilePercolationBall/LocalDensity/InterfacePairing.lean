@@ -1,30 +1,15 @@
 import SandpilePercolationBall.LocalDensity.Interface
 
 /-!
-# Pairing integer charges with phases
+# Pairing integer charges with functions with values in the circle
 
-For a finitely supported `w` on the lattice, the graph Laplacian is symmetric:
-`∑_y (L w)(y) • u(y) = ∑_y w(y) • (L u)(y)` (summation by parts). Two consequences for phases on
-a finite set `S`, both obtained by pairing a phase with a representable charge `L w`:
+For a finitely supported `w`, summation by parts gives `∑_y (-Δw)(y) • u(y) = ∑_y w(y) • (-Δu)(y)`.
+Pairing with the charge `-Δw` gives the two parts of Lemma 3.2 for a finite set `S`:
 
-* A phase `r` in the annihilator of `LL(S)` (or of a lattice of charges represented by witnesses
-  supported in `P`) satisfies `L r = 0` in `𝕋` at every site `x` of `V ∩ P` that lies in `S` with
-  all its open neighbours: test `r` against the charge `L δ_x`. In particular the phase potentials
-  `v_{D_m(z)}(r)` of the test events are defined by their characterization for every phase in the
-  annihilator of `LL(S_z)` or of `localLattice ω z m A` with `A ≥ 1`.
-* The reduction modulo one of a real function harmonic on `V ∩ P` lies in the annihilator of
-  every lattice of charges represented by witnesses supported in `P`, so the Haar law of the
-  annihilator is invariant under the corresponding shift.
-
-## Main statements
-
-* `sum_laplacian_single_smul`, `sum_laplacian_smul_eq_sum_smul_laplacian`: summation by parts.
-* `laplacian_extendPhase_eq_zero`, `laplacian_extendPhase_eq_zero_of_compactLattice`,
-  `laplacian_extendPhase_eq_zero_of_localLattice`: phases in the annihilators are harmonic modulo
-  one; `phasePotential_spec_of_compactLattice`, `phasePotential_spec_of_localLattice`: hence the
-  phase potentials read by the test events satisfy their characterization.
-* `coe_mem_torusAnnihilator_of_laplacian_eq_zero`, `map_add_haarAnnihilator`,
-  `map_add_coe_haarAnnihilator`: invariance of the Haar laws under harmonic shifts.
+* A function `r` in the annihilator of `L(S)`, or of `L_z`, satisfies `Δ r = 0` in `𝕋` at every
+  vertex of `V ∩ P` which lies in `S` with all its open neighbors: test `r` against `-Δδ_x`.
+* The reduction modulo one of a real function harmonic on `V ∩ P` lies in the annihilator of the
+  charges with potentials supported in `P`, so the Haar law is invariant under this shift.
 -/
 
 open MeasureTheory UnitAddTorus
@@ -39,8 +24,8 @@ section SummationByParts
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
-/-- Pairing the charge `L δ_x` with `u` over a finite set containing `x` and its open neighbours
-gives `(L u)(x)`. -/
+/-- Pairing the charge `-Δδ_x` with `u` over a finite set containing `x` and its open neighbors
+gives `(-Δu)(x)`. -/
 theorem sum_laplacian_single_smul {x : Site d} {B : Finset (Site d)} (hx : x ∈ B)
     (hB : ∀ y, OpenAdj ω x y → y ∈ B) (u : Site d → M) :
     ∑ y ∈ B, laplacian ω (Pi.single x (1 : R)) y • u y = laplacian ω u x := by
@@ -84,7 +69,7 @@ theorem sum_laplacian_single_smul {x : Site d} {B : Finset (Site d)} (hx : x ∈
   split_ifs <;> abel
 
 /-- **Summation by parts.** Let `w` vanish off a finite set `A`, and let `B` contain `A` and every
-open neighbour of a site of `A`. Then `∑_{y ∈ B} (L w)(y) • u(y) = ∑_{y ∈ B} w(y) • (L u)(y)`. -/
+open neighbor of a site of `A`. Then `∑_{y ∈ B} (-Δw)(y) • u(y) = ∑_{y ∈ B} w(y) • (-Δu)(y)`. -/
 theorem sum_laplacian_smul_eq_sum_smul_laplacian {A B : Finset (Site d)} {w : Site d → R}
     (hw : ∀ y, y ∉ A → w y = 0) (hAB : A ⊆ B) (hB : ∀ x ∈ A, ∀ y, OpenAdj ω x y → y ∈ B)
     (u : Site d → M) :
@@ -110,8 +95,8 @@ theorem sum_laplacian_smul_eq_sum_smul_laplacian {A B : Finset (Site d)} {w : Si
 
 end SummationByParts
 
-/-- Every finite set of sites is contained in a finite set that also contains the open neighbours
-of its sites. -/
+/-- Every finite set of vertices is contained in a finite set that also contains the open neighbors
+of its vertices. -/
 theorem exists_finset_superset_openAdj (A : Finset (Site d)) :
     ∃ B : Finset (Site d), A ⊆ B ∧ ∀ x ∈ A, ∀ y, OpenAdj ω x y → y ∈ B := by
   classical
@@ -123,14 +108,14 @@ theorem exists_finset_superset_openAdj (A : Finset (Site d)) :
   · exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
   · exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
 
-/-! ### Phases in the annihilators are harmonic modulo one -/
+/-! ### Functions in the annihilators are harmonic modulo one -/
 
 section Harmonic
 
 variable {S : Finset (Site d)} {P : Set (Site d)}
 
-/-- The charge `L δ_x`, restricted to `S`, is represented by `δ_x` as soon as `x` lies in
-`V ∩ P` and in `S` together with its open neighbours. -/
+/-- The charge `-Δδ_x`, restricted to `S`, has potential `δ_x` as soon as `x` lies in `V ∩ P` and
+in `S` together with its open neighbors. -/
 theorem laplacian_single_mem_representableLattice {x : Site d} (hxS : x ∈ S) (hxP : x ∈ P)
     (hxV : x ∈ infiniteCluster ω) (hnb : ∀ y, OpenAdj ω x y → y ∈ S) :
     (fun s : S => laplacian ω (Pi.single x (1 : ℤ)) s) ∈ representableLattice ω S P := by
@@ -150,9 +135,9 @@ theorem laplacian_single_mem_representableLattice {x : Site d} (hxS : x ∈ S) (
     have hzx : z ≠ x := fun h => hy (hnb y (h ▸ hyz.symm))
     simp [hzx]
 
-/-- **Phases are harmonic modulo one.** Let `r` be a phase on `S` in the annihilator of the
-charges represented by witnesses supported in `P`. Then `L r = 0` in `𝕋` at every site `x` of
-`V ∩ P` that lies in `S` together with its open neighbours. -/
+/-- **Harmonicity modulo one.** Let `r` on `S` lie in the annihilator of the charges with
+potentials supported in `P`. Then `Δ r = 0` in `𝕋` at every vertex of `V ∩ P` that lies in `S`
+together with its open neighbors. -/
 theorem laplacian_extendPhase_eq_zero {r : S → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (representableLattice ω S P)) {x : Site d} (hxS : x ∈ S)
     (hxP : x ∈ P) (hxV : x ∈ infiniteCluster ω) (hnb : ∀ y, OpenAdj ω x y → y ∈ S) :
@@ -162,14 +147,14 @@ theorem laplacian_extendPhase_eq_zero {r : S → UnitAddCircle}
   exact (Finset.sum_coe_sort S fun y => laplacian ω (Pi.single x (1 : ℤ)) y • extendPhase r y).symm
     |>.trans (Finset.sum_congr rfl fun s _ => by rw [extendPhase_coe])
 
-/-- An open neighbour of a site of the cluster ball `D_m(z)` lies in `S_z = V ∩ Q_{m+1}(z)`. -/
+/-- An open neighbor of a vertex of the cluster ball `D_m(z)` lies in `S_z = V ∩ Q_{m+1}(z)`. -/
 theorem mem_cubeSites_of_openAdj_of_mem_clusterBall {z x y : Site d} {m : ℕ}
     (hx : x ∈ clusterBall ω z m) (hxy : OpenAdj ω x y) : y ∈ cubeSites ω z (m + 1) := by
   rcases mem_or_mem_stencil_of_openAdj hx hxy with hy | hy
   · exact clusterBall_subset_cubeSites ω z m hy
   · exact stencil_clusterBall_subset_cubeSites ω z m hy
 
-/-- A phase on `S_z` in the annihilator of `LL(S_z)` is harmonic modulo one on `D_m(z)`. -/
+/-- A function on `S_z` in the annihilator of `L(S_z)` is harmonic modulo one on `D_m(z)`. -/
 theorem laplacian_extendPhase_eq_zero_of_compactLattice {z : Site d} {m : ℕ}
     {r : cubeSites ω z (m + 1) → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (compactLattice ω (cubeSites ω z (m + 1)))) :
@@ -177,8 +162,8 @@ theorem laplacian_extendPhase_eq_zero_of_compactLattice {z : Site d} {m : ℕ}
   laplacian_extendPhase_eq_zero hr (clusterBall_subset_cubeSites ω z m hx) (Set.mem_univ x)
     (mem_clusterBall.1 hx).1 fun _ hxy => mem_cubeSites_of_openAdj_of_mem_clusterBall hx hxy
 
-/-- A phase on `S_z` in the local group `𝒯_z`, the annihilator of `localLattice ω z m A` with
-`A ≥ 1`, is harmonic modulo one on `D_m(z)`. -/
+/-- A function on `S_z` in the annihilator of `localLattice ω z m A` with `A ≥ 1` is harmonic
+modulo one on `D_m(z)`. -/
 theorem laplacian_extendPhase_eq_zero_of_localLattice {z : Site d} {m A : ℕ} (hA : 1 ≤ A)
     {r : cubeSites ω z (m + 1) → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (localLattice ω z m A)) :
@@ -193,8 +178,8 @@ theorem laplacian_extendPhase_eq_zero_of_localLattice {z : Site d} {m A : ℕ} (
     exact_mod_cast Nat.le_mul_of_pos_left m hA
   exact h₁.le.trans h₂
 
-/-- For a phase `r` on `S_z` in the annihilator of `LL(S_z)`, the phase potential
-`v_{D_m(z)}(r)` read by the test events satisfies its characterization. -/
+/-- For `r` in the annihilator of `L(S_z)`, the function `v_{D_m(z)}(r)` satisfies its defining
+properties. -/
 theorem phasePotential_spec_of_compactLattice {z : Site d} {m : ℕ}
     {r : cubeSites ω z (m + 1) → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (compactLattice ω (cubeSites ω z (m + 1)))) :
@@ -206,8 +191,8 @@ theorem phasePotential_spec_of_compactLattice {z : Site d} {m : ℕ}
   phasePotential_spec (coe_clusterBall_subset z m)
     (laplacian_extendPhase_eq_zero_of_compactLattice hr)
 
-/-- For a phase `r` on `S_z` in the local group `𝒯_z` with `A ≥ 1`, the phase potential
-`v_{D_m(z)}(r)` read by the test events satisfies its characterization. -/
+/-- For `r` in the annihilator of `L_z` with `A ≥ 1`, the function `v_{D_m(z)}(r)` satisfies its
+defining properties. -/
 theorem phasePotential_spec_of_localLattice {z : Site d} {m A : ℕ} (hA : 1 ≤ A)
     {r : cubeSites ω z (m + 1) → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (localLattice ω z m A)) :
@@ -227,9 +212,9 @@ section Shift
 
 variable {S : Finset (Site d)} {P : Set (Site d)}
 
-/-- **Harmonic shifts.** If the real function `u` is harmonic at every site of `V ∩ P`, then its
-reduction modulo one, restricted to `S`, lies in the annihilator of the charges on `S` represented
-by witnesses supported in `P`: pair a charge `L w` with `u` and sum by parts. -/
+/-- **Harmonic shifts.** If the real function `u` is harmonic at every vertex of `V ∩ P`, then its
+reduction modulo one, restricted to `S`, lies in the annihilator of the charges on `S` with
+potentials supported in `P`. -/
 theorem coe_mem_torusAnnihilator_of_laplacian_eq_zero {u : Site d → ℝ}
     (hu : ∀ x ∈ P, x ∈ infiniteCluster ω → laplacian ω u x = 0) :
     (fun s : S => (u s : UnitAddCircle)) ∈ torusAnnihilator (representableLattice ω S P) := by
@@ -276,9 +261,9 @@ theorem map_add_haarAnnihilator {ι : Type*} [Fintype ι] {Λ : AddSubgroup (ι 
   · rw [one_mul, (mFourier_eq_one_iff f c).2 (hc f hf)]
   · rw [zero_mul]
 
-/-- **Invariance under harmonic shifts.** If the real function `u` is harmonic at every site of
-`V ∩ P`, shifting a phase on `S` by `u` modulo one preserves the Haar law of the annihilator of
-the charges represented by witnesses supported in `P`. -/
+/-- **Invariance under harmonic shifts.** If the real function `u` is harmonic at every vertex of
+`V ∩ P`, shifting a function on `S` by `u` modulo one preserves the Haar law of the annihilator of
+the charges with potentials supported in `P`. -/
 theorem map_add_coe_haarAnnihilator {u : Site d → ℝ}
     (hu : ∀ x ∈ P, x ∈ infiniteCluster ω → laplacian ω u x = 0) :
     (haarAnnihilator (representableLattice ω S P)).map
@@ -286,18 +271,17 @@ theorem map_add_coe_haarAnnihilator {u : Site d → ℝ}
       haarAnnihilator (representableLattice ω S P) :=
   map_add_haarAnnihilator (coe_mem_torusAnnihilator_of_laplacian_eq_zero hu)
 
-/-- **Invariance of the local Haar law under harmonic shifts.** Shifting a phase on `S_z` by a
-real function harmonic on `V ∩ Q_{Am}(z)`, reduced modulo one, preserves the Haar law of the local
-group `𝒯_z`. -/
+/-- **Invariance of `μ_z` under harmonic shifts.** Shifting by a real function harmonic on
+`V ∩ Q_{Am}(z)`, reduced modulo one, preserves the Haar law of the annihilator of
+`localLattice ω z m A`. -/
 theorem map_add_coe_localHaar {z : Site d} {m A : ℕ} {u : Site d → ℝ}
     (hu : ∀ x ∈ latticeCube z (A * m), x ∈ infiniteCluster ω → laplacian ω u x = 0) :
     (localHaar ω z m A).map (· + fun s : cubeSites ω z (m + 1) => (u s : UnitAddCircle)) =
       localHaar ω z m A :=
   map_add_coe_haarAnnihilator hu
 
-/-- **Invariance of the Haar law of phases under harmonic shifts.** Shifting a phase on `S` by a
-real function harmonic on the infinite cluster, reduced modulo one, preserves the Haar law of the
-annihilator of `LL(S)`. -/
+/-- **Invariance of the Haar law under harmonic shifts.** Shifting by a real function harmonic on
+the infinite cluster, reduced modulo one, preserves the Haar law of the annihilator of `L(S)`. -/
 theorem map_add_coe_haarAnnihilator_compactLattice {u : Site d → ℝ}
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = 0) :
     (haarAnnihilator (compactLattice ω S)).map (· + fun s : S => (u s : UnitAddCircle)) =

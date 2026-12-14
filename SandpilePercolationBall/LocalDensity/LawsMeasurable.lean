@@ -3,37 +3,15 @@ import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
 import SandpilePercolationBall.LocalDensity.Anchor
 
 /-!
-# Joint measurability of the phase potential in the configuration and the phase
+# Joint measurability of `v_D(r)` in the configuration and `r`
 
-Let `D` be a finite set of sites. The phase potential `v_D(r) = phasePotential ω D r` is a
-measurable function of the pair `(ω, r)` of a bond configuration and a phase. The proof follows
-the one for a fixed configuration (`measurable_phasePotential`), the configuration now being a
-variable:
-
-* The Laplacian `L h (x)` at a site `x` reads the bonds `(x, i)` and `(x - eᵢ, i)` at `x`, each
-  through a measurable event, so `(ω, a) ↦ L_ω (F a) (x)` is measurable for every measurable
-  family `F`.
-* The degree `degree ω y`, the adjacency `OpenAdj ω y` and the degrees `degreeIn ω E y` only
-  read the bonds at `y`. Hence, for a fixed integer function `s`, stability and burnability of
-  `s` on `D` are determined by the finitely many bonds at the sites of `D`, and form a measurable
-  event.
-* On the measurable event `D ⊆ C∞`, the integer part `k = v_D(r) - fracRep ∘ r` on `D` is
-  characterized through the Laplacian of `fracRep ∘ r + k` (`phasePotential_eq_fracRep_add_iff`),
-  which gives a measurable condition for each of the countably many candidates `k`. Off this
-  event, `v_D(r) = fracRep ∘ r`.
-
-Finally, the cluster ball `clusterBall ω z R` takes countably many values, on measurable events
-(`measurableSet_clusterBall_eq`), so the phase potential of the cluster ball is also a measurable
-function of `(ω, r)`.
-
-## Main statements
-
-* `measurable_laplacian_prod`: joint measurability of the Laplacian.
-* `measurableSet_isStableOn_and_isBurnable`: stability and burnability of a fixed integer
-  function on a finite set form a measurable event.
-* `measurable_phasePotential_uncurry`: joint measurability of the phase potential.
-* `measurable_phasePotential_clusterBall`: joint measurability of the phase potential of the
-  cluster ball.
+For a finite set `D` of vertices, `phasePotential ω D r` is a measurable function of the pair
+`(ω, r)`. The proof follows the one for a fixed configuration (`measurable_phasePotential`): the
+Laplacian at `x` and the degrees at `x` only read the bonds at `x`, so for a fixed integer function
+on `D` the events that it is stable and that it has no forbidden subconfiguration are measurable,
+and on the event `D ⊆ C∞` the integer function `v_D(r) - fracRep ∘ r` is one of countably many.
+The cluster ball `clusterBall ω z R` takes countably many values on measurable events, so the same
+holds with the cluster ball in place of `D`.
 -/
 
 open MeasureTheory
@@ -43,7 +21,7 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **Joint measurability of the Laplacian.** For a measurable family `F` of functions, the
-Laplacian `L_ω (F a) (x)` is a measurable function of the pair `(ω, a)`. -/
+Laplacian of `F a` at `x` is a measurable function of the pair `(ω, a)`. -/
 theorem measurable_laplacian_prod {X G : Type*} [MeasurableSpace X] [AddCommGroup G]
     [MeasurableSpace G] [MeasurableAdd₂ G] [MeasurableSub₂ G] {F : X → Site d → G}
     (hF : ∀ y, Measurable fun a => F a y) (x : Site d) :
@@ -56,7 +34,7 @@ theorem measurable_laplacian_prod {X G : Type*} [MeasurableSpace X] [AddCommGrou
   · exact Measurable.ite (hb _) (((hF x).sub (hF _)).comp measurable_snd) measurable_const
   · exact Measurable.ite (hb _) (((hF x).sub (hF _)).comp measurable_snd) measurable_const
 
-/-! ### Stability and burnability only read the bonds at the sites of `D` -/
+/-! ### Stability and forbidden subconfigurations depend only on the bonds at `D` -/
 
 section Locality
 
@@ -70,7 +48,7 @@ private theorem degree_eq_of_forall_bond_eq
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [(h i).1, (h i).2]
 
-/-- The open neighbours of `y` only depend on the bonds at `y`: the bond joining `y` to
+/-- The open neighbors of `y` only depend on the bonds at `y`: the bond joining `y` to
 `y + eᵢ` is `(y, i)`, and the one joining `y` to `y - eᵢ` is `(y - eᵢ, i)`. -/
 private theorem openAdj_iff_of_forall_bond_eq {z : Site d}
     (h : ∀ i : Fin d, ω (y, i) = ω' (y, i) ∧ ω (y - unitVec i, i) = ω' (y - unitVec i, i)) :
@@ -80,7 +58,7 @@ private theorem openAdj_iff_of_forall_bond_eq {z : Site d}
     (and_congr_right fun hz => ?_)
   rw [eq_sub_of_add_eq hz.symm, (h i).2]
 
-/-- The number of open neighbours of `y` in `E` only depends on the bonds at `y`. -/
+/-- The number of open neighbors of `y` in `E` only depends on the bonds at `y`. -/
 private theorem degreeIn_eq_of_forall_bond_eq {E : Finset (Site d)}
     (h : ∀ i : Fin d, ω (y, i) = ω' (y, i) ∧ ω (y - unitVec i, i) = ω' (y - unitVec i, i)) :
     degreeIn ω E y = degreeIn ω' E y := by
@@ -90,8 +68,9 @@ private theorem degreeIn_eq_of_forall_bond_eq {E : Finset (Site d)}
 
 end Locality
 
-/-- Stability and burnability of a fixed integer function on a finite set `D` only depend on the
-bonds at the sites of `D`, hence define a measurable event. -/
+/-- Whether a fixed integer function on a finite set `D` is stable and has no forbidden
+subconfiguration depends only on the bonds at the vertices of `D`, so this is a measurable
+event. -/
 theorem measurableSet_isStableOn_and_isBurnable (D : Finset (Site d)) (s : Site d → ℤ) :
     MeasurableSet {ω : Config d | IsStableOn ω s D ∧ IsBurnable ω s D} := by
   refine measurableSet_of_local (S := ⋃ y ∈ (D : Set (Site d)),
@@ -109,8 +88,8 @@ theorem measurableSet_isStableOn_and_isBurnable (D : Finset (Site d)) (s : Site 
   exact exists_congr fun y => and_congr_right fun hy => by
     rw [degreeIn_eq_of_forall_bond_eq (h y (hED hy))]
 
-/-- **Joint measurability of the phase potential.** For a finite set `D` and a site `x`, the
-phase potential `v_D(r)(x)` with respect to `ω` is a measurable function of the pair `(ω, r)`. -/
+/-- **Joint measurability of `v_D(r)`.** For a finite set `D` and a vertex `x`, `v_D(r)(x)` with
+respect to `ω` is a measurable function of the pair `(ω, r)`. -/
 theorem measurable_phasePotential_uncurry (D : Finset (Site d)) (x : Site d) :
     Measurable fun q : Config d × (Site d → UnitAddCircle) => phasePotential q.1 D q.2 x := by
   have hfr : ∀ y, Measurable fun q : Config d × (Site d → UnitAddCircle) => fracRep (q.2 y) :=
@@ -123,7 +102,7 @@ theorem measurable_phasePotential_uncurry (D : Finset (Site d)) (x : Site d) :
       (D : Set (Site d)) ⊆ infiniteCluster q.1 :=
     (Measurable.forall fun y => measurable_const.imp (measurable_mem_infiniteCluster y)).comp
       measurable_fst
-  -- The event `L r = 0` on `D`.
+  -- The event `Δ r = 0` on `D`.
   have hL : Measurable fun q : Config d × (Site d → UnitAddCircle) =>
       ∀ y ∈ D, laplacian q.1 q.2 y = 0 :=
     hball fun y => (measurable_laplacian_prod (F := fun r => r) measurable_pi_apply y).eq_const 0
@@ -158,7 +137,7 @@ theorem measurable_phasePotential_uncurry (D : Finset (Site d)) (x : Site d) :
       · exact (measurable_laplacian_prod hFk y).eq_const _
     exact Measurable.setOf (hC.and ((hL.and (Measurable.exists hσ)).or
       (hL.not.and measurable_const)))
-  -- On the event of `k`, the phase potential is `fracRep ∘ r + k` everywhere.
+  -- On the event of `k`, `v_D(r)` is `fracRep ∘ r + k` everywhere.
   have heq : ∀ (k : D → ℤ) (q : Config d × (Site d → UnitAddCircle)),
       (∀ y ∈ D, phasePotential q.1 D q.2 y = fracRep (q.2 y) + extendByZero D k y) →
         phasePotential q.1 D q.2 x = fracRep (q.2 x) + extendByZero D k x := fun k q h => by
@@ -194,9 +173,8 @@ theorem measurable_phasePotential_uncurry (D : Finset (Site d)) (x : Site d) :
   exact ((hC.not.setOf).inter (hfr x hU)).union
     (MeasurableSet.iUnion fun k => (hfib k).inter (((hfr x).add measurable_const) hU))
 
-/-- **Joint measurability of the phase potential of the cluster ball.** For a site `z`, a radius
-`R` and a site `x`, the phase potential `v_D(r)(x)` of the cluster ball `D = D_R(z)` with
-respect to `ω` is a measurable function of the pair `(ω, r)`. -/
+/-- **Joint measurability of `v_D(r)` on the cluster ball.** For a vertex `z`, a radius `R` and a
+vertex `x`, `v_D(r)(x)` with `D = D_R(z)` is a measurable function of the pair `(ω, r)`. -/
 theorem measurable_phasePotential_clusterBall (z : Site d) (R : ℝ) (x : Site d) :
     Measurable fun q : Config d × (Site d → UnitAddCircle) =>
       phasePotential q.1 (clusterBall q.1 z R) q.2 x :=

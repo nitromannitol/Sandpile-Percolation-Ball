@@ -1,45 +1,32 @@
 import SandpilePercolationBall.LocalDensity.Statement
 
 /-!
-# The integer comparison principle
+# The comparison principle
 
-Let `D` be a finite set of sites. Suppose `s'` is burnable on `D`, and `s' + L h` is stable on `D`
-for an integer function `h`. Then `h` attains its maximum over `D` and its open neighbours at an
-open neighbour of `D` outside `D`:
-```
-  max_D h ≤ max_{∂D} h.
-```
-Indeed, suppose the maximum `m` of `h` over `D` exceeds every value of `h` on the exterior
-neighbours, and let `P ⊆ D` be the plateau where `h = m`. At `x ∈ P`, every open bond leaving
-`P` contributes at least one to `L h(x)`, by integrality. Burnability of `s'` on `P` gives some
-`x ∈ P` with `s'(x)` at least the number of open bonds from `x` into `P`. Then
-`s'(x) + L h(x) ≥ deg(x)`, contradicting stability.
+This file proves Lemma 3.1, estimate (3.2). Let `D` be a finite set of vertices, let `s'` have no
+forbidden subconfiguration on `D`, and let `s' - Δh` be stable on `D` for an integer function `h`.
+Then `max_D h ≤ max_{∂D} h`. Indeed, if the maximum `m` of `h` over `D` exceeds its maximum over
+`∂D`, let `P = {x ∈ D : h(x) = m}`. At `x ∈ P`, every open bond leaving `P` contributes at least one
+to `-Δh(x)`, since `h` is an integer. Some `x ∈ P` has `s'(x)` at least the number of open bonds
+from `x` into `P`, and then `s'(x) - Δh(x) ≥ deg(x)`, which contradicts stability.
 
-Applied to two real potentials `v, v'` whose difference is an integer on `D` and its open
-neighbours, with `L v` stable and `L v'` burnable on `D`, this gives
-`max_D (v - v') ≤ max_{∂D} (v - v')`. Exchanging the two, the bound holds on both sides when both
-Laplacians are stable and burnable (display `(mp)` of the manuscript).
-
-## Main statements
-
-* `le_of_isStableOn_of_isBurnableOn`: the integer form.
-* `sub_le_of_isStableOn_of_isBurnableOn`: the form for real potentials.
-* `eq_of_isStableOn_of_isBurnableOn`: two such potentials with the same values off `D` agree.
+For real functions `v, v'` whose difference is an integer on `D ∪ ∂D`, with `-Δv` and `-Δv'` stable
+and without forbidden subconfigurations on `D`, this bounds `v - v'` on both sides.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-- The number of open bonds joining `x` to a site of `E`, counted bond by bond. -/
+/-- The number of open bonds joining `x` to a vertex of `E`, counted bond by bond. -/
 noncomputable def openDegreeIn (ω : Config d) (E : Set (Site d)) (x : Site d) : ℕ := by
   classical
   exact ∑ i : Fin d,
     ((if ω (x, i) = true ∧ x + unitVec i ∈ E then 1 else 0) +
       (if ω (x - unitVec i, i) = true ∧ x - unitVec i ∈ E then 1 else 0))
 
-/-- Counting open bonds from `x` into `E` is the same as counting open neighbours of `x` in `E`:
-the `2d` lattice neighbours `x ± eᵢ` are distinct. -/
+/-- Counting open bonds from `x` into `E` is the same as counting open neighbors of `x` in `E`:
+the `2d` lattice neighbors `x ± eᵢ` are distinct. -/
 theorem openDegreeIn_eq_degreeIn (ω : Config d) (E : Finset (Site d)) (x : Site d) :
     openDegreeIn ω E x = degreeIn ω E x := by
   classical
@@ -84,16 +71,16 @@ theorem openDegreeIn_eq_degreeIn (ω : Config d) (E : Finset (Site d)) (x : Site
   refine Finset.sum_congr rfl fun i _ => ?_
   congr 1 <;> split_ifs with h1 h2 <;> simp_all [q]
 
-/-- Burnability, stated with open bonds instead of open neighbours. -/
+/-- `IsBurnableOn` stated with open bonds instead of open neighbors. -/
 lemma IsBurnable.exists_openDegreeIn_le {s : Site d → ℤ} {D : Set (Site d)}
     (h : IsBurnable ω s D) {E : Finset (Site d)} (hED : (E : Set (Site d)) ⊆ D)
     (hE : E.Nonempty) : ∃ x ∈ E, (openDegreeIn ω E x : ℤ) ≤ s x := by
   obtain ⟨x, hx, hle⟩ := h E hE hED
   exact ⟨x, hx, by rw [openDegreeIn_eq_degreeIn]; exact hle⟩
 
-/-- At a site where `h` is maximal among `h x` and the values at the open neighbours, and where
-every open neighbour outside `P` has a strictly smaller value, each open bond leaving `P`
-contributes at least one to the Laplacian. -/
+/-- At a vertex where `h` is maximal among `h x` and the values at the open neighbors, and where
+every open neighbor outside `P` has a strictly smaller value, each open bond leaving `P`
+contributes at least one to `-Δh`. -/
 lemma degree_sub_openDegreeIn_le_laplacian {h : Site d → ℤ} {P : Set (Site d)} {x : Site d}
     (hx : ∀ y, OpenAdj ω x y → y ∈ P → h y = h x)
     (hout : ∀ y, OpenAdj ω x y → y ∉ P → h y + 1 ≤ h x) :
@@ -130,9 +117,8 @@ lemma degree_sub_openDegreeIn_le_laplacian {h : Site d → ℤ} {P : Set (Site d
   push_cast at h1 h2 ⊢
   linarith
 
-/-- **Integer comparison principle.** If `s'` is burnable on the finite set `D` and `s' + L h`
-is stable on `D`, then `h ≤ M` on `D` as soon as `h ≤ M` at every open neighbour of `D` outside
-`D`. -/
+/-- **Integer comparison principle.** If `s'` has no forbidden subconfiguration on the finite set
+`D` and `s' - Δh` is stable on `D`, then `h ≤ M` on `D` as soon as `h ≤ M` on `∂D`. -/
 theorem le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {h s' : Site d → ℤ} {M : ℤ}
     (hstab : IsStableOn ω (fun x => s' x + laplacian ω h x) D)
     (hburn : IsBurnable ω s' D)
@@ -142,7 +128,7 @@ theorem le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {h s' : Site d �
   by_contra hcon
   push Not at hcon
   obtain ⟨x₀, hx₀D, hx₀M⟩ := hcon
-  -- The maximum of `h` over `D` and the plateau where it is attained.
+  -- The maximum of `h` over `D` and the set where it is attained.
   obtain ⟨xm, hxmD, hxm⟩ := D.exists_max_image h ⟨x₀, hx₀D⟩
   set m := h xm with hm
   have hmM : M < m := lt_of_lt_of_le hx₀M (hxm x₀ hx₀D)
@@ -166,10 +152,9 @@ theorem le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {h s' : Site d �
   simp only at hst
   linarith
 
-/-- **Comparison principle for real potentials** (display `(mp)`). Let `v, v'` be real functions
-whose difference is an integer on the finite set `D` and at its open neighbours, with `L v` stable
-and `L v'` burnable on `D`. Then `v - v' ≤ M` on `D` as soon as this holds at every open
-neighbour of `D` outside `D`. -/
+/-- **Comparison principle for real functions**, one side of (3.2). Let `v - v'` be an integer on
+`D ∪ ∂D`, with `-Δv` stable on `D` and `-Δv'` without forbidden subconfiguration on `D`. Then
+`v - v' ≤ M` on `D` as soon as this holds on `∂D`. -/
 theorem sub_le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site d → ℝ}
     {s s' k : Site d → ℤ} {M : ℝ}
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hs' : ∀ x ∈ D, laplacian ω v' x = s' x)
@@ -177,7 +162,7 @@ theorem sub_le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site 
     (hk : ∀ x, (x ∈ D ∨ ∃ z ∈ D, OpenAdj ω z x) → v x - v' x = k x)
     (hbd : ∀ x ∈ D, ∀ y, OpenAdj ω x y → y ∉ D → v y - v' y ≤ M) :
     ∀ x ∈ D, v x - v' x ≤ M := by
-  -- The integer Laplacian of `k` on `D` is the difference of the two Laplacians.
+  -- The Laplacian of the integer function `k` on `D` is the difference of the two Laplacians.
   have hlap : ∀ x ∈ D, ((laplacian ω k x : ℤ) : ℝ) = laplacian ω v x - laplacian ω v' x := by
     intro x hx
     have hcast : ((laplacian ω k x : ℤ) : ℝ) = laplacian ω (fun y => (k y : ℝ)) x := by
@@ -221,9 +206,8 @@ theorem sub_le_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site 
   rw [hk x (Or.inl hx)]
   exact (Int.cast_le.2 (hkM x hx)).trans (Int.floor_le M)
 
-/-- Two real potentials whose Laplacians are both stable and burnable on the finite set `D`,
-whose difference is an integer on `D` and its open neighbours, and which agree at the open
-neighbours of `D` outside `D`, agree on `D`. -/
+/-- Let `v - v'` be an integer on `D ∪ ∂D`, with `-Δv` and `-Δv'` stable and without forbidden
+subconfigurations on `D`. If `v = v'` on `∂D`, then `v = v'` on `D`. -/
 theorem eq_of_isStableOn_of_isBurnableOn {D : Finset (Site d)} {v v' : Site d → ℝ}
     {s s' k : Site d → ℤ}
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hs' : ∀ x ∈ D, laplacian ω v' x = s' x)

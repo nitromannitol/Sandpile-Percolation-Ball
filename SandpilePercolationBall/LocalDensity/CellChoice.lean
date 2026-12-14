@@ -3,35 +3,22 @@ import SandpilePercolationBall.Continuum.CellLemma
 /-!
 # Choices of a row of cells, of exceptional positions and of rounded slopes
 
-The cells of side `1/k` of a cube are indexed by `i : Fin d → Fin n`. Fix a direction `j`. A *row*
-is a line of cells parallel to `e_j`; it is given by the indices `r : {l // l ≠ j} → Fin n` in the
-other directions, and the cell at position `t : Fin n` on the row `r` is `rowCell j r t`. There
-are `n^{d-1}` rows (`card_row`), and every cell lies on exactly one row (`bijective_rowCell`).
+This file sets up the triples counted in Step 3 in the proof of Proposition 7.4. The cells of side
+`1/k` of a cube are indexed by `i : Fin d → Fin n`. A *row* is a line of cells parallel to the
+direction `e_j`. It is given by the indices `r : {l // l ≠ j} → Fin n` in the other directions, and
+`rowCell j r t` is the cell at position `t` on it.
 
-A `CellChoice` consists of a net member `F`, a row, a set of exceptional positions on the row and
-integer labels `λ_t ∈ ℤ^d` for the cells of the row. For a finite set `𝒩` of net members,
-`cellChoices n 𝒩 j m₁ B m₂` is the finite set of choices with `F ∈ 𝒩`, at most `m₁` exceptional
-positions, labels in `[-B, B]^d` and total variation `∑_t ‖λ_{t+1} - λ_t‖₁ ≤ m₂` along the row.
+A `CellChoice` consists of a function `F` from a finite net `𝒩`, a row, a set of exceptional
+positions on the row and integer labels `λ_t ∈ ℤ^d` for the cells of the row. The set
+`cellChoices n 𝒩 j m₁ B m₂` contains the choices with at most `m₁` exceptional positions, labels in
+`[-B, B]^d` and total variation `∑_t ‖λ_{t+1} - λ_t‖₁ ≤ m₂` along the row.
 
-With `h = 1/(K k)` and `X_C` the centre of the cell `C`, the polynomial attached to a cell is
-`p_C(X) = c + (T₂F(X_C)(X) - F(X_C)) + ζ h ⟨λ_C, X - X_C⟩`, where `T₂F(X_C)` is the second
-order Taylor polynomial of `F` at `X_C` and `c` is a free constant (`cellPoly`). A position is
-*good* if it is not exceptional and its cell is designated, `4ν < σ (-ΔF(X_C)/(2d) - d_*)`. The
-choice is *valid* for a function `W` (`IsValidChoice`) if on every good cell `W` is within
-`δ h²` of some `p_C` on `B̄_{2h}(X_C)`, and if there are at least `m₀` good positions.
-
-## Main definitions
-
-* `SandpileBall.rowCell`, `SandpileBall.rowVariation`, `SandpileBall.rowLabels`.
-* `SandpileBall.CellChoice`, `SandpileBall.cellChoices`.
-* `SandpileBall.cellPoly`, `SandpileBall.CellChoice.goodPositions`,
-  `SandpileBall.IsValidChoice`.
-
-## Main statements
-
-* `SandpileBall.sum_card_filter_rowCell`: counting cells row by row.
-* `SandpileBall.sum_rowVariation_le`: the variations along all rows are bounded by the
-  variation over all pairs of successive cells in the direction `j`.
+With `h = 1/(K k)` and `X_C` the center of the cell `C`, the polynomial `cellPoly` attached to a
+cell is `p_C(X) = c + (T₂F(X_C)(X) - F(X_C)) + ζ h ⟨λ_C, X - X_C⟩`, where `T₂F(X_C)` is the second
+order Taylor polynomial of `F` at `X_C` and `c` is a free constant. A position is *good* if it is
+not exceptional and its cell satisfies `4ν < σ (-ΔF(X_C)/(2d) - d_*)`. The choice is
+*valid* for a function `W` if on every good cell `W` is within `δ h²` of some `p_C` on
+`B̄_{2h}(X_C)`, and if there are at least `m₀` good positions.
 -/
 
 open Metric Laplacian Finset
@@ -223,22 +210,22 @@ section Valid
 variable {j : Fin d}
 
 /-- The polynomial `c + (T₂F(X₀)(X) - F(X₀)) + τ ∑ₗ λₗ (Xₗ - X₀ₗ)` attached to a cell with
-centre `X₀`, built from the second order Taylor polynomial of `F` at `X₀`, the integer label `λ`
+center `X₀`, built from the second order Taylor polynomial of `F` at `X₀`, the integer label `λ`
 scaled by `τ`, and a constant `c`. -/
 noncomputable def cellPoly (F : Space d → ℝ) (X₀ : Space d) (τ : ℝ) (lab : Fin d → ℤ) (c : ℝ)
     (X : Space d) : ℝ :=
   c + (taylorPoly F X₀ 2 X - F X₀) + τ * ∑ l, (lab l : ℝ) * (X l - X₀ l)
 
 open Classical in
-/-- The positions on the row of `χ` which are not exceptional and whose cell, of centre `X_C`,
-is designated for the net member `F`: `4ν < σ (-ΔF(X_C)/(2d) - d_*)`. -/
+/-- The positions on the row of `χ` which are not exceptional and whose cell, of center `X_C`,
+satisfies, for the net member `F`, `4ν < σ (-ΔF(X_C)/(2d) - d_*)`. -/
 noncomputable def CellChoice.goodPositions (b : Fin d → ℝ) (k : ℕ) (dstar ν σ : ℝ)
     (χ : CellChoice d n j) : Finset (Fin n) :=
   univ.filter fun t => t ∉ χ.bad ∧
     4 * ν < σ * (-Δ χ.net (cellCenter b k (rowCell j χ.row t)) / (2 * d) - dstar)
 
 /-- The choice `χ` is valid for `W`, at scale `h = 1/(K k)`, with labels scaled by `ζ h`,
-tolerance `δ h²` and at least `m₀` good positions: for every good position, with `X_C` the centre
+tolerance `δ h²` and at least `m₀` good positions: for every good position, with `X_C` the center
 of its cell, `W` is within `δ h²` of `cellPoly F X_C (ζ h) λ_C c` on `B̄_{2h}(X_C)` for some
 constant `c`. -/
 structure IsValidChoice (b : Fin d → ℝ) (K : ℝ) (k : ℕ) (dstar ν σ ζ δ m₀ : ℝ)

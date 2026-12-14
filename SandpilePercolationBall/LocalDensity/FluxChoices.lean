@@ -3,46 +3,27 @@ import SandpilePercolationBall.Percolation.PatternTestLocal
 import SandpilePercolationBall.Green.Flip
 
 /-!
-# Choices along the heavy path of a failing layer
+# Bonds with a large drop along a flow path
 
-Let the layer `(n, b]` fail, with `r = ⌊(n + b) / 2⌋`, and let `p` be the heavy path of the
-killed solution `w` given by `exists_heavy_path_killedPotential_of_fail_layer`: a simple open path
-along which every bond carries a current `w v - w v' ≥ A / (8 d (2 b + 1)^{2d})`, through a site
-`x` within sup distance `2 (P + 1) ≤ (b - n) / 8` of the shell at radius `n + ⌊(b - n) / 4⌋`,
-and ending in `Q_n(z)` or outside `Q_b(z)`.
+The setting is a layer `(n, b]` of radii that fails in the sense of
+`exists_heavy_path_killedPotential_of_fail_layer`, which gives a simple open path `p` for the
+solution `w` with zero boundary values: every bond of `p` has a drop
+`w v - w v' ≥ A / (8 d (2 b + 1)^{2d})`, `p` passes through a vertex `x` within sup distance
+`2 (P + 1) ≤ (b - n) / 8` of the shell at radius `n + ⌊(b - n) / 4⌋`, and `p` ends in `Q_n(z)` or
+outside `Q_b(z)`. This file selects many bonds of `p` for which `Φ` also has a large drop and whose
+endpoints stay joined when the bond is closed. Compare the proof of Lemma 5.4.
 
-*A part of the path well inside the first half-layer.* Put `m = ⌊(b - n) / 32⌋`. The site `x`
-has `n + m + ⌊(b - n) / 16⌋ < |x - z|_∞` and `|x - z|_∞ + ⌊(b - n) / 16⌋ ≤ r - m`, while the end
-of the path has `|· - z|_∞ ≤ n` or `> b`. Following the path from `x` until the sup distance to
-`z` first reaches `n + m + 1` or `r - m` (`exists_prefix_band`) gives a part `q` of the path, all
-of whose sites lie in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, and two of whose sites are at Euclidean
-distance at least `S = ⌊(b - n) / 16⌋`.
+*A part of the path inside the first half-layer.* Let `m = ⌊(b - n) / 32⌋` and `r = ⌊(n + b) / 2⌋`.
+Following `p` from `x` until the sup distance to `z` first reaches `n + m + 1` or `r - m` gives a
+part `q` of `p` with all vertices in `Q_{r - m}(z) ∖ Q_{n + m}(z)` and two of them at distance at
+least `S = ⌊(b - n) / 16⌋`.
 
-*Selection by successive displacements.* Let `Φ` reproduce the displacements between sites of the
+*Selection by successive displacements.* Let `Φ` reproduce the displacements between vertices of the
 infinite cluster in the half-layer up to a relative error `ε ≤ 1/4` and an additive error
-`E ≤ t/8`. Cutting `q` into pieces at displacement `t` (`exists_sublist_zip_tail_steps`) selects at
-least `⌊S / (t + 1)⌋` steps of `q`, in the order of `q`, each moved by at least
-`t / (2 (2t + 3)^d)` by `Φ`. Each step is carried by an open bond `j` whose endpoints are sites of
-`q`; the bonds are distinct since `q` is simple. If every open bond of the infinite cluster with
-initial site in the half-layer and lift drop at least `t / (2 (2t + 3)^d)` has, after closing it,
-a bypass of length at most `ℓ_B` inside the cube `Q_{ρ_B}` about its initial site, so has every
-selected bond. Bypasses are not asked of all open bonds: dead ends attached to the cluster have
-positive density and no bypass.
-
-## Remarks on the statement
-
-* The sites used are at sup distance more than `m = ⌊(b - n) / 32⌋` from `Q_n(z)` and at least
-  `m + 1` from the complement of `Q_r(z)`, so that `Q_m(v) ⊆ Q_r(z) ∖ Q_n(z)`
-  (`latticeCube_subset_diff_of_mem_of_notMem`). The displacement is `S = ⌊(b - n) / 16⌋`. A
-  displacement `(b - n) / 8` together with a margin `(b - n) / 8` is not available: the selected
-  bond near the shell may lie at sup distance as small as `n + (b - n) / 8` from `z`, and both ends
-  of the path may lie in `Q_n(z)`.
-* The constants are those of the deterministic statement; in the source's parameters they give the
-  bounds of (fluxchoices), see `FluxChoicesScale.lean`.
-
-## Main statements
-
-* `exists_fluxChoices`: the choices along the heavy path of a failing layer.
+`E ≤ t/8`. Cutting `q` into pieces at displacement `t` selects at least `⌊S / (t + 1)⌋` steps of
+`q`, each moved by at least `t / (2 (2t + 3)^d)` by `Φ`. The corresponding bonds are distinct since
+`q` is simple. The endpoints of a closed bond are assumed to be joined only for bonds with such a
+drop of `Φ`, since dead ends of the cluster have positive density.
 -/
 
 open Filter Topology Finset
@@ -56,24 +37,19 @@ section Layer
 
 variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **Choices along the heavy path of a failing layer.** Under the hypotheses of
-`exists_heavy_path_killedPotential_of_fail_layer` for the layer `(n, b]`, with
-`r = ⌊(n + b) / 2⌋`, `m = ⌊(b - n) / 32⌋`, `S = ⌊(b - n) / 16⌋`, the killed solution `w` and
-`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`, let `t > 0` and assume:
-* *lift accuracy*: `‖Φ y - Φ x - (y - x)‖ ≤ ε |y - x| + E` for all sites `x, y` of the infinite
-  cluster in the half-layer `Q_r(z) ∖ Q_n(z)`, with `ε ≤ 1/4` and `E ≤ t/8`;
-* *bypasses*: every open bond `j = (v, i)` with `v` in the infinite cluster and in the half-layer
-  and with lift drop `‖Φ v - Φ (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)` has, after closing `j`, its
-  endpoints `v, v + eᵢ` joined by an open path of length at most `ℓ_B` inside `Q_{ρ_B}(v)`.
+/-- **The selected bonds in a failing layer.** Assume the hypotheses of
+`exists_heavy_path_killedPotential_of_fail_layer` for the layer `(n, b]`, with `r = ⌊(n + b) / 2⌋`,
+`m = ⌊(b - n) / 32⌋`, `S = ⌊(b - n) / 16⌋`, and let `t > 0`. Assume:
+* `‖Φ y - Φ x - (y - x)‖ ≤ ε |y - x| + E` for all vertices `x, y` of the infinite cluster in the
+  half-layer `Q_r(z) ∖ Q_n(z)`, with `ε ≤ 1/4` and `E ≤ t/8`;
+* for every open bond `j = (v, i)` of the cluster in the half-layer with
+  `‖Φ v - Φ (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)`, the endpoints are joined, after closing `j`, by an
+  open path of length at most `ℓ_B` inside `Q_{ρ_B}(v)`.
 
-Then there are a simple open path `q` (obtained as a part of the heavy path), whose sites lie in
-the infinite cluster and in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, two of which are at distance `≥ S`,
-each bond `(v, v')` of which carries `w v - w v' ≥ A / (8 d (2 b + 1)^{2d})`, and a list `B` of at
-least `⌊S / (t + 1)⌋` distinct bonds crossed by `q`, in the order of `q`, each of which
-* is open, with both endpoints on `q`,
-* carries a current `|w v - w (v + eᵢ)| ≥ A / (8 d (2 b + 1)^{2d})`,
-* has a lift drop `‖Φ v - Φ (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)`,
-* has a bypass as above. -/
+Then there are a part `q` of the path inside `Q_{r - m}(z) ∖ Q_{n + m}(z)` and at least
+`⌊S / (t + 1)⌋` distinct open bonds of `q`, each with `|w v - w (v + eᵢ)|` at least
+`A / (8 d (2 b + 1)^{2d})`, with `‖Φ v - Φ (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)`, and with endpoints
+joined as above. -/
 theorem exists_fluxChoices (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}

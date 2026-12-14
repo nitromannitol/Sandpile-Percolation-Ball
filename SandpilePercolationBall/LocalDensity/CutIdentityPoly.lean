@@ -3,24 +3,13 @@ import SandpilePercolationBall.LocalDensity.MassMoment
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# A polynomially large drop near the cut
+# A polynomially large drop near the boundary of a set
 
-By `exists_le_mul_abs_sub_of_cutEdges`, if `|∑_{x ∈ A} f(x) φ(x)| ≥ L > 0`, then some open bond
-`(x, y)` near the cut carries a drop with `L ≤ 2 N ℓ P |u(x) - u(y)|`, where `N` bounds the number
-of cut edges, `ℓ` the lengths of the open paths joining the cut to a common site, and `P` the
-drops of `φ`. Since `(log D)^k = o(D)`, polynomial bounds `N ≤ C D^j`, `ℓ ≤ C D^a (log D)^k` and
-polylogarithmic bounds `P ≤ C (log D)^k` give a drop `|u(x) - u(y)| ≥ D^{-(j + a + 1)} L` for all
-`D ≥ D₀(C, j, a, k)`. For `j = d - 1` and `a = 0` this is the drop `D^{-d} L`.
-
-For the cut of `V ∩ Q_D(z)` with all paths inside a set `Q ⊆ Q_{2D}(z)`, the cut has at most
-`2 d (2 D + 1)^d` edges and simple paths in `Q` have fewer than `(4 D + 1)^d` steps, so
-`P ≤ C (log D)^k` gives a drop `|u(x) - u(y)| ≥ D^{-(2 d + 1)} L` for all `D ≥ D₀(d, C, k)`.
-
-## Main statements
-
-* `exists_mul_log_pow_le`: `B (log D)^k ≤ D` for all large `D`.
-* `exists_div_pow_le_abs_sub_of_cutEdges`: the drop `D^{-(j + a + 1)} L` near the cut.
-* `exists_div_pow_le_abs_sub_cubeSites`: the drop `D^{-(2 d + 1)} L` near the cut of a cube.
+By `exists_le_mul_abs_sub_of_cutEdges`, if `|∑_{x ∈ A} f(x) φ(x)| ≥ L > 0`, then some open bond near
+the boundary of `A` has a drop with `L ≤ 2 N ℓ P |u(x) - u(y)|`. Polynomial bounds `N ≤ C D^j` and
+`ℓ ≤ C D^a (log D)^k` and a polylogarithmic bound `P ≤ C (log D)^k` therefore give a drop at least
+`D^{-(j + a + 1)} L` for large `D`. For `A = V ∩ Q_D(z)` with all paths inside `Q ⊆ Q_{2D}(z)` this
+gives a drop at least `D^{-(2 d + 1)} L`.
 -/
 
 open Filter
@@ -54,13 +43,9 @@ theorem div_le_abs_of_le_mul_abs {L K R t : ℝ} (hR : 0 < R) (hK : K ≤ R) (h 
   rw [div_le_iff₀ hR]
   exact h.trans ((mul_le_mul_of_nonneg_right hK (abs_nonneg t)).trans_eq (mul_comm _ _))
 
-/-- **A polynomially large drop near the cut.** Let `C` be real and `j, a, k` natural numbers.
-For all large `D` the following holds. Let `L u = f` and `L φ = 0` on a finite set `A`, with `f`
-neutral on `A`, and `|∑_{x ∈ A} f(x) φ(x)| ≥ L > 0`. Let `A` have at most `C D^j` cut edges, let
-`Q` be a finite set and `x₀ ∈ Q` a site of the infinite cluster such that the initial site of
-every cut edge is joined to `x₀` by an open path of length at most `ℓ ≤ C D^a (log D)^k` inside
-`Q`, and let `|φ(x) - φ(y)| ≤ P ≤ C (log D)^k` across every open bond `(x, y)` with `x` in the
-infinite cluster and in `Q`. Then some such bond carries a drop
+/-- **A polynomially large drop.** If `A` has at most `C D^j` cut edges, the paths to `x₀` have
+length at most `C D^a (log D)^k`, the drops of `φ` are at most `C (log D)^k` and
+`|∑_{x ∈ A} f(x) φ(x)| ≥ L > 0`, then for large `D` some bond has
 `|u(x) - u(y)| ≥ D^{-(j + a + 1)} L`. -/
 theorem exists_div_pow_le_abs_sub_of_cutEdges (C : ℝ) (j a k : ℕ) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (ω : Config d) (A : Finset (Site d)) (Q : Set (Site d))
@@ -117,7 +102,7 @@ theorem card_cutEdges_cubeSites_le (ω : Config d) (z : Site d) {D : ℕ} (hD : 
           (by positivity)
     _ = 2 * d * 3 ^ d * (D : ℝ) ^ d := by ring
 
-/-- A set of sites in `Q_R(z)` has at most `(2 R + 1)^d` elements. -/
+/-- A set of vertices in `Q_R(z)` has at most `(2 R + 1)^d` elements. -/
 theorem ncard_le_of_subset_latticeCube {Q : Set (Site d)} {z : Site d} {R : ℕ}
     (hQ : Q ⊆ latticeCube z R) : Q.ncard ≤ (2 * R + 1) ^ d := by
   have hsub : Q ⊆ (siteCubeAt z R : Set (Site d)) := fun x hx => by
@@ -127,13 +112,10 @@ theorem ncard_le_of_subset_latticeCube {Q : Set (Site d)} {z : Site d} {R : ℕ}
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = (2 * R + 1) ^ d := by rw [Set.ncard_coe_finset, card_siteCubeAt]
 
-/-- **A polynomially large drop near the cut of a cube.** Let `C` be real and `k` natural. For
-all large `D` the following holds. Let `V` be the infinite cluster, `L u = f` and `L φ = 0` on
-`V ∩ Q_D(z)`, with `f` neutral on `V ∩ Q_D(z)`, and `|∑_{x ∈ V ∩ Q_D(z)} f(x) φ(x)| ≥ L > 0`. Let
-`Q ⊆ Q_{2D}(z)` and `x₀ ∈ Q ∩ V` be such that the initial site of every cut edge of
-`V ∩ Q_D(z)` is joined to `x₀` by open bonds inside `Q`, and let
-`|φ(x) - φ(y)| ≤ P ≤ C (log D)^k` across every open bond `(x, y)` with `x ∈ V ∩ Q`. Then some such
-bond carries a drop `|u(x) - u(y)| ≥ D^{-(2 d + 1)} L`. -/
+/-- **A polynomially large drop near the boundary of a cube.** Let `-Δu = f` and `Δφ = 0` on
+`V ∩ Q_D(z)`, with `f` neutral there and `|∑ f(x) φ(x)| ≥ L > 0`, and let the cut edges be joined
+inside `Q ⊆ Q_{2D}(z)`, where the drops of `φ` are at most `C (log D)^k`. Then for large `D` some
+bond there has `|u(x) - u(y)| ≥ D^{-(2 d + 1)} L`. -/
 theorem exists_div_pow_le_abs_sub_cubeSites (C : ℝ) (k : ℕ) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ (ω : Config d) (z : Site d) (Q : Set (Site d))
       (f u φ : Site d → ℝ) (x₀ : Site d) (L P : ℝ), Q ⊆ latticeCube z (2 * D) →

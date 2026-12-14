@@ -5,41 +5,32 @@ import Mathlib.MeasureTheory.Measure.RegularityCompacts
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
-# The contradiction hypothesis and a compact family of limit profiles
+# A compact family of limit profiles
 
-Let `θ κ > 0`, `d ≥ 1`, `d_* ∈ ℝ`, and let `Q` be a finite Borel measure on `C(B̄₁)`. Let
-`𝒢 ⊆ C(B̄₁) × L¹(B₁)` be the closed set of profile pairs `(W, f)`: `W = 0` on the unit sphere,
-`0 ≤ f ≤ (2d - 1) θ` almost everywhere and `θ κ ΔW = -f` weakly in `B₁` (`profilePairs`).
+This file is a form of Steps 3 to 5 in the proof of Proposition 7.4, which argues by contradiction.
+Let `θ κ > 0`, `d_* ∈ ℝ`, let `Q` be a finite Borel measure on `C(B̄₁)`, and let `𝒢` be the closed
+set `profilePairs` of pairs `(W, f) ∈ C(B̄₁) × L¹(B₁)` with `W = 0` on the unit sphere,
+`0 ≤ f ≤ (2d - 1) θ` almost everywhere and `θ κ ΔW = -f` weakly in `B₁`.
 
-**Contradiction hypothesis.** It is not true that for `Q`-almost every `W`, every forcing `f`
-with `(W, f) ∈ 𝒢` equals `2 d θ κ d_*` almost everywhere in `B₁`.
+Suppose that it is not true that for `Q`-almost every `W`, every `f` with `(W, f) ∈ 𝒢` equals
+`2 d θ κ d_*` almost everywhere in `B₁`. Then `exists_designatedFamily` gives a closed cube
+`J ⊆ B₁` with rational corner and side, a sign `σ`, rationals `ν, α > 0` and a compact set `𝒦 ⊆ 𝒢`
+whose projection `𝒞` on `C(B̄₁)` has `Q(𝒞) > 0`, such that `σ (-ΔW / (2d) - d_*) > 6 ν` on a subset
+of `J` of measure at least `α` for every `(W, f) ∈ 𝒦`.
 
-**Theorem** (`exists_designatedFamily`). Under the contradiction hypothesis there are a closed cube
-`J ⊆ B₁` with rational corner and rational side, a sign `σ ∈ {1, -1}`, rationals `ν, α > 0`, and
-a compact set `𝒦 ⊆ 𝒢` (`DesignatedFamily`) such that `Q(𝒞) > 0` for the projection `𝒞` of `𝒦` on
-`C(B̄₁)`, and every `(W, f) ∈ 𝒦` satisfies `σ (f / (2 d θ κ) - d_*) > 6 ν` on a subset of `J` of
-measure at least `α`. In terms of `W`, `σ (-ΔW / (2d) - d_*) > 6 ν` there.
-
-**Interface with the cell lemma** (`DesignatedFamily.exists_cellApprox`). The family `𝒦` satisfies
-the hypotheses of `cell_lemma` with `a = θ κ` and `M = (2d - 1) θ`.
-
-**Portmanteau bound** (`le_liminf_annealedMeasure_near`). If the laws of the interpolations
-`Ṽ_{l_j}` converge weakly to `Q`, then for every set `𝒞` and every `δ > 0`,
-`liminf_j P_ann(‖Ṽ_{l_j} - W‖_∞ < δ for some W ∈ 𝒞) ≥ Q(𝒞)`, since the `δ`-neighbourhood of `𝒞`
-is open. It is used with `δ = ζ h²`, `h = 1/(K k)`.
+`DesignatedFamily.exists_cellApprox` applies `cell_lemma` to `𝒦`, and
+`le_liminf_annealedMeasure_near` is the portmanteau bound: if the laws of the interpolations
+`Ṽ_{l_j}` converge weakly to `Q`, then for every set `𝒞` and `δ > 0`,
+`liminf_j P_ann(‖Ṽ_{l_j} - W‖_∞ < δ for some W ∈ 𝒞) ≥ Q(𝒞)`.
 
 ## Proof of the theorem
 
-The space `C(B̄₁) × L¹(B₁)` is Polish, hence so is its closed subset `𝒢`. The projection
-`e : 𝒢 → C(B̄₁)`, `(W, f) ↦ W`, is continuous, and injective since the profile determines the
-forcing (`eq_of_mem_profilePairs`). By the Lusin–Souslin theorem it is a measurable embedding, so
-`Q' = e^* Q` is a finite Borel measure on `𝒢` with `Q'(A) = Q(e(A))`. For a rational cube `J`, a
-sign `σ` and rationals `ν, α > 0`, the set `D` of pairs with
-`|{X ∈ J : σ (f/(2dθκ) - d_*) > 6ν}| > α` is open in `𝒢` (lower semicontinuity,
-`isOpen_setOf_lt_measure`). If `f ≠ 2dθκ d_*` on a set of positive measure, the pair lies in one
-of these countably many sets (`exists_designated_of_not_ae_eq`). Hence the contradiction
-hypothesis gives some `D` with `Q'(D) > 0`, and inner regularity of finite measures on Polish
-spaces gives a compact `𝒦 ⊆ D` with `Q'(𝒦) > 0`.
+The space `𝒢` is Polish, and the projection `(W, f) ↦ W` is continuous, and injective since `W`
+determines `f`. By the Lusin-Souslin theorem it is a measurable embedding, so `Q` pulls back to a
+finite Borel measure `Q'` on `𝒢`. For a rational cube `J`, a sign `σ` and rationals `ν, α > 0`, the
+set of pairs with `|{X ∈ J : σ (f/(2dθκ) - d_*) > 6ν}| > α` is open in `𝒢`. A pair with
+`f ≠ 2dθκ d_*` on a set of positive measure lies in one of these countably many sets. Hence one of
+them has positive `Q'`-measure, and inner regularity gives a compact subset of positive measure.
 -/
 
 open MeasureTheory Filter Topology Metric Set
@@ -62,9 +53,9 @@ private theorem polishSpace_pairs :
 /-! ### The compact family -/
 
 variable (d) in
-/-- **A compact designated family.** A closed cube `J ⊆ B₁` with rational corner `b` and rational
-side `L > 0`, a sign `σ ∈ {1, -1}`, rationals `ν, α > 0`, and a compact set `𝒦` of profile pairs
-`(W, f)` such that `σ (f / (2 d θ κ) - d_*) > 6 ν` on a subset of `J` of measure at least `α`. -/
+/-- A closed cube `J ⊆ B₁` with rational corner `b` and side `L > 0`, a sign `σ ∈ {1, -1}`,
+rationals `ν, α > 0`, and a compact set `𝒦` of pairs `(W, f)` in `profilePairs` such that
+`σ (f / (2 d θ κ) - d_*) > 6 ν` on a subset of `J` of measure at least `α`. -/
 structure DesignatedFamily (θ κ dstar : ℝ) where
   /-- The corner of the cube `J`. -/
   b : Fin d → ℚ
@@ -74,7 +65,7 @@ structure DesignatedFamily (θ κ dstar : ℝ) where
   σ : ℝ
   /-- The margin. -/
   ν : ℚ
-  /-- The lower bound for the measure of the designated set. -/
+  /-- The lower bound for the measure of the set. -/
   α : ℚ
   /-- The compact family of pairs `(W, f)`. -/
   pairs : Set (C(closedBall (0 : Space d) 1, ℝ) × Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)))
@@ -88,10 +79,10 @@ structure DesignatedFamily (θ κ dstar : ℝ) where
   le_volume_designated : ∀ p ∈ pairs, (α : ℝ) ≤ volume.real
     {X | X ∈ cube (fun i => (b i : ℝ)) L ∧ 6 * (ν : ℝ) < σ * (p.2 X / (2 * d * (θ * κ)) - dstar)}
 
-/-- **The compact family.** Let `d ≥ 1`, `θ κ > 0`, and let `Q` be a finite measure on `C(B̄₁)`
-such that it is not true that, for `Q`-almost every `W`, every forcing `f` of `W` equals
-`2 d θ κ d_*` almost everywhere in `B₁`. Then there is a compact designated family `𝒦` whose
-projection `𝒞` on `C(B̄₁)` has `Q(𝒞) > 0`. -/
+/-- **The compact family.** Let `θ κ > 0` and let `Q` be a finite measure on `C(B̄₁)` such that it
+is not true that, for `Q`-almost every `W`, every `f` with `(W, f)` in `profilePairs` equals
+`2 d θ κ d_*` almost everywhere in `B₁`. Then there is a `DesignatedFamily` whose projection `𝒞` on
+`C(B̄₁)` has `Q(𝒞) > 0`. -/
 theorem exists_designatedFamily (hd : 0 < d) {θ κ : ℝ} (hθκ : 0 < θ * κ)
     (Q : Measure C(closedBall (0 : Space d) 1, ℝ)) [IsFiniteMeasure Q] (dstar : ℝ)
     (hQ : ¬ ∀ᵐ W ∂Q, ∀ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)),
@@ -115,7 +106,7 @@ theorem exists_designatedFamily (hd : 0 < d) {θ κ : ℝ} (hθκ : 0 < θ * κ)
     Continuous.measurableEmbedding (continuous_fst.comp continuous_subtype_val) hinj
   set Q' := Measure.comap e Q with hQ'_def
   have : IsFiniteMeasure Q' := ⟨by rw [he.comap_apply]; exact measure_lt_top _ _⟩
-  -- the countably many designated sets
+  -- the countably many open sets
   set sgn : Bool → ℝ := fun s => if s then 1 else -1 with hsgn
   set S : (Fin d → ℚ) × ℚ × Bool × ℚ × ℚ → Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)) →
       Set (Space d) := fun i f =>
@@ -144,7 +135,7 @@ theorem exists_designatedFamily (hd : 0 < d) {θ κ : ℝ} (hθκ : 0 < θ * κ)
         eq_empty_of_forall_notMem fun p hp => hc ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1⟩
       rw [hDe]
       exact isOpen_empty
-  -- every bad profile is the projection of a pair in some designated set
+  -- every such profile is the projection of a pair in one of these sets
   have hcover : {W | ¬ ∀ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)),
       (W, f) ∈ G → (f : Space d → ℝ) =ᵐ[volume.restrict (ball (0 : Space d) 1)]
         fun _ => 2 * d * (θ * κ) * dstar} ⊆ ⋃ i, e '' D i := by
@@ -159,7 +150,7 @@ theorem exists_designatedFamily (hd : 0 < d) {θ κ : ℝ} (hθκ : 0 < θ * κ)
     have hα' : (0 : ℝ) < α := ENNReal.ofReal_pos.1 hα
     exact mem_iUnion.2 ⟨(b, L, s, ν, α), ⟨⟨W, f⟩, hf⟩,
       ⟨hL, hJ, hν, by exact_mod_cast hα', hαv⟩, rfl⟩
-  -- a designated set of positive measure, and a compact subset of positive measure
+  -- one of these sets of positive measure, and a compact subset of positive measure
   have hbad : Q {W | ¬ ∀ f : Lp ℝ 1 (volume.restrict (ball (0 : Space d) 1)),
       (W, f) ∈ G → (f : Space d → ℝ) =ᵐ[volume.restrict (ball (0 : Space d) 1)]
         fun _ => 2 * d * (θ * κ) * dstar} ≠ 0 := fun h0 => hQ (ae_iff.2 h0)
@@ -189,10 +180,10 @@ theorem exists_designatedFamily (hd : 0 < d) {θ κ : ℝ} (hθκ : 0 < θ * κ)
     rw [← he.comap_apply]
     exact hK'pos
 
-/-- **Interface with the cell lemma.** A compact designated family satisfies the hypotheses of
+/-- **Cell approximation on the compact family.** The family satisfies the hypotheses of
 `cell_lemma` with `a = θ κ` and `M = (2 d - 1) θ`: for `K ≥ 1` and `ε > 0` there are a finite set
-`𝒩` of smooth functions and `k₀` such that for `k ≥ k₀`, `log |𝒩| ≤ ε k`, and every pair
-`(W, f)` of the family has `F ∈ 𝒩` and slopes `s` with the cell approximation properties. -/
+`𝒩` of smooth functions and `k₀` such that for `k ≥ k₀`, `log |𝒩| ≤ ε k`, and every pair `(W, f)`
+of the family has `F ∈ 𝒩` and slopes `s` with the properties of the cell approximation. -/
 theorem DesignatedFamily.exists_cellApprox {θ κ dstar : ℝ} (F : DesignatedFamily d θ κ dstar)
     (hd : 2 ≤ d) (hθ : 0 < θ) (hκ : 0 < κ) {K : ℝ} (hK : 1 ≤ K) {ε : ℝ} (hε : 0 < ε) :
     ∃ 𝒩 : Finset (Space d → ℝ), (∀ G ∈ 𝒩, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) G) ∧

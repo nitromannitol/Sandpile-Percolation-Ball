@@ -4,39 +4,15 @@ import SandpilePercolationBall.Combinatorics.PathPieces
 /-!
 # Bands, exits and bonds along a path
 
-*Sup distance.* For sites `x, z` write `|x - z|_∞ = max_i |x i - z i|`, so that `x ∈ Q_N(z)`
-exactly when `|x - z|_∞ ≤ N`. By the triangle inequality in each coordinate,
-`| |u - z|_∞ - |x - z|_∞ | ≤ |u - x|_∞ ≤ |u - x|`, the Euclidean distance. Along an open bond the
-sup distance to `z` therefore changes by at most one.
+For vertices `x, z` let `|x - z|_∞ = max_i |x i - z i|`, so that `x ∈ Q_N(z)` exactly when
+`|x - z|_∞ ≤ N`. Along an open bond the sup distance to `z` changes by at most one. Hence a list
+along which an integer function `g` changes by at most one, starting with `lo < g < hi` and reaching
+`g ≤ lo` or `g ≥ hi`, has a prefix on which `lo ≤ g ≤ hi` that attains `lo` or `hi`.
 
-*Leaving a band.* Let `g` be an integer-valued function which changes by at most one along the
-consecutive entries of a list `x :: l`, with `lo < g x < hi`, and assume that some entry `e` of
-the list has `g e ≤ lo` or `g e ≥ hi`. Stop the list at the first entry `u` with `g u ∉ (lo, hi)`.
-The value cannot jump over `lo` or `hi`, so `g u ∈ {lo, hi}`, and the stopped list is a prefix of
-`x :: l` on which `lo ≤ g ≤ hi`.
-
-*A part of a path well inside a half-layer.* Applied with `g = |· - z|_∞` to the part of a path
-after a site `x` near the shell at radius `n + ⌊(b - n) / 4⌋`, this gives a part of the path which
-stays at sup distance in `(n + m, r - m]` from `z`, where `m = ⌊(b - n) / 32⌋` and
-`r = ⌊(n + b) / 2⌋`, and which reaches sup distance `n + m + 1` or `r - m`; its two ends are at
-Euclidean distance at least `⌊(b - n) / 16⌋`. A site `v` with `n + m < |v - z|_∞ ≤ r - m` lies,
-together with its cube `Q_m(v)`, in the half-layer `Q_r(z) ∖ Q_n(z)`.
-
-*Bonds of a path.* A step `(x, y)` of a path of open bonds is carried by an open bond `j = (v, i)`
-with `{v, v + eᵢ} = {x, y}`. A path with pairwise distinct sites crosses pairwise distinct
-unordered edges.
-
-## Main definitions
-
-* `supDist x z`: the sup distance `|x - z|_∞`.
-
-## Main statements
-
-* `supDist_le_iff`: `|x - z|_∞ ≤ N ↔ x ∈ Q_N(z)`.
-* `abs_supDist_sub_supDist_le`: `| |u - z|_∞ - |x - z|_∞ | ≤ |u - x|`.
-* `exists_prefix_band`: leaving a band along a list.
-* `latticeCube_subset_diff_of_mem_of_notMem`: sites well inside a half-layer.
-* `exists_bond_of_openAdj`, `nodup_map_sym2_pathArcs`: bonds along a path.
+Applied with `g = |· - z|_∞` to the part of a path after a vertex near the shell at radius
+`n + ⌊(b - n) / 4⌋`, this gives a part of the path at sup distance in `(n + m, r - m]` from `z`,
+where `m = ⌊(b - n) / 32⌋` and `r = ⌊(n + b) / 2⌋`. A step of a path of open bonds is carried by an
+open bond, and a simple path crosses distinct bonds.
 -/
 
 open Finset
@@ -49,7 +25,7 @@ variable {d : ℕ}
 
 section SupDist
 
-/-- The sup distance `|x - z|_∞ = max_i |x i - z i|` between two sites. -/
+/-- The sup distance `|x - z|_∞ = max_i |x i - z i|` between two vertices. -/
 def supDist (x z : Site d) : ℕ := univ.sup fun i => (x i - z i).natAbs
 
 theorem natAbs_sub_le_supDist (x z : Site d) (i : Fin d) : (x i - z i).natAbs ≤ supDist x z :=
@@ -101,7 +77,7 @@ theorem abs_supDist_sub_supDist_le_one_of_openAdj {ω : Config d} {x y : Site d}
   rw [norm_sub_rev, norm_toEuclidean_sub_eq_one_of_openAdj h] at h₁
   exact_mod_cast h₁
 
-/-- A site within sup distance `K` of the lattice shell `{|y - z|_∞ = t}` has
+/-- A vertex within sup distance `K` of the lattice shell `{|y - z|_∞ = t}` has
 `t - K ≤ |x - z|_∞ ≤ t + K`. -/
 theorem supDist_mem_shellNeighbourhood {x z : Site d} {t K : ℕ}
     (hx : x ∈ shellNeighbourhood z t K) : t ≤ supDist x z + K ∧ supDist x z ≤ t + K := by
@@ -112,8 +88,8 @@ theorem supDist_mem_shellNeighbourhood {x z : Site d} {t K : ℕ}
   rw [Int.abs_eq_natAbs] at hi h₁
   omega
 
-/-- **Sites well inside a half-layer.** If `n + m < |v - z|_∞ ≤ r - m` with `m ≤ r`, then the
-cube `Q_m(v)` lies in the half-layer `Q_r(z) ∖ Q_n(z)`: the site `v` is at sup distance more than
+/-- **Vertices well inside a half-layer.** If `n + m < |v - z|_∞ ≤ r - m` with `m ≤ r`, then the
+cube `Q_m(v)` lies in the half-layer `Q_r(z) ∖ Q_n(z)`: the vertex `v` is at sup distance more than
 `m` from `Q_n(z)` and at least `m + 1` from the complement of `Q_r(z)`. -/
 theorem latticeCube_subset_diff_of_mem_of_notMem {v z : Site d} {n r m : ℕ} (hmr : m ≤ r)
     (hv : v ∈ latticeCube z (r - m)) (hv' : v ∉ latticeCube z (n + m)) :
@@ -191,7 +167,7 @@ theorem exists_bond_of_openAdj {ω : Config d} {x y : Site d} (h : OpenAdj ω x 
   · exact ⟨(x, i), hω, Or.inl ⟨rfl, rfl⟩⟩
   · exact ⟨(y, i), hω, Or.inr ⟨rfl, rfl⟩⟩
 
-/-- A path with pairwise distinct sites crosses pairwise distinct unordered edges. -/
+/-- A path with pairwise distinct vertices crosses pairwise distinct unordered edges. -/
 theorem nodup_map_sym2_pathArcs {α : Type*} {p : List α} (hp : p.Nodup) :
     ((pathArcs p).map fun e => s(e.1, e.2)).Nodup := by
   induction p with

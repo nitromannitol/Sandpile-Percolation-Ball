@@ -3,56 +3,41 @@ import SandpilePercolationBall.LocalDensity.TestMembership
 import SandpilePercolationBall.LocalDensity.Anchor
 
 /-!
-# Comparison of a child ball with its parent
+# Comparison on a small ball inside a large ball
 
-Let `v = v_D(r)` be the phase potential of a finite set `D` of sites of the infinite cluster `V`,
-for a phase `r` with `L r = 0` in `𝕋` on `D`, and let `D' ⊆ D`. If `J` is harmonic on `D'`, then
-`v - J` has phase `r - J` and the same stable, burnable Laplacian on `D'` as `v`, so the comparison
-principle `(mp)` compares it with the child potential `v' = v_{D'}(r - J)`: if `v - J` is within
-`M` of a constant `c` on the stencil of `D'`, then `v' - (v - J - c)` is within `M + 1` on `D'`
-(`abs_phasePotential_child_sub_le`). This is the step "subtract a harmonic function, shift by a
-constant and apply `(mp)`" of Section 3.2 of the source.
+Let `v = v_D(r)` be the function of Lemma 3.1 on a finite set `D` of vertices of the infinite
+cluster `V`, where `Δ r = 0` in `𝕋` on `D`, and let `D' ⊆ D`. If `J` is harmonic on `D'`, then `v -
+J` has fractional parts `r - J` and `Δ(v - J) = Δv` on `D'`. Hence, if `v - J` is within `M` of a
+constant `c` on the boundary of `D'`, then `v_{D'}(r - J) - (v - J - c)` is at most `M + 1` in
+absolute value on `D'`. This is the estimate (3.3).
 
-**The child comparison with explicit errors** (`abs_phasePotential_child_div_sub_le`). Let
-`D = V ∩ B_l(0)`, `D' = V ∩ B_m(z)` with `|z| + m + 1 ≤ l`, `X(x) = x / l` the scaled position, and
-`X₀` a point with `|z - l X₀| ≤ a`. Assume, at the sites `x` of `D'` and of its stencil,
-1. `|Ṽ(X(x)) - v(x) / l²| ≤ e₁` (interpolation error, required on all of `D`),
-2. `|Ṽ(X(x)) - W(X(x))| ≤ e₂` (distance of the interpolation to the profile `W`),
-3. `|W(X(x)) - (c + H(X(x)) - d_C |X(x) - X₀|²)| ≤ e₃` (accuracy of the polynomial of the cell),
-4. `|J(x) - l² H(X(x))| ≤ e₄`, with `J` harmonic on `D'` (lift of the harmonic part `H`).
-Then at every site `y` of `D'` with `|y - z| ≤ ρ`,
+`abs_phasePotential_child_div_sub_le` makes the errors explicit. Let `D = V ∩ B_l(0)` and
+`D' = V ∩ B_m(z)` with `|z| + m + 1 ≤ l`, and let `X₀` be a point with `|z - l X₀| ≤ a`. Assume at
+the vertices `x` of `D'` and of its boundary, with `X = x / l`, that
+1. `|Ṽ(X) - v(x) / l²| ≤ e₁`, the interpolation error, required on all of `D`,
+2. `|Ṽ(X) - W(X)| ≤ e₂`,
+3. `|W(X) - (c + H(X) - d_C |X - X₀|²)| ≤ e₃`,
+4. `|J(x) - l² H(X)| ≤ e₄`, with `J` harmonic on `D'`.
+
+Then at every vertex `y` of `D'` with `|y - z| ≤ ρ`,
 ```
   |v_{D'}(r - J)(y) / m² - d_C|
     ≤ (2 (l² (e₁ + e₂ + e₃) + e₄) + |d_C| ((ρ + a)² + (1 + a)(2 m + 1 + a)) + 1) / m².
 ```
-Indeed `E = v - J - l² c + d_C |· - l X₀|²` is at most `l² (e₁ + e₂ + e₃) + e₄` in absolute value
-at these sites, and on the stencil `m ≤ |x - z| < m + 1`, so `|x - l X₀|² = m² + O((1 + a) m)`.
-Hence `v - J` is within `l² (e₁ + e₂ + e₃) + e₄ + |d_C| (1 + a)(2 m + 1 + a)` of the constant
-`l² c - d_C m²` on the stencil, and at `y` the value `v - J - l² c + d_C m²` is `d_C m²` up to
-`l² (e₁ + e₂ + e₃) + e₄ + |d_C| (ρ + a)²`.
-
-## Main statements
-
-* `abs_phasePotential_child_sub_le`: comparison of the child potential with the parent.
-* `mem_clusterBall_zero_of_mem_or_mem_stencil`: the child ball and its stencil lie in `D_l(0)`
-  (the stencil of `V ∩ B_m(z)` lies in the annulus `m ≤ |x - z| < m + 1` by
-  `le_dist_of_mem_stencil_clusterBall` and `dist_lt_of_mem_stencil_clusterBall`).
-* `abs_model_sub_le`: the pointwise error of the model `l² c + J - d_C |· - l X₀|²`.
-* `abs_phasePotential_child_sub_le_of_model`, `abs_phasePotential_child_div_sub_le`,
-  `abs_anchorValue_child_div_sub_le`: the child comparison with explicit errors, at a site of the
-  child ball and at its anchor.
+Indeed `v - J - l² c + d_C |· - l X₀|²` is at most `l² (e₁ + e₂ + e₃) + e₄` in absolute value at
+these vertices, and on the boundary `m ≤ |x - z| < m + 1`, so
+`|x - l X₀|² = m² + O((1 + a) m)`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Comparison of the child potential with the parent -/
+/-! ### Comparison on a smaller domain -/
 
-/-- **Comparison of a child potential with its parent.** Let `D` be a finite set of sites of the
-infinite cluster, `r` a phase with `L r = 0` on `D`, `D' ⊆ D` and `J` harmonic on `D'`. If
-`|v_D(r) - J - c| ≤ M` on the stencil of `D'`, then `|v_{D'}(r - J) - (v_D(r) - J - c)| ≤ M + 1`
-on `D'`. -/
+/-- **The estimate (3.3) for a smaller domain.** Let `D` be a finite set of vertices of the infinite
+cluster, `Δ r = 0` on `D`, `D' ⊆ D` and `J` harmonic on `D'`. If `|v_D(r) - J - c| ≤ M` on the
+boundary of `D'`, then `|v_{D'}(r - J) - (v_D(r) - J - c)| ≤ M + 1` on `D'`. -/
 theorem abs_phasePotential_child_sub_le {D D' : Finset (Site d)} {r : Site d → UnitAddCircle}
     {J : Site d → ℝ} (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (hD' : D' ⊆ D)
     (hr : ∀ x ∈ D, laplacian ω r x = 0) (hJ : ∀ x ∈ D', laplacian ω J x = 0) {c M : ℝ}
@@ -69,13 +54,13 @@ theorem abs_phasePotential_child_sub_le {D D' : Finset (Site d)} {r : Site d →
     hD'V (fun y _ => coe_phasePotential_sub ω D r J y) hs' (fun x hx => hst x (hD' hx))
     (hb.mono (Finset.coe_subset.2 hD')) hM
 
-/-! ### The stencil of a cluster ball -/
+/-! ### The boundary of a ball in the cluster -/
 
 section Stencil
 
 variable {z x : Site d} {m : ℝ}
 
-/-- The sites of `V ∩ B_m(z)` and of its stencil lie in `V` at distance less than `m + 1`
+/-- The vertices of `V ∩ B_m(z)` and of its boundary lie in `V` at distance less than `m + 1`
 from `z`. -/
 theorem mem_infiniteCluster_and_dist_lt_of_mem_or_mem_stencil
     (hx : x ∈ clusterBall ω z m ∨ x ∈ stencil ω (clusterBall ω z m)) :
@@ -87,7 +72,8 @@ theorem mem_infiniteCluster_and_dist_lt_of_mem_or_mem_stencil
     obtain ⟨-, y, hy, hyx⟩ := hx
     exact mem_infiniteCluster_of_openAdj (mem_clusterBall.1 hy).1 hyx
 
-/-- If `|z| + m + 1 ≤ l`, the sites of `V ∩ B_m(z)` and of its stencil lie in `V ∩ B_l(0)`. -/
+/-- If `|z| + m + 1 ≤ l`, the vertices of `V ∩ B_m(z)` and of its boundary lie in
+`V ∩ B_l(0)`. -/
 theorem mem_clusterBall_zero_of_mem_or_mem_stencil {l : ℝ}
     (hz : ‖toEuclidean z‖ + m + 1 ≤ l)
     (hx : x ∈ clusterBall ω z m ∨ x ∈ stencil ω (clusterBall ω z m)) :
@@ -123,7 +109,7 @@ theorem norm_sub_smul_sq_eq {l : ℝ} (hl : 0 < l) (Y X₀ : Space d) :
     rw [smul_sub, smul_smul, mul_inv_cancel₀ hl.ne', one_smul]
   rw [e, norm_smul, Real.norm_eq_abs, abs_of_pos hl, mul_pow]
 
-/-- **Pointwise model error.** At a site `x` with scaled position `X = x / l`, the four errors
+/-- **Pointwise model error.** At a vertex `x` with scaled position `X = x / l`, the four errors
 `|Ṽ(X) - v(x) / l²| ≤ e₁`, `|Ṽ(X) - W(X)| ≤ e₂`, `|W(X) - (c + H(X) - d_C |X - X₀|²)| ≤ e₃` and
 `|J(x) - l² H(X)| ≤ e₄` give `|v(x) - J(x) - l² c + d_C |x - l X₀|²| ≤ l² (e₁ + e₂ + e₃) + e₄`. -/
 theorem abs_model_sub_le {l : ℝ} (hl : 0 < l) {Vt W H : Space d → ℝ} {X₀ Y : Space d}
@@ -161,20 +147,16 @@ theorem abs_model_sub_le {l : ℝ} (hl : 0 < l) {Vt W H : Space d → ℝ} {X₀
 
 end Scalar
 
-/-! ### The child comparison with explicit errors -/
+/-! ### The comparison with explicit errors -/
 
 section Child
 
 variable {l m : ℕ} {r : Site d → UnitAddCircle} {z y : Site d} {Vt W H : Space d → ℝ}
   {J : Site d → ℝ} {X₀ : Space d} {c dC e₁ e₂ e₃ e₄ a ρ : ℝ}
 
-/-- **Child comparison with explicit errors, unnormalized.** Let `v = v_{D_l(0)}(r)` for a phase
-with `L r = 0` on `D_l(0) = V ∩ B_l(0)`, and let `D' = V ∩ B_m(z)` with `|z| + m + 1 ≤ l` and
-`|z - l X₀| ≤ a`. Let `J` be harmonic on `D'`. Assume, at the sites `x` of `D'` and of its stencil,
-with `X = x / l`: `|Ṽ(X) - v(x) / l²| ≤ e₁` (on all of `D_l(0)`), `|Ṽ(X) - W(X)| ≤ e₂`,
-`|W(X) - (c + H(X) - d_C |X - X₀|²)| ≤ e₃` and `|J(x) - l² H(X)| ≤ e₄`. Then at every site `y` of
-`D'` with `|y - z| ≤ ρ`, `|v_{D'}(r - J)(y) - d_C m²|` is at most
-`2 (l² (e₁ + e₂ + e₃) + e₄) + |d_C| ((ρ + a)² + (1 + a)(2 m + 1 + a)) + 1`. -/
+/-- **The small ball comparison, unnormalized.** Under the four error bounds of the module
+docstring, at every vertex `y` of `D' = V ∩ B_m(z)` with `|y - z| ≤ ρ`, `|v_{D'}(r - J)(y) - d_C
+m²|` is at most `2 (l² (e₁ + e₂ + e₃) + e₄) + |d_C| ((ρ + a)² + (1 + a)(2 m + 1 + a)) + 1`. -/
 theorem abs_phasePotential_child_sub_le_of_model
     (hr : ∀ x ∈ clusterBall ω 0 l, laplacian ω r x = 0) (hz : ‖toEuclidean z‖ + m + 1 ≤ l)
     (hJ : ∀ x ∈ clusterBall ω z m, laplacian ω J x = 0)
@@ -202,7 +184,7 @@ theorem abs_phasePotential_child_sub_le_of_model
   have hE : ∀ x, x ∈ clusterBall ω z m ∨ x ∈ stencil ω (clusterBall ω z m) →
       |v x - J x - (l : ℝ) ^ 2 * c + dC * ‖toEuclidean x - (l : ℝ) • X₀‖ ^ 2| ≤ B :=
     fun x hx => abs_model_sub_le hl (h₁ x (hsub x hx)) (h₂ x hx) (h₃ x hx) (h₄ x hx)
-  -- on the stencil, `v - J` is close to the constant `l² c - d_C m²`
+  -- on the boundary, `v - J` is close to the constant `l² c - d_C m²`
   have hst : ∀ x ∈ stencil ω (clusterBall ω z m),
       |v x - J x - ((l : ℝ) ^ 2 * c - dC * (m : ℝ) ^ 2)| ≤
         B + |dC| * ((1 + a) * (2 * m + 1 + a)) := by
@@ -252,7 +234,7 @@ theorem abs_phasePotential_child_sub_le_of_model
     _ ≤ (B + |dC| * ((1 + a) * (2 * m + 1 + a)) + 1) + B + |dC| * (ρ + a) ^ 2 := by gcongr
     _ = 2 * B + |dC| * ((ρ + a) ^ 2 + (1 + a) * (2 * m + 1 + a)) + 1 := by ring
 
-/-- **Child comparison with explicit errors.** Under the hypotheses of
+/-- **The small ball comparison, normalized.** Under the hypotheses of
 `abs_phasePotential_child_sub_le_of_model`, with `m > 0`,
 `|v_{D'}(r - J)(y) / m² - d_C|` is at most
 `(2 (l² (e₁ + e₂ + e₃) + e₄) + |d_C| ((ρ + a)² + (1 + a)(2 m + 1 + a)) + 1) / m²`. -/
@@ -282,10 +264,9 @@ theorem abs_phasePotential_child_div_sub_le (hm : 0 < m)
       field_simp, abs_div, abs_of_pos hm2]
   exact div_le_div_of_nonneg_right h hm2.le
 
-/-- **Child comparison at the anchor.** Under the hypotheses of
-`abs_phasePotential_child_div_sub_le`, if some site `y₀` of the infinite cluster lies within
-`ρ < m` of `z`, then the value of the child potential at the anchor of `D' = V ∩ B_m(z)` (its site
-nearest to `z`) satisfies the same bound. -/
+/-- **The comparison at the center of the small ball.** If some vertex `y₀` of the infinite cluster
+lies within `ρ < m` of `z`, then at the vertex of `D' = V ∩ B_m(z)` nearest to `z` the function
+`v_{D'}(r - J) / m²` satisfies the same bound. -/
 theorem abs_anchorValue_child_div_sub_le (hm : 0 < m)
     (hr : ∀ x ∈ clusterBall ω 0 l, laplacian ω r x = 0) (hz : ‖toEuclidean z‖ + m + 1 ≤ l)
     (hJ : ∀ x ∈ clusterBall ω z m, laplacian ω J x = 0)
