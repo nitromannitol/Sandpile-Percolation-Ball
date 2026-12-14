@@ -110,3 +110,4 @@ import SandpilePercolationBall.Combinatorics.PathPieces
 import SandpilePercolationBall.LocalDensity.HeavyPath
 import SandpilePercolationBall.LinearAlgebra.BlockWalksCancel
 import SandpilePercolationBall.LinearAlgebra.BlockWalksParams
+import SandpilePercolationBall.LocalDensity.PhaseStationarity
