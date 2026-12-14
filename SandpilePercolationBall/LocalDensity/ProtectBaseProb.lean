@@ -3,30 +3,21 @@ import SandpilePercolationBall.LocalDensity.ProtectBaseNumeric
 import SandpilePercolationBall.LocalDensity.PropTestInputs
 
 /-!
-# The base case of (protect): the failure probability
+# The probability of an exceptional pattern of the initial size
 
-Let `i` be the second coordinate and fix a protect setup with axis `e₁`, spacing `b₀ = K m`,
-local lattice index `A` and event `E_m`, where `A, K, E` are those of Proposition `row`. The
-initial pattern of size `s₀` with left endpoint `0` is exceptional if some admissible list with a
-nonzero choice has a sum `f` with `|β(f)| < exp(-P₀ - s₀^{1.3})`, `P₀ = exp ((d + 2) s₀^{0.78})`.
-
-Take `D = ⌈exp (s₀^{0.78})⌉`. For large `s₀`:
-* the pattern fits in `Q_{D/4}(0)`, and `‖f‖₁ ≤ s₀ (2m + 3)^d J₀ ≤ D^{2d}`;
-* `C D^d ≤ P₀`, so `|β(f)| < exp(-P₀ - s₀^{1.3})` implies `|β(f)| ≤ exp(-C D^d)`;
-* `(log D)^{1.8} ≥ s₀^{1.404}`.
-Almost surely `f` is carried by `V`, it is not compactly representable by Proposition `row`, and
-the moment is taken against a coordinate lift at the origin. So the event lies, up to a null set,
-in the union of the events of (massmoment) over the at most `exp (C' s₀)` possible sums `f`,
-`C' = (2m + 3)^d log (2 J₀ + 1)`. Each has probability at most `exp(-c (log D)^{1.8})`.
+Take a setup on the first axis with spacing `b₀ = K m`, with `A, K` and the events `E_m` of
+Proposition 3.5. A pattern of the initial size `s₀` is exceptional if some admissible list with a
+nonzero charge has a sum `f` whose pairing with `Φ_2` is at most `exp(-P₀ - s₀^{1.3})` in absolute
+value. Almost surely such an `f` is supported in `V` and has no compact potential. With
+`D = ⌈exp (s₀^{0.78})⌉`, the event then lies, up to a null set, in the union of the events of
+`MassMomentInput`, which bounds the pairing of one such charge from below, over at most
+`exp (C' s₀)` possible sums. Each has probability at most `exp(-c (log D)^{1.8})`.
 
 ## Main statements
 
-* `SandpileBall.protect_base_le`: **(P13)**, the base case of (protect): the first conjunct of
-  `ProtectFailureInput`.
-* `SandpileBall.protectFailureInput_of_base`: the failure bounds of (protect) from a bound at the
-  initial size and a bound at the larger sizes, with possibly different constants.
-* `SandpileBall.protectFailureInput_of_step`: the failure bounds of (protect) from (massmoment),
-  Proposition `row` and the bound at the larger sizes.
+* `SandpileBall.protect_base_le`: the bound `exp(C s₀ - c s₀^{1.404})`.
+* `SandpileBall.protectFailureInput_of_base`, `SandpileBall.protectFailureInput_of_step`:
+  `ProtectFailureInput` from the bounds at the initial size and at the larger sizes.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -35,7 +26,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The site `e₁` on the first axis is the first coordinate vector. -/
+/-- The point `e₁` on the first axis is the first coordinate vector. -/
 theorem axisPoint_one_eq_single (hd : 0 < d) : (axisPoint 1 : Site d) = Pi.single ⟨0, hd⟩ 1 := by
   funext k
   by_cases hk : (k : ℕ) = 0
@@ -45,12 +36,11 @@ theorem axisPoint_one_eq_single (hd : 0 < d) : (axisPoint 1 : Site d) = Pi.singl
   · have hk' : k ≠ ⟨0, hd⟩ := fun h => hk (by rw [h])
     simp [axisPoint, hk, hk']
 
-/-- **(P13), the base case of (protect).** Assume (massmoment), Proposition `row` with the
-integers `A, K` and the events `E`, and that almost surely a coordinate lift at the origin exists.
-Let `i` be the second coordinate. For every protect setup with axis `e₁`, local lattice index `A`,
-spacing `b₀ = K m` and event `E_m`, there are constants `C` and `c > 0` such that, for large `s₀`,
-the pattern of size `s₀` with left endpoint `0` is exceptional for the moment against the
-coordinate lift with probability at most `exp(C s₀ - c s₀^{1.404})`. -/
+/-- **The bound at the initial size.** Assume `MassMomentInput`, `RowProperty` with the integers
+`A, K` and the events `E`, and that almost surely harmonic coordinates exist. Then for a setup on
+the first axis with spacing `b₀ = K m` there are constants `C` and `c > 0` such that, for large
+`s₀`, the pattern of size `s₀` at `0` is exceptional for the pairing with `Φ_2` with probability at
+most `exp(C s₀ - c s₀^{1.404})`. -/
 theorem protect_base_le {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config d)}
     (hmm : MassMomentInput d p) (hrow : RowProperty d p A K E)
     (hex : ∀ᵐ ω ∂percolation d p, ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -72,7 +62,7 @@ theorem protect_base_le {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config 
     eventually_ge_atTop 1] with s₀ hND hP₀ hs₀
   set D := protectBaseScale s₀
   set F := protectBaseCharges P s₀ 0
-  -- the events of (massmoment)
+  -- the events of `MassMomentInput`
   set M : (Site d → ℤ) → Set (Config d) := fun f => {ω | Function.support f ⊆ infiniteCluster ω ∧
     ¬ IsCompactCharge ω f ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ ∧
       |∑ x ∈ siteCubeAt 0 (D / 4), (f x : ℝ) * Φ x i| ≤ Real.exp (-(Cm * (D : ℝ) ^ d))}
@@ -97,7 +87,7 @@ theorem protect_base_le {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config 
     refine (mem_protectBaseCharges.1 hf).1 x fun hxU => hx ?_
     refine mem_siteCubeAt_iff_mem_latticeCube.2 ?_
     exact latticeCube_mono hrad (protectBaseSupport_subset_latticeCube hd he' hxU)
-  -- each event of (massmoment) is small
+  -- each of these events is small
   have hMf : ∀ f ∈ F, percolation d p (M f) ≤
       ENNReal.ofReal (Real.exp (-(cm * (s₀ : ℝ) ^ (1.404 : ℝ)))) := by
     intro f hf
@@ -126,7 +116,7 @@ theorem protect_base_le {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config 
     refine ENNReal.ofReal_le_ofReal (hreal.trans (Real.exp_le_exp.2 ?_))
     have := mul_le_mul_of_nonneg_left (rpow_le_log_protectBaseScale_rpow s₀) hcm.le
     linarith
-  -- the exceptional event lies in the union of the events of (massmoment)
+  -- the exceptional event lies in the union of these events
   have hsub : {ω | IsExceptionalPattern P (liftMoment i) s₀ ω 0 0} ≤ᵐ[percolation d p]
       (⋃ f ∈ F, M f : Set (Config d)) := by
     filter_upwards [hrow.split, hex] with ω hsplit hexω hω
@@ -169,9 +159,9 @@ theorem protect_base_le {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config 
         rw [sub_eq_add_neg, Real.exp_add]
         exact mul_le_mul_of_nonneg_right hcard (Real.exp_pos _).le
 
-/-- **The failure bounds of (protect) from the two sizes.** A bound `exp(C s₀ - c₀ s₀^{1.404})`
-for the pattern of size `s₀` and a bound `exp(-c₁ (2^j s₀)^{1.3})` for the patterns of the sizes
-`2^j s₀`, `j ≥ 1`, give the failure bounds of (protect) with `c = min c₀ c₁`. -/
+/-- **The bounds at the two ranges of sizes.** A bound `exp(C s₀ - c₀ s₀^{1.404})` for the pattern
+of size `s₀` and a bound `exp(-c₁ (2^j s₀)^{1.3})` for the sizes `2^j s₀`, `j ≥ 1`, give
+`ProtectFailureInput` with `c = min c₀ c₁`. -/
 theorem protectFailureInput_of_base {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config d)}
     {i : Fin d}
     (h0 : ∀ P : ProtectSetup d, P.e = axisPoint 1 → P.A = A → P.b₀ = K * P.m → P.E = E P.m →
@@ -198,10 +188,9 @@ theorem protectFailureInput_of_base {p : unitInterval} {A K : ℕ} {E : ℕ → 
       (Real.rpow_nonneg (Nat.cast_nonneg (2 ^ j * s₀)) (1.3 : ℝ))
     linarith
 
-/-- **The failure bounds of (protect) from the larger sizes.** Assume (massmoment), Proposition
-`row` with `A, K, E`, and that almost surely a coordinate lift at the origin exists, and let `i`
-be the second coordinate. Then the bounds `exp(-c (2^j s₀)^{1.3})` for the patterns of the sizes
-`2^j s₀`, `j ≥ 1`, give the failure bounds of (protect). -/
+/-- **The reduction to the larger sizes.** Assume `MassMomentInput`, `RowProperty` and the almost
+sure existence of harmonic coordinates. Then the bounds `exp(-c (2^j s₀)^{1.3})` at the sizes
+`2^j s₀`, `j ≥ 1`, give `ProtectFailureInput` for the second coordinate. -/
 theorem protectFailureInput_of_step {p : unitInterval} {A K : ℕ} {E : ℕ → Set (Config d)}
     (hmm : MassMomentInput d p) (hrow : RowProperty d p A K E)
     (hex : ∀ᵐ ω ∂percolation d p, ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)

@@ -2,38 +2,20 @@ import SandpilePercolationBall.LocalDensity.MassMomentProofReveal
 import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 
 /-!
-# The doubling search under the unit current bound, and the display `(signal)`
+# A bond with a large drop whose neighbors are controlled
 
-Let `V` be the infinite cluster, `g` a normalized Green function vanishing at the sites off `V`,
-and `u = ∑_{y ∈ S} g(·, y) f(y)` the potential of a charge `f` carried by a finite set `S ⊆ V`.
-
-* *Unit current.* Along an open bond at a site of `V`, `u` changes by at most `∑_{y ∈ S} |f y|`,
-  since `g(·, y)` changes by at most one.
-* *The doubling search.* Start from an open bond of `V` with drop at least `A > 0`, and assume
-  that all drops across open bonds of `V` are at most `M ≤ 2^K A`. Move from the current bond to a
-  bond of more than twice the drop whose initial site lies within sup distance `ρ + 1` whenever
-  possible. After at most `K` moves the search stops at a bond `(w, w + eᵢ)` of drop
-  `Δ = |u w - u (w + eᵢ)| ≥ A`, and every open bond of `V` whose initial site lies in `Q_ρ(w)`
-  has drop at most `2 Δ`. The cube `Q_ρ(w)` lies within `(ρ + 1)(K + 1)` of the starting site.
-* *Drops along walks.* If a walk of open bonds of length `ℓ` starts at a site `x ∈ V` and the
-  drops across the open bonds of `V` starting in a set containing `Q_ℓ(x)` are at most `K`, then
-  the drop between its endpoints is at most `ℓ K`.
-* *The display `(signal)`.* For a reveal with `A' = Q_{D^{0.84}}(w)`, a pole-free cube, and drops
-  at most `2 Δ` on the open bonds of `V` starting in `Q_{D^{0.84} + B}(w)`, the dyadic rounding
-  `W` of `Δ` witnesses `(signal)` at `w` as soon as `P_D ≥ 4 (B + 1)`: the unrevealed bonds have
-  bypasses of length at most `B` inside `Q_{D^{0.84} + B}(w)`.
-* *The witness of `(signal)` from a large drop.* Combining the two, a drop at least `A` across an
-  open bond `(x₀, y₀)` of `V`, with `∑ |f| ≤ M ≤ 2^K A` and no pole within
-  `(D^{0.84} + B + 1)(K + 1)` of `x₀`, gives a site `w` within that distance of `x₀` and a level
-  `W > A / 2` such that `(signal)` holds at `w` for the reveal of `Q_{D^{0.84}}(w)`.
+Let `g` be a normalized Green function vanishing off the infinite cluster `V`, and
+`u = ∑_{y ∈ S} g(·, y) f(y)` the potential of a charge `f` with finite support `S ⊆ V`. Each drop
+of `g(·, y)` is at most one, so the drops of `u` are at most `∑_{y ∈ S} |f y|`. Starting from an
+open bond with drop at least `A`, a search over doubling scales therefore stops at a bond near
+which all drops are at most twice its own. Away from the charges, this bond satisfies the
+hypotheses on a large drop in `FiniteFData`.
 
 ## Main statements
 
-* `abs_sub_le_of_walk_latticeCube`: drops along walks.
-* `IsNormalizedGreenFunction.abs_sub_sum_mul_le`: the unit current bound.
-* `exists_bond_doubling_stop`: the doubling search.
-* `RevealData.signalWitness_of_drops`: the display `(signal)`.
-* `exists_signalWitness_of_drop`: the witness of `(signal)` from a large drop.
+* `IsNormalizedGreenFunction.abs_sub_sum_mul_le`: the bound on the drops.
+* `exists_bond_doubling_stop`: the search.
+* `exists_signalWitness_of_drop`: the large drop hypotheses from one large drop.
 -/
 
 namespace SandpileBall
@@ -46,7 +28,7 @@ variable {d : ℕ} {ω : Config d}
 
 /-- **Drops along walks.** Let `G` be a graph whose edges are open bonds of `ω`, and let the drops
 `|u x - u y|` across the open bonds `(x, y)` with `x` in the infinite cluster and in `Q` be at
-most `K ≥ 0`. If a walk of `G` of length `ℓ` starts at a site `x` of the infinite cluster with
+most `K ≥ 0`. If a walk of `G` of length `ℓ` starts at a vertex `x` of the infinite cluster with
 `Q_ℓ(x) ⊆ Q`, the drop between its endpoints is at most `ℓ K`. -/
 theorem abs_sub_le_of_walk_latticeCube {G : SimpleGraph (Site d)}
     (hG : ∀ x y, G.Adj x y → OpenAdj ω x y) {Q : Set (Site d)} {u : Site d → ℝ} {K : ℝ}
@@ -71,11 +53,11 @@ theorem abs_sub_le_of_walk_latticeCube {G : SimpleGraph (Site d)}
       _ ≤ K + p.length * K := add_le_add h₁ h₂
       _ = (p.length + 1) * K := by ring
 
-/-! ### The unit current bound -/
+/-! ### The bound on the drops -/
 
-/-- **The unit current bound.** For `d ≥ 2` and `a > 0`, across an open bond `(x, y)` at a site
-`x` of the infinite cluster, the potential `∑_{z ∈ S} g(·, z) f(z)` of a charge carried by a
-finite set `S` of sites of the infinite cluster changes by at most `∑_{z ∈ S} |f z|`. -/
+/-- **The bound on the drops of the potential.** For `d ≥ 2` and `a > 0`, across an open bond
+`(x, y)` at a vertex `x` of the infinite cluster, the potential `∑_{z ∈ S} g(·, z) f(z)` of a
+charge with finite support `S` in the infinite cluster changes by at most `∑_{z ∈ S} |f z|`. -/
 theorem IsNormalizedGreenFunction.abs_sub_sum_mul_le (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) (f : Site d → ℝ) {x y : Site d}
@@ -86,9 +68,9 @@ theorem IsNormalizedGreenFunction.abs_sub_sum_mul_le (hd : 2 ≤ d) {a : ℝ} (h
   rw [← sub_mul, abs_mul]
   exact mul_le_of_le_one_left (abs_nonneg _) (hg.abs_sub_le_one hd ha (hS hz) hx hxy)
 
-/-! ### The doubling search -/
+/-! ### The search over doubling scales -/
 
-/-- An open bond `(x, y)` at a site of the infinite cluster is carried by a bond `(w, i)` with
+/-- An open bond `(x, y)` at a vertex of the infinite cluster is carried by a bond `(w, i)` with
 `w ∈ {x, y}`, whose increment has the same absolute value. -/
 theorem exists_bond_abs_bondDiff_eq {x y : Site d} (h : OpenAdj ω x y)
     (hx : x ∈ infiniteCluster ω) (u : Site d → ℝ) :
@@ -100,12 +82,12 @@ theorem exists_bond_abs_bondDiff_eq {x y : Site d} (h : OpenAdj ω x y)
     exact ⟨y, i, hω, mem_infiniteCluster_of_openAdj hx h', h'.mem_latticeCube_one,
       abs_sub_comm _ _⟩
 
-/-- **The doubling search.** Let the drops of `u` across the open bonds of `ω` at the sites of the
-infinite cluster be at most `M`, and let `(x₀, y₀)` be such a bond with drop at least `A > 0`,
-where `M ≤ 2^K A`. Then there is an open bond `(w, i)` with `w` in the infinite cluster whose
-increment `Δ = |u w - u (w + eᵢ)|` satisfies `A ≤ Δ ≤ M`, such that every open bond `(x, y)` with
-`x` in the infinite cluster and in `Q_ρ(w)` has drop at most `2 Δ`, and `Q_ρ(w)` lies in
-`Q_{(ρ + 1)(K + 1)}(x₀)`. -/
+/-- **The search over doubling scales.** Let the drops of `u` across the open bonds of `ω` at the
+vertices of the infinite cluster be at most `M`, and let `(x₀, y₀)` be such a bond with drop at
+least `A > 0`, where `M ≤ 2^K A`. Then there is an open bond `(w, i)` with `w` in the infinite
+cluster whose increment `Δ = |u w - u (w + eᵢ)|` satisfies `A ≤ Δ ≤ M`, such that every open bond
+`(x, y)` with `x` in the infinite cluster and in `Q_ρ(w)` has drop at most `2 Δ`, and `Q_ρ(w)`
+lies in `Q_{(ρ + 1)(K + 1)}(x₀)`. -/
 theorem exists_bond_doubling_stop {u : Site d → ℝ} {M A : ℝ} {K : ℕ} (ρ : ℕ)
     (hu : ∀ x y, OpenAdj ω x y → x ∈ infiniteCluster ω → |u x - u y| ≤ M)
     {x₀ y₀ : Site d} (hxy₀ : OpenAdj ω x₀ y₀) (hx₀ : x₀ ∈ infiniteCluster ω)
@@ -155,15 +137,14 @@ theorem exists_bond_doubling_stop {u : Site d → ℝ} {M A : ℝ} {K : ℕ} (ρ
   · rw [hΔ]
     exact hstop (x, y) ⟨hx, hxy, hloc x hxQ⟩
 
-/-! ### The display `(signal)` -/
+/-! ### The hypotheses on the large drop -/
 
-/-- **The display `(signal)` from the doubling search.** Let `g` be a normalized Green function of
-the reference `ω₀` of a reveal, vanishing at the sites off the infinite cluster `V`, and
-`u = ∑_{y ∈ S} g(·, y) f(y)` the potential of a neutral charge `f` carried by `S ⊆ V`. Let
-`(w, i)` be an open bond with `w ∈ V` and increment `Δ = |u w - u (w + eᵢ)| > 0`, assume that the
-set of the reveal is `A' = Q_{D^{0.84}}(w)`, that `f` vanishes on `S ∩ A'`, that every open bond
-`(x, y)` with `x ∈ V ∩ Q_{D^{0.84} + B}(w)` has drop at most `2 Δ`, and that
-`P_D ≥ 4 (B + 1)`. Then `(signal)` holds at `w` with the dyadic rounding `W = 2^{⌊log₂ Δ⌋}`. -/
+/-- **The large drop hypotheses at a given bond.** Let `g` be a normalized Green function of `ω₀`
+vanishing off `V`, and `u` the potential of a neutral charge `f` carried by `S ⊆ V`. Let `(w, i)`
+be an open bond with `w ∈ V` and increment `Δ > 0`, take `A' = Q_{D^{0.84}}(w)`, and assume that
+`f` vanishes on `S ∩ A'`, that every open bond `(x, y)` with `x ∈ V ∩ Q_{D^{0.84} + B}(w)` has
+drop at most `2 Δ`, and that `P_D ≥ 4 (B + 1)`. Then the conditions on the large drop hold at
+`w` with `W = 2^{⌊log₂ Δ⌋}`. -/
 theorem RevealData.signalWitness_of_drops (rd : RevealData d) {CP a : ℝ}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g)
     (hgV : ∀ x y, x ∉ infiniteCluster rd.ω₀ → g x y = 0) {S : Finset (Site d)}
@@ -216,7 +197,7 @@ theorem RevealData.signalWitness_of_drops (rd : RevealData d) {CP a : ℝ}
         simp only [bondDiff, hu0 _ he₁, hu0 _ he₂, sub_zero]
       rw [hb, abs_zero]
       exact mul_nonneg (by linarith) hW.le
-  · -- the unrevealed bonds have short bypasses in the controlled cube
+  · -- the random bonds have short open paths around them in the controlled cube
     obtain ⟨hV₁, -⟩ := mem_infiniteCluster_of_mem_retainedBondsInCluster he
     obtain ⟨hcand, p, hp⟩ := mem_retainedBonds.1 (retainedBondsInCluster_subset_retainedBonds he)
     have heA : e.1 ∈ latticeCube w ρ' := by
@@ -233,14 +214,12 @@ theorem RevealData.signalWitness_of_drops (rd : RevealData d) {CP a : ℝ}
       mul_le_mul_of_nonneg_right (by exact_mod_cast hp) (by positivity)
     exact hwalk.trans (hlen.trans hBΔ)
 
-/-- **The witness of `(signal)` from a large drop.** Let `d ≥ 2`, `a > 0`, let `g` be a
-normalized Green function vanishing at the sites off the infinite cluster `V`, and
-`u = ∑_{y ∈ S} g(·, y) f(y)` the potential of a neutral charge `f` carried by `S ⊆ V`, with
-`∑_{y ∈ S} |f y| ≤ M ≤ 2^K A` and `A > 0`. Let `(x₀, y₀)` be an open bond with `x₀ ∈ V` and
-`|u x₀ - u y₀| ≥ A`, assume that `f` vanishes on `S ∩ Q_R(x₀)`,
-`R = (⌈D^{0.84}⌉ + B + 1)(K + 1)`, and that `P_D ≥ 4 (B + 1)`. Then there are a site
-`w ∈ Q_R(x₀)` and a level `W > A / 2` such that `(signal)` holds at `w` with level `W` for every
-reveal of scale `D`, bypass length `B` and reference `ω` whose set is `Q_{⌈D^{0.84}⌉}(w)`. -/
+/-- **The large drop hypotheses from one large drop.** Let `g` be a normalized Green function
+vanishing off `V`, and `u` the potential of a neutral charge `f` carried by `S ⊆ V`, with
+`∑_{y ∈ S} |f y| ≤ M ≤ 2^K A` and `A > 0`. Let `(x₀, y₀)` be an open bond with `x₀ ∈ V` and drop
+at least `A`, assume that `f` vanishes on `S ∩ Q_R(x₀)`, `R = (⌈D^{0.84}⌉ + B + 1)(K + 1)`, and
+that `P_D ≥ 4 (B + 1)`. Then there are `w ∈ Q_R(x₀)` and `W > A / 2` such that the conditions on
+the large drop hold at `w` with `W` for `A' = Q_{⌈D^{0.84}⌉}(w)`. -/
 theorem exists_signalWitness_of_drop (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g)
     (hg0 : ∀ x y, x ∉ infiniteCluster ω → g x y = 0) {S : Finset (Site d)}

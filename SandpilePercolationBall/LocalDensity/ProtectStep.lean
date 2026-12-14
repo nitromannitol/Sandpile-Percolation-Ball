@@ -5,28 +5,21 @@ import SandpilePercolationBall.LocalDensity.ProtectBaseProb
 import SandpilePercolationBall.LocalDensity.MassMomentProof
 
 /-!
-# The induction step of (protect)
+# The larger sizes of the patterns
 
-Section 6, estimate (protect), the induction step. Let `d ≥ 2`, `p < 1`, `κ > 0` and assume the
-good-cube and Green function estimates and the density tail. For the pattern of size `2^j s₀`,
-`j ≥ 1`, with left endpoint `0`, write
-`s = 2^j s₀ = 2 t`, `θ_{j-1} = exp(-P₀ - t^{1.3})` and `θ_j = exp(-P₀ - s^{1.3})`. The pattern is
-exceptional if a child of an admissible list has `|β| ≥ θ_{j-1}` while the parent has
-`|β| < θ_j`. At the scale `D = ⌈exp(0.8 s^{0.9})⌉` about the left endpoint of the large child,
-the large child lies in `Q_{D/4}`, the other child outside `Q_{2D}`, and the conditional bound
-of the cut identity, the doubling search and `(sinc)` with `b = s^{1.3} / 10` apply. Summing over
-the positions of the witness, the pairs of children (with entries at most `2^{j-1} s₀ J₀` on the
-supports of the halves) and the two cases, and adding the failures of the regularity events about
-the two centres, the pattern is exceptional with probability at most `exp(-s^{1.3} / 40)` for `s₀`
-large, uniformly in `j ≥ 1`.
-
-This discharges the induction step of the failure bounds of (protect), and with the base case and
-the mass moment estimate the failure bounds themselves.
+Let `d ≥ 2`, `p < 1`, `κ > 0` and assume the good cube and Green function estimates and the
+density tail. A pattern of size `s = 2^j s₀`, `j ≥ 1`, is exceptional if one half of an
+admissible list has `|β| ≥ exp(-P₀ - (s/2)^{1.3})` while the whole list has
+`|β| < exp(-P₀ - s^{1.3})`, where `β` is the pairing with a harmonic coordinate. At the scale
+`D = ⌈exp(0.8 s^{0.9})⌉` about the left endpoint of that half, the half lies in `Q_{D/4}` and the
+other one outside `Q_{2D}`, so the conditional bound of `ProtectStepCore` applies with
+`b = s^{1.3} / 10`. A union bound gives probability at most `exp(-s^{1.3} / 40)` for `s₀` large,
+uniformly in `j ≥ 1`. With the bound at the initial size this gives `ProtectFailureInput`.
 
 ## Main statements
 
-* `protect_step_le`: the induction step of (protect).
-* `protectFailureInput_of_all`: the failure bounds of (protect).
+* `protect_step_le`: the bound at the larger sizes.
+* `protectFailureInput_of_all`: `ProtectFailureInput` holds.
 -/
 
 open Filter Real MeasureTheory
@@ -37,7 +30,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-- The count of the pairs of children: if `u₁, u₂ ≤ t c` with `c ≥ 1`, then
+/-- The number of pairs of halves: if `u₁, u₂ ≤ t c` with `c ≥ 1`, then
 `(2 t J + 1)^{u₁ + u₂} ≤ (A t + 1)^{A t}` for `A = 2 c (J + 1)`. -/
 theorem protectStep_card_le (c J t u₁ u₂ : ℕ) (hc : 1 ≤ c) (h₁ : u₁ ≤ t * c)
     (h₂ : u₂ ≤ t * c) :
@@ -57,7 +50,7 @@ theorem protectStep_card_le (c J t u₁ u₂ : ℕ) (hc : 1 ≤ c) (h₁ : u₁ 
     omega
   exact (Nat.pow_le_pow_left hb _).trans (Nat.pow_le_pow_right (Nat.succ_pos _) he)
 
-/-- The mass of the pairs of children: if `u₁, u₂ ≤ t c` with `t, J ≥ 0`, then
+/-- The size of the pairs of halves: if `u₁, u₂ ≤ t c` with `t, J ≥ 0`, then
 `(u₁ + u₂) t J ≤ (2 c J + 1) t²`. -/
 theorem protectStep_mass_le {u₁ u₂ t c J : ℝ} (ht : 0 ≤ t) (hJ : 0 ≤ J) (h₁ : u₁ ≤ t * c)
     (h₂ : u₂ ≤ t * c) : (u₁ + u₂) * (t * J) ≤ (2 * c * J + 1) * t ^ 2 := by
@@ -66,12 +59,11 @@ theorem protectStep_mass_le {u₁ u₂ t c J : ℝ} (ht : 0 ≤ t) (hJ : 0 ≤ J
   have h₄ : 2 * (t * c) * (t * J) + t ^ 2 = (2 * c * J + 1) * t ^ 2 := by ring
   nlinarith [sq_nonneg t]
 
-/-- **The induction step of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the
-good-cube and Green function estimates and the density tail. For every coordinate `i` and every
-protect setup with axis `e₁`, there is `c > 0` such that, for all large `s₀` and all `j ≥ 1`,
-the pattern of size `2^j s₀` with left endpoint `0` is exceptional for the moments
-`β(f) = ∑_x f(x) Φ_i(x)` against the chosen coordinate lifts with probability at most
-`exp(-c (2^j s₀)^{1.3})`; one may take `c = 1 / 40`. -/
+/-- **The bound at the larger sizes.** Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the good cube
+and Green function estimates and the density tail. For every coordinate `i` and every setup on the
+first axis there is `c > 0` such that, for all large `s₀` and all `j ≥ 1`, the pattern of size
+`2^j s₀` at `0` is exceptional for the pairing with `Φ_i` with probability at most
+`exp(-c (2^j s₀)^{1.3})`. One may take `c = 1 / 40`. -/
 theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) (P : ProtectSetup d)
@@ -125,7 +117,7 @@ theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1
     rw [two_pow_succ_mul]
     exact hgap₂
   have h2t : 2 ^ (j' + 1) * s₀ = 2 * t := two_pow_succ_mul j' s₀
-  -- the thresholds and the parameters of the conditional bound
+  -- the bounds `L`, `θ'` and the parameters of the conditional bound
   set L := protectBound d s₀ j' with hL_def
   set θ' := protectBound d s₀ (j' + 1) with hθ'_def
   set b : ℝ := ((2 * t : ℕ) : ℝ) ^ (1.3 : ℝ) / 10 with hb_def
@@ -152,7 +144,7 @@ theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1
     have hN : (N : ℝ) = t * P.J₀ := Nat.cast_mul _ _
     rw [hN, hCm_def]
     exact protectStep_mass_le (Nat.cast_nonneg _) (Nat.cast_nonneg _) h₁ h₂
-  -- the bound for each pair of children
+  -- the bound for each pair of halves
   have hX : ∀ q ∈ boundedCharges UL N ×ˢ boundedCharges UR N,
       μ.real ({ω | IsNeutralPoleOn ω q.1 ∧ IsNeutralPoleOn ω (q.1 + q.2) ∧
           protectBound d s₀ j' ≤ |liftMoment i ω q.1| ∧
@@ -184,7 +176,7 @@ theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1
         hb₀ j' hgap₂' h hx)
       (protectBound_pos d s₀ j') hθL hb19
       ((sum_abs_add_le_of_mem_boundedCharges hq₂ hq₁).trans (hmass hcardR hcardL)) hMK hmv₂⟩
-  -- the number of the pairs of children
+  -- the number of pairs of halves
   have hcount : (#(boundedCharges UL N ×ˢ boundedCharges UR N) : ℝ) ≤
       (((A * t + 1) ^ (A * t) : ℕ) : ℝ) :=
     Nat.cast_le.2 ((card_boundedCharges_product_le UL UR N).trans
@@ -213,10 +205,8 @@ theorem protect_step_le (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1
   rw [h2t, ← ENNReal.ofReal_toReal (measure_ne_top μ _)]
   exact ENNReal.ofReal_le_ofReal hfin
 
-/-- **The failure bounds of (protect).** Let `d ≥ 2`, `p < 1`, `κ > 0`, assume the good-cube
-and Green function estimates, the density tail and Proposition `row` with the integers
-`A, K` and the events `E`. Then the failure bounds of (protect) hold for the moments against the
-chosen coordinate lifts in the coordinate `i = 1`. -/
+/-- **`ProtectFailureInput` holds** for the second coordinate, for `d ≥ 2`, `p < 1`, `κ > 0`,
+given the good cube and Green function estimates, the density tail and `RowProperty`. -/
 theorem protectFailureInput_of_all (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ} {E : ℕ → Set (Config d)}

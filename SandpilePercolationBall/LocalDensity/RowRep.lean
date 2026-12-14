@@ -3,36 +3,14 @@ import SandpilePercolationBall.LocalDensity.SplittingRow
 import SandpilePercolationBall.LocalDensity.InterfacePairing
 
 /-!
-# Proposition `row`, first assertion, from (massmoment)
+# Proposition 3.4 for charges on finite sets
 
-Let `V = infiniteCluster ω`, `L = laplacian ω` and `Φ` a coordinate lift. Almost surely, a
-neutral integer charge `f` on a finite set `S ⊆ V` annihilates the second coordinate `Φ_2`,
-`β(f) = ∑_{x ∈ S} f(x) Φ(x)_2 = 0`, if and only if it is compactly representable,
-`f ∈ compactLattice ω S`.
-
-* *If.* For `f = L w` with `w` finitely supported on `V`, summation by parts gives
-  `∑_x L w (x) Φ_2(x) = ∑_x w(x) L Φ_2 (x) = 0`, since `Φ_2` is harmonic on `V`
-  (`IsCompactCharge.sum_mul_eq_zero`). This holds for every configuration.
-* *Only if.* Fix a neutral integer charge `F` vanishing off a finite set `T`. For `D` large, `T`
-  lies in `Q_{D/4}(0)` and `‖F‖₁ ≤ D^{2d}`, and the event that `F` is carried by `V`, is not
-  compactly representable, and has `β(F) = 0` against some coordinate lift lies in the event of
-  (massmoment). Its probability is therefore at most `exp(-c (log D)^{1.8})` for all large `D`,
-  so it is null (`measure_massMoment_eq_zero`). The pairs `(S, f)` with `S` finite and
-  `f : S → ℤ` are countably many, which gives the statement for all of them at once, and for all
-  coordinate lifts (`rep_of_massMoment`).
-
-Combined with the splitting of Section 5 (`rowProperty_goodRowEvent`), (massmoment) and (perim)
-give Proposition `row` (`rowProperty_goodRowEvent_of_massMoment`,
-`rowProperty_of_massMoment_perim`).
-
-## Main statements
-
-* `IsCompactCharge.sum_mul_eq_zero`, `sum_mul_eq_zero_of_mem_compactLattice`: compactly
-  representable charges annihilate functions harmonic on `V`.
-* `measure_massMoment_eq_zero`: a fixed neutral charge is almost surely not both noncompact and
-  annihilating the second coordinate of a coordinate lift.
-* `rep_of_massMoment`: the field `rep` of `RowProperty`.
-* `rowProperty_goodRowEvent_of_massMoment`, `rowProperty_of_massMoment_perim`: Proposition `row`.
+Almost surely, a neutral integer charge `f` on a finite set `S ⊆ V` has a compact potential if and
+only if `⟨f, Φ_2⟩ = 0`. One direction is summation by parts, since `Φ_2` is harmonic on `V`, and
+holds for every configuration. For the other, a fixed neutral charge without compact potential has
+`⟨f, Φ_2⟩ = 0` only with probability zero by `MassMomentInput`, and there are countably many
+charges. With the splitting on rows (`rowProperty_goodRowEvent`) and the boundary bounds
+`PerimAt` of Definition 4.16 this gives `RowProperty`, a form of Propositions 3.4 and 3.5.
 -/
 
 open MeasureTheory Filter Topology
@@ -41,11 +19,10 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Compact charges annihilate harmonic functions -/
+/-! ### Charges with compact potential pair to zero with harmonic functions -/
 
-/-- **Summation by parts.** A compactly representable charge `F` annihilates every function `h`
-harmonic on the infinite cluster: `∑_{x ∈ T} F(x) h(x) = 0` for every finite set `T` off which `F`
-vanishes. -/
+/-- **Summation by parts.** If `F` has a compact potential and `h` is harmonic on the infinite
+cluster, then `∑_{x ∈ T} F(x) h(x) = 0` for every finite set `T` off which `F` vanishes. -/
 theorem IsCompactCharge.sum_mul_eq_zero {F : Site d → ℤ} (hF : IsCompactCharge ω F)
     {h : Site d → ℝ} (hh : ∀ x ∈ infiniteCluster ω, laplacian ω h x = 0) {T : Finset (Site d)}
     (hT : ∀ x, x ∉ T → F x = 0) : ∑ x ∈ T, (F x : ℝ) * h x = 0 := by
@@ -67,7 +44,7 @@ theorem IsCompactCharge.sum_mul_eq_zero {F : Site d → ℤ} (hF : IsCompactChar
         · rw [hh x hx, smul_zero]
         · rw [hwV x hx, zero_smul]
 
-/-- The coordinates of a coordinate lift are harmonic on the infinite cluster. -/
+/-- The harmonic coordinates are harmonic on the infinite cluster. -/
 theorem IsCoordinateLift.laplacian_coord_eq_zero {z : Site d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z Φ) (i : Fin d) {x : Site d} (hx : x ∈ infiniteCluster ω) :
     laplacian ω (fun y => Φ y i) x = 0 := by
@@ -86,8 +63,8 @@ theorem sum_extendByZero_mul {S : Finset (Site d)} (f : S → ℤ) (h : Site d �
   rw [← Finset.sum_coe_sort S]
   exact Finset.sum_congr rfl fun s _ => by rw [extendByZero_of_mem f s.2]
 
-/-- **Compact charges annihilate the coordinates of a lift.** If `f ∈ compactLattice ω S`, then
-`∑_{x ∈ S} f(x) Φ(x)_i = 0` for every coordinate lift `Φ` and every coordinate `i`. -/
+/-- **Charges with compact potential pair to zero.** If `f ∈ compactLattice ω S`, then
+`∑_{x ∈ S} f(x) Φ(x)_i = 0` for all harmonic coordinates `Φ` and every coordinate `i`. -/
 theorem sum_mul_eq_zero_of_mem_compactLattice {S : Finset (Site d)} {f : S → ℤ}
     (hf : f ∈ compactLattice ω S) {z : Site d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z Φ) (i : Fin d) : ∑ x : S, (f x : ℝ) * Φ x i = 0 := by
@@ -95,7 +72,7 @@ theorem sum_mul_eq_zero_of_mem_compactLattice {S : Finset (Site d)} {f : S → �
   exact (isCompactCharge_extendByZero_iff.2 hf).sum_mul_eq_zero
     (fun x hx => hΦ.laplacian_coord_eq_zero i hx) fun x hx => extendByZero_of_notMem f hx
 
-/-! ### Noncompact charges do not annihilate the second coordinate -/
+/-! ### Charges without compact potential -/
 
 /-- `exp(-c (log D)^{1.8}) → 0` as `D → ∞`, for `c > 0`. -/
 theorem tendsto_exp_neg_mul_log_rpow {c : ℝ} (hc : 0 < c) :
@@ -105,14 +82,12 @@ theorem tendsto_exp_neg_mul_log_rpow {c : ℝ} (hc : 0 < c) :
   have h₂ := ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1.8)).comp h₁).const_mul_atTop hc
   exact Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp h₂)
 
-/-- **A fixed noncompact charge does not annihilate the second coordinate.** Assume
-(massmoment). Let `F` be an integer charge vanishing off a finite set `T` with
-`∑_{x ∈ T} F(x) = 0`, and let `i` be the second coordinate. Almost surely, it is not the case
-that `F` vanishes off the infinite cluster, is not compactly representable, and satisfies
-`∑_{x ∈ T} F(x) Φ(x)_i = 0` for some coordinate lift `Φ` at the origin.
-
-For `D` large, `T ⊆ Q_{D/4}(0)` and `‖F‖₁ ≤ D^{2d}`, and this event lies in the event of
-(massmoment), whose probability is at most `exp(-c (log D)^{1.8}) → 0`. -/
+/-- **A fixed charge without compact potential does not pair to zero.** Assume `MassMomentInput`.
+Let `F` be an integer charge vanishing off a finite set `T` with `∑_{x ∈ T} F(x) = 0`, and let `i`
+be the second coordinate. Almost surely, it is not the case that `F` vanishes off the infinite
+cluster, has no compact potential, and satisfies `∑_{x ∈ T} F(x) Φ(x)_i = 0` for some harmonic
+coordinates `Φ`. The probability of this event is at most `exp(-c (log D)^{1.8})` for all large
+`D`. -/
 theorem measure_massMoment_eq_zero {p : unitInterval} (hmass : MassMomentInput d p)
     {F : Site d → ℤ} {T : Finset (Site d)} (hT : ∀ x, x ∉ T → F x = 0)
     (hneutral : ∑ x ∈ T, F x = 0) {i : Fin d} (hi : (i : ℕ) = 1) :
@@ -156,10 +131,10 @@ theorem measure_massMoment_eq_zero {p : unitInterval} (hmass : MassMomentInput d
 
 /-! ### The field `rep` -/
 
-/-- **Proposition `row`, first assertion.** Assume (massmoment). Almost surely, for every
-coordinate lift `Φ` at the origin, the second coordinate `i`, every finite set `S` of sites of the
-infinite cluster and every integer charge `f` on `S` with `∑_{x ∈ S} f(x) = 0`,
-`∑_{x ∈ S} f(x) Φ(x)_i = 0` if and only if `f` is compactly representable. -/
+/-- **Proposition 3.4 for charges on finite sets**, one half of `RowProperty`. Assume
+`MassMomentInput`. Almost surely, for all harmonic coordinates `Φ`, the second coordinate `i`,
+every finite set `S` of vertices of the infinite cluster and every integer charge `f` on `S` with
+`∑_{x ∈ S} f(x) = 0`, `∑_{x ∈ S} f(x) Φ(x)_i = 0` if and only if `f` has a compact potential. -/
 theorem rep_of_massMoment {p : unitInterval} (hmass : MassMomentInput d p) :
     ∀ᵐ ω ∂percolation d p, ∀ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ →
       ∀ i : Fin d, (i : ℕ) = 1 → ∀ S : Finset (Site d), (S : Set (Site d)) ⊆ infiniteCluster ω →
@@ -186,15 +161,14 @@ theorem rep_of_massMoment {p : unitInterval} (hmass : MassMomentInput d p) :
   by_contra hxV
   exact hx (extendByZero_of_notMem f fun hxS => hxV (hS hxS))
 
-/-! ### Proposition `row` -/
+/-! ### Propositions 3.4 and 3.5 -/
 
 variable {l : ℕ}
 
-/-- **Proposition `row` from (massmoment) and (perim).** Let `d ≥ 2`, `l ≥ 1`, `C₁ > 0`,
-`C₂ ≥ 0`, `C_* ≥ 2`. If (perim) at the root `0`, with threshold `n` and constants `C₁, C₂, C_*`,
-has probability tending to one as `n → ∞`, and (massmoment) holds, then Proposition `row` holds
-with the constants `A = splitA l D₀`, `K = splitK l D₀`, `D₀ = splitFactor d C₁ C₂`, and the
-events `goodRowEvent l C₁ C₂ C_*`. -/
+/-- **`RowProperty`, with explicit constants and events.** Let `d ≥ 2`, `l ≥ 1`, `C₁ > 0`,
+`C₂ ≥ 0`, `C_* ≥ 2`. If the probability of `PerimAt` at `0` tends to one as `n → ∞` and
+`MassMomentInput` holds, then `RowProperty` holds with `A = splitA l D₀`, `K = splitK l D₀`,
+`D₀ = splitFactor d C₁ C₂` and the events `goodRowEvent l C₁ C₂ C_*`. -/
 theorem rowProperty_goodRowEvent_of_massMoment (hd : 2 ≤ d) (hl : 0 < l) {p : unitInterval}
     {C₁ C₂ Cstar : ℝ} (hC₁ : 0 < C₁) (hC₂ : 0 ≤ C₂) (hCstar : 2 ≤ Cstar)
     (hperim : Tendsto (fun n => percolation d p {ω | PerimAt ω l 0 n C₁ C₂ Cstar}) atTop (𝓝 1))
@@ -203,10 +177,8 @@ theorem rowProperty_goodRowEvent_of_massMoment (hd : 2 ≤ d) (hl : 0 < l) {p : 
       (goodRowEvent l C₁ C₂ Cstar) :=
   rowProperty_goodRowEvent hd hl hC₁ hC₂ hCstar hperim (rep_of_massMoment hmass)
 
-/-- **Proposition `row`.** Let `d ≥ 2`, `l ≥ 1`, `C₁ > 0`, `C₂ ≥ 0`, `C_* ≥ 2`. If (perim) at
-the root `0`, with threshold `n` and constants `C₁, C₂, C_*`, has probability tending to one as
-`n → ∞`, and (massmoment) holds, then there are integers `A, K` and events `E m` for which
-Proposition `row` holds. -/
+/-- **`RowProperty`**, a form of Propositions 3.4 and 3.5: under the same hypotheses there are
+integers `A, K` and events `E m` for which it holds. -/
 theorem rowProperty_of_massMoment_perim (hd : 2 ≤ d) (hl : 0 < l) {p : unitInterval}
     {C₁ C₂ Cstar : ℝ} (hC₁ : 0 < C₁) (hC₂ : 0 ≤ C₂) (hCstar : 2 ≤ Cstar)
     (hperim : Tendsto (fun n => percolation d p {ω | PerimAt ω l 0 n C₁ C₂ Cstar}) atTop (𝓝 1))

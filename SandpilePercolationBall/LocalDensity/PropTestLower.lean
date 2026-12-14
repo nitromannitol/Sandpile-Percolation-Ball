@@ -4,23 +4,15 @@ import SandpilePercolationBall.LocalDensity.SimulNorms
 import SandpilePercolationBall.LocalDensity.SimulNormsAnnuli
 
 /-!
-# A large moment gives a large norm
+# A large pairing with a harmonic coordinate gives a large drop
 
-Let `V` be the infinite cluster, `g` the normalized Green function, `Φ` a coordinate lift and `f`
-a charge carried by a finite set `S ⊆ V`, with potential `G f = ∑_{y ∈ S} g(·, y) f(y)`. Let
-`D ≤ r ≤ 2 D` and let `V ∩ Q_r(y₀)` carry a neutral part of `f` with a large moment
-`|∑_{x ∈ V ∩ Q_r(y₀)} f(x) Φ_i(x)| ≥ L > 0`. Suppose the cut edges of `V ∩ Q_r(y₀)` are joined by
-open paths inside the band of sup radii `r ± w` about `y₀`, that `Φ` has drops at most
-`C (log D)^k` across the open bonds of `V` starting in the band, and that the band lies in the
-annulus union `A_I`. Since `L G f = f` and `L Φ_i = 0` on `V`, the cut identity gives, for `D`
-large, an open bond of `V` starting in the band with `|D_e G f| ≥ r^{-(2 d + 1)} L`. This bond
-belongs to `E_I`, so `N_{E_I}(f) ≥ (2 D)^{-(2 d + 1)} L`.
-
-## Main statements
-
-* `cutBand_subset_annulusUnion`: the band of sup radii `r ± w` about a start lies in `A_I` when
-  `D + I L₀ + w ≤ r` and `r + w + I L₀ ≤ 2 D`.
-* `le_simulNorm_of_moment`: the lower bound `N_{E_I}(f) ≥ (2 D)^{-(2 d + 1)} L`.
+Let `Φ` be harmonic coordinates and `G f` the potential of a charge `f` with finite support in
+`V`. Suppose `f` is neutral on `V ∩ Q_r(y₀)` with `|∑_{x ∈ V ∩ Q_r(y₀)} f(x) Φ_i(x)| ≥ L > 0`.
+Suppose also that the bonds leaving `V ∩ Q_r(y₀)` are joined by open paths near the boundary of
+`Q_r(y₀)` and that `Φ` has polylogarithmic drops there. For large `D` and `D ≤ r ≤ 2 D`, the
+identity for this pairing as a sum over the exiting bonds gives an open bond near the boundary
+with `|D_e G f| ≥ r^{-(2 d + 1)} L`. Hence the quantity `simulNorm` of `f` is at least
+`(2 D)^{-(2 d + 1)} L` if this boundary region lies in `annulusUnion`.
 -/
 
 open scoped NNReal
@@ -29,7 +21,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The band of sup radii `r ± w` about a start `y₀ ∈ Z` lies in the annulus union `A_I` when
+/-- The band of sup radii `r ± w` about a point `y₀ ∈ Z` lies in the set `annulusUnion` when
 `D + I L₀ + w ≤ r` and `r + w + I L₀ ≤ 2 D`. -/
 theorem cutBand_subset_annulusUnion {Z : Finset (Site d)} {y₀ : Site d} {D L₀ I r w : ℕ}
     (hy₀ : y₀ ∈ Z) (h₁ : D + I * L₀ + w ≤ r) (h₂ : r + w + I * L₀ ≤ 2 * D) :
@@ -42,14 +34,11 @@ theorem cutBand_subset_annulusUnion {Z : Finset (Site d)} {y₀ : Site d} {D L�
   push_cast at hj
   linarith
 
-/-- **A large moment gives a large norm.** Let `C` be real and `k` natural. For all large `D`
-the following holds. Let `V` be the infinite cluster, `g` the normalized Green function, `Φ` a
-coordinate lift, `f` a charge carried by a finite set `S ⊆ V`, and `D ≤ r ≤ 2 D`, `w ≤ r`. Let
-`f` be neutral on `V ∩ Q_r(y₀)` with moment `|∑_{x ∈ V ∩ Q_r(y₀)} f(x) Φ_i(x)| ≥ L > 0`. Let the
-initial sites of the cut edges of `V ∩ Q_r(y₀)` be joined to a common site of `V` by open paths
-inside the band of sup radii `r ± w` about `y₀`, let `‖Φ(x) - Φ(y)‖ ≤ C (log D)^k` across every
-open bond `(x, y)` with `x ∈ V` in the band, and let the band lie in the annulus union `A_I`.
-Then `N_{E_I}(f) ≥ (2 D)^{-(2 d + 1)} L`. -/
+/-- **A large pairing gives a large `simulNorm`.** Let `f` be neutral on `V ∩ Q_r(y₀)` with
+`|∑_{x ∈ V ∩ Q_r(y₀)} f(x) Φ_i(x)| ≥ L > 0`, where `D ≤ r ≤ 2 D`. Suppose the bonds leaving
+`V ∩ Q_r(y₀)` are joined by open paths in the band of sup radii `r ± w`, the harmonic coordinates
+have drops at most `C (log D)^k` across the open bonds starting in the band, and the band lies in
+`annulusUnion`. Then for large `D`, `simulNorm` of `f` is at least `(2 D)^{-(2 d + 1)} L`. -/
 theorem le_simulNorm_of_moment {a : ℝ} (C : ℝ) (k : ℕ) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D →
     ∀ (ω : Config d) (g : Site d → Site d → ℝ) (Φ : Site d → Space d) (i : Fin d)
@@ -72,7 +61,7 @@ theorem le_simulNorm_of_moment {a : ℝ} (C : ℝ) (k : ℕ) :
     hneut hL hLS ⟨x₀, hx₀V, hx₀Q, hreach⟩ hdrop => ?_⟩
   have hD1 : 1 ≤ D := (le_max_right D₀ 1).trans hD
   set u : Site d → ℝ := fun x => ∑ y ∈ S, g x y * f y with hu_def
-  -- `L G f = f` and `L Φ_i = 0` on `V ∩ Q_r(y₀)`.
+  -- `-Δ G f = f` and `Φ_i` is harmonic on `V ∩ Q_r(y₀)`.
   have hu : ∀ x ∈ cubeSites ω y₀ r, laplacian ω u x = f x := fun x hx => by
     rw [hu_def, hg.laplacian_sum_mul hS f (mem_cubeSites.1 hx).2]
     split_ifs with hxS
@@ -96,11 +85,11 @@ theorem le_simulNorm_of_moment {a : ℝ} (C : ℝ) (k : ℕ) :
           mul_le_mul_of_nonneg_right (le_max_left C 0) (pow_nonneg hlogD k)
       _ ≤ max C 0 * Real.log r ^ k :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hlogD hlog k) (le_max_right C 0)
-  -- The cut identity gives a large drop of `G f` across an open bond starting in the band.
+  -- This gives a large drop of `G f` across an open bond starting in the band.
   obtain ⟨x, y, hxy, hxV, hxQ, h⟩ := hD₀ r ((le_max_left D₀ 1).trans (hD.trans hDr)) ω y₀
     (cutBand y₀ r w) f u (fun y => Φ y i) x₀ L (C * Real.log D ^ k) hQ hu hφ hneut hL hLS hx₀V
     hx₀Q hreach hP hPC
-  -- This bond belongs to `E_I`.
+  -- This bond belongs to the edge set of `annulusUnion` at the index `I`.
   have hbond : ∃ e ∈ annulusBonds ω Z D L₀ K I, |u x - u y| = |bondDiff u e| := by
     have hyV := mem_infiniteCluster_of_openAdj hxV hxy
     have hxN : x ∈ annulusNbhd Z D L₀ K I := annulusUnion_subset_annulusNbhd I (hband hxQ)

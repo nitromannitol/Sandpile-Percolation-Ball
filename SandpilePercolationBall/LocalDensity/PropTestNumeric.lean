@@ -4,21 +4,11 @@ import SandpilePercolationBall.Main.Statement
 /-!
 # The expected number of list events
 
-Let `R = n ^ (1 / d)`, `N = listLength R s₀`, `D = listScale R s₀` and `L = log R`. For `n` large,
-`L ≤ N ≤ 2 L` and `0.75 L ^ 0.612 ≤ log D ≤ 1.5 L ^ 0.612 + 1` (`listParams_bounds`). If
-`C₃ + c₁ log (2q) ≤ -5d`, then `e^{C₃ N} (2q)^{c₁ N} ≤ e^{-5dN} ≤ R^{-5d}` and
-`D^{0.02} ≤ e^{0.03 L^{0.612} + 0.02}`, which is at most a small power of `R`; and
-`D^{0.1} ≥ e^{0.075 L^{0.612}}` dominates every multiple of `L`. Hence, for every constant `C`,
-`C R^{2d} e^{C₃ N} D^{0.02} ((2q)^{c₁ N} + J^N e^{-D^{0.1}}) ≤ n^{-2}` for `n` large: the
-expected number of list events at scale `n` is summable in `n`, which is the input of the
-Borel–Cantelli step of Proposition `test`.
-
-## Main statements
-
-* `SandpileBall.eventually_mul_le_exp_rpow`: `K L ≤ exp (0.075 L ^ 0.612)` for `L` large.
-* `SandpileBall.listBound_exponent_first_le`, `SandpileBall.listBound_exponent_second_le`: the
-  exponents of the two terms are at most `-2dL - 1 - a`.
-* `SandpileBall.eventually_listBound_le`: the bound `n^{-2}` for `n` large.
+Let `R = n^{1/d}`, `N = listLength R s₀`, `D = listScale R s₀` and `L = log R`. If
+`C₃ + c₁ log (2q) ≤ -5d`, then for every constant `C` and all `n` large,
+`C R^{2d} e^{C₃ N} D^{0.02} ((2q)^{c₁ N} + J^N e^{-D^{0.1}}) ≤ n^{-2}`. The left side bounds the
+expected number of list events at scale `n`, so it is summable in `n`, as needed for
+Borel-Cantelli in the proof of Proposition 3.6.
 -/
 
 namespace SandpileBall

@@ -3,36 +3,18 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# Recurrent representatives on a finite set
+# Recurrent sandpiles on a finite set
 
-Let `D` be a finite set of sites of the infinite cluster `V`, and let `L_D` be the Laplacian with
-zero exterior values: `L_D f = (laplacian ω f)|_D` for `f` vanishing off `D`. Two height
-functions `s, s'` lie in the same class on `D` (`SameClassOn ω D s s'`) when `s' = s + L_D f` on
-`D` for an integer function `f` vanishing off `D`. Each class contains exactly one height function
-that is stable and burnable on `D`.
+Let `D` be a finite set of vertices of the infinite cluster `V`, and `Δ_D` the Laplacian with zero
+values off `D`. Two sandpiles `s, s'` lie in the same class on `D` (`SameClassOn ω D s s'`) when
+`s' = s - Δ_D f` for an integer function `f`. Each class contains exactly one sandpile which is
+stable on `D` and has no forbidden subconfiguration. Uniqueness is the comparison principle
+(`le_of_isStableOn_of_isBurnableOn`). For existence one adds a large multiple of an integer
+function in the image of `Δ_D` and stabilizes inside `D`.
 
-* Uniqueness is the integer comparison principle (`le_of_isStableOn_of_isBurnableOn`).
-* Existence. Every nonempty finite subset of `V` is left by an open bond, so the maximum principle
-  holds on `D`, and `L_D` is injective. Its matrix therefore has a nonzero determinant `δ`, and
-  the adjugate formula produces an integer function `f₀` vanishing off `D` with `L_D f₀ = δ²` on
-  `D`; by the minimum principle `f₀ ≥ 0`. Adding a large multiple of `L f₀` to `s` makes every
-  height on `D` at least the degree, and such a configuration is burnable on `D`. Firing unstable
-  sites of `D` one at a time keeps the configuration burnable on `D` and in the class (grains
-  leaving `D` are lost). This terminates: if `η - L v` is stable on `D` for some `v ≥ 0`, then a
-  legal firing at `x` forces `v x ≥ 1`, and `fire x η - L (v - δ_x) = η - L v`, so the budget
-  `∑_{x ∈ D} v x` drops by one at each firing (least action).
-
-The same statement for real potentials: if `r` is real with `L r` integer on `D`, there is a
-unique `v` with `v - r` integer on `D`, `v = r` off `D`, and `L v` stable and burnable on `D`.
-
-## Main statements
-
-* `nonpos_of_laplacian_nonpos`, `nonneg_of_laplacian_nonneg`: maximum and minimum principles.
-* `eq_zero_of_laplacian_eq_zero`: `L_D` is injective.
-* `exists_laplacian_ge_one`: an integer `f₀ ≥ 0` vanishing off `D` with `L f₀ ≥ 1` on `D`.
-* `existsUnique_recurrent`: each class has exactly one stable burnable representative.
-* `existsUnique_recurrent_zero`: the recurrent identity.
-* `existsUnique_phasePotential`, `eq_of_phasePotential`: the form for real potentials.
+The same holds for real potentials: if `r` is real with `Δ r` integer on `D`, there is a unique
+`v` with `v - r` integer on `D`, `v = r` off `D`, such that `-Δ v` is stable on `D` with no
+forbidden subconfiguration.
 -/
 
 namespace SandpileBall
@@ -69,7 +51,7 @@ theorem laplacian_intCast (f : Site d → ℤ) (x : Site d) :
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> simp
 
-/-- A site has at most `degree ω x` open neighbours in any finite set. -/
+/-- A vertex has at most `degree ω x` open neighbors in any finite set. -/
 theorem degreeIn_le_degree (E : Finset (Site d)) (x : Site d) : degreeIn ω E x ≤ degree ω x := by
   classical
   rw [← openDegreeIn_eq_degreeIn]
@@ -83,8 +65,8 @@ section MaximumPrinciple
 
 variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
 
-/-- At a site `x` where `f` is at least its values at the open neighbours, the Laplacian is
-positive as soon as some open neighbour carries a strictly smaller value. -/
+/-- At a point `x` where `f` is at least its values at the open neighbors, `-Δ f (x) > 0` as soon
+as some open neighbor carries a strictly smaller value. -/
 theorem laplacian_apply_pos {f : Site d → G} {x y : Site d}
     (hmax : ∀ z, OpenAdj ω x z → f z ≤ f x) (hxy : OpenAdj ω x y) (hlt : f y < f x) :
     0 < laplacian ω f x := by
@@ -106,8 +88,8 @@ theorem laplacian_apply_pos {f : Site d → G} {x y : Site d}
     rw [add_sub_cancel_right, ite_eq_left hω]
     exact sub_pos.2 hlt
 
-/-- **Maximum principle.** Let `D` be a finite set of sites of the infinite cluster. If `f ≤ 0`
-off `D` and `laplacian ω f ≤ 0` on `D`, then `f ≤ 0` everywhere. -/
+/-- **Maximum principle.** Let `D` be a finite set of vertices of the infinite cluster. If `f ≤ 0`
+off `D` and `Δ f ≥ 0` on `D`, then `f ≤ 0` everywhere. -/
 theorem nonpos_of_laplacian_nonpos (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {f : Site d → G} (hf : ∀ x, x ∉ D → f x ≤ 0) (hL : ∀ x ∈ D, laplacian ω f x ≤ 0)
     (x : Site d) : f x ≤ 0 := by
@@ -136,8 +118,8 @@ theorem nonpos_of_laplacian_nonpos (hD : (D : Set (Site d)) ⊆ infiniteCluster 
     · exact absurd (hb ▸ hf b hbD) (not_le.2 hpos)
   exact absurd (hL a haD) (not_le.2 (laplacian_apply_pos (fun z _ => ha ▸ hle z) hab hlt))
 
-/-- **Minimum principle.** Let `D` be a finite set of sites of the infinite cluster. If `f ≥ 0`
-off `D` and `laplacian ω f ≥ 0` on `D`, then `f ≥ 0` everywhere. -/
+/-- **Minimum principle.** Let `D` be a finite set of vertices of the infinite cluster. If `f ≥ 0`
+off `D` and `Δ f ≤ 0` on `D`, then `f ≥ 0` everywhere. -/
 theorem nonneg_of_laplacian_nonneg (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {f : Site d → G} (hf : ∀ x, x ∉ D → 0 ≤ f x) (hL : ∀ x ∈ D, 0 ≤ laplacian ω f x)
     (x : Site d) : 0 ≤ f x := by
@@ -147,8 +129,8 @@ theorem nonneg_of_laplacian_nonneg (hD : (D : Set (Site d)) ⊆ infiniteCluster 
       exact neg_nonpos.2 (hL y hy)) x
   exact neg_nonpos.1 h
 
-/-- **Invertibility of the zero-exterior Laplacian.** Let `D` be a finite set of sites of the
-infinite cluster. A function vanishing off `D` whose Laplacian vanishes on `D` is zero. -/
+/-- **Invertibility of the Laplacian with zero values off `D`.** A function vanishing off `D`
+whose Laplacian vanishes on `D` is zero. -/
 theorem eq_zero_of_laplacian_eq_zero (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {f : Site d → G} (hf : ∀ x, x ∉ D → f x = 0) (hL : ∀ x ∈ D, laplacian ω f x = 0) :
     f = 0 :=
@@ -158,7 +140,7 @@ theorem eq_zero_of_laplacian_eq_zero (hD : (D : Set (Site d)) ⊆ infiniteCluste
 
 end MaximumPrinciple
 
-/-- Every nonempty finite set of sites of the infinite cluster is left by an open bond. -/
+/-- Every nonempty finite set of vertices of the infinite cluster is left by an open bond. -/
 theorem exists_openAdj_mem_notMem_of_nonempty {S : Finset (Site d)} (hS : S.Nonempty)
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) : ∃ a ∈ S, ∃ b ∉ S, OpenAdj ω a b := by
   obtain ⟨x, hx⟩ := hS
@@ -182,7 +164,7 @@ theorem extendByZero_of_notMem (g : D → ℤ) {x : Site d} (hx : x ∉ D) :
     extendByZero D g x = 0 := by
   simp [extendByZero, hx]
 
-/-- The zero-exterior Laplacian on `D`, as a `ℤ`-linear map on functions on `D`. -/
+/-- The map `f ↦ -Δ f` on functions on `D`, extended by zero off `D`, as a `ℤ`-linear map. -/
 def dirichletLaplacian (ω : Config d) (D : Finset (Site d)) : (D → ℤ) →ₗ[ℤ] D → ℤ :=
   AddMonoidHom.toIntLinearMap
     { toFun := fun g x => laplacian ω (extendByZero D g) x
@@ -201,13 +183,13 @@ def dirichletLaplacian (ω : Config d) (D : Finset (Site d)) : (D → ℤ) →�
         rw [this, laplacian_add]
         rfl }
 
-/-- The zero-exterior Laplacian is the Laplacian of the extension by zero, restricted to `D`. -/
+/-- This map is the Laplacian of the extension by zero, restricted to `D`. -/
 theorem dirichletLaplacian_apply (g : D → ℤ) (x : D) :
     dirichletLaplacian ω D g x = laplacian ω (extendByZero D g) x := rfl
 
-/-- Let `D` be a finite set of sites of the infinite cluster. Some integer function `f₀ ≥ 0`
-vanishing off `D` has `laplacian ω f₀ ≥ 1` on `D`. It is obtained from the adjugate of the matrix
-of the zero-exterior Laplacian, whose determinant `δ` is nonzero: `L_D f₀ = δ²` on `D`. -/
+/-- Let `D` be a finite set of vertices of the infinite cluster. Some integer function `f₀ ≥ 0`
+vanishing off `D` has `-Δ f₀ ≥ 1` on `D`. It is obtained from the adjugate of the matrix of `-Δ`
+on `D`, whose determinant `δ` is nonzero: `-Δ f₀ = δ²` on `D`. -/
 theorem exists_laplacian_ge_one (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) :
     ∃ f₀ : Site d → ℤ, (∀ x, x ∉ D → f₀ x = 0) ∧ (∀ x, 0 ≤ f₀ x) ∧
       ∀ x ∈ D, 1 ≤ laplacian ω f₀ x := by
@@ -251,17 +233,16 @@ theorem exists_nonneg_forall_le (D : Finset (Site d)) (g : Site d → ℤ) :
   ⟨∑ y ∈ D, |g y|, Finset.sum_nonneg fun _ _ => abs_nonneg _, fun _ hx =>
     (le_abs_self _).trans (Finset.single_le_sum (fun y _ => abs_nonneg (g y)) hx)⟩
 
-/-- If `η - laplacian ω v` is stable at `x` for some `v ≥ 0`, and `x` can fire in `η`, then
-`v x ≥ 1`. -/
+/-- If `η + Δ v` is stable at `x` for some `v ≥ 0`, and `x` is unstable in `η`, then `v x ≥ 1`. -/
 theorem one_le_of_degree_le {η v : Site d → ℤ} {x : Site d} (hv : ∀ y, 0 ≤ v y)
     (hηv : η x - laplacian ω v x < degree ω x) (hx : (degree ω x : ℤ) ≤ η x) : 1 ≤ v x := by
   by_contra h
   have hle : laplacian ω v x ≤ 0 := laplacian_apply_nonpos hv (by have := hv x; omega)
   omega
 
-/-- **Stabilization inside `D`.** Let `D` be a finite set of sites of the infinite cluster. If
-`η - laplacian ω v` is stable on `D` for some `v ≥ 0` with `∑_{x ∈ D} v x ≤ n`, then firing
-unstable sites of `D` stabilizes `η` on `D`. -/
+/-- **Stabilization inside `D`.** Let `D` be a finite set of vertices of the infinite cluster. If
+`η + Δ v` is stable on `D` for some `v ≥ 0` with `∑_{x ∈ D} v x ≤ n`, then toppling unstable
+vertices of `D` stabilizes `η` on `D`. -/
 theorem exists_isLegalSequence_lt_degree (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (n : ℕ) :
     ∀ η v : Site d → ℤ, (∀ x, 0 ≤ v x) → ∑ x ∈ D, v x ≤ n →
       (∀ x ∈ D, η x - laplacian ω v x < degree ω x) →
@@ -284,7 +265,7 @@ theorem exists_isLegalSequence_lt_degree (hD : (D : Set (Site d)) ⊆ infiniteCl
     push Not at hst
     obtain ⟨x, hxD, hx⟩ := hst
     have hvx := one_le_of_degree_le hv (hηv x hxD) hx
-    -- Fire `x` and remove one firing of `x` from the budget `v`.
+    -- Topple `x` and remove one toppling of `x` from `v`.
     obtain ⟨xs, hxs, hxsD, hfin⟩ := ih (fire ω x η) (v - fun y => if y = x then 1 else 0)
       (fun y => by
         by_cases hy : y = x
@@ -310,8 +291,8 @@ end Stabilization
 
 section SameClass
 
-/-- `s` and `s'` lie in the same class on `D`: `s' = s + laplacian ω f` on `D` for an integer
-function `f` vanishing off `D`. -/
+/-- `s` and `s'` lie in the same class on `D`: `s' = s - Δ f` on `D` for an integer function `f`
+vanishing off `D`. -/
 def SameClassOn (ω : Config d) (D : Finset (Site d)) (s s' : Site d → ℤ) : Prop :=
   ∃ f : Site d → ℤ, (∀ x, x ∉ D → f x = 0) ∧ ∀ x ∈ D, s' x = s x + laplacian ω f x
 
@@ -336,8 +317,8 @@ theorem SameClassOn.trans (h : SameClassOn ω D s s') (h' : SameClassOn ω D s' 
   refine ⟨f + f', fun x hx => by simp [hf x hx, hf' x hx], fun x hx => ?_⟩
   rw [laplacian_add, Pi.add_apply, hs' x hx, hs x hx, add_assoc]
 
-/-- The configuration produced by a legal sequence of firings inside `D` lies in the class of the
-initial configuration. -/
+/-- The sandpile produced by a legal sequence of topplings inside `D` lies in the class of the
+initial one. -/
 theorem sameClassOn_finalConfig {η : Site d → ℤ} {xs : List (Site d)} (hxs : ∀ x ∈ xs, x ∈ D) :
     SameClassOn ω D η (finalConfig ω η xs) := by
   refine ⟨-fun y => (firingCount xs y : ℤ), fun y hy => ?_, fun y _ => ?_⟩
@@ -345,8 +326,8 @@ theorem sameClassOn_finalConfig {η : Site d → ℤ} {xs : List (Site d)} (hxs 
     simp [this]
   · rw [laplacian_neg, finalConfig, Pi.sub_apply, Pi.neg_apply, sub_eq_add_neg]
 
-/-- **Uniqueness of the recurrent representative.** Two height functions in the same class on `D`
-that are both stable and burnable on `D` agree on `D`. -/
+/-- **Uniqueness of the recurrent sandpile.** Two sandpiles in the same class on `D` that are both
+stable with no forbidden subconfiguration on `D` agree on `D`. -/
 theorem SameClassOn.eq_of_isStableOn_of_isBurnable (h : SameClassOn ω D s s')
     (hst : IsStableOn ω s D) (hb : IsBurnable ω s D)
     (hst' : IsStableOn ω s' D) (hb' : IsBurnable ω s' D) : ∀ x ∈ D, s' x = s x := by
@@ -368,8 +349,8 @@ theorem SameClassOn.eq_of_isStableOn_of_isBurnable (h : SameClassOn ω D s s')
   intro x hx
   rw [hs' x hx, hf₀, laplacian_zero, Pi.zero_apply, add_zero]
 
-/-- **Existence of the recurrent representative.** Let `D` be a finite set of sites of the
-infinite cluster. Every class on `D` contains a height function stable and burnable on `D`. -/
+/-- **Existence of the recurrent sandpile.** Every class on `D` contains a sandpile stable on `D`
+with no forbidden subconfiguration. -/
 theorem exists_sameClassOn_isStableOn_isBurnable (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (s : Site d → ℤ) : ∃ s', SameClassOn ω D s s' ∧ IsStableOn ω s' D ∧ IsBurnable ω s' D := by
   obtain ⟨f₀, hf₀D, hf₀, hLf₀⟩ := exists_laplacian_ge_one hD
@@ -400,7 +381,7 @@ theorem exists_sameClassOn_isStableOn_isBurnable (hD : (D : Set (Site d)) ⊆ in
       nlinarith)
   refine ⟨finalConfig ω s₁ xs, hclass₁.trans (sameClassOn_finalConfig hxsD),
     fun x hx => ⟨?_, hlt x hx⟩, ?_⟩
-  · -- Legal firings keep the heights on `D` nonnegative.
+  · -- Legal topplings keep the heights on `D` nonnegative.
     have := hxs.invariant (P := fun η _ => ∀ y ∈ D, 0 ≤ η y)
       (fun η _ z hη hz y hy => by
         by_cases hyz : y = z
@@ -410,7 +391,7 @@ theorem exists_sameClassOn_isStableOn_isBurnable (hD : (D : Set (Site d)) ⊆ in
         · exact (hη y hy).trans (le_fire_apply η hyz))
       (F := ∅) (fun y hy => (Int.natCast_nonneg _).trans (hs₁ y hy))
     exact this x hx
-  · -- Legal firings keep the configuration burnable on `D`.
+  · -- Legal topplings create no forbidden subconfiguration on `D`.
     have := hxs.invariant (P := fun η F => IsBurnable ω η ((D : Set (Site d)) ∪ F))
       (fun η F z hη hz => by
         rw [Finset.coe_insert, Set.union_insert]
@@ -418,9 +399,9 @@ theorem exists_sameClassOn_isStableOn_isBurnable (hD : (D : Set (Site d)) ⊆ in
       (F := ∅) (by rwa [Finset.coe_empty, Set.union_empty])
     exact this.mono Set.subset_union_left
 
-/-- **Recurrent representatives.** Let `D` be a finite set of sites of the infinite cluster. Each
-class of integer height functions on `D` modulo the zero-exterior Laplacian contains exactly one
-height function that is stable and burnable on `D`. -/
+/-- **Recurrent sandpiles.** Let `D` be a finite set of vertices of the infinite cluster. Each class
+of integer functions on `D` modulo `Δ_D` contains exactly one sandpile that is stable with no
+forbidden subconfiguration. -/
 theorem existsUnique_recurrent (ω : Config d) {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (s : Site d → ℤ) :
     ∃ s' : Site d → ℤ, SameClassOn ω D s s' ∧ IsStableOn ω s' D ∧ IsBurnable ω s' D ∧
@@ -430,9 +411,9 @@ theorem existsUnique_recurrent (ω : Config d) {D : Finset (Site d)}
   exact ⟨s', hclass, hst, hb, fun s'' h'' hst'' hb'' =>
     (hclass.symm.trans h'').eq_of_isStableOn_of_isBurnable hst hb hst'' hb''⟩
 
-/-- **The recurrent identity.** Let `D` be a finite set of sites of the infinite cluster. Exactly
-one height function stable and burnable on `D` is the Laplacian, on `D`, of an integer function
-vanishing off `D`. -/
+/-- **The recurrent sandpile of the zero class.** Exactly one sandpile on `D` that is stable with
+no forbidden subconfiguration is equal on `D` to `Δ f` for an integer function `f` vanishing off
+`D`. -/
 theorem existsUnique_recurrent_zero (ω : Config d) {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) :
     ∃ e : Site d → ℤ, (∃ f : Site d → ℤ, (∀ x, x ∉ D → f x = 0) ∧
@@ -448,14 +429,14 @@ theorem existsUnique_recurrent_zero (ω : Config d) {D : Finset (Site d)}
 
 end SameClass
 
-/-! ### Phase potentials -/
+/-! ### Potentials with given fractional parts -/
 
 section Phase
 
-/-- **Phase potentials.** Let `D` be a finite set of sites of the infinite cluster and `r` a real
-function whose Laplacian is an integer on `D`. Some `v` with `v - r` integer on `D` and `v = r`
-off `D` has a Laplacian that is integer, stable, and burnable on `D`. It is unique by
-`eq_of_phasePotential`. -/
+/-- **Potentials with given fractional parts.** Let `D` be a finite set of vertices of the
+infinite cluster and `r` a real function whose Laplacian is an integer on `D`. Some `v` with
+`v - r` integer on `D` and `v = r` off `D` is such that `-Δ v` is integer, stable and without
+forbidden subconfiguration on `D`. Uniqueness is `eq_of_phasePotential`. -/
 theorem existsUnique_phasePotential (ω : Config d) {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (r : Site d → ℝ)
     (hr : ∀ x ∈ D, ∃ k : ℤ, laplacian ω r x = k) :
@@ -470,9 +451,9 @@ theorem existsUnique_phasePotential (ω : Config d) {D : Finset (Site d)}
   push_cast
   ring
 
-/-- **Uniqueness of phase potentials.** Let `v, v'` be real functions with `v - r` and `v' - r`
-integer on the finite set `D`, `v = v' = r` off `D`, and Laplacians integer, stable, and burnable
-on `D`. Then `v = v'`. -/
+/-- **Uniqueness.** Let `v, v'` be real functions with `v - r` and `v' - r` integer on the finite
+set `D`, `v = v' = r` off `D`, and `-Δ v`, `-Δ v'` integer, stable and without forbidden
+subconfiguration on `D`. Then `v = v'`. -/
 theorem eq_of_phasePotential {r v v' : Site d → ℝ} {s s' : Site d → ℤ}
     (hv : ∀ x ∈ D, ∃ k : ℤ, v x - r x = k) (hvr : ∀ x, x ∉ D → v x = r x)
     (hs : ∀ x ∈ D, laplacian ω v x = s x) (hst : IsStableOn ω s D) (hb : IsBurnable ω s D)

@@ -5,11 +5,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 A polynomial number of boxes of side `D^2` times a tail `A exp(-((log D)^K)^b / A)` is eventually
 at most `exp(-(log D)^8)` when `K b ≥ 9`.
-
-## Main results
-
-* `eventually_box_mul_exp_neg_le`: `3 (9 D^2)^d A exp(-((log D)^K)^b / A) ≤ exp(-(log D)^8)`
-  for all large `D`.
 -/
 
 open Filter

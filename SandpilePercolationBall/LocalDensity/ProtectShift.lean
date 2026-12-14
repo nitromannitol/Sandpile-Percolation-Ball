@@ -4,21 +4,12 @@ import SandpilePercolationBall.LocalDensity.PhaseStationarityCovariance
 /-!
 # Translation covariance of exceptional patterns and of the marking
 
-The exceptional patterns are defined by the moment inequalities themselves, so the marking is
-stationary as soon as the moment is. Precisely, suppose that the moment of every neutral pole `f`
-on the infinite cluster of the shifted configuration `shiftConfig v ω` is the moment for `ω` of
-its translate `x ↦ f (x - v)`. Then translating a choice list by `v` is a bijection between the
-admissible lists of a pattern for `shiftConfig v ω` and the admissible lists of the pattern
-translated by `v` for `ω`, which preserves the moments of the list and of its children. Hence a
-pattern with left endpoint `start` is exceptional for `shiftConfig v ω` exactly when the pattern
-with left endpoint `start + v` is exceptional for `ω`, and `x` is marked for `shiftConfig v ω`
-exactly when `x + v` is marked for `ω`.
-
-## Main statements
-
-* `SandpileBall.isAdmissibleList_shiftConfig_iff`: covariance of admissibility.
-* `SandpileBall.isExceptionalPattern_shiftConfig_iff`: covariance of exceptional patterns.
-* `SandpileBall.isMarkedSite_shiftConfig_iff`: covariance of the marking.
+Suppose that the pairing `β` of every neutral charge `f` in the shifted configuration
+`shiftConfig v ω` is the pairing of its translate `x ↦ f (x - v)` in `ω`. Then translation by `v`
+is a bijection between admissible lists which preserves the pairings. Hence a pattern with left
+endpoint `start` is exceptional for `shiftConfig v ω` exactly when the pattern at `start + v` is
+exceptional for `ω`, and `x` is marked for `shiftConfig v ω` exactly when `x + v` is marked for
+`ω`.
 -/
 
 namespace SandpileBall
@@ -27,7 +18,7 @@ open Finset
 
 variable {d : ℕ} {P : ProtectSetup d}
 
-/-- The translate of a choice list by `v`: the pole at every position is translated by `v`. -/
+/-- The translate of a list by `v`: the charge at every position is translated by `v`. -/
 def translateList (v : Site d) (c : ℤ → Site d → ℤ) : ℤ → Site d → ℤ := fun p x => c p (x - v)
 
 theorem translateList_neg_translateList (v : Site d) (c : ℤ → Site d → ℤ) :
@@ -68,7 +59,7 @@ theorem isPatternCoeff_add_iff {z v : Site d} {g : Site d → ℤ} :
   · simpa using h (x + v) fun h' => hx (by simpa using mem_siteCubeAt_add.1 h')
   · rw [sum_siteCubeAt_add g z v]
 
-/-- **Covariance of the local lattices**, for ambient coefficients. -/
+/-- **Covariance of the lattices `L_z`.** -/
 theorem mem_localLattice_shiftConfig_iff {ω : Config d} {z v : Site d} {m A : ℕ}
     {g : Site d → ℤ} :
     (fun x : cubeSites (shiftConfig v ω) z (m + 1) => g x) ∈
@@ -114,7 +105,7 @@ theorem listPole_translateList (s₀ j : ℕ) (v : Site d) (c : ℤ → Site d �
 
 variable {β : Config d → (Site d → ℤ) → ℝ}
 
-/-- The moment of a list sum is covariant, for admissible lists. -/
+/-- The pairing of the sum of an admissible list is covariant. -/
 theorem moment_listPole_shiftConfig
     (hβ : ∀ f, IsNeutralPoleOn (shiftConfig v ω) f →
       β (shiftConfig v ω) f = β ω fun x => f (x - v))
@@ -122,10 +113,9 @@ theorem moment_listPole_shiftConfig
     β (shiftConfig v ω) (listPole P s₀ j c) = β ω (listPole P s₀ j (translateList v c)) :=
   hβ _ hc.isNeutralPoleOn
 
-/-- **Covariance of exceptional patterns.** If the moment is covariant for the neutral poles on
-the infinite cluster of `shiftConfig v ω`, then the pattern with left endpoint `start` is
-exceptional for `shiftConfig v ω` if and only if the pattern with left endpoint `start + v` is
-exceptional for `ω`. -/
+/-- **Covariance of exceptional patterns.** If the pairing is covariant for the neutral charges on
+the infinite cluster of `shiftConfig v ω`, then the pattern at `start` is exceptional for
+`shiftConfig v ω` if and only if the pattern at `start + v` is exceptional for `ω`. -/
 theorem isExceptionalPattern_shiftConfig_iff
     (hβ : ∀ f, IsNeutralPoleOn (shiftConfig v ω) f →
       β (shiftConfig v ω) f = β ω fun x => f (x - v)) :
@@ -150,7 +140,7 @@ theorem isExceptionalPattern_shiftConfig_iff
       moment_listPole_shiftConfig hβ hc.right]
     rfl
 
-/-- **Stationarity of the marking.** If the moment is covariant for the neutral poles on the
+/-- **Stationarity of the marking.** If the pairing is covariant for the neutral charges on the
 infinite cluster of `shiftConfig v ω`, then `x` is marked for `shiftConfig v ω` if and only if
 `x + v` is marked for `ω`. -/
 theorem isMarkedSite_shiftConfig_iff

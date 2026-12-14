@@ -2,27 +2,14 @@ import SandpilePercolationBall.LocalDensity.ProtectStepGeom
 import SandpilePercolationBall.LocalDensity.ProtectMoment
 
 /-!
-# The exceptional patterns of the induction step of (protect)
+# The union bound at the larger sizes
 
-Section 6, the induction step of (protect). A pattern of size `2^{j+1} s₀` with left endpoint `0`
-is exceptional if some admissible list has a child `f_c` (the left child, of left endpoint `0`, or
-the right child, of left endpoint `σ e`, `σ` the shift of the halves) with
-`|β(f_c)| ≥ θ_j` while the parent `f = f_L + f_R` has `|β(f)| < θ_{j+1}`. The children are
-integer charges carried by the supports `U_L, U_R` of the halves, with entries at most
-`N = 2^j s₀ J₀`. Hence the event is covered by the failures of the regularity events about `0` and
-`σ e` and by the events, over the pairs `(f_L, f_R)` of such charges, that one child is large and
-the parent small, with the regularity about the centre of the large child.
-
-For the spacing `b₀ = 0` both children are the parent, so no pattern is exceptional (the
-thresholds decrease strictly).
-
-## Main statements
-
-* `not_isExceptionalPattern_succ_of_b₀_eq_zero`: the case `b₀ = 0`.
-* `measureReal_isExceptionalPattern_succ_le`: the union bound.
-* `sum_abs_add_le_of_mem_boundedCharges`, `card_boundedCharges_product_le`: the masses and the
-  number of the pairs of children.
-* `protectP₀_mono`, `exp_neg_sub_mul_le`: the comparison of the thresholds.
+A pattern of size `2^{j+1} s₀` with left endpoint `0` is exceptional if, for some admissible list,
+the sum `f_c` over one of its two halves has `|β(f_c)| ≥ θ_j` while the sum `f = f_L + f_R` over
+the whole pattern has `|β(f)| < θ_{j+1}`. The sums `f_L, f_R` are integer charges on the supports
+of the halves with entries at most `N = 2^j s₀ J₀`. So the event is covered by the failures of
+regularity about the left endpoints of the halves and by the events for the finitely many pairs
+`(f_L, f_R)`. For `b₀ = 0` both halves are the whole pattern and no pattern is exceptional.
 -/
 
 open Finset MeasureTheory
@@ -86,9 +73,9 @@ theorem not_isExceptionalPattern_succ_of_b₀_eq_zero {P : ProtectSetup d} (hb�
   rw [hlist] at hlt
   exact absurd (hor.trans_lt hlt) (not_lt.2 (protectBound_succ_lt d hs₀ j).le)
 
-/-! ### The children -/
+/-! ### The two halves -/
 
-/-- The mass of `f + g` on `U₁ ∪ U₂`, for charges `f, g` vanishing off `U₁`, `U₂` with entries
+/-- The sum of `|f + g|` over `U₁ ∪ U₂`, for charges `f, g` vanishing off `U₁`, `U₂` with entries
 at most `N`, is at most `(#U₁ + #U₂) N`. -/
 theorem sum_abs_add_le_of_mem_boundedCharges {U₁ U₂ : Finset (Site d)} {N : ℕ}
     {f g : Site d → ℤ} (hf : f ∈ boundedCharges U₁ N) (hg : g ∈ boundedCharges U₂ N) :
@@ -121,14 +108,12 @@ theorem card_boundedCharges_product_le (U₁ U₂ : Finset (Site d)) (N : ℕ) :
 
 /-! ### The union bound -/
 
-/-- **The union bound of the induction step.** Let `s₀ ≥ 1` and `b₀ ≥ 1`, write `θ_j` for the
-thresholds, `σ` for the shift of the halves, `U_L, U_R` for the supports of the halves with left
-endpoints `0` and `σ e`, `N = 2^j s₀ J₀`, and `𝓕` for the pairs of integer charges on `U_L` and
-on `U_R` with entries at most `N`. For events `Reg o'` and a finite measure `μ`, if for every pair
-`(f_L, f_R) ∈ 𝓕` the events that `f_L` (respectively `f_R`) and `f_L + f_R` are neutral, that
-`|β(f_L)| ≥ θ_j` (respectively `|β(f_R)| ≥ θ_j`), that `|β(f_L + f_R)| < θ_{j+1}`, and `Reg 0`
-(respectively `Reg (σ e)`) holds have measure at most `X`, then the pattern of size `2^{j+1} s₀`
-with left endpoint `0` is exceptional with measure at most
+/-- **The union bound at the larger sizes.** Let `θ_j` be the thresholds, `σ` the shift between
+the halves, `U_L, U_R` their supports, `N = 2^j s₀ J₀`, and `𝓕` the pairs of integer charges on
+`U_L` and `U_R` with entries at most `N`. Suppose that for every `(f_L, f_R) ∈ 𝓕` the event that
+`f_L` and `f_L + f_R` are neutral, `|β(f_L)| ≥ θ_j`, `|β(f_L + f_R)| < θ_{j+1}` and `Reg 0`
+holds has measure at most `X`, and likewise for `f_R` with `Reg (σ e)`. Then the pattern of size
+`2^{j+1} s₀` at `0` is exceptional with measure at most
 `μ (Reg 0)ᶜ + μ (Reg (σ e))ᶜ + 2 #𝓕 X`. -/
 theorem measureReal_isExceptionalPattern_succ_le (μ : Measure (Config d)) [IsFiniteMeasure μ]
     {P : ProtectSetup d} {s₀ : ℕ} (hs₀ : 1 ≤ s₀) (hb₀ : 1 ≤ P.b₀) (i : Fin d) (j : ℕ)

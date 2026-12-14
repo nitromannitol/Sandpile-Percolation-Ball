@@ -5,21 +5,12 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
-# Rounding of slopes and slopes of approximate supports
+# Rounding and approximate supporting slopes
 
-Two elementary facts enter the choice of the slopes `b_z` in the proof of the local density
-theorem.
-
-* **Rounding.** Every `b ∈ ℝ^d` lies within `√d a / 2` of the lattice `a ℤ^d`, `a > 0`: round each
-  coordinate of `b / a` to a nearest integer (`exists_norm_sub_smul_toEuclidean_le`).
-* **Slopes of approximate supports.** Let `Ψ` be `C¹` on an open set containing the closed ball
-  `B̄_{r + h₀}(X₀)`. For every `δ > 0` there are `0 < h ≤ h₀` and `e > 0` such that, for every
-  `X ∈ B̄_r(X₀)` and every `B ∈ ℝ^d`, if `X` maximizes `Ψ - ⟪B, ·⟫` up to `e` on `B̄_h(X)`, then
-  `|∇Ψ(X) - B| ≤ δ` (`norm_gradient_sub_le_of_forall_le`). Indeed, with `u` the unit vector in
-  the direction of `w = ∇Ψ(X) - B` and `Y = X + h u`, the mean value inequality and the uniform
-  continuity of `DΨ` on the compact ball give `Ψ(Y) - Ψ(X) ≥ h ⟪∇Ψ(X), u⟫ - h δ / 2`, while the
-  approximate support inequality gives `Ψ(Y) - Ψ(X) ≤ h ⟪B, u⟫ + e`; with `e = h δ / 2` this is
-  `|w| ≤ δ`.
+Two elementary facts used to choose the vectors `b_z` in the proof of the local density theorem.
+Every `b ∈ ℝ^d` lies within `√d a / 2` of the lattice `a ℤ^d`, `a > 0`. If `Ψ` is `C¹` and `X`
+maximizes `Ψ - ⟪B, ·⟫` up to a small error on a small ball about `X`, then `∇Ψ(X)` is close to
+`B`, uniformly for `X` in a compact ball.
 -/
 
 open Metric
@@ -64,7 +55,7 @@ theorem fderiv_apply_eq_inner_gradient (Ψ : Space d → ℝ) (X v : Space d) :
     fderiv ℝ Ψ X v = ⟪gradient Ψ X, v⟫ := by
   rw [gradient, InnerProductSpace.toDual_symm_apply]
 
-/-- **Slopes of approximate supports.** Let `Ψ` be `C¹` on an open set `U` containing the closed
+/-- **Approximate supporting slopes.** Let `Ψ` be `C¹` on an open set `U` containing the closed
 ball `B̄_{r + h₀}(X₀)`, `h₀ > 0`. For every `δ > 0` there are `0 < h ≤ h₀` and `e > 0` such that
 for every `X ∈ B̄_r(X₀)` and every `B ∈ ℝ^d`: if `Ψ(Y) - ⟪B, Y⟫ ≤ Ψ(X) - ⟪B, X⟫ + e` for all
 `Y ∈ B̄_h(X)`, then `|∇Ψ(X) - B| ≤ δ`. -/
@@ -111,7 +102,7 @@ theorem norm_gradient_sub_le_of_forall_le {Ψ : Space d → ℝ} {U : Set (Space
     rw [hYX, norm_smul, hu, Real.norm_eq_abs, abs_of_pos hh, mul_one]
   rw [hhu, hYX, fderiv_apply_eq_inner_gradient, inner_smul_right, Real.norm_eq_abs] at hmvt
   have hlow := (abs_le.1 hmvt).1
-  -- the approximate support inequality at `Y`
+  -- the inequality at `Y`
   have hup := hsupp Y hY
   have hBY : ⟪B, Y⟫ = ⟪B, X⟫ + h * ⟪B, u⟫ := by
     rw [hY_def, inner_add_right, inner_smul_right]

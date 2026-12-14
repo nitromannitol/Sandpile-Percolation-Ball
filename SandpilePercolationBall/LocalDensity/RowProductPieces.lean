@@ -2,34 +2,12 @@ import SandpilePercolationBall.Probability.TorusHaar
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
-# Haar laws of annihilators of lattices that split along a partition
+# Haar laws of annihilators of groups that split along a partition
 
 Let `S = ⋃_{z ∈ Z} T_z` be a finite union of pairwise disjoint finite sets, and let `Λ ⊆ ℤ^S`
-and `Λ_z ⊆ ℤ^{T_z}` be subgroups such that an integer vector `f` on `S` lies in `Λ` exactly when
-each restriction `f|_{T_z}` lies in `Λ_z`. Then the Haar probability measure of the annihilator
-`Λ^⊥ ⊆ 𝕋^S`, pushed forward by the restriction map `r ↦ (r|_{T_z})_{z ∈ Z}`, is the product of
-the Haar probability measures of the annihilators `Λ_z^⊥ ⊆ 𝕋^{T_z}`.
-
-The proof compares Fourier coefficients. Gluing the pieces back is a map
-`𝕋^{T_z}, z ∈ Z ⟶ 𝕋^S`, and the character `e(⟨f, ·⟩)` of `𝕋^S` composed with it is the product of
-the characters `e(⟨f|_{T_z}, ·⟩)` of the factors. Integrating against the product measure, the
-Fourier coefficient at `f` of the glued product measure is `∏_z 1[f|_{T_z} ∈ Λ_z] = 1[f ∈ Λ]`,
-which is the Fourier coefficient of the Haar measure of `Λ^⊥`.
-
-## Main definitions
-
-* `restrictPieces r z = r|_{T_z}`: the restrictions of a function on `⋃_{z ∈ Z} T_z`.
-* `gluePieces y`: the function on `⋃_{z ∈ Z} T_z` obtained by summing the extensions by zero of
-  the functions `y z` on `T_z`; on pairwise disjoint pieces it inverts `restrictPieces`.
-* `piecesEquiv`: on pairwise disjoint pieces, the restriction as a measurable equivalence
-  `𝕋^S ≃ ∏_{z ∈ Z} 𝕋^{T_z}`.
-
-## Main statements
-
-* `mFourier_gluePieces`: characters factor along the pieces.
-* `map_gluePieces_pi_haarAnnihilator`, `map_restrictPieces_haarAnnihilator`: the product
-  structure of the Haar law.
-* `haarAnnihilator_setOf_forall_restrictPieces_mem`: the same statement on product events.
+and `Λ_z ⊆ ℤ^{T_z}` be subgroups such that `f ∈ Λ` exactly when `f|_{T_z} ∈ Λ_z` for every `z`.
+Then under the Haar probability measure on `Λ^⊥ ⊆ 𝕋^S` the restrictions `r|_{T_z}` are
+independent with the Haar laws on `Λ_z^⊥`. The proof compares Fourier coefficients.
 -/
 
 open MeasureTheory UnitAddTorus
@@ -154,9 +132,9 @@ section Product
 
 variable [DecidableEq X] {Λ : AddSubgroup (Z.biUnion T → ℤ)} {Λ' : (z : Z) → AddSubgroup (T z → ℤ)}
 
-/-- **Gluing independent Haar phases.** If `f ∈ Λ` exactly when `f|_{T_z} ∈ Λ_z` for every
-`z ∈ Z`, then gluing independent phases, Haar distributed on the annihilators `Λ_z^⊥`, gives a
-Haar distributed phase on `Λ^⊥`. -/
+/-- **Gluing independent Haar variables.** If `f ∈ Λ` exactly when `f|_{T_z} ∈ Λ_z` for every
+`z ∈ Z`, then gluing independent variables with the Haar laws on `Λ_z^⊥` gives a variable with the
+Haar law on `Λ^⊥`. -/
 theorem map_gluePieces_pi_haarAnnihilator (hΛ : ∀ f, f ∈ Λ ↔ ∀ z, restrictPieces f z ∈ Λ' z) :
     (Measure.pi fun z => haarAnnihilator (Λ' z)).map gluePieces = haarAnnihilator Λ := by
   classical
@@ -169,10 +147,10 @@ theorem map_gluePieces_pi_haarAnnihilator (hΛ : ∀ f, f ∈ Λ ↔ ∀ z, rest
   simp only [integral_mFourier_haarAnnihilator, Finset.prod_boole, Finset.mem_univ,
     forall_const, hΛ f]
 
-/-- **Product structure of the Haar law.** Let `S = ⋃_{z ∈ Z} T_z` with pairwise disjoint
-pieces, and suppose `f ∈ Λ` exactly when `f|_{T_z} ∈ Λ_z` for every `z ∈ Z`. If `r` is Haar
-distributed on `Λ^⊥ ⊆ 𝕋^S`, then its restrictions `r|_{T_z}` are independent, and `r|_{T_z}` is
-Haar distributed on `Λ_z^⊥`. -/
+/-- **Product structure of the Haar law.** Let `S = ⋃_{z ∈ Z} T_z` with pairwise disjoint pieces,
+and suppose `f ∈ Λ` exactly when `f|_{T_z} ∈ Λ_z` for every `z ∈ Z`. If `r` has the Haar law on
+`Λ^⊥ ⊆ 𝕋^S`, then its restrictions `r|_{T_z}` are independent, and `r|_{T_z}` has the Haar law on
+`Λ_z^⊥`. -/
 theorem map_restrictPieces_haarAnnihilator (hT : (Z : Set I).PairwiseDisjoint T)
     (hΛ : ∀ f, f ∈ Λ ↔ ∀ z, restrictPieces f z ∈ Λ' z) :
     (haarAnnihilator Λ).map restrictPieces = Measure.pi fun z => haarAnnihilator (Λ' z) := by

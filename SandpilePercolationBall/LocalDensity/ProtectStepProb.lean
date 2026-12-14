@@ -2,24 +2,15 @@ import SandpilePercolationBall.LocalDensity.ProtectStepCore
 import SandpilePercolationBall.LocalDensity.MassMomentProofMeas
 
 /-!
-# The probability bound of the induction step of (protect) for fixed charges
+# The probability bound at the larger sizes for fixed charges
 
-Section 6, the induction step of (protect). Fix `D` large, a centre `o'` and two integer charges:
-`f_in`, vanishing off `Q_{D/4}(o')`, and `f_out`, vanishing on `Q_{2D}(o')`, both carried by a
-finite set `U`. The event that `f_in` and `f = f_in + f_out` are neutral on the infinite cluster,
-that `|β(f_in)| ≥ L` and that `|β(f)| < θ'` (with `β` the moment against the chosen coordinate
-lift in the direction `i`), intersected with the regularity event at scale `D` about `o'`, has
-probability at most `(4 D + 1)^d (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`, as soon as
-`θ' · 4 D^{2d+1} e^b ≤ L`, `b ≤ (log D)^{1.9}`, `∑_U |f| ≤ M`, `M D^{2d+1} ≤ 2^K L` and
-`(⌈D^{0.84}⌉ + B + 1)(K + 1) ≤ D / 8`.
-
-The proof is the union, over the positions `w ∈ Q_{2D}(o')`, of the events that the conditional
-probability of `|β(f)| < θ'` given the reveal about `w` is small, intersected with
-`|β(f)| < θ'`. The latter is replaced by a measurable event which agrees with it almost surely.
-
-## Main statements
-
-* `eventually_measureReal_protectStep_le`: the probability bound.
+Fix `D` large, a point `o'`, an integer charge `f_in` supported in `Q_{D/4}(o')` and an integer
+charge `f_out` vanishing on `Q_{2D}(o')`, both with support in a finite set `U`, and let
+`f = f_in + f_out`. The event that `f_in` and `f` are neutral on the infinite cluster,
+`|β(f_in)| ≥ L`, `|β(f)| < θ'` and the configuration is regular at scale `D` about `o'` has
+probability at most `(4 D + 1)^d (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. Here `β` is the
+pairing with a harmonic coordinate. The proof applies the conditional bound of `ProtectStepCore`
+and a union bound over the points `w ∈ Q_{2D}(o')` about which the bonds are resampled.
 -/
 
 open Filter Real MeasureTheory
@@ -30,16 +21,12 @@ open Finset
 
 variable {d : ℕ}
 
-/-- **The probability bound of the induction step of (protect) for fixed charges.** Let `d ≥ 2`,
-`0 < p < 1`, `a > 0`, `θ(p) > 0`, `K ≥ 1`, let the regularity events `cancelReg` (first coordinate
-direction, exponent `K`, bypass length `B`) satisfy the regularity input, and let coordinate lifts
-exist and be unique up to constants almost surely. For all large `D`, for every centre `o'`,
-every finite set `U`, integer charges `f_in, f_out` vanishing off `U` with `f_in = 0` off
-`Q_{D/4}(o')` and `f_out = 0` on `Q_{2D}(o')`, and reals `L > 0`, `θ'`, `b`, `M` and an integer
-`K' ≥ 0` with `θ' · 4 D^{2d+1} e^b ≤ L`, `b ≤ (log D)^{1.9}`, `∑_{x ∈ U} |f_in x + f_out x| ≤ M`,
-`M D^{2d+1} ≤ 2^{K'} L` and `(⌈D^{0.84}⌉ + B + 1)(K' + 1) ≤ D / 8`: the probability that the
+/-- **The probability bound for fixed charges.** Suppose that the events `cancelReg` satisfy
+`RegularityInput` and that harmonic coordinates exist and are unique up to constants almost
+surely. For all large `D`, for `f_in` supported in `Q_{D/4}(o')`, `f_out` vanishing on
+`Q_{2D}(o')` and parameters `L, θ', b, M, K'` with the inequalities below, the probability that the
 configuration is regular at scale `D` about `o'`, that `f_in` and `f_in + f_out` are neutral on
-the infinite cluster, that `|β(f_in)| ≥ L` and that `|β(f_in + f_out)| < θ'` is at most
+the infinite cluster, `|β(f_in)| ≥ L` and `|β(f_in + f_out)| < θ'` is at most
 `(4 D + 1)^d (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. -/
 theorem eventually_measureReal_protectStep_le (hd : 2 ≤ d) {p : unitInterval}
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) {a Cg : ℝ} (ha : 0 < a)
@@ -80,7 +67,7 @@ theorem eventually_measureReal_protectStep_le (hd : 2 ≤ d) {p : unitInterval}
   have hfU : ∀ x, x ∉ U → f x = 0 := fun x hx => by
     simp only [hf_def, Pi.add_apply, hinU x hx, houtU x hx, add_zero]
   by_cases hzero : ∀ x, f x = 0
-  · -- the charge `f_in` vanishes, so that its moment vanishes
+  · -- the charge `f_in` vanishes, so that its pairing vanishes
     have hin0 : ∀ x, f_in x = 0 := fun x => by
       by_cases hx : x ∈ latticeCube o' (2 * D)
       · rw [← hff x hx, hzero x]

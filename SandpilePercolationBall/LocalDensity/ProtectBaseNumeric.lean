@@ -1,29 +1,18 @@
 import SandpilePercolationBall.LocalDensity.ProtectDef
 
 /-!
-# Numerical facts for the base case of (protect)
+# Numerical facts for the initial size of the patterns
 
-The base scale of the protection estimate is `D = ⌈exp (s₀^{0.78})⌉`, where `s₀` is the initial
-size of the patterns. This file collects the elementary numerical inequalities about `D` that are
-used in the base case.
-
-## Main statements
-
-* `SandpileBall.eventually_mul_le_protectBaseScale`: `D` grows faster than any linear function of
-  `s₀`, since `exp y ≥ y^2 / 2` for `y = s₀^{0.78}` and `y^2 = s₀ · s₀^{0.56}`.
-* `SandpileBall.eventually_mul_pow_le_protectP₀`: for every `d` and `C`, `C D^d ≤ P₀` for large
-  `s₀`, where `P₀ = exp ((d + 2) s₀^{0.78})`. Indeed `D ≤ 2 exp y`, so `D^d ≤ 2^d exp (d y)`,
-  and `C 2^d ≤ exp (2 y)` for large `s₀`.
-* `SandpileBall.rpow_le_log_protectBaseScale_rpow`: `(log D)^{1.8} ≥ s₀^{1.404}`, since
-  `log D ≥ s₀^{0.78}` and `0.78 · 1.8 = 1.404`.
-* `SandpileBall.natCast_pow_eq_exp_mul_log`: `a^n = exp (n log a)` for a positive integer `a`.
+The scale at the initial size `s₀` of the patterns is `D = ⌈exp (s₀^{0.78})⌉`. This file proves
+the inequalities about `D` used there, for large `s₀`: `D` grows faster than any linear function
+of `s₀`, `C D^d ≤ P₀ = exp ((d + 2) s₀^{0.78})`, and `(log D)^{1.8} ≥ s₀^{1.404}`.
 -/
 
 namespace SandpileBall
 
 open Filter Topology
 
-/-- The scale `D = ⌈exp (s₀^{0.78})⌉` of the base case of (protect). -/
+/-- The scale `D = ⌈exp (s₀^{0.78})⌉` at the initial size. -/
 noncomputable def protectBaseScale (s₀ : ℕ) : ℕ := ⌈Real.exp ((s₀ : ℝ) ^ (0.78 : ℝ))⌉₊
 
 /-- `D ≥ exp (s₀^{0.78})`. -/

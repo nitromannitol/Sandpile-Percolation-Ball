@@ -7,35 +7,14 @@ import SandpilePercolationBall.LocalDensity.ProtectMomentMeas
 import SandpilePercolationBall.Percolation.Ergodic
 
 /-!
-# Protecting sums against cancellation
+# A lower bound for the pairing with harmonic coordinates
 
-Section 6.3 of the source (`sec:pattern`). The files are:
-
-* `ProtectDef`: patterns of centres, choice lists, exceptional patterns, the marking, and the
-  induction proving (protect) for an abstract moment `β`.
-* `ProtectNeutral`: sums of admissible lists are neutral poles on the infinite cluster.
-* `ProtectShift`: translation covariance of exceptional patterns and stationarity of the marking.
-* `ProtectMeasurable`: measurability (or null measurability) of the exceptional patterns and of
-  the marking.
-* `ProtectProb`: `P(x marked) → 0` as `s₀ → ∞`, from the per-pattern failure bounds.
-* `ProtectBase`: the deterministic part of the base case: allowed nonempty sums are not
-  compactly representable under the splitting property of Proposition `row`.
-* `ProtectMoment`: the moment `β(f) = ∑_x f(x) Φ(x)_i` against a coordinate lift.
-* `ProtectMomentMeas`: the events `{f neutral on V, |β(f)| < t}` are null measurable.
-
-This file specializes the marking to the moment against the coordinate lift.
-
-## Main statements
-
-* `SandpileBall.isMarkedSite_liftMoment_shiftConfig_iff`,
-  `SandpileBall.ae_isMarkedSite_liftMoment_shiftConfig_iff`: stationarity of the marking.
-* `SandpileBall.nullMeasurableSet_isMarkedSite_liftMoment`: the marking is null measurable.
-* `SandpileBall.ae_tendsto_card_isMarkedSite_liftMoment`: almost surely, the proportion of marked
-  sites in `[-N, N]^d` tends to `P(0 marked)`.
-* `SandpileBall.tendsto_percolation_isMarkedSite_liftMoment`: `P(x marked) → 0` as `s₀ → ∞`.
-* `SandpileBall.protect_coordinateLift`: **(protect)** against any coordinate lift: if every
-  nonzero choice of an admissible list is at an unmarked centre and some choice is nonzero, then
-  `|∑_x f(x) Φ(x)_i| ≥ exp (-P₀ - s^{1.3})` for the sum `f` of the list.
+For a nonzero sum of charges along a row, the pairing with a harmonic coordinate is at least
+`exp (-P₀ - s^{1.3})` in absolute value, if every nonzero charge sits at an unmarked center.
+Compare the marks of Section 5.4. The patterns, exceptional patterns and marked points are those of
+`LocalDensity/ProtectDef`, and the other `Protect` files give the properties used here: the sums
+are neutral, the marking is stationary and measurable, and the probability that a point is marked
+tends to zero.
 -/
 
 namespace SandpileBall
@@ -44,7 +23,7 @@ open MeasureTheory Filter Topology Finset
 
 variable {d : ℕ} {P : ProtectSetup d} {s₀ : ℕ} {ω : Config d}
 
-/-- **Stationarity of the marking for the lift moment.** If coordinate lifts of `ω` exist and are
+/-- **Stationarity of the marking for the pairing.** If harmonic coordinates of `ω` exist and are
 unique up to constants, then `x` is marked for `shiftConfig v ω` if and only if `x + v` is marked
 for `ω`. -/
 theorem isMarkedSite_liftMoment_shiftConfig_iff (hU : CoordinateLiftsUnique ω)
@@ -53,7 +32,7 @@ theorem isMarkedSite_liftMoment_shiftConfig_iff (hU : CoordinateLiftsUnique ω)
       IsMarkedSite P (liftMoment i) s₀ ω (x + v) :=
   isMarkedSite_shiftConfig_iff (fun _ hf => liftMoment_shiftConfig hU hex v hf i) x
 
-/-- **Stationarity of the marking for the lift moment, almost surely.** -/
+/-- **Stationarity of the marking for the pairing, almost surely.** -/
 theorem ae_isMarkedSite_liftMoment_shiftConfig_iff {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -65,9 +44,8 @@ theorem ae_isMarkedSite_liftMoment_shiftConfig_iff {p : unitInterval}
   exact isMarkedSite_liftMoment_shiftConfig_iff hω.1 hω.2 i v x
 
 /-- **The failure probability of a pattern does not depend on its translate.** If almost surely
-coordinate lifts exist and are unique up to constants, the probability that the pattern of size
-`2^j s₀` with left endpoint `v` is exceptional does not depend on `v`. No measurability is needed:
-the events for `v` and for `0` agree, up to a null set, through the measure preserving shift. -/
+harmonic coordinates exist and are unique up to constants, the probability that the pattern of size
+`2^j s₀` with left endpoint `v` is exceptional does not depend on `v`. -/
 theorem measure_isExceptionalPattern_liftMoment_eq {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -86,9 +64,9 @@ theorem measure_isExceptionalPattern_liftMoment_eq {p : unitInterval}
     exact propext h.symm
   rw [measure_congr hae', hmp.measure_preimage_equiv]
 
-/-- **`P(x marked) → 0` for the lift moment**, from the failure bounds of the patterns with left
-endpoint `0`: `exp (C s₀ - c s₀^{1.404})` at the initial size and `exp (-c s^{1.3})`,
-`s = 2^j s₀`, above. -/
+/-- **The probability that a point is marked tends to zero**, given bounds for the exceptional
+patterns with left endpoint `0`: `exp (C s₀ - c s₀^{1.404})` at the initial size and
+`exp (-c s^{1.3})` at the sizes `s = 2^j s₀`, `j ≥ 1`. -/
 theorem tendsto_percolation_isMarkedSite_liftMoment {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -108,11 +86,10 @@ theorem tendsto_percolation_isMarkedSite_liftMoment {p : unitInterval}
     rw [measure_isExceptionalPattern_liftMoment_eq hae]
     exact h j hj
 
-/-- **(protect) against a coordinate lift.** Let coordinate lifts of `ω` be unique up to
-constants and let `Φ` be one of them. If every nonzero choice of an admissible list for the
-pattern of size `s = 2^j s₀` is at an unmarked centre and some choice is nonzero, then the sum `f`
-of the list satisfies `|∑_x f(x) Φ(x)_i| ≥ exp (-P₀ - s^{1.3})`; the sum may be taken over any
-finite set off which `f` vanishes. -/
+/-- **The lower bound for the pairing.** Let harmonic coordinates of `ω` be unique up to
+constants and let `Φ` be one of them. If every nonzero charge of an admissible list for the
+pattern of size `s = 2^j s₀` is at an unmarked center and some charge is nonzero, then the sum `f`
+of the list satisfies `|∑_x f(x) Φ(x)_i| ≥ exp (-P₀ - s^{1.3})`. -/
 theorem protect_coordinateLift (hU : CoordinateLiftsUnique ω) {z : Site d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω z Φ) (i : Fin d) {j : ℕ} {start : Site d}
     {c : ℤ → Site d → ℤ} (hc : IsAdmissibleList P s₀ ω j start c)
@@ -124,8 +101,8 @@ theorem protect_coordinateLift (hU : CoordinateLiftsUnique ω) {z : Site d}
   rw [← liftMoment_eq hU hΦ hc.isNeutralPoleOn hT i]
   exact protect_of_forall hc hne hun
 
-/-- **The marking is null measurable**, when almost surely coordinate lifts exist and are unique
-up to constants. -/
+/-- **The marking is null measurable**, when almost surely harmonic coordinates exist and are
+unique up to constants. -/
 theorem nullMeasurableSet_isMarkedSite_liftMoment {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -134,7 +111,7 @@ theorem nullMeasurableSet_isMarkedSite_liftMoment {p : unitInterval}
   nullMeasurableSet_isMarkedSite _ hE (fun f t => nullMeasurableSet_liftMoment p hae i f t) s₀ x
 
 /-- **Frequency of a null measurable event.** For a null measurable event `A`, almost surely the
-proportion of sites `x ∈ ℤ^d ∩ [-N, N]^d` such that `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`. -/
+proportion of points `x ∈ ℤ^d ∩ [-N, N]^d` such that `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`. -/
 theorem ae_tendsto_card_filter_shiftConfig_mem_of_null (p : unitInterval) {A : Set (Config d)}
     [DecidablePred (· ∈ A)] (hA : NullMeasurableSet A (percolation d p)) :
     ∀ᵐ ω ∂(percolation d p), Tendsto
@@ -154,9 +131,9 @@ theorem ae_tendsto_card_filter_shiftConfig_mem_of_null (p : unitInterval) {A : S
   by_cases hx : shiftConfig x ω ∈ A <;> simp [hx]
 
 open Classical in
-/-- **Frequency of the marked sites.** If almost surely coordinate lifts exist and are unique up
-to constants, then almost surely the proportion of marked sites in `ℤ^d ∩ [-N, N]^d` tends to the
-probability that the origin is marked. -/
+/-- **Frequency of the marked points.** If almost surely harmonic coordinates exist and are unique
+up to constants, then almost surely the proportion of marked points in `ℤ^d ∩ [-N, N]^d` tends to
+the probability that the origin is marked. -/
 theorem ae_tendsto_card_isMarkedSite_liftMoment {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)

@@ -5,30 +5,20 @@ import SandpilePercolationBall.LocalDensity.ProtectMoment
 import SandpilePercolationBall.Percolation.CancelRegularEvent
 
 /-!
-# The conditional bound of the induction step of (protect)
+# The conditional bound at the larger sizes
 
-Section 6, the induction step of (protect), the deterministic part. Fix `D` large, a centre `o'`
-and a configuration `ω` in the regularity event `cancelReg` at scale `D` about `o'`, with the
-normalized Green function `g` set to zero off the infinite cluster `V`. Let `f` be a neutral
-integer charge carried by a finite set `S ⊆ V`, which agrees on `Q_{2D}(o')` with a neutral
-charge `f_in` carried by `S ∩ Q_{D/4}(o')`, whose moment `β(f_in) = ∑ f_in(y) Φ(y)_i` against the
-chosen coordinate lift `Φ` has absolute value at least `L > 0`. Then:
+Fix `D` large, a point `o'` and a configuration `ω` in the regularity event `cancelReg` at scale
+`D` about `o'`, with the Green function `g` set to zero off `V`. Let `f` be a neutral integer
+charge with finite support in `V` which agrees on `Q_{2D}(o')` with a neutral charge `f_in`
+supported in `Q_{D/4}(o')`, and suppose that the pairing `β(f_in)` has absolute value at least
+`L > 0`. Then:
 
-* the cut identity at radius `D` about `o'` (with the polylogarithmic lift drops and the band
-  connectivity of the regularity) gives an open bond of `V` in the band of sup radii
-  `D ± ⌊D / 8⌋` about `o'` across which the potential `u = ∑_{y ∈ S} g(·, y) f(y)` drops by at
-  least `L / D^{2d+1}`;
-* the doubling search, with `∑ |f| ≤ M` and `M D^{2d+1} ≤ 2^K L`, stops at a site `w` within
-  `D / 8` of the band, and the reveal of `Q_{D^{0.84}}(w)` carries the display `(signal)` at a
-  level `W > L / (2 D^{2d+1})` (the charge vanishes near `w`, which is at distance at least
-  `D / 2` from `Q_{D/4}(o')` and inside `Q_{2D}(o')`);
-* `(sinc)` with `b ≤ (log D)^{1.9}` and `θ' · 4 D^{2d+1} e^b ≤ L` bounds the conditional
-  probability given the reveal about `w` that `|β(f)| ≤ θ'` by
-  `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`.
-
-## Main statements
-
-* `eventually_exists_protect_revealAverage_le`: the conditional bound for some position `w`.
+* the identity for the pairing as a sum over the bonds leaving a cube of radius `D` gives an open
+  bond near its boundary across which the potential `u` of `f` drops by at least `L / D^{2d+1}`;
+* a search over doubling scales gives a point `w` near that boundary about which the hypotheses
+  of `sinc_bound` hold with `W > L / (2 D^{2d+1})`, and no charge near `w`;
+* `sinc_bound` then bounds the conditional probability that `|β(f)| ≤ θ'`, given the bonds which
+  are not resampled about `w`, by `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`.
 -/
 
 open Filter Real
@@ -39,7 +29,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-- For `D > 0`, a site within sup distance `⌊D / 8⌋` of the band of sup radii `D ± ⌊D / 8⌋`
+/-- For `D > 0`, a point within sup distance `⌊D / 8⌋` of the band of sup radii `D ± ⌊D / 8⌋`
 about `o'` lies outside `Q_{D/4}(o')`. -/
 theorem notMem_latticeCube_of_mem_cutBand {o' x z : Site d} {D R : ℕ} (hD : 0 < D)
     (hx : x ∈ cutBand o' D (D / 8)) (hR : R ≤ D / 8) (hz : z ∈ latticeCube x R) :
@@ -53,15 +43,14 @@ theorem notMem_latticeCube_of_mem_cutBand {o' x z : Site d} {D R : ℕ} (hD : 0 
   rw [le_abs] at hi
   omega
 
-/-- A site within sup distance `2 ⌊D / 8⌋` of the band of sup radii `D ± ⌊D / 8⌋` about `o'` lies
+/-- A point within sup distance `2 ⌊D / 8⌋` of the band of sup radii `D ± ⌊D / 8⌋` about `o'` lies
 in `Q_{2D}(o')`. -/
 theorem mem_latticeCube_two_mul_of_mem_cutBand {o' x z : Site d} {D R : ℕ}
     (hx : x ∈ cutBand o' D (D / 8)) (hR : R ≤ 2 * (D / 8)) (hz : z ∈ latticeCube x R) :
     z ∈ latticeCube o' (2 * D) :=
   latticeCube_mono (by omega) (latticeCube_subset_latticeCube_add hx.1 hz)
 
-/-- The comparison of the levels: if `θ' · 4 X e^b ≤ L` and `L / X < 2 W` with `X, e^b > 0`, then
-`θ' ≤ W / (2 e^b)`. -/
+/-- If `θ' · 4 X e^b ≤ L` and `L / X < 2 W` with `X, e^b > 0`, then `θ' ≤ W / (2 e^b)`. -/
 theorem le_div_two_mul_of_mul_le {θ' L W X E : ℝ} (hX : 0 < X) (hE : 0 < E)
     (h₁ : θ' * (4 * X * E) ≤ L) (h₂ : L / X < 2 * W) : θ' ≤ W / (2 * E) := by
   rw [le_div_iff₀ (by positivity)]
@@ -69,19 +58,13 @@ theorem le_div_two_mul_of_mul_le {θ' L W X E : ℝ} (hX : 0 < X) (hE : 0 < E)
   have h₃ : θ' * (2 * E) * (2 * X) < W * (2 * X) := by nlinarith
   exact (lt_of_mul_lt_mul_right h₃ (by positivity)).le
 
-/-- **The conditional bound of the induction step of (protect).** Let `d ≥ 2`, `0 < p < 1`,
-`a > 0`, `θ(p) > 0`, `K ≥ 1`, and let the regularity events `cancelReg` of the cancellation
-estimate (first coordinate direction, exponent `K`, bypass length `B`) satisfy the regularity
-input. For all large `D` the following holds. Let `ω` lie in the regularity event at scale `D`
-about `o'`, have a coordinate lift at the origin, and let every configuration obtained by
-overwriting finitely many bonds of `ω` have one. Let `f` be a neutral integer charge carried by
-`S ⊆ V`, agreeing on `Q_{2D}(o')` with a neutral charge `f_in` carried by `S ∩ Q_{D/4}(o')`, with
-`∑_{y ∈ S} |f y| ≤ M`. Let `L > 0`, `b ≤ (log D)^{1.9}`, `θ' · 4 D^{2d+1} e^b ≤ L`,
-`M D^{2d+1} ≤ 2^K' L` and `(⌈D^{0.84}⌉ + B + 1)(K' + 1) ≤ D / 8`, and assume that the moment
-of `f_in` against the chosen coordinate lift has absolute value at least `L`. If `T` is a set of
-configurations on which the moment of `f` against the chosen coordinate lift has absolute value at
-most `θ'`, then for some site `w ∈ Q_{2D}(o')` the conditional probability of `T` given the
-reveal of `Q_{⌈D^{0.84}⌉}(w)` is at most `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. -/
+/-- **The conditional bound.** For all large `D` the following holds. Let `ω` lie in the
+regularity event at scale `D` about `o'`, and let `f` be a neutral integer charge in `V` agreeing
+on `Q_{2D}(o')` with a neutral charge `f_in` in `Q_{D/4}(o')`, whose pairing with the chosen
+harmonic coordinate has absolute value at least `L`. If `T` is a set of configurations on which
+the pairing of `f` has absolute value at most `θ'`, then for some `w ∈ Q_{2D}(o')` the
+conditional probability of `T`, with the bonds of `revealBits` in `Q_{⌈D^{0.84}⌉}(w)` resampled,
+is at most `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. -/
 theorem eventually_exists_protect_revealAverage_le (hd : 2 ≤ d) {p : unitInterval}
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) {a Cg : ℝ} (ha : 0 < a)
     (hθ : 0 < percolationProbability d p) {M : Site d → Config d → ℝ} {K : ℕ} (hK : 1 ≤ K)
@@ -127,14 +110,14 @@ theorem eventually_exists_protect_revealAverage_le (hd : 2 ≤ d) {p : unitInter
   set ρ' := ⌈(D : ℝ) ^ (0.84 : ℝ)⌉₊ with hρ'
   set R := (ρ' + B + 1) * (K' + 1) with hR_def
   have hρR : ρ' ≤ R := le_trans (by omega) (Nat.le_mul_of_pos_right _ (Nat.succ_pos K'))
-  -- the Green function vanishing off the infinite cluster and the chosen lift
+  -- the Green function vanishing off the infinite cluster and the chosen coordinates
   obtain ⟨g₀, hg₀⟩ := ((isCancelRegular_of_mem_cancelReg hω).band fun _ => 1).green.1
   set g := clusterGreen ω g₀ with hg_def
   have hg : IsNormalizedGreenFunction d a ω g := hg₀.clusterGreen
   have hg0 : ∀ x y, x ∉ infiniteCluster ω → g x y = 0 :=
     fun x y hx => clusterGreen_of_notMem g₀ hx y
   have hΦ := isCoordinateLift_chosenLift hlift₀
-  -- the cut identity at radius `D` about `o'`
+  -- the pairing as a sum over the bonds leaving the cube of radius `D` about `o'`
   set Q := cutBand o' D (D / 8) with hQ_def
   set F : Site d → ℝ := fun x => (f x : ℝ) with hF_def
   set u : Site d → ℝ := fun z => ∑ y ∈ S, g z y * F y with hu_def
@@ -182,7 +165,7 @@ theorem eventually_exists_protect_revealAverage_le (hd : 2 ≤ d) {p : unitInter
   obtain ⟨x₁, y₁, hxy₁, hx₁V, hx₁Q, hdrop₁⟩ := hcut D hD₂ ω o' Q F u
     (fun y => chosenLift ω y i) x₀ L (C * Real.log D ^ k) hQ hlap hφ hFsum hL hmom' hx₀V hx₀Q
     hreach hlip le_rfl
-  -- the doubling search and the display `(signal)`
+  -- the search for a large drop
   have hDpos : (0 : ℝ) < (D : ℝ) ^ (2 * d + 1) := by
     have : (0 : ℝ) < D := by exact_mod_cast (by omega : 0 < D)
     positivity

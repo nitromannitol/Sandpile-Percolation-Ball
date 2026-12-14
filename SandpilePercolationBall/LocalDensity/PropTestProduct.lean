@@ -5,28 +5,11 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 /-!
 # Averages of products of trigonometric polynomials
 
-Let `Z` be a finite set of centres and, for each `z ∈ Z`, let
-```
-  P_z(x) = ∑_{j ∈ T_z} a_{z,j} χ_{z,j}(x)
-```
-be a finite linear combination of functions `χ_{z,j}` on a finite set `X`, with a distinguished
-index `i₀(z) ∈ T_z` whose function is constant, `χ_{z,i₀(z)} = 1`. Let `w` be a probability
-weight on `X`. Expanding the product over `Z`,
-```
-  ∏_{z ∈ Z} P_z(x) = ∑_{p ∈ ∏_z T_z} (∏_z a_{z,p(z)}) (∏_z χ_{z,p(z)}(x)),
-```
-and averaging against `w`, the choice `p = i₀` contributes `∏_z a_{z,i₀(z)}`. If the
-`w`-average of every other product `∏_z χ_{z,p(z)}` has norm at most `ε`, then
-```
-  |∑_x w(x) ∏_z P_z(x) - ∏_z a_{z,i₀(z)}| ≤ ε ∏_z ∑_{j ∈ T_z} |a_{z,j}|.
-```
-Taking real parts gives an upper bound for `∑_x w(x) I(x)` whenever `I ≤ Re ∏_z P_z` pointwise.
-
-## Main statements
-
-* `norm_sum_mul_prod_sub_prod_le`: the bound above on the averaged product.
-* `sum_mul_le_re_prod_add`: the corresponding upper bound for a real minorant `I`.
-* `re_prod_ofReal_le_pow`: a product of reals in `[0, M]` over `Z` is at most `M ^ |Z|`.
+Let `P_z = ∑_{j ∈ T_z} a_{z,j} χ_{z,j}`, `z ∈ Z`, be finite sums in which one function
+`χ_{z,i₀(z)}` equals `1`, and average `∏_z P_z` against a probability weight. If the average of
+every other product `∏_z χ_{z,p(z)}` has norm at most `ε`, then the average of `∏_z P_z` is within
+`ε ∏_z ∑_j |a_{z,j}|` of the constant term `∏_z a_{z,i₀(z)}`. Taking real parts bounds the
+average of any `I ≤ Re ∏_z P_z`.
 -/
 
 namespace SandpileBall

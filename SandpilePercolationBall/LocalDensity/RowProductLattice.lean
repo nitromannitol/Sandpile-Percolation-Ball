@@ -2,33 +2,13 @@ import SandpilePercolationBall.LocalDensity.Interface
 import SandpilePercolationBall.LocalDensity.RowProductPieces
 
 /-!
-# Compactly representable charges on a good row split into local pieces
+# Charges with compact potentials on a row that splits
 
-Fix a configuration `ω`, a finite set `Z` of centres and an integer `m`, and put
-`S_z = V ∩ Q_{m+1}(z)` and `S = ⋃_{z ∈ Z} S_z`. On a row of centres at spacing larger than
-`2 (m + 1)` the sets `S_z` are pairwise disjoint.
-
-The second assertion of Proposition `row` says that, on a good row, every compactly representable
-integer charge `f` on `S` restricts on each `S_z` to a charge `L w_z` with `w_z` supported in
-`V ∩ Q_{A m}(z)`, i.e. `f|_{S_z}` lies in the local lattice. We call this property `RowSplits`.
-Conversely, charges on the disjoint sets `S_z` represented by witnesses `w_z` add up: the sum of
-their extensions by zero is `L (∑_z w_z)`. Hence, on a row that splits,
-
-* `f ∈ LL(S)` exactly when `f|_{S_z}` lies in the local lattice of `z` for every `z ∈ Z`, and
-  `LL(S)` consists of the charges represented by witnesses supported in `⋃_{z ∈ Z} Q_{A m}(z)`;
-* for every `z ∈ Z`, `LL(S_z)` is the local lattice of `z`. This part does not use disjointness:
-  extend a charge on `S_z` by zero to `S` and restrict it back.
-
-## Main statements
-
-* `IsRow.pairwiseDisjoint_cubeSites`: on a row at spacing larger than `2 n`, the sets
-  `V ∩ Q_n(z)` are pairwise disjoint.
-* `extendByZero_biUnion`: extension by zero from a disjoint union is the sum of the extensions by
-  zero of the restrictions.
-* `mem_representableLattice_biUnion`: representable charges on the pieces glue.
-* `mem_compactLattice_biUnion_iff`, `compactLattice_biUnion_eq_representableLattice`: the
-  compactly representable charges on a row that splits.
-* `compactLattice_cubeSites_eq_localLattice`: `LL(S_z)` is the local lattice of `z`.
+Fix `ω`, a finite set `Z` of centers and `m`, and put `S_z = V ∩ Q_{m+1}(z)` and
+`S = ⋃_{z ∈ Z} S_z`. The row *splits* (`RowSplits`) if every `f ∈ L(S)` restricts on each `S_z`
+to an element of `L_z`, as in Proposition 3.5. If the sets `S_z` are disjoint and the row splits,
+then `f ∈ L(S)` exactly when `f|_{S_z} ∈ L_z` for every `z ∈ Z`. On a row that splits,
+`L(S_z) = L_z` for every `z ∈ Z`.
 -/
 
 open MeasureTheory
@@ -39,7 +19,7 @@ variable {d : ℕ} {ω : Config d}
 
 /-! ### Disjointness of the cubes on a row -/
 
-/-- On a row of centres at spacing larger than `2 n`, the sets `V ∩ Q_n(z)` are pairwise
+/-- On a row with mutual distances larger than `2 n`, the sets `V ∩ Q_n(z)` are pairwise
 disjoint. -/
 theorem IsRow.pairwiseDisjoint_cubeSites {Z : Finset (Site d)} {sep n : ℕ} (hZ : IsRow Z sep)
     (h : 2 * n < sep) : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z n := by
@@ -53,7 +33,7 @@ theorem IsRow.pairwiseDisjoint_cubeSites {Z : Finset (Site d)} {sep n : ℕ} (hZ
   have h₄ : 2 * (n : ℤ) < sep := by exact_mod_cast h
   linarith
 
-/-! ### Gluing representable charges -/
+/-! ### Adding potentials -/
 
 section Glue
 
@@ -74,9 +54,9 @@ theorem extendByZero_biUnion (hT : (Z : Set I).PairwiseDisjoint T) (f : Z.biUnio
     exact (Finset.sum_eq_zero fun z _ => extendByZero_of_notMem _
       fun h => hx (mem_biUnion_of_mem_piece z ⟨x, h⟩)).symm
 
-/-- **Gluing representable charges.** On a disjoint union `⋃_{z ∈ Z} T_z`, if each restriction
-`f|_{T_z}` is `L w_z` for a finitely supported `w_z` vanishing off `V ∩ P_z`, then `f` is
-`L (∑_z w_z)`, a charge represented by a witness vanishing off `V ∩ ⋃_{z ∈ Z} P_z`. -/
+/-- On a disjoint union `⋃_{z ∈ Z} T_z`, if each restriction `f|_{T_z}` is `-Δ w_z` for a finitely
+supported `w_z` vanishing off `V ∩ P_z`, then `f` is `-Δ (∑_z w_z)`, with `∑_z w_z` vanishing off
+`V ∩ ⋃_{z ∈ Z} P_z`. -/
 theorem mem_representableLattice_biUnion (hT : (Z : Set I).PairwiseDisjoint T)
     {P : I → Set (Site d)} {f : Z.biUnion T → ℤ}
     (hf : ∀ z : Z, restrictPieces f z ∈ representableLattice ω (T z) (P z)) :
@@ -103,16 +83,16 @@ section Split
 
 variable {Z : Finset (Site d)} {m A : ℕ}
 
-/-- The splitting property of Proposition `row` for the centres `Z` at scale `m`: every compactly
-representable integer charge on `S = ⋃_{z ∈ Z} S_z`, where `S_z = V ∩ Q_{m+1}(z)`, restricts on
-each `S_z` to a charge `L w_z` with `w_z` supported in `V ∩ Q_{A m}(z)`. -/
+/-- The splitting of Proposition 3.5 for the centers `Z` at scale `m`: every charge with a compact
+potential on `S = ⋃_{z ∈ Z} S_z`, where `S_z = V ∩ Q_{m+1}(z)`, restricts on each `S_z` to
+`-Δ w_z` with `w_z` supported in `V ∩ Q_{A m}(z)`. -/
 def RowSplits (ω : Config d) (Z : Finset (Site d)) (m A : ℕ) : Prop :=
   ∀ f ∈ compactLattice ω (Z.biUnion fun z => cubeSites ω z (m + 1)),
     ∀ z : Z, restrictPieces f z ∈ localLattice ω z m A
 
-/-- **The compactly representable charges on a row that splits.** If the sets `S_z`, `z ∈ Z`, are
-pairwise disjoint and the row splits, a charge `f` on `S = ⋃_{z ∈ Z} S_z` is compactly
-representable exactly when each restriction `f|_{S_z}` lies in the local lattice of `z`. -/
+/-- If the sets `S_z`, `z ∈ Z`, are pairwise disjoint and the row splits, a charge `f` on
+`S = ⋃_{z ∈ Z} S_z` has a compact potential exactly when each restriction `f|_{S_z}` lies in
+`L_z`. -/
 theorem mem_compactLattice_biUnion_iff
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) (f : Z.biUnion (fun z => cubeSites ω z (m + 1)) → ℤ) :
@@ -121,9 +101,8 @@ theorem mem_compactLattice_biUnion_iff
   ⟨hsplit f, fun h => representableLattice_le_compactLattice _
     (mem_representableLattice_biUnion (P := fun z => latticeCube z (A * m)) hT h)⟩
 
-/-- On a row with pairwise disjoint sets `S_z` that splits, the compactly representable charges
-on `S = ⋃_{z ∈ Z} S_z` are the charges represented by witnesses supported in
-`V ∩ ⋃_{z ∈ Z} Q_{A m}(z)`. -/
+/-- On a row with pairwise disjoint sets `S_z` that splits, the charges on `S` with a compact
+potential are those with a potential supported in `V ∩ ⋃_{z ∈ Z} Q_{A m}(z)`. -/
 theorem compactLattice_biUnion_eq_representableLattice
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) :
@@ -135,9 +114,9 @@ theorem compactLattice_biUnion_eq_representableLattice
       (hsplit f hf))
     (representableLattice_le_compactLattice _)
 
-/-- **The local lattice is `LL(S_z)` on a row that splits.** For every centre `z` of a row that
-splits, a charge on `S_z = V ∩ Q_{m+1}(z)` is compactly representable exactly when it is
-represented by a witness supported in `V ∩ Q_{A m}(z)`. -/
+/-- **`L_z = L(S_z)` on a row that splits.** For every center `z` of a row that splits, a charge on
+`S_z = V ∩ Q_{m+1}(z)` has a compact potential exactly when it has one supported in
+`V ∩ Q_{A m}(z)`. -/
 theorem compactLattice_cubeSites_eq_localLattice (hsplit : RowSplits ω Z m A) (z : Z) :
     compactLattice ω (cubeSites ω z (m + 1)) = localLattice ω z m A := by
   refine le_antisymm (fun f hf => ?_) (localLattice_le_compactLattice ω z m A)

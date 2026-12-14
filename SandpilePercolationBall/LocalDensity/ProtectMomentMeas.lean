@@ -3,32 +3,18 @@ import SandpilePercolationBall.LocalDensity.ProtectMeasurable
 import SandpilePercolationBall.Percolation.BondSupplyMeasurable
 
 /-!
-# Measurability of the moments of neutral poles
+# Measurability of the pairing with harmonic coordinates
 
-The moment `β(f) = ∑_x f(x) Φ(x)_i` of an integer pole `f` against the chosen coordinate lift `Φ`
+The pairing `β(f) = ∑_x f(x) Φ(x)_i` of an integer charge `f` with the chosen harmonic coordinates
 is not a local function of the configuration. On the event that `f` is neutral on the infinite
-cluster `V`, it is nevertheless a random variable up to a null set, as soon as almost surely
-coordinate lifts exist and are unique up to constants.
+cluster `V`, it is almost everywhere equal to a random variable, as soon as almost surely harmonic
+coordinates exist and are unique up to constants.
 
-The argument is the one for the drops of the coordinate lift. If `f` vanishes identically, or
-has infinite support (then it is never neutral), there is nothing to prove. Otherwise fix a finite
-set `F` off which `f` vanishes and a site `x₀` with `f(x₀) ≠ 0`; on the neutral event, `x₀ ∈ V`.
-The pairs `(ω, Φ)` such that `Φ` is a coordinate lift of `ω` at the origin, normalized by
-`Φ(x₀) = 0` and `Φ = 0` off `V`, form a Borel set (`measurableSet_normalizedLiftsAt`). On the
-configurations where lifts exist and are unique up to constants and `f` is neutral, exactly one
-normalized lift exists, so the projection to the first factor is injective there. For a neutral
-pole the moment is `∑_{x ∈ F} f(x) Φ(x)_i` for every coordinate lift `Φ` (`liftMoment_eq`), a
-Borel function of `Φ`. By the Lusin–Souslin theorem the preimages of Borel sets under the moment
-are Borel on a measurable set of full measure.
-
-## Main statements
-
-* `SandpileBall.measurableSet_normalizedLiftsAt`: the lifts normalized at `x₀` form a Borel set.
-* `SandpileBall.aemeasurable_indicator_liftMoment`: the moment on the neutral event, extended by
-  `0`, is almost everywhere equal to a random variable.
-* `SandpileBall.nullMeasurableSet_liftMoment`, `SandpileBall.nullMeasurableSet_le_abs_liftMoment`:
-  the events `{f neutral on V, |β(f)| < t}` and `{f neutral on V, t ≤ |β(f)|}` are null
-  measurable.
+For nonzero `f` with finite support fix `x₀` with `f(x₀) ≠ 0`. The pairs `(ω, Φ)` with `Φ`
+harmonic coordinates of `ω` such that `Φ(x₀) = 0` and `Φ = 0` off `V` form a Borel set
+(`measurableSet_normalizedLiftsAt`). Where existence and uniqueness hold and `f` is neutral, the
+projection to the first factor is injective on this set, and the Lusin-Souslin theorem gives
+measurability on a set of full measure.
 -/
 
 open MeasureTheory Filter
@@ -37,12 +23,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The pairs `(ω, Φ)` such that `Φ` is a coordinate lift of `ω` at the origin with `Φ(x₀) = 0`
+/-- The pairs `(ω, Φ)` with `Φ` harmonic coordinates of `ω` at the origin such that `Φ(x₀) = 0`
 and `Φ = 0` off the infinite cluster. -/
 def normalizedLiftsAt (x₀ : Site d) : Set (Config d × (Site d → Space d)) :=
   {q | IsCoordinateLift q.1 0 q.2 ∧ q.2 x₀ = 0 ∧ ∀ y, y ∉ infiniteCluster q.1 → q.2 y = 0}
 
-/-- **The lifts normalized at `x₀` form a Borel set.** -/
+/-- **The set `normalizedLiftsAt` is Borel.** -/
 theorem measurableSet_normalizedLiftsAt (x₀ : Site d) :
     MeasurableSet (normalizedLiftsAt x₀) := by
   have h : normalizedLiftsAt x₀ = {q : Config d × (Site d → Space d) | ((∀ x,
@@ -68,7 +54,7 @@ theorem measurableSet_normalizedLiftsAt (x₀ : Site d) :
       ((measurable_snd_apply y).eq_const 0)
 
 open scoped Classical in
-/-- A coordinate lift at the origin, normalized at a site `x₀` of the infinite cluster. -/
+/-- Harmonic coordinates vanishing at a point `x₀` of the infinite cluster. -/
 theorem exists_mem_normalizedLiftsAt {ω : Config d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω 0 Φ) {x₀ : Site d} (hx₀ : x₀ ∈ infiniteCluster ω) :
     ∃ Ψ : Site d → Space d, (ω, Ψ) ∈ normalizedLiftsAt x₀ := by
@@ -78,8 +64,8 @@ theorem exists_mem_normalizedLiftsAt {ω : Config d} {Φ : Site d → Space d}
   · intro y hy
     simp only [hy, ↓reduceIte]
 
-/-- The moment of a neutral pole is almost everywhere equal to a random variable, in the
-nondegenerate case: `f` vanishes off a finite set `F` and `f(x₀) ≠ 0`. -/
+/-- The pairing with a neutral charge is almost everywhere equal to a random variable, when `f`
+vanishes off a finite set `F` and `f(x₀) ≠ 0`. -/
 theorem aemeasurable_indicator_liftMoment_of_ne_zero (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -125,7 +111,7 @@ theorem aemeasurable_indicator_liftMoment_of_ne_zero (p : unitInterval)
   set m : Config d × (Site d → Space d) → ℝ := fun q => ∑ x ∈ F, (f x : ℝ) * q.2 x i
   have hm : Measurable m := Finset.measurable_sum _ fun x _ => measurable_const.mul
     ((PiLp.continuous_apply 2 _ i).measurable.comp (measurable_snd_apply x))
-  -- the preimage of a measurable set under the moment, on `U`
+  -- the preimage of a measurable set under the pairing, on `U`
   have himage : ∀ W : Set ℝ, MeasurableSet W →
       MeasurableSet (U ∩ {ω | liftMoment i ω f ∈ W}) := by
     intro W hW
@@ -156,10 +142,9 @@ theorem aemeasurable_indicator_liftMoment_of_ne_zero (p : unitInterval)
       rw [Set.indicator_of_mem hωN, Set.indicator_of_mem hωU]
     · rw [Set.indicator_of_notMem hωN, Set.indicator_of_notMem fun h => hωN h.2]
 
-/-- **The moment of a neutral pole is a random variable up to a null set.** If almost surely
-coordinate lifts exist and are unique up to constants, the moment `β(f)` on the event that `f` is
-neutral on the infinite cluster, extended by `0` off this event, is almost everywhere equal to a
-measurable function of the configuration. -/
+/-- **The pairing is a random variable up to a null set.** If almost surely harmonic coordinates
+exist and are unique up to constants, then `β(f)` on the event that `f` is neutral on the infinite
+cluster, extended by `0` off this event, is almost everywhere equal to a measurable function. -/
 theorem aemeasurable_indicator_liftMoment (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -179,8 +164,8 @@ theorem aemeasurable_indicator_liftMoment (p : unitInterval)
       simp only [liftMoment, Pi.zero_apply, Int.cast_zero, zero_mul, finsum_zero]
     · rw [Set.indicator_of_notMem (show ω ∉ {ω | IsNeutralPoleOn ω f} from hω)]
 
-/-- The events `{f is neutral on V, β(f) ∈ B}` for a Borel set `B` are null measurable, when
-almost surely coordinate lifts exist and are unique up to constants. -/
+/-- The events `{f is neutral on V, β(f) ∈ B}`, `B` Borel, are null measurable, when almost surely
+harmonic coordinates exist and are unique up to constants. -/
 theorem nullMeasurableSet_liftMoment_mem (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -198,8 +183,8 @@ theorem nullMeasurableSet_liftMoment_mem (p : unitInterval)
   exact (measurableSet_isNeutralPoleOn f).nullMeasurableSet.inter
     ((aemeasurable_indicator_liftMoment p hae i f).nullMeasurableSet_preimage hB)
 
-/-- The events `{f is neutral on V, |β(f)| < t}` for the moment against the chosen coordinate lift
-are null measurable, when almost surely coordinate lifts exist and are unique up to constants. -/
+/-- The events `{f is neutral on V, |β(f)| < t}` are null measurable, when almost surely harmonic
+coordinates exist and are unique up to constants. -/
 theorem nullMeasurableSet_liftMoment (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -208,8 +193,8 @@ theorem nullMeasurableSet_liftMoment (p : unitInterval)
   nullMeasurableSet_liftMoment_mem p hae i f (measurableSet_lt continuous_abs.measurable
     measurable_const)
 
-/-- The events `{f is neutral on V, t ≤ |β(f)|}` are null measurable, when almost surely
-coordinate lifts exist and are unique up to constants. -/
+/-- The events `{f is neutral on V, t ≤ |β(f)|}` are null measurable, when almost surely harmonic
+coordinates exist and are unique up to constants. -/
 theorem nullMeasurableSet_le_abs_liftMoment (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)

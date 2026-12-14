@@ -1,18 +1,11 @@
 import SandpilePercolationBall.LocalDensity.ProtectDef
 
 /-!
-# Neutral poles on the infinite cluster
+# Neutral charges on the infinite cluster
 
-A pole `f : ℤ^d → ℤ` is neutral on the infinite cluster `V` (`IsNeutralPoleOn ω f`) if it vanishes
-off a finite set `S ⊆ V` and `∑_{x ∈ S} f(x) = 0`. Moments of such poles against a coordinate
-lift do not depend on the additive constant of the lift.
-
-## Main statements
-
-* `SandpileBall.IsNeutralPoleOn.sum_eq_zero`: the sum over any finite set off which the pole
-  vanishes is zero.
-* `SandpileBall.IsAdmissibleList.isNeutralPoleOn`: the sum of an admissible choice list is
-  neutral on the infinite cluster, and so are the sums of its two children.
+A charge `f` is neutral on the infinite cluster `V` (`IsNeutralPoleOn ω f`) if it vanishes off a
+finite set `S ⊆ V` and `∑_{x ∈ S} f(x) = 0`. The sum of an admissible list is neutral on `V`, and
+so are the sums over its two halves.
 -/
 
 namespace SandpileBall
@@ -21,8 +14,8 @@ open Finset
 
 variable {d : ℕ}
 
-/-- A pole `f` is neutral on the infinite cluster: it vanishes off a finite set `S` of sites of the
-infinite cluster, and its sum over `S` is zero. -/
+/-- A charge `f` is neutral on the infinite cluster: it vanishes off a finite set `S` of vertices of
+the infinite cluster, and its sum over `S` is zero. -/
 def IsNeutralPoleOn (ω : Config d) (f : Site d → ℤ) : Prop :=
   ∃ S : Finset (Site d), (S : Set (Site d)) ⊆ infiniteCluster ω ∧ (∀ x, x ∉ S → f x = 0) ∧
     ∑ x ∈ S, f x = 0
@@ -40,21 +33,21 @@ theorem sum_eq_sum_of_eq_zero_of_notMem {M : Type*} [AddCommMonoid M] {f : Site 
 
 variable {ω : Config d} {f : Site d → ℤ}
 
-/-- The sum of a neutral pole over any finite set off which it vanishes is zero. -/
+/-- The sum of a neutral charge over any finite set off which it vanishes is zero. -/
 theorem IsNeutralPoleOn.sum_eq_zero (hf : IsNeutralPoleOn ω f) {T : Finset (Site d)}
     (hT : ∀ x, x ∉ T → f x = 0) : ∑ x ∈ T, f x = 0 := by
   obtain ⟨S, -, hS, hsum⟩ := hf
   rw [sum_eq_sum_of_eq_zero_of_notMem hT hS, hsum]
 
-/-- A neutral pole vanishes off the infinite cluster. -/
+/-- A neutral charge vanishes off the infinite cluster. -/
 theorem IsNeutralPoleOn.eq_zero_of_notMem (hf : IsNeutralPoleOn ω f) {x : Site d}
     (hx : x ∉ infiniteCluster ω) : f x = 0 := by
   obtain ⟨S, hSV, hS, -⟩ := hf
   exact hS x fun hxS => hx (hSV hxS)
 
-/-- **Translation covariance of neutrality.** A pole `f` is neutral on the infinite cluster of the
-shifted configuration `shiftConfig v ω` if and only if its translate `x ↦ f (x - v)` is neutral
-on the infinite cluster of `ω`. -/
+/-- **Translation covariance of neutrality.** A charge `f` is neutral on the infinite cluster of
+`shiftConfig v ω` if and only if its translate `x ↦ f (x - v)` is neutral on the infinite cluster
+of `ω`. -/
 theorem isNeutralPoleOn_shiftConfig_iff {v : Site d} :
     IsNeutralPoleOn (shiftConfig v ω) f ↔ IsNeutralPoleOn ω fun x => f (x - v) := by
   constructor
@@ -112,7 +105,7 @@ theorem IsAdmissibleList.isNeutralPoleOn (hc : IsAdmissibleList P s₀ ω j star
     rw [sum_eq_sum_of_eq_zero_of_notMem (hvan p hp) (hc p hp).1.1]
     exact (hc p hp).1.2.2
 
-/-- The sum of the right child of an admissible list is neutral on the infinite cluster. -/
+/-- The sum over the right half of an admissible list is neutral on the infinite cluster. -/
 theorem IsAdmissibleList.isNeutralPoleOn_right (hc : IsAdmissibleList P s₀ ω (j + 1) start c) :
     IsNeutralPoleOn ω (listPole P s₀ j fun p => c (p + patternShift s₀ P.b₀ j)) :=
   hc.right.isNeutralPoleOn

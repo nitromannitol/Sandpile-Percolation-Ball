@@ -3,49 +3,13 @@ import SandpilePercolationBall.LocalDensity.HeavyPathDrop
 import SandpilePercolationBall.LocalDensity.StationaryThresholdLocal
 
 /-!
-# Regularity in the bands about the cubes
+# Regularity near the boundaries of the cubes
 
-Section 7 of the source uses regularity at scale `D` about a centre `o'` through two properties,
-for every `z ∈ Q_{D²}(o')` and `D ≤ r ≤ 2 D`, in the band of sup radii `r ± ⌊D / 8⌋` about `z`
-(`RegularityInput`): coordinate lifts have polylogarithmic drops on the open bonds of `V` starting
-in the band, and the cut edges of `V ∩ Q_r(z)` are linked by open paths inside the band ("Link
-all cut endpoints in the stated neighborhood as for the shells above"). We define the regular
-configurations and derive both properties deterministically.
-
-## The regular configurations
-
-Fix the conductivity `a`, the constant `C_g` of `(dg)`, random Green scales `M(y)` and an exponent
-`K`, and put `S_D = (log D)^K`. A configuration is *band-regular* at scale `D` about `o'`
-(`IsBandRegular`) when a normalized Green function exists and every one satisfies `(dg)` beyond
-the thresholds `max (M(y), 1)`, all large cubes are pre-good at every centre, and at every site
-`c` of the box `Q_{D² + 3D}(o')` the connectivity threshold is at most `⌊S_D⌋` and every scale
-`s ≥ S_D` is good. The regularity event `regBand` is the complement of a measurable hull of the
-configurations which are not band-regular.
-
-## Deterministic consequences
-
-* *Lift drops.* At a site `x ∈ V` all of whose scales `s ≥ S` are good, the lift of the
-  coordinates exists beyond `T₀ = max (S, T₁)` and is within `d C r^{7/8}` of the identity on
-  `V ∩ B_r(x)`, `r = T₀ + 1`. Every coordinate lift differs from it by a constant on `V`, so its
-  drop across an open bond at `x` is at most `2 d C r^{7/8} + 1 ≤ C' (S + T₁')`.
-* *Linking the cut edges.* The initial site of a cut edge of `V ∩ Q_r(z)` lies on the shell
-  `S_r(z)`. If the connectivity thresholds on the lattice shell are at most `P`, two sites of
-  `S_r(z)` are joined by an open path within sup distance `2 (P + 1)` of the lattice shell
-  (`reachable_shellNeighbourhood_of_mem_shellSites`), hence inside the band of width
-  `w ≥ 2 (P + 1)`.
-
-## Main definitions
-
-* `IsBandRegular p a C_g M K D o' ω`: the band-regular configurations.
-* `regBand p a C_g M K D o'`: the regularity events.
-
-## Main statements
-
-* `measurableSet_regBand`, `isBandRegular_of_mem_regBand`, `measure_compl_regBand`: the events
-  are measurable, consist of band-regular configurations, and fail with the outer probability of
-  the configurations which are not band-regular.
-* `shellNeighbourhood_subset_cutBand`, `exists_reachable_cutBand`: linking the cut edges.
-* `exists_norm_sub_le_of_isGoodScale`: drops of coordinate lifts at a site with good scales.
+This file defines the events `regBand` and derives on them the two properties of
+`RegularityInput`, for every `z ∈ Q_{D²}(o')` and `D ≤ r ≤ 2 D`, in the band of sup radii
+`r ± ⌊D / 8⌋` about `z`: the harmonic coordinates have polylogarithmic drops on the open bonds of
+`V` starting in the band, and the bonds leaving `V ∩ Q_r(z)` are joined by open paths inside the
+band.
 -/
 
 open MeasureTheory Filter
@@ -57,14 +21,15 @@ variable {d : ℕ}
 /-! ### The regular configurations -/
 
 /-- The *band-regular* configurations at scale `D` about `o'`, with exponent `K`, for the
-conductivity `a`, the constant `C_g` of `(dg)` and the random Green scales `M(y)`; write
-`S_D = (log D)^K`:
-* a normalized Green function exists, and every one satisfies `(dg)` with constant `C_g` beyond
-  the thresholds `max (M(y), 1)`;
-* for every centre, all large cubes are pre-good;
-* at every site `c` of `Q_{D² + 3D}(o')`: the connectivity threshold is at most `⌊S_D⌋`, and
+conductivity `a`, the constant `C_g` in (2.4) and random minimal scales `M(y)` of the Green
+function. With `S_D = (log D)^K`:
+
+* a normalized Green function exists, and every one satisfies (2.4) with constant `C_g` beyond
+  the scales `max (M(y), 1)`;
+* for every center, all large cubes are pre-good;
+* at every point `c` of `Q_{D² + 3D}(o')` the connectivity threshold is at most `⌊S_D⌋`, and
   every scale `s ≥ S_D` is good, with the density `θ(p)`, the density constant at radius `10` and
-  the thresholds `max (M(y), 1)`. -/
+  the scales `max (M(y), 1)`. -/
 structure IsBandRegular (p : unitInterval) (a Cg : ℝ) (M : Site d → Config d → ℝ) (K D : ℕ)
     (o' : Site d) (ω : Config d) : Prop where
   green : (∃ g, IsNormalizedGreenFunction d a ω g) ∧
@@ -109,7 +74,7 @@ theorem cutBand_subset_latticeCube (z : Site d) (r w : ℕ) :
     cutBand z r w ⊆ latticeCube z (r + w) :=
   fun _ hx => hx.1
 
-/-- The neighbourhood of radius `k ≤ w` of the lattice shell of radius `r` about `z` lies in the
+/-- The neighborhood of radius `k ≤ w` of the lattice shell of radius `r` about `z` lies in the
 band of sup radii `r ± w` about `z`. -/
 theorem shellNeighbourhood_subset_cutBand {z : Site d} {r k w : ℕ} (hk : k ≤ w) :
     shellNeighbourhood z r k ⊆ cutBand z r w := by
@@ -128,14 +93,14 @@ theorem shellNeighbourhood_subset_cutBand {z : Site d} {r k w : ℕ} (hk : k ≤
     rw [h] at hci
     omega
 
-/-- The initial site of a cut edge of `V ∩ Q_r(z)` lies on the shell `S_r(z)`. -/
+/-- A bond leaving `V ∩ Q_r(z)` starts on the shell `S_r(z)`. -/
 theorem mem_shellSites_of_mem_cutEdges {ω : Config d} {z : Site d} {r : ℕ}
     {e : Site d × Site d} (he : e ∈ cutEdges ω (cubeSites ω z r)) : e.1 ∈ shellSites ω z r := by
   obtain ⟨h₁, h₂, h₃⟩ := mem_cutEdges_cubeSites.1 he
   obtain ⟨h₁Q, h₁V⟩ := mem_cubeSites.1 h₁
   exact mem_shellSites_of_openAdj (mem_infiniteCluster_of_openAdj h₁V h₃) h₂ h₃.symm h₁Q
 
-/-- A site of the lattice shell of radius `r` about `z`, in dimension `d ≥ 1`. -/
+/-- A point of the lattice shell of radius `r` about `z`, in dimension `d ≥ 1`. -/
 theorem exists_mem_latticeShell (hd : 1 ≤ d) (z : Site d) (r : ℕ) :
     ∃ c, c ∈ latticeShell z r := by
   set i₀ : Fin d := ⟨0, by omega⟩
@@ -147,10 +112,10 @@ theorem exists_mem_latticeShell (hd : 1 ≤ d) (z : Site d) (r : ℕ) :
       positivity
   · rw [Function.update_self, add_sub_cancel_left, abs_of_nonneg (by positivity)]
 
-/-- **Linking the cut edges inside the band.** In dimension `d ≥ 2`, assume that at every site
-`c` of the lattice shell `{|c - z|_∞ = r}` only finitely many cubes of centre `c` fail to be
-pre-good and `T(c) ≤ P`, and let `2 (P + 1) ≤ w`. Then the initial sites of the cut edges of
-`V ∩ Q_r(z)` are joined to a common site of `V` by open paths inside the band of sup radii
+/-- **Joining the exiting bonds inside the band.** In dimension `d ≥ 2`, assume that at every
+point `c` of the lattice shell `{|c - z|_∞ = r}` only finitely many cubes of center `c` fail to be
+pre-good and `T(c) ≤ P`, and let `2 (P + 1) ≤ w`. Then the initial vertices of the bonds leaving
+`V ∩ Q_r(z)` are joined to a common vertex of `V` by open paths inside the band of sup radii
 `r ± w` about `z`. -/
 theorem exists_reachable_cutBand (hd : 2 ≤ d) {ω : Config d} {z : Site d} {r P w : ℕ}
     (hPw : 2 * (P + 1) ≤ w)
@@ -160,7 +125,7 @@ theorem exists_reachable_cutBand (hd : 2 ≤ d) {ω : Config d} {z : Site d} {r 
       ∀ e ∈ cutEdges ω (cubeSites ω z r), (openGraphIn ω (cutBand z r w)).Reachable x₀ e.1 := by
   have hsub := shellNeighbourhood_subset_cutBand (z := z) (r := r) hPw
   by_cases hne : (cutEdges ω (cubeSites ω z r)).Nonempty
-  · -- Link every cut edge to a fixed one through the shell `S_r(z)`.
+  · -- Join every exiting bond to a fixed one through the shell `S_r(z)`.
     obtain ⟨e₀, he₀⟩ := hne
     have hx₀ := mem_shellSites_of_mem_cutEdges he₀
     refine ⟨e₀.1, coe_shellSites_subset ω z r hx₀,
@@ -168,7 +133,7 @@ theorem exists_reachable_cutBand (hd : 2 ≤ d) {ω : Config d} {z : Site d} {r 
       fun e he => ?_⟩
     exact (reachable_shellNeighbourhood_of_mem_shellSites hd hT hx₀
       (mem_shellSites_of_mem_cutEdges he)).mono (openGraphIn_mono ω hsub)
-  · -- Without cut edges, any site of `V` near the lattice shell will do.
+  · -- Without exiting bonds, any point of `V` near the lattice shell will do.
     rw [Finset.not_nonempty_iff_eq_empty] at hne
     obtain ⟨c, hc⟩ := exists_mem_latticeShell (by omega) z r
     obtain ⟨v, hvV, hvc⟩ := exists_mem_infiniteCluster_mem_latticeCube_of_connThreshold_le
@@ -177,13 +142,13 @@ theorem exists_reachable_cutBand (hd : 2 ≤ d) {ω : Config d} {z : Site d} {r 
     rw [hne] at he
     exact absurd he (Finset.notMem_empty e)
 
-/-! ### Drops of coordinate lifts -/
+/-! ### Drops of harmonic coordinates -/
 
-/-- **Drops of coordinate lifts at a site with good scales.** In dimension `d ≥ 2`, with
+/-- **Drops of harmonic coordinates at a point with good scales.** In dimension `d ≥ 2`, with
 `a, θ > 0`, there are `C, T₁ ≥ 0`, depending only on `d, a, θ, C₀, C_g`, with the following
-property. Let `g` be a normalized Green function satisfying `(dg)` with constant `C_g` beyond
-thresholds `T`, and `x` a site of the infinite cluster at which every scale `s ≥ S ≥ 0` is good.
-Then every coordinate lift `Φ` satisfies `‖Φ(x) - Φ(y)‖ ≤ C (S + T₁)` across every open bond
+property. Let `g` be a normalized Green function satisfying (2.4) with constant `C_g` beyond
+scales `T`, and `x` a vertex of the infinite cluster at which every scale `s ≥ S ≥ 0` is good.
+Then all harmonic coordinates `Φ` satisfy `‖Φ(x) - Φ(y)‖ ≤ C (S + T₁)` across every open bond
 `(x, y)`. -/
 theorem exists_norm_sub_le_of_isGoodScale (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :

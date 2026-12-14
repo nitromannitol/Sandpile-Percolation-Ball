@@ -2,32 +2,14 @@ import SandpilePercolationBall.LocalDensity.ProtectBase
 import SandpilePercolationBall.LocalDensity.RowRepInput
 
 /-!
-# The base case of (protect): the sums of the initial patterns
+# The sums of the initial patterns
 
-Fix the axis vector `e = e₁`, the first coordinate vector, and the spacing `b₀ = K m` with
-`K ≥ 5`. The initial pattern with left endpoint `start` has the centres `start + p e` for the
-positions `p = b₀ k`, `k < s₀`, and `U` is the union of the cubes `Q_{m+1}(z)` over its centres.
-
-If `m ≥ 1`, the cubes of distinct centres are disjoint since `2 (m + 1) < b₀`; if `m = 0`, all
-positions are `0`. In both cases the sum `f = ∑_p c p` of an admissible list agrees on the cube of
-each centre with the choice at that centre. Hence `f` is a neutral integer charge vanishing off
-`U` with entries at most `J₀` in absolute value: it lies in a finite family of at most
-`(2 J₀ + 1)^{s₀ (2m + 3)^d}` charges which does not depend on the configuration.
-
-Under the splitting property of Proposition `row`, if some choice is nonzero, then `f` is not
-compactly representable: otherwise the splitting at the centres of the nonzero choices puts the
-restriction of the choice at such a centre to `S_z = V ∩ Q_{m+1}(z)` in the local lattice of `z`.
-
-## Main statements
-
-* `SandpileBall.IsAdmissibleList.not_isCompactCharge_listPole`: **(P13)**, deterministic part at
-  the initial size, for every `m`: an allowed nonempty sum is not compactly representable.
-* `SandpileBall.IsAdmissibleList.listPole_mem_protectBaseCharges`: the sum of an admissible list
-  lies in the finite family `protectBaseCharges`.
-* `SandpileBall.card_protectBaseCharges_le`: the family has at most
-  `(2 J₀ + 1)^{s₀ (2m + 3)^d}` members.
-* `SandpileBall.protectBaseSupport_subset_latticeCube`: for `start = 0`, the set `U` lies in the
-  cube `Q_{b₀ s₀ + m + 1}(0)`.
+Let `e` be the first coordinate vector and `b₀ = K m` with `K ≥ 5`. The sum `f` of an admissible
+list for a pattern of the initial size agrees on the cube of each center with the charge at that
+center. Hence `f` is a neutral integer charge vanishing off the union `U` of these cubes, with
+entries at most `J₀` in absolute value: it lies in a finite family, independent of the
+configuration, with at most `(2 J₀ + 1)^{s₀ (2m + 3)^d}` members. Under the splitting of
+Proposition 3.5, if some charge is nonzero, then `f` has no compact potential.
 -/
 
 namespace SandpileBall
@@ -40,7 +22,7 @@ variable {d : ℕ} {P : ProtectSetup d} {s₀ j : ℕ} {ω : Config d} {start : 
 /-! ### Sums of admissible lists -/
 
 /-- The sum of an admissible list vanishes off the union of the sets `S_z = V ∩ Q_{m+1}(z)` over
-the centres of the nonzero choices. -/
+the centers of the nonzero charges. -/
 theorem IsAdmissibleList.listPole_eq_zero_of_notMem (hc : IsAdmissibleList P s₀ ω j start c)
     {x : Site d} (hx : x ∉ nonzeroSupport P s₀ ω j start c) : listPole P s₀ j c x = 0 := by
   refine sum_eq_zero fun p hp => ?_
@@ -49,11 +31,10 @@ theorem IsAdmissibleList.listPole_eq_zero_of_notMem (hc : IsAdmissibleList P s�
   · refine eq_zero_of_notMem_cubeSites (hc p hp).1 (hc p hp).2 fun hxc => hx ?_
     exact mem_biUnion.2 ⟨_, mem_nonzeroCentres.2 ⟨p, hp, hcp, rfl⟩, hxc⟩
 
-/-- **(P13), deterministic part, with the sum given on the cubes.** Let `e` be the first
-coordinate vector and `b₀ = K m`, and assume the splitting property of Proposition `row` for `ω`.
-If the sum of an admissible list agrees on the cube `Q_{m+1}(z)` of every centre `z` with the
-choice at `z`, and some choice is nonzero, then the sum restricted to the union `T` of the sets
-`S_z = V ∩ Q_{m+1}(z)` over the centres of the nonzero choices is not compactly representable. -/
+/-- **The sum has no compact potential, when it is given on the cubes.** Assume the splitting of
+Proposition 3.5 for `ω`, and suppose that the sum of an admissible list agrees on the cube of every
+center with the charge there and that some charge is nonzero. Then the sum restricted to the union
+of the sets `S_z` over the centers of the nonzero charges has no compact potential. -/
 theorem IsAdmissibleList.notMem_compactLattice_of_eq (hd : 0 < d) {K : ℕ}
     (he : P.e = Pi.single ⟨0, hd⟩ 1) (hb₀ : P.b₀ = K * P.m) (hs₀ : 1 ≤ s₀)
     (hc : IsAdmissibleList P s₀ ω j start c)
@@ -92,10 +73,9 @@ theorem eq_zero_of_mem_patternPositions_zero {p : ℤ} (hp : p ∈ patternPositi
   obtain ⟨k, -, rfl⟩ := mem_patternPositions.1 hp
   simp [patternPos]
 
-/-- **The sum on the cubes, at the initial size.** Let `e` be the first coordinate vector and
-`b₀ = K m` with `K ≥ 5`. On the cube `Q_{m+1}(z)` of the centre `z` of the position `p₀`, the sum
-of an admissible list for the initial pattern is the choice `c p₀`: for `m ≥ 1` the cubes of
-distinct centres are disjoint, and for `m = 0` all positions are `0`. -/
+/-- **The sum on the cubes, at the initial size.** On the cube `Q_{m+1}(z)` of the center `z` of
+the position `p₀`, the sum of an admissible list for the initial pattern is the charge `c p₀`: for
+`m ≥ 1` the cubes of distinct centers are disjoint, and for `m = 0` all positions are `0`. -/
 theorem IsAdmissibleList.listPole_zero_eq (hd : 0 < d) (he : P.e = Pi.single ⟨0, hd⟩ 1) {K : ℕ}
     (hK : 5 ≤ K) (hb₀ : P.b₀ = K * P.m) (hs₀ : 1 ≤ s₀) (hc : IsAdmissibleList P s₀ ω 0 start c)
     {p₀ : ℤ} (hp₀ : p₀ ∈ patternPositions s₀ P.b₀ 0) {x : Site d}
@@ -113,10 +93,9 @@ theorem IsAdmissibleList.listPole_zero_eq (hd : 0 < d) (he : P.e = Pi.single ⟨
     calc 2 * (P.m + 1) < 5 * P.m := by omega
       _ ≤ K * P.m := Nat.mul_le_mul_right _ hK
 
-/-- **(P13), deterministic part, at the initial size.** Let `e` be the first coordinate vector
-and `b₀ = K m` with `K ≥ 5`, and assume the splitting property of Proposition `row` for `ω`. Then
-the sum of an admissible list for the initial pattern with a nonzero choice is not compactly
-representable. -/
+/-- **No compact potential at the initial size.** Let `e` be the first coordinate vector and
+`b₀ = K m` with `K ≥ 5`, and assume the splitting of Proposition 3.5 for `ω`. Then the sum of an
+admissible list for the initial pattern with a nonzero charge has no compact potential. -/
 theorem IsAdmissibleList.not_isCompactCharge_listPole (hd : 0 < d) {K : ℕ} (hK : 5 ≤ K)
     (he : P.e = Pi.single ⟨0, hd⟩ 1) (hb₀ : P.b₀ = K * P.m) (hs₀ : 1 ≤ s₀)
     (hc : IsAdmissibleList P s₀ ω 0 start c)
@@ -134,12 +113,12 @@ theorem IsAdmissibleList.not_isCompactCharge_listPole (hd : 0 < d) {K : ℕ} (hK
 /-! ### The finite family of sums -/
 
 variable (P) in
-/-- The union `U` of the cubes `Q_{m+1}(z)` over the centres `z` of the initial pattern with left
+/-- The union `U` of the cubes `Q_{m+1}(z)` over the centers `z` of the initial pattern with left
 endpoint `start`. -/
 noncomputable def protectBaseSupport (s₀ : ℕ) (start : Site d) : Finset (Site d) :=
   (patternPositions s₀ P.b₀ 0).biUnion fun p => siteCubeAt (patternCentre P start p) (P.m + 1)
 
-/-- `U` has at most `s₀ (2m + 3)^d` sites. -/
+/-- `U` has at most `s₀ (2m + 3)^d` points. -/
 theorem card_protectBaseSupport_le : #(protectBaseSupport P s₀ start) ≤ s₀ * (2 * P.m + 3) ^ d := by
   refine card_biUnion_le.trans ?_
   have hcard : ∀ p ∈ patternPositions s₀ P.b₀ 0,

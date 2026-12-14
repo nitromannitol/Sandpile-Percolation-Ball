@@ -4,50 +4,15 @@ import SandpilePercolationBall.LocalDensity.PassRegularTail
 import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 
 /-!
-# The regularity input
+# The probability of regularity
 
-We prove the regularity input of Proposition `test` (`RegularityInput`) for the regularity events
-`regBand` of `LocalDensity/RegularityBand.lean`, under the good-cube and Green function estimates
-of Dario and Gu and the density tail.
-
-## The failure probability
-
-Write `S_D = (log D)^K`. The configurations which are not band-regular at scale `D` about `o'`
-are contained in the union of
-
-* a null set: the Green function estimate with the thresholds `max (M(y), 1)` and the eventual
-  pre-goodness of the cubes at every centre hold almost surely;
-* over the `(2 (D² + 3D) + 1)^d` sites `c` of `Q_{D² + 3D}(o')`: the connectivity threshold at `c`
-  exceeds `⌊S_D⌋`, with probability at most `A exp(-S_D / A)`
-  (`exists_measureReal_le_connThreshold_le`); the density estimate fails at `c` at some scale
-  `s ≥ S_D`, with probability at most `A exp(-S_D^b / A)`
-  (`measureReal_exists_not_hasDensityAt_le`); the Green thresholds fail at `c` at some scale
-  `s ≥ S_D`, with outer probability at most `A exp(-S_D^c / A)`
-  (`exists_measure_not_greenScaleAt_le`).
-
-For `K b ≥ 9`, `K c ≥ 9` and `K ≥ 9` the total is at most `exp(-(log D)^8)` for large `D`
-(`eventually_box_mul_exp_neg_le`).
-
-## The deterministic properties
-
-For `z ∈ Q_{D²}(o')` and `D ≤ r ≤ 2 D`, the band of sup radii `r ± ⌊D / 8⌋` about `z` and the
-lattice shell of radius `r` about `z` lie in `Q_{D² + 3D}(o')`. Hence on a band-regular
-configuration:
-
-* every site `x` of `V` in the band has good scales beyond `S_D`, so coordinate lifts have drops
-  at most `C (S_D + T₁) ≤ C (1 + T₁) (log D)^K` across the open bonds at `x`
-  (`exists_norm_sub_le_of_isGoodScale`);
-* the connectivity thresholds on the lattice shell are at most `⌊S_D⌋`, and
-  `2 (⌊S_D⌋ + 1) ≤ ⌊D / 8⌋` for large `D` since `(log D)^K = o(D)`; so the cut edges of
-  `V ∩ Q_r(z)` are linked inside the band (`exists_reachable_cutBand`).
-
-## Main statements
-
-* `exists_measure_not_isBandRegular_le`: the failure probability of band regularity.
-* `exists_regularityInput_regBand_of_greenScales`: the regularity input for the events
-  `regBand`, given Green scales with stretched exponential tails, for all large exponents `K`.
-* `exists_regularityInput_regBand`, `exists_regularityInput`: the regularity input under the
-  good-cube and Green function estimates of Dario and Gu and the density tail.
+`RegularityInput` holds for the events `regBand`, under the good cube and Green function
+estimates of Dario and Gu and the density tail. With `S_D = (log D)^K`, the configurations which
+are not band-regular at scale `D` about `o'` are covered by a null set and, at each of the points
+of `Q_{D² + 3D}(o')`, by the failures of the connectivity, density and Green function bounds
+beyond `S_D`. Each of these has stretched exponential probability, so for large `K` the total is
+at most `exp(-(log D)^8)`. The properties on the band then follow as in
+`LocalDensity/RegularityBand`.
 -/
 
 open MeasureTheory Filter Finset
@@ -58,11 +23,11 @@ variable {d : ℕ} {p : unitInterval}
 
 /-! ### The failure probability -/
 
-/-- **The failure probability of band regularity.** In dimension `d ≥ 2`, assume the good-cube
-estimate and the density tail, and random Green scales `M(y)` with
+/-- **The failure probability of band regularity.** In dimension `d ≥ 2`, assume the good cube
+estimate and the density tail, and random minimal scales `M(y)` with
 `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
-and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. There are
-`A₁, A₂, A₃, b > 0` such that for every exponent `K`, scale `D` and centre `o'` with
+and every one satisfies (2.4) beyond the scales `max (M(y), 1)`. There are
+`A₁, A₂, A₃, b > 0` such that for every exponent `K`, scale `D` and center `o'` with
 `S_D = (log D)^K ≥ 10`, the outer probability that a configuration is not band-regular is at most
 `(2 (D² + 3D) + 1)^d (A₁ exp(-S_D / A₁) + A₂ exp(-S_D^b / A₂) + A₃ exp(-S_D^c / A₃))`. -/
 theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEstimate d p)
@@ -97,7 +62,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
     rw [hN, ← ae_iff]
     filter_upwards [hMae, ae_forall_eventually_isPreGoodCube hgood] with ω h₁ h₂
     exact ⟨h₁, h₂⟩
-  -- The failures at one site.
+  -- The failures at one point.
   set F : Site d → Set (Config d) := fun x =>
     {ω | ((⌊S⌋₊ : ℝ) + 1) ≤ (connThreshold ω x : ℝ)} ∪
       {ω | ∃ s ≥ S, ¬ HasDensityAt ω θ ((10 : ℕ) : ℝ) (densityConstant d ((10 : ℕ) : ℝ)) x s} ∪
@@ -118,7 +83,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
       exact hωF x (mem_siteCubeAt.2 hx) (Or.inl (Or.inr ⟨s, hs, by rwa [Nat.cast_ofNat]⟩))
     · by_contra h'
       exact hωF x (mem_siteCubeAt.2 hx) (Or.inr ⟨s, hs, h'⟩)
-  -- The bound at one site.
+  -- The bound at one point.
   set τ : ℝ := A₁ * Real.exp (-S / A₁) + A₂ * Real.exp (-(S ^ b) / A₂) +
     A₃ * Real.exp (-(S ^ c) / A₃) with hτ
   have hFx : ∀ x, μ (F x) ≤ ENNReal.ofReal τ := by
@@ -159,7 +124,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
         add_le_add hN0.le hU
     _ = ENNReal.ofReal ((2 * ((D : ℝ) ^ 2 + 3 * D) + 1) ^ d * τ) := zero_add _
 
-/-! ### The regularity input -/
+/-! ### `RegularityInput` -/
 
 /-- `(log D)^K ≥ 10` for all large `D`, when `K ≥ 1`. -/
 theorem eventually_ten_le_log_pow {K : ℕ} (hK : 1 ≤ K) :
@@ -190,11 +155,12 @@ theorem two_mul_sq_add_add_one_le {D : ℝ} (hD : 1 ≤ D) : 2 * (D ^ 2 + 3 * D)
   have h₁ : D ≤ D ^ 2 := by nlinarith
   nlinarith
 
-/-- **The regularity input, given Green scales.** In dimension `d ≥ 2`, with `θ(p) > 0` and
-`a > 0`, assume the good-cube estimate and the density tail, and random Green scales `M(y)` with
-`ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists
-and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Then for every large
-exponent `K` the events `regBand p a C_g M K` satisfy the regularity input. -/
+/-- **`RegularityInput`, given the minimal scales of the Green function.** In dimension `d ≥ 2`,
+with `θ(p) > 0` and `a > 0`, assume the good cube estimate and the density tail, and random
+minimal scales `M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a
+normalized Green function exists and every one satisfies (2.4) beyond the scales
+`max (M(y), 1)`. Then for every large exponent `K` the events `regBand p a C_g M K` satisfy
+`RegularityInput`. -/
 theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)
@@ -243,7 +209,7 @@ theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
     have h₄ : 3 * Y * t₂ = 3 * (Y * t₂) := by ring
     have h₅ : 3 * Y * t₃ = 3 * (Y * t₃) := by ring
     linarith
-  · -- The drops of the coordinate lifts.
+  · -- The drops of the harmonic coordinates.
     refine ⟨Cl * (1 + T₁), K, ?_⟩
     filter_upwards [hS10] with D hD o' ω hω Φ hΦ z hz r hDr hrD x y hxy hxV hxQ
     have hreg := isBandRegular_of_mem_regBand hω
@@ -259,7 +225,7 @@ theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
       _ ≤ Cl * ((1 + T₁) * Real.log D ^ K) :=
           mul_le_mul_of_nonneg_left (by linarith) hCl
       _ = Cl * (1 + T₁) * Real.log D ^ K := by ring
-  · -- Linking the cut edges inside the band.
+  · -- Joining the exiting bonds inside the band.
     filter_upwards [eventually_sixteen_mul_floor_log_pow_add_one_le K] with D hD o' ω hω z hz r
       hDr hrD
     have hreg := isBandRegular_of_mem_regBand hω
@@ -267,10 +233,10 @@ theorem exists_regularityInput_regBand_of_greenScales (hd : 2 ≤ d)
       ⟨hreg.preGood x, hreg.connThreshold_le x ?_⟩
     exact latticeCube_mono (by omega) (latticeCube_subset_latticeCube_add hz hx.1)
 
-/-- **The regularity input.** In dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, under the
-good-cube and Green function estimates of Dario and Gu and the density tail, there are a constant
-`C_g`, random Green scales `M(y)` and an exponent `K` such that the events `regBand p a C_g M K`,
-with the conductivity `a = θ(p) κ`, satisfy the regularity input. -/
+/-- **`RegularityInput` for `regBand`.** In dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, under
+the good cube and Green function estimates of Dario and Gu and the density tail, there are a
+constant `C_g`, random minimal scales `M(y)` and an exponent `K` such that the events
+`regBand p a C_g M K`, with the conductivity `a = θ(p) κ`, satisfy `RegularityInput`. -/
 theorem exists_regularityInput_regBand (hd : 2 ≤ d) {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
@@ -282,9 +248,8 @@ theorem exists_regularityInput_regBand (hd : 2 ≤ d) {κ : ℝ}
     exists_regularityInput_regBand_of_greenScales hd hθ hgood hdens ha hCg hc hM hMae
   exact ⟨Cg, M, K₀, hK₀ K₀ le_rfl⟩
 
-/-- **The regularity input**, existence form: under the good-cube and Green function estimates of
-Dario and Gu and the density tail in dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, some events
-satisfy the regularity input. -/
+/-- Under the good cube and Green function estimates of Dario and Gu and the density tail in
+dimension `d ≥ 2`, with `θ(p) > 0` and `κ > 0`, some events satisfy `RegularityInput`. -/
 theorem exists_regularityInput (hd : 2 ≤ d) {κ : ℝ} (hθ : 0 < percolationProbability d p)
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :

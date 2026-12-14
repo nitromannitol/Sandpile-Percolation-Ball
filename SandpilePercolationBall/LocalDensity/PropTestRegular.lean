@@ -2,18 +2,12 @@ import SandpilePercolationBall.LocalDensity.PropTestBorel
 import SandpilePercolationBall.LocalDensity.PropTestInputs
 
 /-!
-# Regularity at all starts
+# Regularity about all points of a large cube
 
-S4(a) of the blueprint (source l.764): almost surely, for `n` large, regularity at the scale
-`D = listScale R s₀` of the lists, `R = n^{1/d}`, holds about every start `o'` of the cube
-`Q_{⌈c R⌉}(0)`. Regularity fails with probability at most `exp(-(log D)^8)` about each start, there
-are `O(R^d) = O(n)` starts, and `(log D)^8 ≥ 0.75^8 (log R)^{4.896}`; so the expected number of
-failures at scale `n` is at most `n^{-2}` for `n` large, and Borel–Cantelli concludes.
-
-## Main statements
-
-* `eventually_card_mul_exp_le`: the numeric bound `(2⌈c R⌉ + 1)^d e^{-(log D)^8} ≤ n^{-2}`.
-* `ae_eventually_regular`: regularity at all starts, almost surely for `n` large.
+Almost surely, for `n` large, regularity at the scale `D = listScale R s₀`, `R = n^{1/d}`, holds
+about every point `o'` of the cube `Q_{⌈c R⌉}(0)`. It fails about a given point with probability
+at most `exp(-(log D)^8)`, so the expected number of failures at scale `n` is at most `n^{-2}`,
+and Borel-Cantelli applies.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -22,7 +16,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The numeric core: `K L + K ≤ M` when `M ≥ L^4 / 10` and `L ≥ 10 (K + 1)`, `L ≥ 1`. -/
+/-- `K L + K ≤ M` when `M ≥ L^4 / 10` and `L ≥ 10 (K + 1)`, `L ≥ 1`. -/
 theorem le_of_log_le_quartic {L M K : ℝ} (hL : 1 ≤ L) (hK : 0 ≤ K) (hLK : 10 * (K + 1) ≤ L)
     (hM : L ^ 4 / 10 ≤ M) : K * L + K ≤ M := by
   have hL0 : 0 ≤ L := by linarith
@@ -71,7 +65,7 @@ theorem eventually_card_mul_exp_le (hd : 1 ≤ d) {s₀ : ℕ} (hs₀ : 1 ≤ s�
       have : (d : ℝ) ≠ 0 := by exact_mod_cast (by omega : d ≠ 0)
       field_simp
     rw [this, Real.rpow_one]
-  -- the number of starts
+  -- the number of points
   have hcard : ((2 * ⌈c * R⌉₊ + 1 : ℕ) : ℝ) ≤ (2 * |c| + 3) * R := by
     have h₁ : (⌈c * R⌉₊ : ℝ) ≤ |c| * R + 1 := by
       rcases le_or_gt (c * R) 0 with h | h
@@ -130,8 +124,8 @@ theorem eventually_card_mul_exp_le (hd : 1 ≤ d) {s₀ : ℕ} (hs₀ : 1 ≤ s�
   rw [← hn2]
   exact hexp
 
-/-- **Regularity at all starts** (S4(a)). Almost surely, for `n` large, every start `o'` of the
-cube `Q_{⌈c R⌉}(0)`, `R = n^{1/d}`, is regular at the scale `D = listScale R s₀`. -/
+/-- **Regularity about all points.** Almost surely, for `n` large, every `o'` of the cube
+`Q_{⌈c R⌉}(0)`, `R = n^{1/d}`, is regular at the scale `D = listScale R s₀`. -/
 theorem ae_eventually_regular (hd : 1 ≤ d) {p : unitInterval}
     {Reg : ℕ → Site d → Set (Config d)} (hreg : RegularityInput d p Reg) {s₀ : ℕ}
     (hs₀ : 1 ≤ s₀) (c : ℝ) :

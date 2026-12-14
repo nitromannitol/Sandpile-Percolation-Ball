@@ -4,29 +4,12 @@ import SandpilePercolationBall.LocalDensity.PropTestProduct
 /-!
 # The conditional probability of a list event
 
-Section 7 of the source, the bound `P(list event | reveal) ≤ (2q)^{c₁N} + J₀^N e^{-D^{0.1}}`
-(S4(b)–(c) of the blueprint). Fix a list: centres `Z` with slopes `b_z`, and the reveal for the
-set `A'` at scale `D`. On a reference completion `ω₀` of the reveal, the local data of the centres
-are fixed; on every completion the phase `r_z` at the centre `z` is `θ_z - (H + b_z · Φ)` with `θ_z`
-fixed (the term `t T_z`), and the indicator of the list event is at most the product of the
-majorants `p_z(r_z) = m_z + ∑_g c_{z,g} e^{2πi⟨g, r_z⟩}` (`ListMajorant`, `IsListMajorant`).
-Expanding the product, the constant term is `∏_z m_z ≤ (2q)^{|Z|}`; every other term is
-`e^{2πi c₀}` times the conditional characteristic function of the phase `F` of (finiteF) for the
-poles `f_z = -g_z`, so (cancel) bounds it by `e^{-D^{0.1}}`, and the coefficients sum to at most
-`J^{|Z|}`. Averaging over the reveal gives the bound on the probability of the list event
-(`list_event_prob_le`).
-
-## Main definitions
-
-* `listChar`: the character `e^{2πi⟨g, θ - (H + b · Φ)⟩}` on a configuration.
-* `piExtend`: a choice of one frequency per centre, extended by zero.
-* `ListMajorant`, `IsListMajorant`: the majorants of a list on a reference completion.
-
-## Main statements
-
-* `norm_sum_prod_listChar_le`: the nonconstant terms, by (cancel).
-* `sum_indicator_le_of_isListMajorant`: the conditional probability given the reveal.
-* `list_event_prob_le`: the probability of the list event.
+The bound `(2q)^{|Z|} + J^{|Z|} e^{-D^{0.1}}` for the probability of the event of a list with
+centers `Z` and vectors `b_z`, as in Steps 2, 4 and 5 of Section 6.9. The indicator of the event
+is at most the product of the majorants `p_z(r_z) = ∑_g c_{z,g} e^{2πi⟨g, r_z⟩}`, where
+`r_z = θ_z - (H + b_z · Φ)` and `θ_z` is fixed. Expanding the product, the constant term is at
+most `(2q)^{|Z|}`, every other term is bounded by `CancelFiniteInput`, and the coefficients sum to
+at most `J^{|Z|}`. Averaging over the fixed bonds gives `list_event_prob_le`.
 -/
 
 open MeasureTheory Complex Finset
@@ -39,14 +22,14 @@ variable {d : ℕ}
 /-! ### Characters and majorants -/
 
 /-- The character `e^{2πi⟨g, θ - (H + b · Φ)⟩}` of the frequency `g` on the configuration `ω`,
-with the pairing over `Q`, `H` the tangent solution of `ω` and `Φ = Ψ ω`. -/
+with the pairing over `Q`, `H` the solution `tangentSolution` of `ω` and `Φ = Ψ ω`. -/
 noncomputable def listChar (Ψ : Config d → Site d → Space d) (X₀ : Space d) (ρ : ℝ)
     (P : Space d → ℝ) (t R : ℝ) (Q : Finset (Site d)) (θ : Site d → ℝ) (b : Space d)
     (g : Site d → ℤ) (ω : Config d) : ℂ :=
   exp (2 * π * I * ((∑ s ∈ Q, (g s : ℝ) * (θ s - (tangentSolution ω X₀ ρ P t R s +
     ⟪b, Ψ ω s⟫)) : ℝ) : ℂ))
 
-/-- A choice `σ` of one frequency per centre of `Z`, extended by zero off `Z`. -/
+/-- A choice `σ` of one frequency per center of `Z`, extended by zero off `Z`. -/
 noncomputable def piExtend (Z : Finset (Site d)) (σ : ∀ z ∈ Z, Site d → ℤ) :
     Site d → Site d → ℤ :=
   fun z => if hz : z ∈ Z then σ z hz else 0
@@ -55,26 +38,24 @@ theorem piExtend_of_mem {Z : Finset (Site d)} (σ : ∀ z ∈ Z, Site d → ℤ)
     (hz : z ∈ Z) : piExtend Z σ z = σ z hz := by
   simp only [piExtend, hz, ↓reduceDIte]
 
-/-- The majorants `p_z(r) = ∑_{g ∈ freq z} coeff z g e^{2πi⟨g, r⟩}` of the centres of a list, the
-constant term being the frequency `0`, and the fixed parts `offset z = θ_z` of the phases. -/
+/-- The majorants `p_z(r) = ∑_{g ∈ freq z} coeff z g e^{2πi⟨g, r⟩}` at the centers of a list, the
+constant term being the frequency `0`, and the fixed functions `offset z = θ_z`. -/
 structure ListMajorant (d : ℕ) where
-  /-- The frequencies at each centre. -/
+  /-- The frequencies at each center. -/
   freq : Site d → Finset (Site d → ℤ)
-  /-- The coefficients at each centre. -/
+  /-- The coefficients at each center. -/
   coeff : Site d → (Site d → ℤ) → ℂ
-  /-- The fixed part of the phase at each centre. -/
+  /-- The fixed function `θ_z` at each center. -/
   offset : Site d → Site d → ℝ
 
-/-- **The majorants of a list on a reference completion `ω₀`.** The list has centres `Z`, slopes
-`b`, reveal set `A'` at scale `D` about `o'`, radius `R`, reference slope `b₀` and tangent slope
-`h`; the event is `T`. On `ω₀`:
+/-- **The majorants of a list on a reference configuration `ω₀`**, for the event `T`:
 
-* the frequency `0` is present at each centre, with real coefficient `m_z ∈ [0, 2q]`, and the
-  coefficients at each centre sum to at most `J` in modulus;
-* on every completion of the reveal, the indicator of `T` is at most the real part of the product
-  of the majorants evaluated at the phases `θ_z - (H + b_z · Φ)`;
-* for every choice of frequencies, not all zero, the hypotheses of (finiteF) hold on `ω₀` for the
-  poles `f_z = -g_z`, with some level `W`. -/
+* the frequency `0` is present at each center, with real coefficient `m_z ∈ [0, 2q]`, and the
+  coefficients at each center sum to at most `J` in modulus;
+* for every assignment of the random bonds, the indicator of `T` is at most the real part of the
+  product of the majorants evaluated at `θ_z - (H + b_z · Φ)`;
+* for every choice of frequencies, not all zero, `FiniteFData` holds on `ω₀` for the charges
+  `f_z = -g_z`, with some `W`. -/
 structure IsListMajorant (p : unitInterval) (a : ℝ) (Reg : ℕ → Site d → Set (Config d)) (B : ℕ)
     (Ψ : Config d → Site d → Space d) (X₀ : Space d) (ρ : ℝ) (P : Space d → ℝ)
     (t C c γ δ : ℝ) (D : ℕ) (o' : Site d) (A' : Finset (Site d)) (R : ℝ) (Z : Finset (Site d))
@@ -95,7 +76,7 @@ structure IsListMajorant (p : unitInterval) (a : ℝ) (Reg : ℕ → Site d → 
 /-! ### The nonconstant terms -/
 
 /-- The product of the characters of a choice of frequencies is `e^{2πi c₀} e^{2πi F}`, with `c₀`
-the pairing with the fixed parts and `F` the phase of (finiteF) for the poles `-g_z`. -/
+the pairing with the functions `θ_z` and `F` the sum `finiteFPhase` for the charges `-g_z`. -/
 theorem prod_listChar_eq (Ψ : Config d → Site d → Space d) (X₀ : Space d) (ρ : ℝ)
     (P : Space d → ℝ) (t R : ℝ) (Q Z : Finset (Site d)) (θ : Site d → Site d → ℝ)
     (b : Site d → Space d) (σ : ∀ z ∈ Z, Site d → ℤ) (ω : Config d) :
@@ -122,9 +103,9 @@ theorem prod_listChar_eq (Ψ : Config d → Site d → Space d) (X₀ : Space d)
   refine Finset.sum_congr rfl fun s _ => ?_
   ring
 
-/-- **The nonconstant terms**, by (cancel): the average over the unrevealed bits of the product of
-the characters of a choice of frequencies has modulus at most the bound on the conditional
-characteristic function of the phase of (finiteF) for the poles `-g_z`. -/
+/-- **The nonconstant terms**: the average over the random bonds of the product of the characters
+of a choice of frequencies has modulus at most the bound on the conditional expectation of
+`e^{2πi F}` for the charges `-g_z`. -/
 theorem norm_sum_prod_listChar_le (p : unitInterval) (Ψ : Config d → Site d → Space d)
     (X₀ : Space d) (ρ : ℝ) (P : Space d → ℝ) (t R : ℝ) (Q Z : Finset (Site d))
     (θ : Site d → Site d → ℝ) (b : Site d → Space d) (σ : ∀ z ∈ Z, Site d → ℤ) (ω₀ : Config d)
@@ -149,10 +130,9 @@ theorem norm_sum_prod_listChar_le (p : unitInterval) (Ψ : Config d → Site d �
 
 /-! ### The conditional probability -/
 
-/-- **The conditional probability of a list event given the reveal.** On a reference completion
-`ω₀` carrying majorants of the list, for `D` beyond the threshold of (cancel), the average of the
-indicator of the list event over the unrevealed bits is at most `(2q)^{|Z|} + J^{|Z|} ε`, where
-`ε = e^{-D^{0.1}}`. -/
+/-- **The conditional probability of a list event.** If `ω₀` carries majorants of the list and the
+cancellation bound holds at scale `D`, then the average over the random bonds of the indicator of
+`T` is at most `(2q)^{|Z|} + J^{|Z|} e^{-D^{0.1}}`. -/
 theorem sum_indicator_le_of_isListMajorant {p : unitInterval} {a : ℝ}
     {Reg : ℕ → Site d → Set (Config d)} {B : ℕ} {Ψ : Config d → Site d → Space d} {X₀ : Space d}
     {ρ : ℝ} {P : Space d → ℝ} {t C c γ δ : ℝ} {D : ℕ} {o' : Site d} {A' : Finset (Site d)}
@@ -199,11 +179,10 @@ theorem sum_indicator_le_of_isListMajorant {p : unitInterval} {a : ℝ}
   have h₃ := mul_le_mul_of_nonneg_left h₂ hε
   linarith
 
-/-- **The probability of a list event** (S4(b)–(c)). Assume (cancel) for (finiteF). Fix the data
-of the tangent solution and the constants of (finiteF). For `D` large, let `T` be a measurable
-event such that every `ω₀ ∈ T`, as a reference completion of the reveal for `A'` at scale `D`,
-carries majorants of the list with constant terms at most `2q` and coefficients summing to at most
-`J`. Then `P(T) ≤ (2q)^{|Z|} + J^{|Z|} e^{-D^{0.1}}`. -/
+/-- **The probability of a list event.** Assume `CancelFiniteInput`. For `D` large, let `T` be a
+measurable event such that every `ω₀ ∈ T` carries majorants of the list, with constant terms at
+most `2q` and coefficients summing to at most `J`. Then
+`P(T) ≤ (2q)^{|Z|} + J^{|Z|} e^{-D^{0.1}}`. -/
 theorem list_event_prob_le {p : unitInterval} {a : ℝ} {Reg : ℕ → Site d → Set (Config d)}
     {B : ℕ} (hcancel : CancelFiniteInput d p a Reg B) {X₀ : Space d} {ρ : ℝ}
     {P : Space d → ℝ} (t : ℝ) (hρ : 0 < ρ) (hP : IsHarmonicQuadratic P) (C c γ δ : ℝ)

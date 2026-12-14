@@ -1,35 +1,13 @@
 import SandpilePercolationBall.LocalDensity.ProtectBase
 
 /-!
-# Protecting sums: the geometry of the patterns and the finite families of charges
+# The geometry of the patterns and the finite families of charges
 
-Fix the axis vector `e = e₁`, the first coordinate vector. For the pattern of size `2^j s₀` with
-left endpoint `start`, let `U` be the union of the cubes `Q_{m+1}(z)` over its centres
-`z = start + p e`. It has at most `2^j s₀ (2m + 3)^d` sites, and since every position satisfies
-`0 ≤ p ≤ b₀ (2 ⌈exp ((2^j s₀)^{0.9})⌉ - 1)`, it lies in a cube of side comparable to
-`b₀ ⌈exp ((2^j s₀)^{0.9})⌉` around `start`.
-
-The sum of an admissible list vanishes off `U` and has entries at most `2^j s₀ J₀` in absolute
-value. Hence it lies in the finite family of the integer charges vanishing off `U` with entries at
-most `N = 2^j s₀ J₀`, which has at most `(2N + 1)^{#U}` members and does not depend on the
-configuration.
-
-The two halves of the pattern of size `2^{j+1} s₀` with left endpoint `0` have left endpoints `0`
-and `patternShift s₀ b₀ j • e`. If `R + m + 1 + 2 ⌈exp ((2^j s₀)^{0.9})⌉` is less than
-`⌈exp ((2^{j+1} s₀)^{0.9})⌉`, the set `U` of each half avoids the cube of radius `R` around the
-left endpoint of the other half.
-
-## Main statements
-
-* `SandpileBall.card_patternSupport_le`: `U` has at most `2^j s₀ (2m + 3)^d` sites.
-* `SandpileBall.card_boundedCharges_le`: the charges vanishing off `U` with entries at most `N`
-  are at most `(2N + 1)^{#U}`.
-* `SandpileBall.IsAdmissibleList.listPole_mem_boundedCharges`: the sum of an admissible list is
-  such a charge, with `N = 2^j s₀ J₀`.
-* `SandpileBall.patternSupport_subset_latticeCube`: `U` lies in the cube of radius
-  `2 b₀ ⌈exp ((2^j s₀)^{0.9})⌉ + m + 1` around `start`.
-* `SandpileBall.notMem_latticeCube_of_mem_patternSupport_right`,
-  `SandpileBall.notMem_latticeCube_of_mem_patternSupport_left`: the separation of the halves.
+Let `e` be the first coordinate vector and `U` the union of the cubes `Q_{m+1}(z)` over the
+centers of a pattern of size `2^j s₀`. The sum of an admissible list vanishes off `U` and has
+entries at most `2^j s₀ J₀` in absolute value, so it lies in a finite family which does not depend
+on the configuration. The file also shows that the two halves of a pattern of size `2^{j+1} s₀`
+are far apart.
 -/
 
 namespace SandpileBall
@@ -38,7 +16,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-- The union `U` of the cubes `Q_{m+1}(z)` over the centres `z` of the pattern of size `2^j s₀`
+/-- The union `U` of the cubes `Q_{m+1}(z)` over the centers `z` of the pattern of size `2^j s₀`
 with left endpoint `start`. -/
 noncomputable def patternSupport (P : ProtectSetup d) (s₀ j : ℕ) (start : Site d) :
     Finset (Site d) :=
@@ -48,7 +26,7 @@ noncomputable def patternSupport (P : ProtectSetup d) (s₀ j : ℕ) (start : Si
 theorem card_patternPositions_le (s₀ b₀ j : ℕ) : #(patternPositions s₀ b₀ j) ≤ 2 ^ j * s₀ :=
   card_image_le.trans (card_range _).le
 
-/-- `U` has at most `2^j s₀ (2m + 3)^d` sites. -/
+/-- `U` has at most `2^j s₀ (2m + 3)^d` points. -/
 theorem card_patternSupport_le (P : ProtectSetup d) (s₀ j : ℕ) (start : Site d) :
     #(patternSupport P s₀ j start) ≤ 2 ^ j * s₀ * (2 * P.m + 3) ^ d := by
   refine card_biUnion_le.trans ?_
@@ -127,7 +105,7 @@ theorem IsAdmissibleList.listPole_mem_boundedCharges {P : ProtectSetup d} {s₀ 
 
 /-! ### The geometry of the patterns -/
 
-/-- Along the first axis, a site of `U` is within `m + 1` of `start₁ + p` for some
+/-- Along the first axis, a point of `U` is within `m + 1` of `start₁ + p` for some
 `0 ≤ p ≤ b₀ (2 ⌈exp ((2^j s₀)^{0.9})⌉ - 1)`. -/
 theorem exists_abs_sub_le_of_mem_patternSupport (hd : 0 < d) {P : ProtectSetup d}
     (he : P.e = Pi.single ⟨0, hd⟩ 1) {s₀ : ℕ} (hs₀ : 1 ≤ s₀) {j : ℕ} {start x : Site d}

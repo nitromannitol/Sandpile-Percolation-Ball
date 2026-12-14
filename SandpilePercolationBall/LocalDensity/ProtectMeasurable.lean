@@ -4,26 +4,13 @@ import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
 /-!
 # Measurability of exceptional patterns and of the marking
 
-The admissibility of a fixed choice list is a measurable event: it involves finitely many events
-`{x ∈ V}`, the events `{shiftConfig z ω ∈ E}` and the membership of fixed charges in the local
-lattices. An exceptional pattern is a union over the choice lists, and only the values of a list
-at the positions of the pattern matter, where admissible lists take finitely supported values; so
-the union may be taken over the countable set `ℤ →₀ (ℤ^d →₀ ℤ)`. The marking is a countable union
-of exceptional patterns.
-
-The moment enters through the events `{ω | f is neutral on V and |β ω f| < t}`. They are assumed
-measurable for a σ-algebra `M` containing the Borel sets of configurations; the conclusion is
-measurability for `M`. With `M` the Borel σ-algebra this gives measurable events, and with `M`
-the σ-algebra of null measurable sets for a measure `μ` it gives null measurable events, which is
-the relevant case when the moment is only almost everywhere equal to a random variable.
-
-## Main statements
-
-* `SandpileBall.measurableSet_isAdmissibleList`: admissibility is measurable.
-* `SandpileBall.measurableSet_isExceptionalPattern_of_le`,
-  `SandpileBall.measurableSet_isMarkedSite_of_le`: measurability for a σ-algebra `M`.
-* `SandpileBall.measurableSet_isMarkedSite`, `SandpileBall.nullMeasurableSet_isMarkedSite`: the
-  marking is measurable, resp. null measurable.
+Admissibility of a fixed list is a measurable event, and only the values of a list at the
+positions of the pattern matter, so an exceptional pattern is a countable union over lists and the
+marking is a countable union of exceptional patterns. The pairing enters through the events
+`{f neutral on V, |β ω f| < t}`. If they are measurable for a σ-algebra `M` containing the Borel
+sets of configurations, then so is the marking. With `M` the σ-algebra of null measurable sets
+this gives null measurability, which is the case needed for the pairing with harmonic
+coordinates.
 -/
 
 namespace SandpileBall
@@ -42,8 +29,8 @@ theorem measurableSet_shiftConfig_mem {E : Set (Config d)} (hE : MeasurableSet E
   rw [coe_shiftConfigEquiv] at h
   exact h
 
-/-- The membership of the restriction of a fixed ambient charge to `S_z` in the local lattice of
-`z` is a measurable event. -/
+/-- That the restriction of a fixed charge to `S_z` lies in the lattice of `z` is a measurable
+event. -/
 theorem measurableSet_restrict_mem_localLattice (z : Site d) (m A : ℕ) (g : Site d → ℤ) :
     MeasurableSet {ω : Config d |
       (fun x : cubeSites ω z (m + 1) => g x) ∈ localLattice ω z m A} := by
@@ -64,7 +51,7 @@ theorem measurableSet_restrict_mem_localLattice (z : Site d) (m A : ℕ) (g : Si
     (measurableSet_cubeSites_eq z (m + 1) T).inter
       (measurableSet_mem_representableLattice T _ _)
 
-/-- Neutrality of a fixed pole on the infinite cluster is a measurable event. -/
+/-- Neutrality of a fixed charge on the infinite cluster is a measurable event. -/
 theorem measurableSet_isNeutralPoleOn (f : Site d → ℤ) :
     MeasurableSet {ω : Config d | IsNeutralPoleOn ω f} := by
   have heq : {ω : Config d | IsNeutralPoleOn ω f} = ⋃ S : Finset (Site d),
@@ -79,7 +66,7 @@ theorem measurableSet_isNeutralPoleOn (f : Site d → ℤ) :
 
 variable {P : ProtectSetup d}
 
-/-- Good choices at a fixed centre form a measurable event. -/
+/-- Good choices at a fixed center form a measurable event. -/
 theorem measurableSet_isGoodChoice (hE : MeasurableSet P.E) (z : Site d) (g : Site d → ℤ) :
     MeasurableSet {ω : Config d | IsGoodChoice P ω z g} := by
   have heq : {ω : Config d | IsGoodChoice P ω z g} =
@@ -98,7 +85,7 @@ theorem measurableSet_isGoodChoice (hE : MeasurableSet P.E) (z : Site d) (g : Si
     ext ω
     exact ⟨fun h => h hx, fun h _ => h⟩
 
-/-- Admissibility of a fixed choice list is a measurable event. -/
+/-- Admissibility of a fixed list is a measurable event. -/
 theorem measurableSet_isAdmissibleList (hE : MeasurableSet P.E) (s₀ j : ℕ) (start : Site d)
     (c : ℤ → Site d → ℤ) : MeasurableSet {ω : Config d | IsAdmissibleList P s₀ ω j start c} := by
   have heq : {ω : Config d | IsAdmissibleList P s₀ ω j start c} =
@@ -126,8 +113,8 @@ section Truncation
 
 variable {P : ProtectSetup d} {s₀ j : ℕ} {start : Site d}
 
-/-- The truncation of a choice list to the positions of the pattern and to the cubes `Q_{m+1}` of
-their centres, as a finitely supported list of finitely supported poles. -/
+/-- The truncation of a list to the positions of the pattern and to the cubes `Q_{m+1}` of their
+centers, as a finitely supported list of finitely supported charges. -/
 noncomputable def truncList (P : ProtectSetup d) (s₀ j : ℕ) (start : Site d)
     (c : ℤ → Site d → ℤ) : ℤ →₀ (Site d →₀ ℤ) :=
   Finsupp.onFinset (patternPositions s₀ P.b₀ j)
@@ -261,7 +248,7 @@ theorem measurableSet_isExceptionalPattern_of_le (hE : MeasurableSet P.E)
       ((measurableSet_isNeutralPoleOn_le_of_le hM hβ _ _).union
         (measurableSet_isNeutralPoleOn_le_of_le hM hβ _ _))).inter (hβ _ _)
 
-/-- The marked sites are the centres of the exceptional translates of the patterns. -/
+/-- The marked points are the centers of the exceptional translates of the patterns. -/
 theorem setOf_isMarkedSite_eq (s₀ : ℕ) (x : Site d) :
     {ω | IsMarkedSite P β s₀ ω x} = ⋃ j, ⋃ p ∈ patternPositions s₀ P.b₀ j,
       {ω | IsExceptionalPattern P β s₀ ω j (x - p • P.e)} := by
@@ -289,21 +276,21 @@ end Generic
 
 variable {P : ProtectSetup d} {β : Config d → (Site d → ℤ) → ℝ}
 
-/-- **The marking is measurable** when the moments of neutral poles are measurable. -/
+/-- **The marking is measurable** when the pairings of neutral charges are measurable. -/
 theorem measurableSet_isMarkedSite (hE : MeasurableSet P.E)
     (hβ : ∀ f t, MeasurableSet {ω : Config d | IsNeutralPoleOn ω f ∧ |β ω f| < t}) (s₀ : ℕ)
     (x : Site d) : MeasurableSet {ω | IsMarkedSite P β s₀ ω x} :=
   measurableSet_isMarkedSite_of_le hE le_rfl hβ s₀ x
 
-/-- **The marking is null measurable** when the moments of neutral poles are null measurable,
-e.g. almost everywhere equal to random variables. -/
+/-- **The marking is null measurable** when the pairings of neutral charges are null measurable,
+for example almost everywhere equal to random variables. -/
 theorem nullMeasurableSet_isMarkedSite (μ : Measure (Config d)) (hE : MeasurableSet P.E)
     (hβ : ∀ f t, NullMeasurableSet {ω : Config d | IsNeutralPoleOn ω f ∧ |β ω f| < t} μ)
     (s₀ : ℕ) (x : Site d) : NullMeasurableSet {ω | IsMarkedSite P β s₀ ω x} μ :=
   measurableSet_isMarkedSite_of_le (M := NullMeasurableSpace.instMeasurableSpace (μ := μ)) hE
     (fun _ ht => MeasurableSet.nullMeasurableSet (μ := μ) ht) hβ s₀ x
 
-/-- **Exceptional patterns are null measurable** when the moments of neutral poles are. -/
+/-- **Exceptional patterns are null measurable** when the pairings of neutral charges are. -/
 theorem nullMeasurableSet_isExceptionalPattern (μ : Measure (Config d))
     (hE : MeasurableSet P.E)
     (hβ : ∀ f t, NullMeasurableSet {ω : Config d | IsNeutralPoleOn ω f ∧ |β ω f| < t} μ)

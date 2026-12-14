@@ -2,25 +2,10 @@ import SandpilePercolationBall.LocalDensity.ProtectDef
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Elementary estimates for the induction step of (protect)
+# Elementary estimates for the larger sizes
 
-In the induction step of the protection estimate the size doubles from `t` to `2 t`. This file
-collects elementary inequalities in the real variable `t` used there.
-
-## Main statements
-
-* `SandpileBall.eventually_natCast_mul_rpow_le`: `b t^p ≤ c t^q` for large `t` when `c > 0` and
-  `p < q`; `SandpileBall.eventually_natCast_le_mul_rpow` is the case `p = 0`.
-* `SandpileBall.pow_le_exp_natCast_mul`: `x^n ≤ e^{n a}` when `0 ≤ x ≤ e^a`.
-* `SandpileBall.natCast_mul_succ_pow_le_exp`: `(A t + 1)^{A t} ≤ exp (5 (A + 1)^{1.2} t^{1.2})`
-  for `t ≥ 1`, since `log x ≤ 5 x^{0.2}`.
-* `SandpileBall.four_mul_add_one_pow_le_exp`: `(4 D + 1)^d ≤ e^{d (5 + a)}` when `1 ≤ D ≤ e^a`.
-* `SandpileBall.exp_two_mul_le_two_pow`: `e^{2P} ≤ 2^K` when `0 ≤ P` and `4 P ≤ K`.
-* `SandpileBall.two_mul_add_mul_le_exp`: a sum `2 q + 2 N₁ N₂ k p r` of terms bounded by
-  exponentials is at most `e^{-S/40}`.
-* `SandpileBall.rpow_nine_tenths_two_mul_bounds`: `1.8 t^{0.9} ≤ (2 t)^{0.9} ≤ 1.9 t^{0.9}`.
-* `SandpileBall.rpow_thirteen_tenths_two_mul_bounds`: `2 t^{1.3} ≤ (2 t)^{1.3} ≤ 4 t^{1.3}`.
-* `SandpileBall.two_mul_rpow_le_protectP₀`: `2 t^{1.56} ≤ P₀ = exp ((d + 2) t^{0.78})`.
+The size of a pattern doubles from `t` to `2 t`. This file collects the elementary inequalities
+in the real variable `t` used there.
 -/
 
 namespace SandpileBall

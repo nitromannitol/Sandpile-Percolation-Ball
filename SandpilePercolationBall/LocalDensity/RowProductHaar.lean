@@ -2,30 +2,13 @@ import SandpilePercolationBall.LocalDensity.RowProductLattice
 import SandpilePercolationBall.LocalDensity.InterfacePairing
 
 /-!
-# The Haar law of phases on a good row is a product
+# The Haar law on a row that splits is a product
 
-Fix a configuration `ω`, a finite set `Z` of centres and an integer `m`, put
-`S_z = V ∩ Q_{m+1}(z)` and `S = ⋃_{z ∈ Z} S_z`, and assume that the sets `S_z` are pairwise
-disjoint and that the row splits (the conclusion of Proposition `row`). Let `r` be Haar
-distributed on the annihilator `𝒯(S)` of `LL(S)`. Then:
-
-* the restrictions `r|_{S_z}`, `z ∈ Z`, are independent, and `r|_{S_z}` is Haar distributed on
-  the local group `𝒯_z`, the annihilator of the local lattice of `z`;
-* the local group `𝒯_z` is `𝒯(S_z)`, so the marginal on `S_z` is also the restriction of the Haar
-  law on `𝒯(S)` to `S_z`; this part does not use disjointness;
-* the product structure persists after shifting each restriction `r|_{S_z}` by the reduction
-  modulo one of a real function harmonic on `V ∩ Q_{A m}(z)`, since each local Haar law is
-  invariant under such shifts (`map_add_coe_localHaar`).
-
-## Main statements
-
-* `map_restrictPieces_haarAnnihilator_compactLattice`,
-  `haarAnnihilator_compactLattice_setOf_forall_mem`: the product structure.
-* `map_restrictPiece_haarAnnihilator_compactLattice`,
-  `localHaar_eq_haarAnnihilator_compactLattice`: the marginals.
-* `map_restrictPieces_add_haarAnnihilator_compactLattice`,
-  `haarAnnihilator_compactLattice_setOf_forall_add_mem`: the product structure after harmonic
-  shifts.
+Fix `ω`, a finite set `Z` of centers and `m`, put `S_z = V ∩ Q_{m+1}(z)` and `S = ⋃_{z ∈ Z} S_z`,
+and assume that the sets `S_z` are pairwise disjoint and that the row splits in the sense of
+`RowSplits`. If `r` has the Haar law on `L(S)^⊥`, then the restrictions `r|_{S_z}` are independent
+with the Haar laws on `L_z^⊥`, also after adding to each the class of a real function harmonic on
+`V ∩ Q_{A m}(z)`.
 -/
 
 open MeasureTheory
@@ -34,10 +17,10 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d} {Z : Finset (Site d)} {m A : ℕ}
 
-/-- **Product structure of the Haar law of phases on a row.** Let the sets `S_z = V ∩ Q_{m+1}(z)`,
-`z ∈ Z`, be pairwise disjoint and let the row split. If `r` is Haar distributed on the
-annihilator of `LL(S)`, `S = ⋃_{z ∈ Z} S_z`, then the restrictions `r|_{S_z}` are independent and
-`r|_{S_z}` is Haar distributed on the local group `𝒯_z`. -/
+/-- **The Haar law on a row is a product.** Let the sets `S_z = V ∩ Q_{m+1}(z)`, `z ∈ Z`, be
+pairwise disjoint and let the row split. If `r` has the Haar law on `L(S)^⊥`,
+`S = ⋃_{z ∈ Z} S_z`, then the restrictions `r|_{S_z}` are independent and `r|_{S_z}` has the Haar
+law on `L_z^⊥`. -/
 theorem map_restrictPieces_haarAnnihilator_compactLattice
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) :
@@ -45,10 +28,9 @@ theorem map_restrictPieces_haarAnnihilator_compactLattice
         restrictPieces = Measure.pi fun z : Z => localHaar ω z m A :=
   map_restrictPieces_haarAnnihilator hT (mem_compactLattice_biUnion_iff hT hsplit)
 
-/-- **Product structure of the Haar law of phases on a row, on product events.** Under the
-hypotheses of `map_restrictPieces_haarAnnihilator_compactLattice`, the probability that
-`r|_{S_z} ∈ B_z` for every `z ∈ Z` is the product of the local Haar probabilities of the events
-`B_z`. -/
+/-- **The same on product events.** Under the hypotheses of
+`map_restrictPieces_haarAnnihilator_compactLattice`, the probability that `r|_{S_z} ∈ B_z` for
+every `z ∈ Z` is the product of the Haar probabilities of `B_z` on `L_z^⊥`. -/
 theorem haarAnnihilator_compactLattice_setOf_forall_mem
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) (B : (z : Z) → Set (cubeSites ω z (m + 1) → UnitAddCircle)) :
@@ -56,9 +38,8 @@ theorem haarAnnihilator_compactLattice_setOf_forall_mem
         {r | ∀ z, restrictPieces r z ∈ B z} = ∏ z : Z, localHaar ω z m A (B z) :=
   haarAnnihilator_setOf_forall_restrictPieces_mem hT (mem_compactLattice_biUnion_iff hT hsplit) B
 
-/-- **The marginals on a row.** For every centre `z` of a row that splits, the restriction to
-`S_z` of a phase Haar distributed on the annihilator of `LL(S)` is Haar distributed on the local
-group `𝒯_z`. -/
+/-- **The marginals on a row.** For every center `z` of a row that splits, the restriction to
+`S_z` of `r` with the Haar law on `L(S)^⊥` has the Haar law on `L_z^⊥`. -/
 theorem map_restrictPiece_haarAnnihilator_compactLattice (hsplit : RowSplits ω Z m A) (z : Z) :
     (haarAnnihilator (compactLattice ω (Z.biUnion fun z => cubeSites ω z (m + 1)))).map
         (fun r => restrictPieces r z) = localHaar ω z m A := by
@@ -66,16 +47,16 @@ theorem map_restrictPiece_haarAnnihilator_compactLattice (hsplit : RowSplits ω 
   exact map_restrict_haarAnnihilator_compactLattice
     (Finset.subset_biUnion_of_mem (fun z => cubeSites ω z (m + 1)) z.2)
 
-/-- For every centre `z` of a row that splits, the local group `𝒯_z` is the annihilator `𝒯(S_z)`
-of `LL(S_z)`, so the two Haar laws agree. -/
+/-- For every center `z` of a row that splits, `L_z^⊥` is `L(S_z)^⊥`, so the two Haar laws
+agree. -/
 theorem localHaar_eq_haarAnnihilator_compactLattice (hsplit : RowSplits ω Z m A) (z : Z) :
     localHaar ω z m A = haarAnnihilator (compactLattice ω (cubeSites ω z (m + 1))) := by
   rw [localHaar, compactLattice_cubeSites_eq_localLattice hsplit z]
 
 /-! ### Harmonic shifts -/
 
-/-- The local Haar probability of an event is unchanged when the event is translated by the
-reduction modulo one of a real function harmonic on `V ∩ Q_{A m}(z)`. -/
+/-- The Haar probability of an event on `L_z^⊥` is unchanged when the event is translated by the
+class of a real function harmonic on `V ∩ Q_{A m}(z)`. -/
 theorem localHaar_preimage_add_coe {z : Site d} {u : Site d → ℝ}
     (hu : ∀ x ∈ latticeCube z (A * m), x ∈ infiniteCluster ω → laplacian ω u x = 0)
     (B : Set (cubeSites ω z (m + 1) → UnitAddCircle)) :
@@ -90,9 +71,8 @@ theorem localHaar_preimage_add_coe {z : Site d} {u : Site d → ℝ}
 
 /-- **Product structure after harmonic shifts.** Under the hypotheses of
 `map_restrictPieces_haarAnnihilator_compactLattice`, let `u_z` be a real function harmonic on
-`V ∩ Q_{A m}(z)` for each `z ∈ Z`. If `r` is Haar distributed on the annihilator of `LL(S)`, then
-the shifted restrictions `r|_{S_z} + u_z` (modulo one) are independent, and each is Haar
-distributed on the local group `𝒯_z`. -/
+`V ∩ Q_{A m}(z)` for each `z ∈ Z`. If `r` has the Haar law on `L(S)^⊥`, then the shifted
+restrictions `r|_{S_z} + {u_z}` are independent with the Haar laws on `L_z^⊥`. -/
 theorem map_restrictPieces_add_haarAnnihilator_compactLattice
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) {u : Z → Site d → ℝ}
@@ -115,10 +95,10 @@ theorem map_restrictPieces_add_haarAnnihilator_compactLattice
   funext z
   exact map_add_coe_localHaar (hu z)
 
-/-- **Product structure after harmonic shifts, on product events.** Under the hypotheses of
+/-- **The same on product events.** Under the hypotheses of
 `map_restrictPieces_add_haarAnnihilator_compactLattice`, the probability that
-`r|_{S_z} + u_z ∈ B_z` (modulo one) for every `z ∈ Z` is the product of the local Haar
-probabilities of the events `B_z`. -/
+`r|_{S_z} + {u_z} ∈ B_z` for every `z ∈ Z` is the product of the Haar probabilities of `B_z` on
+`L_z^⊥`. -/
 theorem haarAnnihilator_compactLattice_setOf_forall_add_mem
     (hT : (Z : Set (Site d)).PairwiseDisjoint fun z => cubeSites ω z (m + 1))
     (hsplit : RowSplits ω Z m A) {u : Z → Site d → ℝ}

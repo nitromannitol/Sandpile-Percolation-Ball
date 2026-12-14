@@ -2,24 +2,11 @@ import SandpilePercolationBall.LocalDensity.ProtectStepNumericAux
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Numerical facts for the induction step of (protect)
+# Numerical facts for the larger sizes
 
-The induction step of the protection estimate passes from the size `t` to the size `s = 2 t`, at
-the scale `D = ⌈exp (0.8 s^{0.9})⌉`. Then `exp (0.8 s^{0.9}) ≤ D ≤ exp (0.8 s^{0.9} + 1)` and
-`1.8 t^{0.9} ≤ s^{0.9} ≤ 1.9 t^{0.9}`, so that `log D` is of order `t^{0.9}`: much smaller than
-`s^{1.3}`, and much larger than `log P₀ = (d + 2) t^{0.78}`. This file collects the resulting
-inequalities, valid for all large `t`.
-
-## Main statements
-
-* `SandpileBall.eventually_le_protectStepScale`: `D` exceeds any given integer.
-* `SandpileBall.eventually_protectStep_gap`: `D` fits between the gaps of the patterns:
-  `2 b₀ ⌈e^{t^{0.9}}⌉ + m + 1 ≤ ⌊D / 4⌋` and `2 D + m + 1 + 2 ⌈e^{t^{0.9}}⌉ < ⌈e^{s^{0.9}}⌉`.
-* `SandpileBall.eventually_protectStep_threshold`:
-  `4 D^{2d+1} exp (t^{1.3} + s^{1.3} / 10) ≤ exp (s^{1.3})` and `s^{1.3} / 10 ≤ (log D)^{1.9}`.
-* `SandpileBall.eventually_protectStep_moves`: for `K = ⌈4 P₀⌉`, the factor `2^K` absorbs
-  `C t^2 D^{2d+1} exp (P₀ + t^{1.3})`, the cost `(⌈D^{0.84}⌉ + B + 1)(K + 1)` is at most `⌊D / 8⌋`,
-  and the total error is at most `exp (-s^{1.3} / 40)`.
+The size of a pattern passes from `t` to `s = 2 t`, at the scale `D = ⌈exp (0.8 s^{0.9})⌉`. Then
+`log D` is of order `t^{0.9}`: much smaller than `s^{1.3}` and much larger than
+`log P₀ = (d + 2) t^{0.78}`. This file collects the resulting inequalities for large `t`.
 -/
 
 namespace SandpileBall
@@ -28,7 +15,7 @@ open Filter Real
 
 /-! ### The scale -/
 
-/-- The scale `D = ⌈exp (0.8 s^{0.9})⌉` of the induction step of (protect) at the size `s`. -/
+/-- The scale `D = ⌈exp (0.8 s^{0.9})⌉` at the size `s`. -/
 noncomputable def protectStepScale (s : ℕ) : ℕ := ⌈Real.exp (0.8 * (s : ℝ) ^ (0.9 : ℝ))⌉₊
 
 /-- `D ≥ exp (0.8 s^{0.9})`. -/
@@ -187,7 +174,7 @@ theorem eventually_protectStep_threshold (d : ℕ) :
     rw [h4] at h3
     linarith
 
-/-! ### The moves -/
+/-! ### The search over doubling scales -/
 
 /-- The budget `2^K`, `K ≥ 4 P₀`, absorbs `C t^2 D^{2d+1} exp (P₀ + t^{1.3})` for large `t`. -/
 private theorem protectStep_moves_first (d : ℕ) {Cm : ℝ} (hCm : 0 < Cm) :
@@ -275,7 +262,7 @@ private theorem protectStep_moves_second (d B : ℕ) :
       _ = D := hDD
   exact_mod_cast key
 
-/-- The total error of the induction step is at most `exp (-s^{1.3} / 40)` for large `t`, when
+/-- The total error at the larger sizes is at most `exp (-s^{1.3} / 40)` for large `t`, when
 `K + 1 ≤ 6 P₀`. -/
 private theorem protectStep_moves_third (d A : ℕ) :
     ∀ᶠ t : ℕ in atTop, ∀ K : ℕ, (K : ℝ) + 1 ≤ 6 * protectP₀ d t →

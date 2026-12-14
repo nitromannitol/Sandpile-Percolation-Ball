@@ -1,24 +1,12 @@
 import SandpilePercolationBall.LocalDensity.ProtectDef
 
 /-!
-# The probability that a site is marked
+# The probability that a point is marked
 
-A site `x` is marked if it is a centre of an exceptional pattern of some size `2^j s₀` and some
-translate. The pattern of size `2^j s₀` has at most `2^j s₀` positions `p`, and `x` is the centre
-of position `p` only for the translate with left endpoint `x - p e`. A union bound therefore gives
-`P(x marked) ≤ ∑_j 2^j s₀ B_j` as soon as every pattern of size `2^j s₀` is exceptional with
-probability at most `B_j`.
-
-With `B_0 = exp (C s₀ - c s₀^{1.404})` and `B_j = exp (-c (2^j s₀)^{1.3})` for `j ≥ 1`, the term
-`s₀ B_0` tends to zero, and the remaining sum is bounded by the tail `∑_{n ≥ s₀} n exp (-c n^{1.3})`
-of a convergent series, so `P(x marked) → 0` as `s₀ → ∞`.
-
-## Main statements
-
-* `SandpileBall.setOf_isMarkedSite_subset`: the event that `x` is marked is contained in the union
-  of the events that the translates having `x` as a centre are exceptional.
-* `SandpileBall.measure_isMarkedSite_le`: the union bound `P(x marked) ≤ ∑_j 2^j s₀ B_j`.
-* `SandpileBall.tendsto_measure_isMarkedSite`: `P(x marked) → 0` as `s₀ → ∞`.
+A point `x` is marked if it is a center of an exceptional pattern of some size `2^j s₀` and some
+translate. A union bound gives `P(x marked) ≤ ∑_j 2^j s₀ B_j` if every pattern of size `2^j s₀`
+is exceptional with probability at most `B_j`. With `B_0 = exp (C s₀ - c s₀^{1.404})` and
+`B_j = exp (-c (2^j s₀)^{1.3})` for `j ≥ 1`, the right side tends to zero as `s₀ → ∞`.
 -/
 
 namespace SandpileBall
@@ -30,8 +18,8 @@ variable {d : ℕ}
 
 /-! ### The union bound -/
 
-/-- A site `x` is marked only if one of the at most `2^j s₀` translates of the pattern of size
-`2^j s₀` having `x` as a centre is exceptional. -/
+/-- A point `x` is marked only if one of the at most `2^j s₀` translates of the pattern of size
+`2^j s₀` having `x` as a center is exceptional. -/
 theorem setOf_isMarkedSite_subset (P : ProtectSetup d) (β : Config d → (Site d → ℤ) → ℝ)
     (s₀ : ℕ) (x : Site d) :
     {ω | IsMarkedSite P β s₀ ω x} ⊆
@@ -118,8 +106,9 @@ theorem tsum_two_pow_succ_mul_le (G : ℕ → ℝ≥0∞) {s₀ : ℕ} (hs₀ : 
 
 /-! ### The limit -/
 
-/-- `P(x marked) → 0` as `s₀ → ∞`, given the per-pattern failure bounds
-`exp (C s₀ - c s₀^{1.404})` at the initial size and `exp (-c s^{1.3})`, `s = 2^j s₀`, above. -/
+/-- `P(x marked) → 0` as `s₀ → ∞`, given that a pattern of size `s₀` is exceptional with
+probability at most `exp (C s₀ - c s₀^{1.404})` and one of size `s = 2^j s₀`, `j ≥ 1`, with
+probability at most `exp (-c s^{1.3})`. -/
 theorem tendsto_measure_isMarkedSite (μ : Measure (Config d)) (P : ProtectSetup d)
     (β : Config d → (Site d → ℤ) → ℝ) (x : Site d) {C c : ℝ} (hc : 0 < c)
     (h0 : ∀ᶠ s₀ : ℕ in atTop, ∀ start, μ {ω | IsExceptionalPattern P β s₀ ω 0 start} ≤
