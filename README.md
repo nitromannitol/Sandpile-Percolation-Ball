@@ -166,7 +166,8 @@ Proved so far, without `sorry` and with only the standard axioms:
   invariance, almost sure existence and uniqueness of the infinite cluster, `θ(p) > 0`. From the
   cluster density estimate: convergence of the rescaled counting measure of the cluster to `θ`
   times Lebesgue measure, uniformly over centers at distance `O(s)` at scale `s`, also for counts
-  in balls. The pointwise ergodic theorem for cube averages of shifts of an integrable function of
+  in balls; the same with error `O(s^{-1/8})` for Lipschitz tests, at every center above a
+  threshold that is polylogarithmic in polynomial boxes. The pointwise ergodic theorem for cube averages of shifts of an integrable function of
   the configuration.
 * **Green functions.** Maximum principle on the cluster; uniqueness and almost sure existence of
   the normalized Green function; representation of finitely supported functions as Green

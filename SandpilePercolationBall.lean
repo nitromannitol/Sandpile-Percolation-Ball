@@ -26,3 +26,4 @@ import SandpilePercolationBall.Lattice.Animals
 import SandpilePercolationBall.Continuum.Identification
 import SandpilePercolationBall.Continuum.BallPotential
 import SandpilePercolationBall.Continuum.IdentificationNewton
+import SandpilePercolationBall.Percolation.DensityThreshold
