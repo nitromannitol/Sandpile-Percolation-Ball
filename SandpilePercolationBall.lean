@@ -81,3 +81,6 @@ import SandpilePercolationBall.Lifts.ForcingLimit
 import SandpilePercolationBall.Lifts.ForcingLimitClosed
 import SandpilePercolationBall.LinearAlgebra.DeletionsExp
 import SandpilePercolationBall.Green.DeletionDrop
+import SandpilePercolationBall.Lifts.LiftExistence
+import SandpilePercolationBall.Lifts.LiftLiouville
+import SandpilePercolationBall.Lifts.LiftCoordinate
