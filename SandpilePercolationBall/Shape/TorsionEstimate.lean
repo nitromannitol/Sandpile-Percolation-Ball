@@ -21,9 +21,10 @@ and `τ^d / r ≤ (log l)^{-(C₁' + 1)} → 0`; the density threshold at the ce
 The proof is by contradiction along a sequence `l_k → ∞` of counterexamples, to which the
 sequential estimate `eventually_abs_torsion_clusterBall_sub_le` applies.
 
-## Main statement
+## Main statements
 
-* `IsGoodEnvironment.torsion_estimate`.
+* `torsion_estimate_of_hasGreenInput`: under the Green function and density inputs.
+* `IsGoodEnvironment.torsion_estimate`: in a good environment.
 -/
 
 open Filter Topology
@@ -60,27 +61,25 @@ private lemma rpow_pow_div_le {t r C₁ C₁' : ℝ} (ht : 1 ≤ t)
         congr 1
         ring
 
-/-- **The torsion estimate.** Let `d ≥ 2`, `κ > 0`, `θ = θ(p) > 0`, and let `ω` be a good
-environment. There is an exponent `C₂ > 0` such that for every `C₀` and `ε > 0`, for all large
-`l`, every site `y` with `|y|_∞ ≤ l^{C₀}`, every radius `r` with `(log l)^{C₂} ≤ r ≤ l^{C₀}` and
-every site `x` of the infinite cluster,
+/-- **The torsion estimate.** Let `d ≥ 2`, `κ, θ > 0`, and let `ω` satisfy the Green function
+input with the conductivity `θ κ` and the density input with the density `θ`. There is an exponent
+`C₂ > 0` such that for every `C₀` and `ε > 0`, for all large `l`, every site `y` with
+`|y|_∞ ≤ l^{C₀}`, every radius `r` with `(log l)^{C₂} ≤ r ≤ l^{C₀}` and every site `x` of the
+infinite cluster,
 `|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²`, where `τ_D` is the torsion function of
 `D = clusterBall ω y r`. -/
-theorem IsGoodEnvironment.torsion_estimate (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
-    (hω : IsGoodEnvironment d p κ lam ω) :
+theorem torsion_estimate_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ} (hκ : 0 < κ) (hθ : 0 < θ)
+    {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω) (hdensity : HasDensityInput d θ ω) :
     ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ C₀ ε : ℝ, 0 < ε → ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → ∀ r : ℝ, Real.log l ^ C₂ ≤ r → r ≤ (l : ℝ) ^ C₀ →
       ∀ x ∈ infiniteCluster ω,
         |torsion ω (clusterBall ω y r) x -
           max 0 (r ^ 2 - dist (toEuclidean x) (toEuclidean y) ^ 2) / (2 * d * κ)| ≤
           ε * r ^ 2 := by
-  obtain ⟨CG, C₁, -, hC₁, TG, -, hTG, ⟨g, hg⟩, hasym⟩ := hω.green
-  obtain ⟨C₁', hC₁', hdens⟩ := hω.density
+  obtain ⟨CG, C₁, -, hC₁, TG, -, hTG, ⟨g, hg'⟩, hasym⟩ := hgreen
+  obtain ⟨C₁', hC₁', hdens⟩ := hdensity
   obtain ⟨TD, -, hTD, hTDdens⟩ := hdens 2
-  set θ := percolationProbability d p with hθ_def
-  have hg' : IsNormalizedGreenFunction d (θ * κ) ω g := hg
-  have hasym' : HasGreenAsymptotics d (θ * κ) CG ω g TG := hasym g hg
+  have hasym' : HasGreenAsymptotics d (θ * κ) CG ω g TG := hasym g hg'
   set C₂ := d * C₁ + C₁' + 1 with hC₂_def
   refine ⟨C₂, by positivity, fun C₀ ε hε => ?_⟩
   by_contra hcon
@@ -129,5 +128,22 @@ theorem IsGoodEnvironment.torsion_estimate (hd : 2 ≤ d) {p : unitInterval} {κ
   have hmain := eventually_abs_torsion_clusterBall_sub_le hd hθ hκ hg' hasym' hr hτ hT hdensk hε
   obtain ⟨k, hk⟩ := hmain.exists
   exact absurd (hk (x k) (hx k)) (not_le.2 (hxε k))
+
+/-- **The torsion estimate in a good environment.** Let `d ≥ 2`, `κ > 0`, `θ = θ(p) > 0`, and let
+`ω` be a good environment. There is an exponent `C₂ > 0` such that for every `C₀` and `ε > 0`,
+for all large `l`, every site `y` with `|y|_∞ ≤ l^{C₀}`, every radius `r` with
+`(log l)^{C₂} ≤ r ≤ l^{C₀}` and every site `x` of the infinite cluster,
+`|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²`, where `τ_D` is the torsion function of
+`D = clusterBall ω y r`. -/
+theorem IsGoodEnvironment.torsion_estimate (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
+    (hω : IsGoodEnvironment d p κ lam ω) :
+    ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ C₀ ε : ℝ, 0 < ε → ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
+      (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → ∀ r : ℝ, Real.log l ^ C₂ ≤ r → r ≤ (l : ℝ) ^ C₀ →
+      ∀ x ∈ infiniteCluster ω,
+        |torsion ω (clusterBall ω y r) x -
+          max 0 (r ^ 2 - dist (toEuclidean x) (toEuclidean y) ^ 2) / (2 * d * κ)| ≤
+          ε * r ^ 2 :=
+  torsion_estimate_of_hasGreenInput hd hκ hθ hω.green hω.density
 
 end SandpileBall

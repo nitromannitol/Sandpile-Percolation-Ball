@@ -123,3 +123,4 @@ import SandpilePercolationBall.LocalDensity.SignalWitnessScale
 import SandpilePercolationBall.Percolation.Reveal
 import SandpilePercolationBall.Green.LocalGradientScale
 import SandpilePercolationBall.Combinatorics.Patterns
+import SandpilePercolationBall.LocalDensity.Assembly
