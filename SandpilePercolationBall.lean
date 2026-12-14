@@ -69,3 +69,5 @@ import SandpilePercolationBall.LinearAlgebra.WalkExpansion
 import SandpilePercolationBall.Green.SymmetryInput
 import SandpilePercolationBall.LocalDensity.SupportLipschitz
 import SandpilePercolationBall.LocalDensity.TestMembership
+import SandpilePercolationBall.Continuum.DipoleHessian
+import SandpilePercolationBall.Continuum.DipoleHessianDeriv
