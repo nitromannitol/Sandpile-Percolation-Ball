@@ -42,3 +42,5 @@ import SandpilePercolationBall.Shape.Limit
 import SandpilePercolationBall.Shape.IdentifyLimit
 import SandpilePercolationBall.Shape.ConclusionsHausdorff
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
+import SandpilePercolationBall.Lifts.ApproximationCharge
+import SandpilePercolationBall.Lifts.ApproximationLocalLift
