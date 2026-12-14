@@ -1,0 +1,14 @@
+/- Vendored from https://github.com/nitromannitol/Lattice-Probability at commit 7512f4fbbc3e3d3ecf3e1af8a450ca7f4f082069,
+   file `LatticeProb/Lattice/Planar/BlockGeom.lean`. Changes are limited to porting to the Lean and Mathlib
+   versions of this repository. -/
+/- Adapted from nitromannitol/rotor-23, Apache-2.0; copyright 2026 Ahmed Bou-Rabee and Yuval Peres. -/
+import Mathlib
+
+open Filter Topology
+
+namespace LatticeProb.Lattice.Planar
+
+/-- The `ℓ^∞` norm on `ℤ²` as an integer. -/
+def linf (z : ℤ × ℤ) : ℤ := max |z.1| |z.2|
+
+end LatticeProb.Lattice.Planar

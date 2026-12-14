@@ -1,0 +1,33 @@
+/- Vendored from https://github.com/nitromannitol/Percolation-Cluster-Homogenization at commit 51e38b875e2fdebe3a4ec08b84595ff060be59ea,
+   file `PercolationClusterHomogenization/Vendor/FormalMathPercolation/Util/Linter.lean`. Changes are limited to porting to the Lean and Mathlib
+   versions of this repository. -/
+/-
+Vendored from `anthropics/formal-math` (https://github.com/anthropics/formal-math), commit
+795efb86f191735c5481675763537cfb4ff37e55, file `percolation/Percolation/Util/Linter.lean`.
+Copyright 2026 Anthropic, PBC; licensed under the Apache License, Version 2.0 (see `LICENSE` and
+`NOTICE` in this directory).  There is no change to the original source apart from this
+header.
+-/
+import Lean
+
+/-!
+# Unused-variables linter: named binders of `∀` telescopes
+
+Named propositions in this library spell their hypotheses as named binders of a `∀` telescope,
+`def X : Prop := ∀ {ε : ℝ} (hε : 0 < ε), …`, exactly as a theorem signature would. Core's
+`linter.unusedVariables` reports such binders although it exempts the arrow spelling
+`(hε : 0 < ε) → …` (its builtin `depArrow` ignore function). This file extends that exemption to
+bracketed binders sitting directly under `∀`; nothing else is affected.
+-/
+
+namespace Percolation.Util
+
+/-- Ignore unused *named* binders `(h : P)`, `{x : α}`, `⦃x : α⦄` of a `∀` telescope, like core's
+`depArrow` exemption of `(h : P) → Q`. -/
+@[unused_variables_ignore_fn]
+def ignoreForallBinder : Lean.Linter.IgnoreFunction := fun _ stack _ =>
+  stack.matches [`null, ``Lean.Parser.Term.explicitBinder, `null, ``Lean.Parser.Term.forall] ||
+  stack.matches [`null, ``Lean.Parser.Term.implicitBinder, `null, ``Lean.Parser.Term.forall] ||
+  stack.matches [`null, ``Lean.Parser.Term.strictImplicitBinder, `null, ``Lean.Parser.Term.forall]
+
+end Percolation.Util

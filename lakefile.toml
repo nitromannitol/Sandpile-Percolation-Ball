@@ -16,3 +16,31 @@ rev = "v4.35.0-rc2"
 
 [[lean_lib]]
 name = "SandpilePercolationBall"
+
+# Modules vendored from the formalizations of Ahmed Bou-Rabee listed in `vendor/README.md`,
+# with their original module names. They are built with the options of their source
+# repositories.
+
+[[lean_lib]]
+name = "LatticeProb"
+srcDir = "vendor/lattice-probability"
+
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 1
+
+[[lean_lib]]
+name = "PercolationClusterHomogenization"
+srcDir = "vendor/percolation-cluster-homogenization"
+
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 1
+
+[[lean_lib]]
+name = "Rigidity"
+srcDir = "vendor/percolation-rigidity"
+
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 1
