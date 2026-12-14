@@ -104,6 +104,11 @@ Some conventions deserve a word.
 
 * `V` is the set of sites whose open cluster is infinite. Almost surely there is exactly one
   infinite cluster, so this is the infinite cluster.
+* `p_c(d)` is defined as `sup {p : θ(p) = 0}`. Since `θ` is nondecreasing
+  (`monotone_percolationProbability`), it is also `inf {p : θ(p) > 0}`, and `p_c(d) < 1` for
+  `d ≥ 2` (`criticalProbability_lt_one` in
+  [`Percolation/CriticalBound.lean`](SandpilePercolationBall/Percolation/CriticalBound.lean)), so
+  the hypotheses of the theorem can be met.
 * The odometer is not a function defined by a formula: the theorem holds for every `u` such that
   `u n` counts the firings of a legal firing sequence that starts from `n` grains at `o n` and
   ends with a configuration stable on `V`. Such a `u n` exists and is unique
