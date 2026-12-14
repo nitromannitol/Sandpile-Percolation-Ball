@@ -75,3 +75,5 @@ import SandpilePercolationBall.Green.FlipResistance
 import SandpilePercolationBall.LocalDensity.SlopeVolumeErgodic
 import SandpilePercolationBall.Probability.MixedCancellation
 import SandpilePercolationBall.Probability.MixedCancellationCondition
+import SandpilePercolationBall.Continuum.SecondOrder
+import SandpilePercolationBall.Continuum.CriticalSet
