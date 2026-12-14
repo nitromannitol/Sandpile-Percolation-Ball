@@ -24,8 +24,10 @@ infinite cluster in the half-layer up to a relative error `ε ≤ 1/4` and an ad
 least `⌊S / (t + 1)⌋` steps of `q`, in the order of `q`, each moved by at least
 `t / (2 (2t + 3)^d)` by `Φ`. Each step is carried by an open bond `j` whose endpoints are sites of
 `q`; the bonds are distinct since `q` is simple. If every open bond of the infinite cluster with
-initial site in the half-layer has, after closing it, a bypass of length at most `ℓ_B` inside the
-cube `Q_{ρ_B}` about its initial site, so has every selected bond.
+initial site in the half-layer and lift drop at least `t / (2 (2t + 3)^d)` has, after closing it,
+a bypass of length at most `ℓ_B` inside the cube `Q_{ρ_B}` about its initial site, so has every
+selected bond. Bypasses are not asked of all open bonds: dead ends attached to the cluster have
+positive density and no bypass.
 
 ## Remarks on the statement
 
@@ -61,8 +63,8 @@ variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 * *lift accuracy*: `‖Φ y - Φ x - (y - x)‖ ≤ ε |y - x| + E` for all sites `x, y` of the infinite
   cluster in the half-layer `Q_r(z) ∖ Q_n(z)`, with `ε ≤ 1/4` and `E ≤ t/8`;
 * *bypasses*: every open bond `j = (v, i)` with `v` in the infinite cluster and in the half-layer
-  has, after closing `j`, its endpoints `v, v + eᵢ` joined by an open path of length at most
-  `ℓ_B` inside `Q_{ρ_B}(v)`.
+  and with lift drop `‖Φ v - Φ (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)` has, after closing `j`, its
+  endpoints `v, v + eᵢ` joined by an open path of length at most `ℓ_B` inside `Q_{ρ_B}(v)`.
 
 Then there are a simple open path `q` (obtained as a part of the heavy path), whose sites lie in
 the infinite cluster and in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, two of which are at distance `≥ S`,
@@ -92,6 +94,7 @@ theorem exists_fluxChoices (hd : 2 ≤ d) (ha : 0 < a)
     {ρB ℓB : ℕ}
     (hbypass : ∀ j : Bond d, ω j = true →
       j.1 ∈ infiniteCluster ω ∩ (latticeCube z ((n + b) / 2) \ latticeCube z n) →
+      t / (2 * (2 * t + 3) ^ d) ≤ ‖Φ j.1 - Φ (j.1 + unitVec j.2)‖ →
       ∃ c : (openGraphIn (closeBond j ω) (latticeCube j.1 ρB)).Walk j.1 (j.1 + unitVec j.2),
         c.length ≤ ℓB) :
     ∃ (q : List (Site d)) (B : List (Bond d)),
@@ -215,7 +218,7 @@ theorem exists_fluxChoices (hd : 2 ≤ d) (ha : 0 < a)
       rw [norm_sub_rev]
       exact hΦv
   obtain ⟨hj1, hj2, hcurj, hΦj⟩ := key
-  exact ⟨hωj, ⟨hj1, hj2⟩, hcurj, hΦj, hbypass _ hωj (hhalf _ hj1)⟩
+  exact ⟨hωj, ⟨hj1, hj2⟩, hcurj, hΦj, hbypass _ hωj (hhalf _ hj1) hΦj⟩
 
 end Layer
 

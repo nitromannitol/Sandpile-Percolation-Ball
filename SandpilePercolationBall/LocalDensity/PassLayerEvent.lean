@@ -13,8 +13,11 @@ layers `(a_k, b_k]` with middle radii `r_k` (`PassLayer.lean`).
 lies in a prescribed set of good configurations), it supplies the inputs of the selection of
 choices in the first half-layer `Q_{r_k}(z) ∖ Q_{a_k}(z)` (a normalized Green function with
 `(dg)`, connectivity thresholds on the shell at radius `a_k + ⌊(b_k - a_k) / 4⌋`, a lift
-reproducing displacements, and bypasses of the open bonds), its infinite cluster contains the
-poles, and the layer `k` fails in `ω'` for a decaying solution of `L u = f`.
+reproducing displacements, and bypasses of the open bonds with a large lift drop), its infinite
+cluster contains the poles, and the layer `k` fails in `ω'` for a decaying solution of `L u = f`.
+Bypasses are asked only of the open bonds with lift drop at least `t / (2 (2t + 3)^d)`,
+`t = ⌈D^γ⌉`, the threshold guaranteed by the selection: dead ends attached to the cluster have
+positive density and no bypass.
 
 *The layer event.* The configuration `ω` lies in the layer event of the layer `k` when some
 completion for the layer `k` agrees with `ω` on the bonds with initial site in `Q_{b_k + 1}(z)`;
@@ -96,8 +99,9 @@ variable (P : PassData d)
 * a lift reproducing the displacements between sites of the infinite cluster in the half-layer
   `Q_{r_k}(z) ∖ Q_{a_k}(z)` up to a relative error `ε ≤ 1/4` and an additive error
   `E ≤ ⌈D^γ⌉ / 8`;
-* for every open bond `j = (v, i)` with `v` in the infinite cluster and in the half-layer, after
-  closing `j`, an open path of length at most `ℓ_B` from `v` to `v + eᵢ` inside `Q_{ρ_B}(v)`. -/
+* for every open bond `j = (v, i)` with `v` in the infinite cluster and in the half-layer and with
+  lift drop `‖Φ_ω v - Φ_ω (v + eᵢ)‖ ≥ t / (2 (2t + 3)^d)`, `t = ⌈D^γ⌉`, after closing `j`, an
+  open path of length at most `ℓ_B` from `v` to `v + eᵢ` inside `Q_{ρ_B}(v)`. -/
 structure LayerInputs (γ : ℝ) (D k : ℕ) (ω : Config d) : Prop where
   green : ∃ (g : Site d → Site d → ℝ) (T : Site d → ℝ),
     IsNormalizedGreenFunction d P.a ω g ∧ HasGreenAsymptotics d P.a P.C ω g T
@@ -111,6 +115,8 @@ structure LayerInputs (γ : ℝ) (D k : ℕ) (ω : Config d) : Prop where
           ε * ‖toEuclidean y - toEuclidean x‖ + E
   bypass : ∀ j : Bond d, ω j = true →
     j.1 ∈ infiniteCluster ω ∩ (latticeCube P.z (layerMid D k) \ latticeCube P.z (layerLo D k)) →
+    (⌈(D : ℝ) ^ γ⌉₊ : ℝ) / (2 * (2 * (⌈(D : ℝ) ^ γ⌉₊ : ℝ) + 3) ^ d) ≤
+      ‖P.Φ ω j.1 - P.Φ ω (j.1 + unitVec j.2)‖ →
     ∃ c : (openGraphIn (closeBond j ω) (latticeCube j.1 P.ρB)).Walk j.1 (j.1 + unitVec j.2),
       c.length ≤ P.ℓB
 

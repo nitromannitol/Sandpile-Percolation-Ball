@@ -154,7 +154,8 @@ theorem eventually_rpow_neg_le_fluxLift (hd : 1 ≤ d) {γ β₀ : ℝ} (hγ : 0
 
 /-- **Choices along the heavy path at scale `D`.** Let `d ≥ 2`, `0 < γ < 1/10`,
 `γ (d - 1) < β₀` and `c₁ > 0`. For `D` large, in the setting of `exists_fluxChoices` with
-`t = ⌈D^γ⌉`, for a failing layer `(n, b]` with `b - n ≥ c₁ D / log D` and `b ≤ 2 D`, there are at
+`t = ⌈D^γ⌉` (bypasses for the open bonds with lift drop at least `t / (2 (2t + 3)^d)`), for a
+failing layer `(n, b]` with `b - n ≥ c₁ D / log D` and `b ≤ 2 D`, there are at
 least `D^{9/10}` distinct open bonds `j = (v, i)` whose endpoints `v, v + eᵢ` lie in the infinite
 cluster and in `Q_{r - m}(z) ∖ Q_{n + m}(z)`, `r = ⌊(n + b) / 2⌋`, `m = ⌊(b - n) / 32⌋`, with
 * `|w v - w (v + eᵢ)| ≥ D^{-3d} A`,
@@ -181,6 +182,7 @@ theorem eventually_exists_fluxChoices (hd : 2 ≤ d) {γ β₀ c₁ : ℝ} (hγ 
             ε * ‖toEuclidean y - toEuclidean x‖ + E) →
       (∀ j : Bond d, ω j = true →
         j.1 ∈ infiniteCluster ω ∩ (latticeCube z ((n + b) / 2) \ latticeCube z n) →
+        (⌈D ^ γ⌉₊ : ℝ) / (2 * (2 * (⌈D ^ γ⌉₊ : ℝ) + 3) ^ d) ≤ ‖Φ j.1 - Φ (j.1 + unitVec j.2)‖ →
         ∃ c : (openGraphIn (closeBond j ω) (latticeCube j.1 ρB)).Walk j.1 (j.1 + unitVec j.2),
           c.length ≤ ℓB) →
       ∃ B : List (Bond d), B.Nodup ∧ D ^ (9 / 10 : ℝ) ≤ B.length ∧
