@@ -56,3 +56,7 @@ import SandpilePercolationBall.Probability.NormDoubling
 import SandpilePercolationBall.Continuum.NewtonC1Weak
 import SandpilePercolationBall.Continuum.NewtonSmall
 import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
+import SandpilePercolationBall.LinearAlgebra.Hadamard
+import SandpilePercolationBall.Probability.Switching
+import SandpilePercolationBall.Combinatorics.IntCount
+import SandpilePercolationBall.Continuum.CellAverages
