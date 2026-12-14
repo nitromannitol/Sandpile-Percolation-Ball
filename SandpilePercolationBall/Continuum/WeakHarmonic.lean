@@ -3,17 +3,16 @@ import SandpilePercolationBall.Continuum.MeanValue
 /-!
 # Weakly harmonic and weakly subharmonic functions
 
-Let `E` be a finite-dimensional real inner product space with a measure `μ` (by default the volume)
+Let `E` be a finite-dimensional real inner product space with a measure `μ`, by default the volume,
 and let `O ⊆ E`. Test functions are smooth functions `φ` with compact support and
 `tsupport φ ⊆ O`, as in `IsWeakPoissonSolution`.
 
 * `IsWeakSubharmonicOn W O μ`: `0 ≤ ∫ W Δφ dμ` for every nonnegative test function `φ`.
 * `IsWeakHarmonicOn W O μ`: `∫ W Δφ dμ = 0` for every test function `φ`.
 
-The main result of this file is the **weak sub-mean value property**
-(`IsWeakSubharmonicOn.le_mollify`): if `W` is locally integrable, continuous on
-`closedBall z (3 R)` and weakly subharmonic there, then `W(z) ≤ (W ⋆ ρ_R)(z)` for the radial
-mollifier `ρ_R`. For a weakly harmonic `W` this is an equality (`IsWeakHarmonicOn.eq_mollify`).
+The main result of this file is the **weak sub-mean value property**: if `W` is locally integrable,
+continuous on `closedBall z (3 R)` and weakly subharmonic there, then `W(z) ≤ (W ⋆ ρ_R)(z)` for the
+radial mollifier `ρ_R`. For a weakly harmonic `W` this is an equality.
 
 The proof mollifies at a smaller scale `δ`: `W_δ = W ⋆ ρ_δ` is smooth with
 `Δ W_δ(w) = ∫ W Δ[ρ_δ(w - ·)] ≥ 0`, so `W_δ(z) ≤ (W_δ ⋆ ρ_R)(z)` by the classical sub-mean value

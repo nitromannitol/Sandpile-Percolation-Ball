@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 For `d ≥ 2` and a conductivity `a`, the radial profile `Γ(r) = fundamentalSolution d a r` satisfies:
 
 * `hasDerivAt_fundamentalSolution`: `Γ'(r) = -1 / (d ω_d a r^{d-1})` for `r > 0`, so that the flux
-  of `-a ∇Γ` through every sphere centred at the origin is `1`;
+  of `-a ∇Γ` through every sphere centered at the origin is `1`;
 * `antitoneOn_fundamentalSolution`: `Γ` is nonincreasing on `(0, ∞)` when `a > 0`;
 * `abs_fundamentalSolution_sub_le`: `Γ` is Lipschitz on `[m, ∞)`, with constant
   `1 / (d ω_d a m^{d-1})`;

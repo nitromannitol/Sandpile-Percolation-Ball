@@ -11,7 +11,7 @@ by differentiating under the integral sign:
 
 * `hasFDerivAt_newtonPotential`: `∇N(X) = ∫ ∇Γ(X - Y) σ(Y) dY`, where
   `∇Γ(x) = gradFundamentalSolution d a x = -x / (d ω_d a |x|^d)`, so that
-  `|∇Γ(x)| = |x|^{1-d} / (d ω_d a)` (`norm_gradFundamentalSolution`);
+  `|∇Γ(x)| = |x|^{1-d} / (d ω_d a)`;
 * `continuous_fderiv_newtonPotential` and `contDiff_one_newtonPotential`.
 
 The versions for a general real inner product space `E` of dimension `d` with an additive Haar
@@ -21,10 +21,10 @@ measure carry the suffix `_of_finrank_eq`.
 
 The regularized kernels `Γ_ε(X) = Γ(√(|X|² + ε²))` are smooth with bounded gradients
 `∇Γ_ε(x) = -x / (d ω_d a (|x|² + ε²)^{d/2})`, so their potentials `N_ε` can be differentiated under
-the integral sign. As `ε → 0⁺`, `Γ_ε → Γ` and `∇Γ_ε → ∇Γ` in `L¹` on every ball (dominated
-convergence, with `|∇Γ_ε| ≤ |∇Γ|` and `|∇Γ|` locally integrable), hence `N_ε → N` and
+the integral sign. As `ε → 0⁺`, `Γ_ε → Γ` and `∇Γ_ε → ∇Γ` in `L¹` on every ball by dominated
+convergence, with `|∇Γ_ε| ≤ |∇Γ|` and `|∇Γ|` locally integrable, hence `N_ε → N` and
 `∇N_ε → ∫ ∇Γ(· - Y) σ(Y) dY` uniformly on compact sets. The limit of the derivatives is the
-derivative of the limit (`hasFDerivAt_of_tendstoUniformlyOnFilter`), and it is continuous as a
+derivative of the limit, and it is continuous as a
 locally uniform limit of continuous functions.
 -/
 

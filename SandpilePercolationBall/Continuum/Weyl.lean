@@ -5,14 +5,14 @@ import SandpilePercolationBall.Continuum.WeakHarmonic
 
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`.
 
-**Weyl's lemma** (`IsWeakHarmonicOn.harmonicOnNhd`): if `O ⊆ E` is open and `W` is continuous on
-`O` and weakly harmonic on `O`, then `W` is harmonic on `O`: it is `C²` (indeed `C^∞`) near every
+**Weyl's lemma**: if `O ⊆ E` is open and `W` is continuous on
+`O` and weakly harmonic on `O`, then `W` is harmonic on `O`: it is `C^∞` near every
 point of `O` and `Δ W = 0` there.
 
 ## Proof
 
 Fix `X₀ ∈ O` and `R > 0` with `closedBall X₀ (4 R) ⊆ O`, and replace `W` by its restriction `V` to
-`closedBall X₀ (4 R)` (extended by zero), which is integrable and still weakly harmonic on that
+`closedBall X₀ (4 R)`, extended by zero, which is integrable and still weakly harmonic on that
 ball. By the weak mean value property `V = V ⋆ ρ_R` on `ball X₀ R`; the right-hand side is smooth,
 and its Laplacian `∫ V Δ[ρ_R(w - ·)]` vanishes by weak harmonicity. Hence `W` agrees near `X₀` with
 a harmonic function.

@@ -8,14 +8,9 @@ measure `μ`, and let `ρ_δ = mollifier μ δ` be the radial mollifier of `Moll
 `ρ_δ(y) = c_δ⁻¹ smoothTransition (1 - ‖y‖² / δ²)` with
 `c_δ = ∫ smoothTransition (1 - ‖z‖² / δ²) dz`.
 
-* `integral_bumpProfile_norm_sq_eq`: the normalizing constant scales as `c_δ = δⁿ c_1`.
-* `mollifier_le_inv`, `inv_mul_le_mollifier`: `ρ_δ ≤ c_δ⁻¹` everywhere, and
-  `c_δ⁻¹ smoothTransition s ≤ ρ_δ(w)` whenever `s ≤ 1 - ‖w‖² / δ²`.
-* `mollifier_le_mul_mollifier`: comparison of two mollifiers at different scales,
-  `ρ_r(y) ≤ (R / r)ⁿ / smoothTransition s · ρ_R(w)` whenever `0 < s ≤ 1 - ‖w‖² / R²`.
-* `IsWeakSubharmonicOn.le_integral_mul_mollifier`: if `W` is continuous and weakly subharmonic on
-  `closedBall z (3 R)`, then `W(z) ≤ ∫ W(t) ρ_R(z - t) dt`. Unlike
-  `IsWeakSubharmonicOn.le_mollify`, no global integrability of `W` is required.
+This file proves pointwise bounds for `ρ_δ`, a comparison of mollifiers at two scales, and the
+sub-mean value inequality `W(z) ≤ ∫ W(t) ρ_R(z - t) dt` for `W` continuous and weakly subharmonic
+on `closedBall z (3 R)`, with no global integrability of `W`.
 -/
 
 open MeasureTheory Laplacian Set Filter Topology Metric Function Module

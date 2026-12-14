@@ -2,33 +2,23 @@ import SandpilePercolationBall.Green.MultiFlip
 import SandpilePercolationBall.Percolation.CancelReveal
 
 /-!
-# The change of the phase under changes of conductances
+# The change of the pairing under changes of conductances
 
-Section 5 of the proof, displays `(flip)` and `(walk)`. Let `ω'` agree with the reference `ω` off
-an injective family `e` of positions with endpoints in the infinite cluster `V`, which is
-unchanged. Let `g` be a symmetric normalized Green function of `ω` with the asymptotics `(dg)`
-and a centre with good scales, `Φ`, `Φ'` coordinate lifts of `ω`, `ω'`, and `f` a neutral pole
-carried by `S ⊆ V` with potential `u = ∑_y g(·, y) f y`. Write `σ q = [ω' (e q)] - [ω (e q)]`,
-`ξ' = D Φ'` and `U = D u`. By the flip formula for lifts, `Φ' = Φ - ∑_q σ q (D_{e q} Φ') G b_{e q}`
-up to a constant, and pairing with `f` (neutral, so the constant drops out) and using the
-symmetry of `G`,
+A form of the identities of Lemma 6.7(b). Let `ω'` agree with `ω` off an injective family `e` of
+bonds with endpoints in the infinite cluster `V`, and suppose that `V` is unchanged. Let `g` be a
+symmetric normalized Green function of `ω` satisfying (2.4), with a center with good scales, `Φ` and
+`Φ'` harmonic coordinates of `ω` and `ω'`, and `f` a neutral charge carried by `S ⊆ V` with
+potential `u = ∑_y g(·, y) f y`. Write `σ q = [ω' (e q)] - [ω (e q)]`, `ξ' = D Φ'` and `U = D u`.
+Then `Φ' = Φ - ∑_q σ q (D_{e q} Φ') G b_{e q}` up to a constant, and pairing with `f` gives
 
-  `T ⟨f, v · Φ'⟩ - T ⟨f, v · Φ⟩ = -T ∑_q σ q ⟪v, ξ' q⟫ U q`   (`linearPhase_sub_eq_of_flip`).
+  `T ⟨f, v · Φ'⟩ - T ⟨f, v · Φ⟩ = -T ∑_q σ q ⟪v, ξ' q⟫ U q`.
 
-Projecting the drop system for lifts on `v` gives the drop system for `z q = ⟪v, ξ' q⟫`
-(`inner_dropSystem_lift`): `z q' + ∑_q K q' q σ q z q = ⟪v, ξ q'⟫`, `K = mixedKernel g`, which is
-symmetric on `V` (`mixedKernel_comm`).
+Here the constant drops out since `f` is neutral, and the symmetry of `G` is used. Projecting the
+equations for the drops of `Φ'` on `v` gives `z q' + ∑_q K q' q σ q z q = ⟪v, ξ q'⟫` for
+`z q = ⟪v, ξ' q⟫`, where `K = mixedKernel g` is symmetric on `V`.
 
-For a reveal, both identities hold for every completion (`RevealData.linearPhase_completion_sub`,
-`RevealData.inner_dropSystem_completion`), with the positions the unrevealed bonds.
-
-## Main statements
-
-* `SandpileBall.mixedKernel_comm`: the symmetry of the mixed kernel.
-* `SandpileBall.linearPhase_sub_eq_of_flip`: the change of the phase.
-* `SandpileBall.inner_dropSystem_lift`: the projected drop system.
-* `SandpileBall.RevealData.linearPhase_completion_sub`,
-  `SandpileBall.RevealData.inner_dropSystem_completion`: the same for the completions of a reveal.
+For `RevealData`, both identities hold for every configuration `completion x`, with the bonds in
+`unrevealed` as the family.
 -/
 
 open Finset Function
@@ -38,7 +28,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Symmetry of the mixed kernel.** If `g` is symmetric on `V` and the endpoints of `i` and `j`
+/-- **Symmetry of `D_i G b_j`.** If `g` is symmetric on `V` and the endpoints of `i` and `j`
 lie in `V`, then `K i j = K j i` for `K = mixedKernel g`. -/
 theorem mixedKernel_comm {ω : Config d} {g : Site d → Site d → ℝ}
     (hsymm : ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω, g x y = g y x) {i j : Bond d}
@@ -54,8 +44,8 @@ section Flip
 variable {ι : Type*} [Fintype ι] {e : ι → Bond d} {ω ω' : Config d} {a θ C₀ Cg T₀ : ℝ}
   {g : Site d → Site d → ℝ} {Tg : Site d → ℝ} {z z₁ z₂ : Site d} {Φ Φ' : Site d → Space d}
 
-/-- **The change of the phase.** Under the hypotheses of the flip formula for lifts, for a
-neutral pole `f` carried by `S ⊆ V`,
+/-- **The change of the pairing.** Under the hypotheses of `flip_formula_lift_greenFunction`, for a
+neutral charge `f` carried by `S ⊆ V`,
 `T ⟨f, v · Φ'⟩ - T ⟨f, v · Φ⟩ = -T ∑_q σ q ⟪v, D_{e q} Φ'⟫ D_{e q} u`, `u = ∑_y g(·, y) f y`. -/
 theorem linearPhase_sub_eq_of_flip (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g Tg)
@@ -117,7 +107,7 @@ theorem linearPhase_sub_eq_of_flip (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
   simp only [hA]
   ring
 
-/-- **The projected drop system.** Under the hypotheses of `dropSystem_lift`, the drops
+/-- **The equations for the projected drops.** Under the hypotheses of `dropSystem_lift`, the drops
 `z q = ⟪v, D_{e q} Φ'⟫` satisfy `z q' + ∑_q K (e q') (e q) σ q z q = ⟪v, D_{e q'} Φ⟫`,
 `K = mixedKernel g`. -/
 theorem inner_dropSystem_lift (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
@@ -156,7 +146,7 @@ lemma mem_infiniteCluster_of_mem_unrevealed (q : rd.unrevealed) :
 variable {a θ C₀ Cg T₀ : ℝ} {g : Site d → Site d → ℝ} {Tg : Site d → ℝ} {z z₁ z₂ : Site d}
   {Φ Φ' : Site d → Space d}
 
-/-- **The change of the phase on a completion.** -/
+/-- **The change of the pairing for a completion.** -/
 theorem linearPhase_completion_sub (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) (hG : HasGreenAsymptotics d a Cg rd.ω₀ g Tg)
     (hsymm : ∀ x ∈ infiniteCluster rd.ω₀, ∀ y ∈ infiniteCluster rd.ω₀, g x y = g y x)
@@ -171,7 +161,7 @@ theorem linearPhase_completion_sub (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (fun _ hj => rd.completion_apply_of_notMem x hj) rd.mem_infiniteCluster_of_mem_unrevealed
     (rd.infiniteCluster_completion x) hΦ hΦ' hS hf T v
 
-/-- **The projected drop system on a completion.** -/
+/-- **The projected drops for a completion.** -/
 theorem inner_dropSystem_completion (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) (hG : HasGreenAsymptotics d a Cg rd.ω₀ g Tg)
     (hgood : ∀ s ≥ T₀, IsGoodScale rd.ω₀ θ C₀ Tg z s) (x : rd.unrevealed → Bool)

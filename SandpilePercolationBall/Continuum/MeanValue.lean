@@ -7,21 +7,19 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # The mean value property for radial weights
 
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`, and let
-`h` be of class `C²` on a neighbourhood of `closedBall x r`. For a continuous radial weight
+`h` be of class `C²` on a neighborhood of `closedBall x r`. For a continuous radial weight
 `η(y) = q(‖y‖²)` vanishing outside `closedBall 0 r`:
 
-* if `Δ h = 0` near `closedBall x r`, then `∫ h(x + y) η(y) dy = h(x) ∫ η`
-  (`integral_add_mul_radial_eq`, and `integral_add_mul_eq_of_laplacian_eq_zero` for weights given
-  as `η(y) = η₀(‖y‖)`);
-* if `Δ h ≥ 0` near `closedBall x r` and `η ≥ 0`, then `h(x) ∫ η ≤ ∫ h(x + y) η(y) dy`
-  (`mul_integral_le_integral_add_mul_radial`).
+* if `Δ h = 0` near `closedBall x r`, then `∫ h(x + y) η(y) dy = h(x) ∫ η`, also for
+  weights given as `η(y) = η₀(‖y‖)`;
+* if `Δ h ≥ 0` near `closedBall x r` and `η ≥ 0`, then `h(x) ∫ η ≤ ∫ h(x + y) η(y) dy`.
 
 ## Proof
 
 Set `F(t) = ∫ h(x + t y) η(y) dy`. Then `F'(t) = ∫ Dh(x + t y)[y] η(y) dy`. The vector field
 `y η(y)` is the gradient of the compactly supported radial function
-`Ψ(y) = ½ ∫_{r²}^{‖y‖²} q` (`radialPotential`), so an integration by parts in each direction of an
-orthonormal basis gives `F'(t) = -t ∫ Δh(x + t y) Ψ(y) dy` (`integral_fderiv_mul_radial_eq`).
+`Ψ(y) = ½ ∫_{r²}^{‖y‖²} q`, so an integration by parts in each direction of an
+orthonormal basis gives `F'(t) = -t ∫ Δh(x + t y) Ψ(y) dy`.
 Since `Ψ ≤ 0` when `q ≥ 0`, the mean value theorem on `[0, 1]` yields both statements. A smooth
 cutoff reduces to the case where `h` is globally `C²` with compact support.
 -/
@@ -230,7 +228,7 @@ theorem exists_integral_sub_eq_of_contDiff {g : E → ℝ} (hg : ContDiff ℝ 2 
   rw [hcF, sub_zero, div_one]
 
 /-- The mean value theorem for `F(t) = ∫ h(x + t y) q(‖y‖²) dy` on `[0, 1]`, for `h` of class `C²`
-on a neighbourhood of `closedBall x r`. -/
+on a neighborhood of `closedBall x r`. -/
 theorem exists_integral_sub_eq {h : E → ℝ} {U : Set E} (hU : IsOpen U) {x : E} {r : ℝ}
     (hr : 0 ≤ r) (hxU : closedBall x r ⊆ U) (hh : ContDiffOn ℝ 2 h U) {q : ℝ → ℝ}
     (hq : Continuous q) (hqr : ∀ s, r ^ 2 < s → q s = 0) :
@@ -284,7 +282,7 @@ theorem exists_integral_sub_eq {h : E → ℝ} {U : Set E} (hU : IsOpen U) {x : 
   rw [← e1, ← e2, ← e3]
   exact hcEq
 
-/-- **Mean value property.** If `h` is `C²` and harmonic on a neighbourhood of `closedBall x r`
+/-- **Mean value property.** If `h` is `C²` and harmonic on a neighborhood of `closedBall x r`
 and `q` is continuous with `q(s) = 0` for `s > r²`, then
 `∫ h(x + y) q(‖y‖²) dy = h(x) ∫ q(‖y‖²) dy`. -/
 theorem integral_add_mul_radial_eq {h : E → ℝ} {U : Set E} (hU : IsOpen U) {x : E} {r : ℝ}
@@ -305,7 +303,7 @@ theorem integral_add_mul_radial_eq {h : E → ℝ} {U : Set E} (hU : IsOpen U) {
   rw [h0, mul_zero, sub_eq_zero] at hcEq
   exact hcEq
 
-/-- **Sub-mean value property.** If `h` is `C²` with `Δ h ≥ 0` on a neighbourhood of
+/-- **Sub-mean value property.** If `h` is `C²` with `Δ h ≥ 0` on a neighborhood of
 `closedBall x r`, and `q ≥ 0` is continuous with `q(s) = 0` for `s > r²`, then
 `h(x) ∫ q(‖y‖²) dy ≤ ∫ h(x + y) q(‖y‖²) dy`. -/
 theorem mul_integral_le_integral_add_mul_radial {h : E → ℝ} {U : Set E} (hU : IsOpen U) {x : E}
@@ -327,7 +325,7 @@ theorem mul_integral_le_integral_add_mul_radial {h : E → ℝ} {U : Set E} (hU 
     mul_nonneg_of_nonpos_of_nonpos (by linarith [hc.1]) h0
   linarith
 
-/-- **Mean value property for radial weights.** Let `h` be `C²` and harmonic on a neighbourhood
+/-- **Mean value property for radial weights.** Let `h` be `C²` and harmonic on a neighborhood
 `U` of `closedBall x r`, and let `η` be a continuous radial function, `η(y) = η₀(‖y‖)`,
 vanishing outside `closedBall 0 r`. Then `∫ h(x + y) η(y) dy = h(x) ∫ η`. -/
 theorem integral_add_mul_eq_of_laplacian_eq_zero {h η : E → ℝ} {η₀ : ℝ → ℝ} {U : Set E}

@@ -6,8 +6,8 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Interior derivative estimates for harmonic functions
 
 Let `E` be a finite-dimensional real inner product space of dimension `n`. Harmonicity is expressed
-with Mathlib's `HarmonicOnNhd` (`C²` with vanishing Laplacian near every point); continuous weakly
-harmonic functions (`IsWeakHarmonicOn`) are covered through Weyl's lemma.
+with Mathlib's `HarmonicOnNhd`: `C²` with vanishing Laplacian near every point. Continuous weakly
+harmonic functions are covered through Weyl's lemma.
 
 ## Main results
 
@@ -21,19 +21,16 @@ harmonic functions (`IsWeakHarmonicOn`) are covered through Weyl's lemma.
   `|W(y) - W(y')| ≤ 2 C(n, 1) B ‖y - y'‖ / r` on `ball x (r / 2)`.
 * `IsWeakHarmonicOn.norm_iteratedFDeriv_le`, `IsWeakHarmonicOn.abs_sub_le`: the same estimates for
   continuous weakly harmonic functions.
-* `harmonicOnNhd_of_laplacian_eq_zero`, `HarmonicOnNhd.laplacian_eq_zero`,
-  `HarmonicOnNhd.isWeakHarmonicOn_univ`: bridges between the hypothesis forms.
 
 ## Proof
 
 By the mean value property, near `x` the function `W` equals `V ⋆ ρ_{r/2}`, where `V` is the
-restriction of `W` to `closedBall x (3 r / 4)` and `ρ_δ` is the radial mollifier
-(`HarmonicOnNhd.eventuallyEq_mollify`). Derivatives fall on the kernel,
-`D^k (V ⋆ g)(x)(m) = ∫ V(t) D^k g(x - t)(m) dt` (`iteratedFDeriv_convolution_mul_apply`), so
-`‖D^k W(x)‖ ≤ B ‖D^k ρ_{r/2}‖_{L¹}`. By scaling, `‖D^k ρ_δ‖_{L¹} ≤ δ⁻ᵏ ‖D^k ρ_1‖_{L¹}`, and for
-the volume of `E` the quantity `‖D^k ρ_1‖_{L¹}` equals its value `mollifierDerivNorm n k` on
+restriction of `W` to `closedBall x (3 r / 4)` and `ρ_δ` is the radial mollifier. Derivatives fall
+on the kernel, `D^k (V ⋆ g)(x)(m) = ∫ V(t) D^k g(x - t)(m) dt`, so
+`‖D^k W(x)‖ ≤ B ‖D^k ρ_{r/2}‖_{L¹}`. By scaling, `‖D^k ρ_δ‖_{L¹} ≤ δ⁻ᵏ ‖D^k ρ_1‖_{L¹}`, and for the
+volume of `E` the quantity `‖D^k ρ_1‖_{L¹}` equals its value `mollifierDerivNorm n k` on
 `ℝⁿ = EuclideanSpace ℝ (Fin n)`, since an orthonormal basis gives a measure preserving isometry
-`E ≃ ℝⁿ` (`integral_norm_iteratedFDeriv_mollifier_volume`).
+`E ≃ ℝⁿ`.
 -/
 
 open MeasureTheory Laplacian InnerProductSpace Set Filter Topology Metric Function Module

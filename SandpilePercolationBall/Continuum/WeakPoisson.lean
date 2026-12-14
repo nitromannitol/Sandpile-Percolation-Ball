@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.Statement
 # Regularity of weak solutions of `-κ Δ W = lam`
 
 Let `O ⊆ ℝ^d` be open and let `W` be continuous on `O` with `-κ Δ W = lam` on `O` in the sense of
-distributions (`IsWeakPoissonSolution κ lam W O`), where `κ ≠ 0`. Since `Δ ‖X‖² = 2d`, the function
+distributions, where `κ ≠ 0`. Since `Δ ‖X‖² = 2d`, the function
 `W + lam / (2 d κ) ‖X‖²` is weakly harmonic on `O`, hence harmonic by Weyl's lemma. Consequently
 `W` is smooth on `O` and, when `d ≥ 1`, `κ Δ W = -lam` pointwise on `O`.
 -/

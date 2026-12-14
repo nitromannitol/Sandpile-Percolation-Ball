@@ -5,16 +5,10 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
 # Calculus with the Laplacian
 
-Let `E` be a finite-dimensional real inner product space. This file collects the elementary
-facts about the Laplacian `Δ` used in the regularity theory of weakly harmonic functions.
-
-* `laplacian_eq_sum_fderiv_fderiv`: `Δ f x = ∑ᵢ D²f(x)(eᵢ, eᵢ)` for any orthonormal basis `(eᵢ)`,
-  where `D²f = fderiv (fderiv f)`.
-* `laplacian_comp_const_sub`: the Laplacian commutes with the reflection `s ↦ a - s`.
-* `laplacian_norm_sq`: `Δ ‖x‖² = 2 dim E`.
-* `laplacian_eq_zero_of_notMem_tsupport`: `Δ φ` vanishes outside the closed support of `φ`.
-* `integral_mul_laplacian_eq`: Green's second identity `∫ f Δφ = ∫ Δf φ` when `φ` has compact
-  support.
+Let `E` be a finite-dimensional real inner product space. This file collects elementary facts about
+the Laplacian `Δ` used in the regularity theory of weakly harmonic functions: its expression in an
+orthonormal basis, its behavior under reflections, the identity `Δ ‖x‖² = 2 dim E`, and Green's
+second identity `∫ f Δφ = ∫ Δf φ` for `φ` with compact support.
 -/
 
 open MeasureTheory Laplacian InnerProductSpace Set Filter Topology

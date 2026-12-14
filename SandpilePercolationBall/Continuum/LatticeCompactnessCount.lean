@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Counting lattice points at a large scale
 
-Seen from a centre `z ∈ ℤ^d` at scale `l > 0`, a site `y` sits at the point
+Seen from a center `z ∈ ℤ^d` at scale `l > 0`, a site `y` sits at the point
 `scaledPos l z y = (y - z) / l` of `ℝ^d`. This file proves the two counting facts needed to pass
 from lattice sums to integrals:
 
@@ -25,7 +25,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The position `(y - z) / l` of the site `y`, seen from the centre `z` at scale `l`. -/
+/-- The position `(y - z) / l` of the site `y`, seen from the center `z` at scale `l`. -/
 noncomputable def scaledPos (l : ℝ) (z y : Site d) : Space d :=
   l⁻¹ • (toEuclidean y - toEuclidean z)
 

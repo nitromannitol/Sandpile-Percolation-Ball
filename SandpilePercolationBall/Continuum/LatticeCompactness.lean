@@ -8,36 +8,31 @@ import Mathlib.Topology.MetricSpace.ThickenedIndicator
 /-!
 # Compactness of rescaled lattice charges
 
-Let `l k → ∞` be scales, `z k ∈ ℤ^d` centres, and `f k : ℤ^d → ℝ` charges with `0 ≤ f k ≤ M`,
+Let `l k → ∞` be scales, `z k ∈ ℤ^d` centers, and `f k : ℤ^d → ℝ` charges with `0 ≤ f k ≤ M`,
 supported in the lattice ball of radius `K · l k` around `z k`. Rescaling by `l k` around `z k`,
 the charges are tested against functions on `ℝ^d` through the pairing
-`⟪f k, φ⟫ = (l k)^{-d} ∑_y f k y · φ((y - z k) / l k)` (`scaledPairing`).
+`⟪f k, φ⟫ = (l k)^{-d} ∑_y f k y · φ((y - z k) / l k)`.
 
 ## Main results
 
-* `exists_subseq_tendsto_scaledPairing`: along a subsequence, the pairings converge for every
-  bounded continuous `φ` to `∫ φ σ`, for a measurable density `σ` with `0 ≤ σ ≤ M` everywhere and
-  `σ = 0` outside the closed ball of radius `K`.
-* `exists_subseq_tendsto_scaledPairing_of_abs_le`: the signed version, for `|f k| ≤ M`, with
-  `|σ| ≤ M`.
-* `integral_eq_of_tendsto_scaledPairing_one`: if the masses `⟪f k, 1⟫` converge to `m`, then
-  `∫ σ = m`.
-* `tendsto_scaledPairing_of_hasCompactSupport`: the convergence holds in particular for continuous
-  compactly supported test functions.
+Along a subsequence, the pairings converge for every bounded continuous `φ` to `∫ φ σ`, where the
+density `σ` is measurable, satisfies `0 ≤ σ ≤ M` and vanishes outside the closed ball of radius `K`.
+For signed charges with `|f k| ≤ M` the same holds with `|σ| ≤ M`. If the masses `⟪f k, 1⟫` converge
+to `m`, then `∫ σ = m`.
 
 ## Proof
 
-The pairings are integrals against the finite measures `μ_k = l^{-d} ∑_y f(y) δ_{(y - z)/l}`
-(`scaledMeasure`), whose masses are bounded by `M · vol(B_{K + √d})` (lattice-point count) and which
-all live on the closed ball of radius `K`. Writing `μ_k = m_k P_k` with `P_k` a probability measure,
-Prokhorov's theorem and the metrizability of weak convergence give a subsequence along which
-`m_k → m` and `P_k → P`; the limit is `ν = m P` (`exists_subseq_tendsto_integral`).
+The pairings are integrals against the finite measures `μ_k = l^{-d} ∑_y f(y) δ_{(y - z)/l}`, whose
+masses are bounded by `M · vol(B_{K + √d})` by a lattice-point count, and which all live on the
+closed ball of radius `K`. Writing `μ_k = m_k P_k` with `P_k` a probability measure, Prokhorov's
+theorem and the metrizability of weak convergence give a subsequence along which `m_k → m` and
+`P_k → P`; the limit is `ν = m P`.
 
 For a compact set `C`, testing against a continuous cut-off of a `δ`-thickening of `C` and counting
 lattice points with unit cubes gives `ν(C) ≤ M · vol(C_{2δ})`, hence `ν(C) ≤ M · vol(C)`. By inner
 regularity `ν ≤ M · vol`, so `ν` has a Radon–Nikodym density with respect to Lebesgue measure,
 bounded by `M` almost everywhere and vanishing almost everywhere outside the ball of radius `K`;
-modifying it on a null set gives `σ` (`exists_density_of_tendsto_scaledPairing`).
+modifying it on a null set gives `σ`.
 -/
 
 open MeasureTheory Filter Topology Metric Set
@@ -48,7 +43,7 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The scaled pairing `l^{-d} ∑_y g(y) φ((y - z) / l)` of a charge `g` on `ℤ^d` with a test
-function `φ` on `ℝ^d`, at scale `l` around the centre `z`. -/
+function `φ` on `ℝ^d`, at scale `l` around the center `z`. -/
 noncomputable def scaledPairing (l : ℝ) (z : Site d) (g : Site d → ℝ) (φ : Space d → ℝ) : ℝ :=
   l ^ (-(d : ℤ)) * ∑ᶠ y, g y * φ (l⁻¹ • (toEuclidean y - toEuclidean z))
 
@@ -111,7 +106,7 @@ section Measure
 
 /-- The measure `l^{-d} ∑_y g(y) δ_{(y - z)/l}`, the sum running over the sites within distance `R`
 of `z`. For a nonnegative charge supported in that ball, integrating against it is the scaled
-pairing (`integral_scaledMeasure`). -/
+pairing. -/
 noncomputable def scaledMeasure (l R : ℝ) (z : Site d) (g : Site d → ℝ) : Measure (Space d) :=
   ∑ y ∈ siteBall z R, ENNReal.ofReal (l⁻¹ ^ d * g y) • Measure.dirac (scaledPos l z y)
 

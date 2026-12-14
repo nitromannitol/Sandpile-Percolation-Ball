@@ -3,17 +3,10 @@ import SandpilePercolationBall.Main.Statement
 /-!
 # Elementary properties of the limiting profile
 
-For a conductivity `a > 0` and a density `ρ > 0`:
-
-* `unitBallVolume_eq`: `ω_d = π^{d/2} / Γ(d/2 + 1)`, hence `ω_d > 0` and `ω_2 = π`;
-* `homogenizedGreen_eq_fundamentalSolution`: the homogenized Green function `ḡ` of Dario–Gu
-  is `Γ(|x|)` for the conductivity `a = θ κ`, i.e. `d (d - 2) ω_d = 4 π^{d/2} / Γ(d/2 - 1)`;
-* `ballRadius_pos`, `unitBallVolume_mul_mul_ballRadius_pow`: `b > 0` and `ω_d ρ b^d = 1`;
-* `poleProfile_eq_sub`: `poleProfile = U - Γ`;
-* `continuous_poleProfile`, `continuousOn_odometerProfile`: continuity of `U - Γ` on `ℝ^d` and
-  of `U` away from the origin;
-* `odometerProfile_pos`, `odometerProfile_nonneg`: for `d ≥ 2`, `U > 0` on the punctured open
-  ball `0 < |X| < b` and `U ≥ 0` away from the origin.
+For a conductivity `a > 0` and a density `ρ > 0`: the volume of the unit ball is
+`ω_d = π^{d/2} / Γ(d/2 + 1)`, the homogenized Green function `ḡ` of Dario and Gu is `Γ(|x|)` for
+`a = θ κ`, the radius `b` satisfies `ω_d ρ b^d = 1`, the function `U - Γ` is continuous on `ℝ^d`,
+and for `d ≥ 2` the profile `U` is positive on `0 < |X| < b` and nonnegative away from the origin.
 
 The positivity of `U` inside the ball is reduced, with `t = |X| / b ∈ (0, 1)`, to the elementary
 inequalities `log (t²) < t² - 1` and `1 + x ≤ exp x`.
@@ -51,7 +44,7 @@ theorem unitBallVolume_pos (d : ℕ) : 0 < unitBallVolume d := by
   rw [unitBallVolume_eq]
   exact div_pos (rpow_pos_of_pos pi_pos _) (Gamma_pos_of_pos (by positivity))
 
-/-- The area of the unit disc is `π`. -/
+/-- The area of the unit disk is `π`. -/
 theorem unitBallVolume_two : unitBallVolume 2 = π := by
   rw [unitBallVolume_eq, show ((2 : ℕ) : ℝ) / 2 + 1 = (1 : ℕ) + 1 by norm_num,
     Gamma_nat_eq_factorial]

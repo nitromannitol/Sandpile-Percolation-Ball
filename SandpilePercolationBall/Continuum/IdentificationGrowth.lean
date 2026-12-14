@@ -7,7 +7,7 @@ Let `E` be a nontrivial finite-dimensional real inner product space of dimension
 additive Haar measure `μ`, let `a > 0` and let `a Δ U = σ` in the sense of distributions on a set
 `O` (`IsWeakLaplacianEqOn a U σ O μ`), with `0 ≤ σ ≤ M` almost everywhere on `O`.
 
-**Quadratic growth** (`IsWeakLaplacianEqOn.le_mul_sq_of_eq_zero`): if `U` is continuous and
+**Quadratic growth**: if `U` is continuous and
 nonnegative on `O`, `U(X₀) = 0` and `closedBall X₀ (9 r) ⊆ O`, then
 `U(Z) ≤ C_n (M / a) r²` for every `Z ∈ ball X₀ r`, with `C_n = quadraticGrowthConst n`.
 
@@ -18,7 +18,7 @@ Let `ρ_δ` be the radial mollifier. Since `a Δ U = σ ≥ 0`, `U` is weakly su
 `M / (2 n a) ‖X₀ - X‖² - U` is weakly subharmonic, so, with `R = 3 r` and `U(X₀) = 0`,
 `0 ≤ ∫ (M / (2 n a) ‖X₀ - t‖² - U(t)) ρ_R(X₀ - t) dt`, i.e.
 `∫ U(t) ρ_R(X₀ - t) dt ≤ M R² / (2 n a)`. Finally `ρ_r(Z - t) ≤ 3ⁿ / smoothTransition (5/9) ·
-ρ_R(X₀ - t)` for `|Z - t| < r` (then `|X₀ - t| < 2 r`), and `U ≥ 0`.
+ρ_R(X₀ - t)` for `|Z - t| < r`, as then `|X₀ - t| < 2 r`, and `U ≥ 0`.
 -/
 
 open MeasureTheory Laplacian InnerProductSpace Set Filter Topology Metric Function Module

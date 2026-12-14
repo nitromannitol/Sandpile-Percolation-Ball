@@ -14,7 +14,7 @@ potential `N = newtonPotential d a h` satisfies:
 * `norm_fderiv_newtonPotential_le`: `|∇N| ≤ (2 / a) M ρ ε^{1/d}` everywhere;
 * `lipschitz_newtonPotential_le`: `|N(X) - N(X')| ≤ (2 / a) M ρ ε^{1/d} |X - X'|` for all `X, X'`.
 
-The modulus satisfies `ω_d(ε) → 0` as `ε → 0⁺` (`tendsto_smallChargeModulus`).
+The modulus satisfies `ω_d(ε) → 0` as `ε → 0⁺`.
 
 ## Proof
 
@@ -22,7 +22,7 @@ Split the kernel at the radius `s = ε^{1/d} ρ`, for which `M |B_s| = ε M |B_�
 nonincreasing kernel `k ≥ 0` satisfies
 `k(|X - Y|) |h(Y)| ≤ M k(|X - Y|) 1_{|X - Y| < s} + k(s) |h(Y)|`,
 so `∫ k(|X - Y|) |h(Y)| dY ≤ M ∫_{B_s} k + k(s) ∫ |h|`. The ball integrals
-`∫_{B_s} |z|^{-n} dz = d ω_d s^{d-n} / (d - n)` (`integral_ball_inv_norm_pow`) are computed in
+`∫_{B_s} |z|^{-n} dz = d ω_d s^{d-n} / (d - n)` are computed in
 polar coordinates. For the gradient, `k(r) = r^{1-d} / (d ω_d a)` gives `|∇N| ≤ 2 M s / a`. For
 `d ≥ 3`, `k = Γ` gives `|N| ≤ M s² / a`. For `d = 2`, the kernel `Γ(r) - Γ(2ρ) = log(2ρ/r)/(2πa)`
 is nonnegative on the relevant range and bounded by `Γ(s) - Γ(2ρ) + s / (2π a r)` for `r < s`,

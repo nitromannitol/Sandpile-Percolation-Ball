@@ -7,17 +7,12 @@ import SandpilePercolationBall.LocalDensity.Statement
 For a density `σ` which is constant equal to `lam` on a set `O`, the Newtonian potential
 `N = newtonPotential d a σ` solves `-a Δ N = lam` weakly on `O`, and `Γ - N` solves
 `-a Δ (Γ - N) = -lam` weakly on `O` as soon as `0 ∉ O`. For the uniform density `ρ 1_{B̄_b}` of
-the ball of radius `b = ballRadius d ρ`, of total mass `ρ ω_d b^d = 1`:
+the ball of radius `b = ballRadius d ρ`, of total mass `ρ ω_d b^d = 1`, the potential `N` solves
+`-a Δ N = ρ` weakly on the open ball and is weakly harmonic outside the closed ball, `Γ - N` solves
+`-a Δ (Γ - N) = -ρ` weakly on the punctured open ball, and `Γ - N → 0` at infinity.
 
-* `isWeakPoissonSolution_newtonPotential_ball`: `-a Δ N = ρ` weakly on the open ball;
-* `isWeakPoissonSolution_newtonPotential_compl_closedBall`: `N` is weakly harmonic outside the
-  closed ball;
-* `isWeakPoissonSolution_fundamentalSolution_sub_newtonPotential_ball`: `-a Δ (Γ - N) = -ρ`
-  weakly on the punctured open ball, which is the equation satisfied by the profile
-  `U = odometerProfile d a ρ`;
-* `tendsto_fundamentalSolution_sub_newtonPotential_ball`: `Γ - N → 0` at infinity.
-
-These are the properties which characterize `Γ - N` as the profile `U` away from the origin.
+These are the properties which characterize `Γ - N` as the profile `U = odometerProfile d a ρ` away
+from the origin.
 -/
 
 open MeasureTheory Set Filter Topology Metric Module Laplacian

@@ -5,27 +5,27 @@ import SandpilePercolationBall.Continuum.SecondOrderGradient
 # Second-order expansion modulo harmonic quadratics at Lebesgue points
 
 Let `d ≥ 2`, `κ > 0`, let `O ⊆ ℝ^d` be open and let `W` be continuous on `O` with `-κ Δ W = g`
-weakly on `O` (`IsWeakLaplacianEqOn κ W (fun X => -g X) O`), where `g` is measurable and
+weakly on `O`, where `g` is measurable and
 `|g| ≤ M` almost everywhere on `O`.
 
-**Theorem** (`exists_harmonic_quadratic_approx`). If `X₀ ∈ O` is a Lebesgue point of `g`, i.e.
+**Theorem**. If `X₀ ∈ O` is a Lebesgue point of `g`, i.e.
 `⨍_{B_r(X₀)} |g - g(X₀)| → 0` as `r → 0⁺`, then for every `δ > 0` and every small enough `r > 0`
-there is a harmonic polynomial `Q` of degree at most two (`IsHarmonicQuadratic Q`) with
+there is a harmonic polynomial `Q` of degree at most two with
 `|W(X) - Q(X) + g(X₀) |X - X₀|² / (2 d κ)| ≤ δ r²` on `B_r(X₀)`.
 
-## Proof (Campanato iteration)
+## Proof by Campanato iteration
 
-Put `F = W + q` with `q(X) = g(X₀) |X - X₀|² / (2 d κ)`, so that `κ Δ F = -(g - g(X₀))`
-(`IsWeakLaplacianEqOn.add_sq_norm_sub`). Let `ε₀ ∈ (0, 1]` be small and `r₁ > 0` be such that
-`∫_{B_r(X₀)} |g - g(X₀)| ≤ ε₀ M' |B_r|` for `r ≤ r₁`, where `M' = |M| + |g(X₀)| + 1`.
+Put `F = W + q` with `q(X) = g(X₀) |X - X₀|² / (2 d κ)`, so that `κ Δ F = -(g - g(X₀))`. Let
+`ε₀ ∈ (0, 1]` be small and `r₁ > 0` be such that `∫_{B_r(X₀)} |g - g(X₀)| ≤ ε₀ M' |B_r|` for
+`r ≤ r₁`, where `M' = |M| + |g(X₀)| + 1`.
 
-*Improvement step* (`IsWeakLaplacianEqOn.exists_harmonicQuadratic_step`). If `|F - Q| ≤ A R²` on
+*Improvement step*. If `|F - Q| ≤ A R²` on
 `B_R(X₀)`, `R ≤ r₁`, write `F = ψ + Q - ν` on `B_R(X₀)` with `ψ` harmonic and
-`|ν| ≤ η R²`, `η = (4 / κ) M' ω_d(ε₀)` (`IsWeakLaplacianEqOn.exists_harmonicOnNhd_add`). The
+`|ν| ≤ η R²`, `η = (4 / κ) M' ω_d(ε₀)`. The
 Taylor estimate for the harmonic function `ψ` (`|ψ| ≤ (A + η) R²`) at order two gives, with the
 harmonic quadratic `Q' = Q + T₂ψ`, `|F - Q'| ≤ (C₂ θ (A + η) + η / θ²) (θ R)²` on `B_{θR}(X₀)`.
 
-*Iteration* (`iterate_improvement`). With `θ = 1 / (2 (C₂ + 1))` the step improves `A` to
+*Iteration*. With `θ = 1 / (2 (C₂ + 1))` the step improves `A` to
 `A / 2 + 2 η / θ²`, so that at the radii `θᵏ r₁` the constant is at most
 `A₀ / 2ᵏ + 4 η / θ²`. Intermediate radii cost a factor `θ⁻²`.
 -/

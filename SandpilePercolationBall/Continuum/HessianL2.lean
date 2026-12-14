@@ -9,7 +9,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`, and let
 `(eᵢ)` be an orthonormal basis of `E`. Write `∂ᵢ∂ⱼv = D²v(eᵢ, eⱼ)` for the second derivatives of a
 function `v : E → ℝ`. This file proves the two elementary `L²` estimates for the Hessian which
-replace the Calderón–Zygmund theory.
+are used in place of the Calderón–Zygmund theory.
 
 * `integral_sum_sq_secondDeriv_eq`: for `u` of class `C³` with compact support,
   `∑ᵢⱼ ∫ (∂ᵢ∂ⱼu)² = ∫ (Δu)²`.
@@ -22,16 +22,16 @@ replace the Calderón–Zygmund theory.
 Both statements rest on the following identity, obtained by two integrations by parts: for `v` of
 class `C³`, a weight `φ` of class `C¹` with compact support, a linear form `A`, two vectors
 `p, q`, and `w = Dv(p) - A(p)`,
-`∫ φ (∂ₚ∂_q v)² = ∫ (∂ₚφ w ∂_q∂_q v + φ ∂ₚ∂ₚv ∂_q∂_q v - ∂_qφ ∂ₚ∂_q v w)`
-(`integral_mul_sq_fderiv_fderiv_eq`). Integrate by parts first in the direction `q`, writing
-`∂ₚ∂_q v = ∂_q w`, then in the direction `p`, using the symmetry `∂_q∂ₚ∂_q v = ∂ₚ∂_q∂_q v` of
-third derivatives. The unweighted version (`φ = 1`, `A = 0`, `u` with compact support) reads
-`∫ (∂ₚ∂_q u)² = ∫ ∂ₚ∂ₚu ∂_q∂_q u`, and summing over an orthonormal basis gives the first statement.
+`∫ φ (∂ₚ∂_q v)² = ∫ (∂ₚφ w ∂_q∂_q v + φ ∂ₚ∂ₚv ∂_q∂_q v - ∂_qφ ∂ₚ∂_q v w)`. Integrate by parts first
+in the direction `q`, writing `∂ₚ∂_q v = ∂_q w`, then in the direction `p`, using the symmetry
+`∂_q∂ₚ∂_q v = ∂ₚ∂_q∂_q v` of third derivatives. The unweighted version, with `φ = 1`, `A = 0` and
+`u` of compact support, reads `∫ (∂ₚ∂_q u)² = ∫ ∂ₚ∂ₚu ∂_q∂_q u`, and summing over an orthonormal
+basis gives the first statement.
 
 For the second one take `φ = χ²` with a cutoff `χ` equal to `1` on `B_ρ(X₀)`, supported in
 `B_{2ρ}(X₀)`, with `|Dχ| ≤ K / ρ`. Summing the identity over `p = eᵢ`, `q = eⱼ`, the cross terms
 are bounded by Young's and Cauchy–Schwarz' inequalities by
-`½ χ² |D²v|² + 2 χ² (Δv)² + 3 |Dχ|² |Dv - A|²` (`sum_sum_weighted_le`); absorbing the first term
+`½ χ² |D²v|² + 2 χ² (Δv)² + 3 |Dχ|² |Dv - A|²`; absorbing the first term
 gives `∫ χ² |D²v|² ≤ 4 ∫ χ² (Δv)² + 6 ∫ |Dχ|² |Dv - A|²`.
 -/
 

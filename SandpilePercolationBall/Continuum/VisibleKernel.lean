@@ -1,33 +1,27 @@
 import SandpilePercolationBall.Continuum.DipoleHessianDeriv
 
 /-!
-# The field of one or two dipoles and its merged limit
+# The potential of one or two dipoles and its limit
 
 Fix `d ≥ 2`, a conductivity `a ≠ 0` and write `κ = 1 / (d ω_d a)`. The *dipole kernel* with
-pole `z` and moment `A` is `A · ∇_z Γ(|X - z|) = κ ⟪A, X - z⟫ / |X - z|^d` (`dipoleKernel`). When
-the pole moves with velocity `n`, its derivative is the *Hessian term*
-`(A ⊗ n) : D_z² Γ(|X - z|) = κ (d ⟪A, Y⟫ ⟪n, Y⟫ / |Y|^{d+2} - ⟪A, n⟫ / |Y|^d)`, `Y = X - z`
-(`dipoleDerivKernel`, `hasDerivAt_dipoleKernel_add_smul`).
+pole `z` and vector `A` is `A · ∇_z Γ(|X - z|) = κ ⟪A, X - z⟫ / |X - z|^d`. When
+the pole moves along `s ↦ z + s n`, its derivative is the *Hessian term*
+`(A ⊗ n) : D_z² Γ(|X - z|) = κ (d ⟪A, Y⟫ ⟪n, Y⟫ / |Y|^{d+2} - ⟪A, n⟫ / |Y|^d)`, `Y = X - z`.
 
 The *pair kernel* with parameters `(z, n, σ, B₁, w)` is
-`K(X) = B₁ · ∇_z Γ(|X - z|) + w · Δ_σ(X)`, where
-`Δ_σ(X) = (∇_z Γ(|X - z - σ n|) - ∇_z Γ(|X - z|)) / σ` for `σ ≠ 0` is the difference quotient
-of the dipole field along the segment from `z` to `z + σ n`, and `Δ_0(X) = D_z² Γ(|X - z|) n`
-is its limit (`dipolePairKernel`). For `σ ≠ 0` it is the field of two dipoles,
-`A₁ · ∇_z Γ(|X - z|) + A₂ · ∇_z Γ(|X - z - σ n|)` with `A₂ = w / σ` and `A₁ = B₁ - A₂`
-(`dipolePairKernel_of_ne_zero`); for `σ = 0` it is the field of a dipole plus a Hessian
-functional at `z` (`dipolePairKernel_zero`).
+`K(X) = B₁ · ∇_z Γ(|X - z|) + w · S_σ(X)`, where
+`S_σ(X) = (∇_z Γ(|X - z - σ n|) - ∇_z Γ(|X - z|)) / σ` for `σ ≠ 0` is the difference quotient
+of the dipole potential along the segment from `z` to `z + σ n`, and `S_0(X) = D_z² Γ(|X - z|) n`
+is its limit. For `σ ≠ 0` it is the potential of two dipoles,
+`A₁ · ∇_z Γ(|X - z|) + A₂ · ∇_z Γ(|X - z - σ n|)` with `A₂ = w / σ` and `A₁ = B₁ - A₂`; for `σ = 0`
+it is the potential of a dipole plus a Hessian term at `z`.
 
 ## Main results
 
-* `dipoleKernel_eq_fderiv`, `dipoleDerivKernel_eq_fderiv_fderiv`: the two kernels are the first
-  and second derivatives of `w ↦ Γ(|X - w|)` in the pole.
-* `continuousAt_dipolePairKernel`: the pair kernel is jointly continuous in `(z, n, σ, B₁, w, X)`
-  at every point where `X ≠ z` and `X ≠ z + σ n`, including `σ = 0`
-  (`continuousAt_slope_of_hasDerivAt`: a difference quotient extended by the derivative is
-  continuous, by the mean value theorem).
-* `tendstoUniformlyOn_dipolePairKernel`: on a compact set avoiding both poles, the pair kernel
-  depends continuously on its parameters, uniformly in `X`.
+The two kernels are the first and second derivatives of `w ↦ Γ(|X - w|)` in the pole. The pair
+kernel is jointly continuous in `(z, n, σ, B₁, w, X)` where `X ≠ z` and `X ≠ z + σ n`, including
+`σ = 0`, and on a compact set avoiding both poles it depends continuously on its parameters,
+uniformly in `X`.
 -/
 
 open Set Filter Topology Metric InnerProductSpace
@@ -38,14 +32,12 @@ variable {d : ℕ} {a : ℝ}
 
 /-! ### The kernels -/
 
-/-- The dipole kernel `A · ∇_z Γ(|X - z|) = κ ⟪A, X - z⟫ / |X - z|^d`, `κ = 1 / (d ω_d a)`
-(`dipoleKernel_eq_fderiv`). -/
+/-- The dipole kernel `A · ∇_z Γ(|X - z|) = κ ⟪A, X - z⟫ / |X - z|^d`, `κ = 1 / (d ω_d a)`. -/
 noncomputable def dipoleKernel (d : ℕ) (a : ℝ) (z A X : Space d) : ℝ :=
   (d * unitBallVolume d * a)⁻¹ * (⟪A, X - z⟫_ℝ / ‖X - z‖ ^ d)
 
-/-- The derivative of the dipole kernel when the pole moves with velocity `n`:
-`(A ⊗ n) : D_z² Γ(|X - z|) = κ (d ⟪A, Y⟫ ⟪n, Y⟫ / |Y|^{d+2} - ⟪A, n⟫ / |Y|^d)`, `Y = X - z`
-(`hasDerivAt_dipoleKernel_add_smul`, `dipoleDerivKernel_eq_fderiv_fderiv`). -/
+/-- The derivative of the dipole kernel when the pole moves in the direction `n`:
+`(A ⊗ n) : D_z² Γ(|X - z|) = κ (d ⟪A, Y⟫ ⟪n, Y⟫ / |Y|^{d+2} - ⟪A, n⟫ / |Y|^d)`, `Y = X - z`. -/
 noncomputable def dipoleDerivKernel (d : ℕ) (a : ℝ) (z A n X : Space d) : ℝ :=
   (d * unitBallVolume d * a)⁻¹ *
     (d * ⟪A, X - z⟫_ℝ * ⟪n, X - z⟫_ℝ / ‖X - z‖ ^ (d + 2) - ⟪A, n⟫_ℝ / ‖X - z‖ ^ d)
@@ -68,7 +60,7 @@ theorem dipolePairKernel_zero (z n B₁ w X : Space d) :
       dipoleKernel d a z B₁ X + dipoleDerivKernel d a z w n X := by
   simp [dipolePairKernel]
 
-/-- For `σ ≠ 0` the pair kernel is the field of two dipoles,
+/-- For `σ ≠ 0` the pair kernel is the potential of two dipoles,
 `A₁ · ∇_z Γ(|X - z|) + A₂ · ∇_z Γ(|X - z - σ n|)` with `A₂ = w / σ`, `A₁ = B₁ - A₂`. -/
 theorem dipolePairKernel_of_ne_zero (z n : Space d) {σ : ℝ} (hσ : σ ≠ 0) (B₁ w X : Space d) :
     dipolePairKernel d a z n σ B₁ w X =
@@ -204,7 +196,7 @@ theorem continuousAt_dipolePairKernel {z n B₁ w X : α → Space d} {σ : α �
     ContinuousAt (fun y => dipolePairKernel d a (z y) (n y) (σ y) (B₁ y) (w y) (X y)) x := by
   have hD := continuousAt_dipoleKernel (a := a) hz hB₁ hX h₁
   rcases eq_or_ne (σ x) 0 with h0 | h0
-  · -- Merged limit: the difference quotient extended by the Hessian term.
+  · -- The case `σ = 0`: the difference quotient extended by the Hessian term.
     set H : α → ℝ → ℝ := fun y s => dipoleKernel d a (z y + s • n y) (w y) (X y)
     set G : α → ℝ → ℝ := fun y s => dipoleDerivKernel d a (z y + s • n y) (w y) (n y) (X y)
     have hz' : ContinuousAt (fun q : α × ℝ => z q.1 + q.2 • n q.1) (x, 0) :=

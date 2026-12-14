@@ -3,21 +3,18 @@ import SandpilePercolationBall.Continuum.VisibleKernel
 /-!
 # The pair kernel is not a polynomial
 
-Let `d ≥ 2`, `a ≠ 0` and let `K` be the pair kernel with parameters `(z, n, σ, B₁, w)`
-(`dipolePairKernel`), with `n ≠ 0` and `(B₁, w) ≠ 0`. Then `K` agrees on no nonempty open set
-avoiding the poles `z` and `z + σ n` with a function analytic on the whole space, in particular
-with no polynomial and no harmonic polynomial
-(`not_exists_analyticOnNhd_eqOn_dipolePairKernel`).
+Let `d ≥ 2`, `a ≠ 0` and let `K` be the pair kernel with parameters `(z, n, σ, B₁, w)`, with `n ≠ 0`
+and `(B₁, w) ≠ 0`. Then `K` agrees on no nonempty open set avoiding the poles `z` and `z + σ n` with
+a function analytic on the whole space, in particular with no polynomial and no harmonic polynomial.
 
 * For `σ ≠ 0`, `K = A₁ · ∇_z Γ(|X - z|) + A₂ · ∇_z Γ(|X - z - σ n|)` with `A₂ = w / σ` and
   `A₁ = B₁ - A₂`; the two poles are distinct and `(A₁, A₂) ≠ 0`, so the several-poles result
   `not_exists_analyticOnNhd_eqOn_sum_dipoleHessianKernel` applies.
 * For `σ = 0`, `K = B₁ · ∇_z Γ(|X - z|) + (w ⊗ n) : D_z² Γ(|X - z|)`. Since `D_z² Γ` is
   trace-free off the pole, `w ⊗ n` may be replaced by its trace-free symmetric part
-  `H = (w ⊗ n + n ⊗ w)/2 - (⟪w, n⟫/d) I` (`traceFreeSymmOuter`,
-  `dipoleDerivKernel_eq_dipoleHessianKernel`), and `H = 0` forces `w = 0` for `n ≠ 0`, `d ≥ 2`
-  (`eq_zero_of_traceFreeSymmOuter_eq_zero`). The dipole-plus-Hessian result
-  `not_exists_analyticOnNhd_eqOn_dipoleHessianKernel` applies to `(B₁, H) ≠ 0`.
+  `H = (w ⊗ n + n ⊗ w)/2 - (⟪w, n⟫/d) I`, and `H = 0` forces `w = 0` for `n ≠ 0`, `d ≥ 2`. The
+  dipole-plus-Hessian result `not_exists_analyticOnNhd_eqOn_dipoleHessianKernel` applies to
+  `(B₁, H) ≠ 0`.
 -/
 
 open Set Filter Topology Metric InnerProductSpace
@@ -73,8 +70,8 @@ theorem inner_traceFreeSymmOuter (w n Y : Space d) :
     ← Finset.sum_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
   ring
 
-/-- The Hessian term `(w ⊗ n) : D_z² Γ` with velocity `n` and moment `w` is the dipole-plus-Hessian
-kernel with Hessian functional `traceFreeSymmOuter d w n`: since `D_z² Γ` is symmetric and
+/-- The Hessian term `(w ⊗ n) : D_z² Γ` with direction `n` and vector `w` is the dipole-plus-Hessian
+kernel with Hessian matrix `traceFreeSymmOuter d w n`: since `D_z² Γ` is symmetric and
 trace-free off the pole, only the trace-free symmetric part of `w ⊗ n` contributes. -/
 theorem dipoleDerivKernel_eq_dipoleHessianKernel (hd : d ≠ 0) (z w n X : Space d) :
     dipoleDerivKernel d a z w n X = dipoleHessianKernel d a z 0 (traceFreeSymmOuter d w n) X := by
@@ -124,7 +121,7 @@ theorem not_exists_analyticOnNhd_eqOn_dipolePairKernel (hd : 2 ≤ d) (ha : a �
     ¬ ∃ P : Space d → ℝ, AnalyticOnNhd ℝ P univ ∧
       EqOn (dipolePairKernel d a z n σ B₁ w) P U := by
   rcases eq_or_ne σ 0 with rfl | hσ
-  · -- The merged limit: a dipole plus a Hessian functional at `z`.
+  · -- The case `σ = 0`: a dipole plus a Hessian term at `z`.
     have hK : dipolePairKernel d a z n 0 B₁ w =
         dipoleHessianKernel d a z B₁ (traceFreeSymmOuter d w n) := by
       funext X

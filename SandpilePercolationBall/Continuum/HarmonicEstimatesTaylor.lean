@@ -8,22 +8,11 @@ Let `E` be a finite-dimensional real inner product space of dimension `n`. For `
 center `x₀` and an order `j`, the Taylor polynomial is
 `T_j W(X) = ∑_{k ≤ j} (k!)⁻¹ D^k W(x₀)(X - x₀, …, X - x₀)` (`taylorPoly W x₀ j`).
 
-* `abs_sub_taylorPoly_le`: Taylor's theorem with remainder. If `W` is `C^{j+1}` on an open set
-  containing the segment `[x₀, X]` and `‖D^{j+1} W‖ ≤ C` on that segment, then
-  `|W(X) - T_j W(X)| ≤ C ‖X - x₀‖^{j+1} / j!`.
-* `HarmonicOnNhd.abs_sub_taylorPoly_le`: if `W` is harmonic on `ball x₀ s` with `|W| ≤ B`, then
-  `|W(X) - T_j W(X)| ≤ C(n, j) B (‖X - x₀‖ / s)^{j+1}` for `‖X - x₀‖ ≤ s / 2`, with
-  `C(n, j) = harmonicTaylorConst n j` (`HarmonicOnNhd.abs_sub_taylorPoly_zero_le` at `x₀ = 0`).
-* **Liouville theorem** (`HarmonicOnNhd.iteratedFDeriv_eq_zero_of_abs_le`,
-  `HarmonicOnNhd.eq_taylorPoly_of_abs_le`): a function harmonic on the whole space with
-  `|W(X)| ≤ B (1 + ‖X‖)^j` satisfies `D^{j+1} W = 0` and equals its Taylor polynomial of order `j`
-  at any center. The same holds under the weaker growth condition `W = o(‖X‖^{j+1})`
-  (`HarmonicOnNhd.iteratedFDeriv_eq_zero_of_isLittleO`,
-  `HarmonicOnNhd.eq_taylorPoly_of_isLittleO`). In particular bounded harmonic functions
-  (`HarmonicOnNhd.eq_of_abs_le`) and harmonic functions of sublinear growth
-  (`HarmonicOnNhd.eq_of_isLittleO`) are constant.
-* The `IsWeakHarmonicOn.*` versions state the same results for continuous weakly harmonic
-  functions.
+This file proves Taylor's theorem with remainder and, for `W` harmonic on `ball x₀ s` with
+`|W| ≤ B`, the estimate `|W(X) - T_j W(X)| ≤ C(n, j) B (‖X - x₀‖ / s)^{j+1}` for
+`‖X - x₀‖ ≤ s / 2`. It deduces the **Liouville theorem**: a function harmonic on the whole space
+with `W = o(‖X‖^{j+1})`, in particular with `|W(X)| ≤ B (1 + ‖X‖)^j`, equals its Taylor polynomial
+of order `j` at any center. The same statements hold for continuous weakly harmonic functions.
 
 ## Proof
 
@@ -213,7 +202,7 @@ theorem HarmonicOnNhd.abs_sub_taylorPoly_le {x₀ X : E} {s B : ℝ} (hs : 0 < s
 
 /-- **Taylor expansion of harmonic functions at the origin.** If `W` is harmonic on `ball 0 s`
 and `|W| ≤ B` there, then `|W(X) - T_j W(X)| ≤ C(n, j) B (‖X‖ / s)^{j+1}` for `‖X‖ ≤ s / 2`,
-where `T_j W(X) = ∑_{k ≤ j} (k!)⁻¹ D^k W(0)(X, …, X)` (`taylorPoly_zero_center`). -/
+where `T_j W(X) = ∑_{k ≤ j} (k!)⁻¹ D^k W(0)(X, …, X)`. -/
 theorem HarmonicOnNhd.abs_sub_taylorPoly_zero_le {X : E} {s B : ℝ} (hs : 0 < s)
     (hW : HarmonicOnNhd W (ball 0 s)) (hB : ∀ y ∈ ball 0 s, |W y| ≤ B) (j : ℕ)
     (hX : ‖X‖ ≤ s / 2) :
@@ -223,7 +212,7 @@ theorem HarmonicOnNhd.abs_sub_taylorPoly_zero_le {X : E} {s B : ℝ} (hs : 0 < s
 /-! ### Liouville theorems -/
 
 /-- A function harmonic on the whole space with `|W(X)| ≤ M + ε ‖X‖^{j+1}` for every `ε > 0`
-(and some `M` depending on `ε`) has vanishing derivatives of order `j + 1`. -/
+and some `M` depending on `ε` has vanishing derivatives of order `j + 1`. -/
 theorem HarmonicOnNhd.iteratedFDeriv_eq_zero_of_le_add (hW : HarmonicOnNhd W univ) {j : ℕ}
     (hgrowth : ∀ ε > 0, ∃ M, ∀ X, |W X| ≤ M + ε * ‖X‖ ^ (j + 1)) :
     iteratedFDeriv ℝ (j + 1) W = 0 := by
@@ -281,7 +270,7 @@ theorem HarmonicOnNhd.eq_taylorPoly_of_iteratedFDeriv_eq_zero (hW : HarmonicOnNh
   exact sub_eq_zero.1 (abs_nonpos_iff.1 this)
 
 /-- **Liouville theorem.** A function harmonic on the whole space with
-`|W(X)| ≤ M + ε ‖X‖^{j+1}` for every `ε > 0` (and some `M` depending on `ε`) equals its Taylor
+`|W(X)| ≤ M + ε ‖X‖^{j+1}` for every `ε > 0` and some `M` depending on `ε` equals its Taylor
 polynomial of order `j` at any center. -/
 theorem HarmonicOnNhd.eq_taylorPoly_of_le_add (hW : HarmonicOnNhd W univ) {j : ℕ}
     (hgrowth : ∀ ε > 0, ∃ M, ∀ X, |W X| ≤ M + ε * ‖X‖ ^ (j + 1)) (x₀ X : E) :

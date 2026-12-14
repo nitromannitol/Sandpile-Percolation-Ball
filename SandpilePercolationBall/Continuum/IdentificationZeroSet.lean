@@ -11,7 +11,7 @@ on `O` with `a Δ U = σ` weakly on `O` and `0 ≤ σ ≤ M` almost everywhere o
 nondegeneracy condition: for some `c > 0` and almost every `X ∈ O` with `σ(X) > 0`, for all small
 `ε > 0` there is `Y ∈ ball X ε` with `U(Y) ≥ c ε²`.
 
-**Theorem** (`IsWeakLaplacianEqOn.ae_eq_zero_of_eq_zero`): `σ = 0` almost everywhere on
+**Theorem**: `σ = 0` almost everywhere on
 `{X ∈ O | U X = 0}`.
 
 ## Proof

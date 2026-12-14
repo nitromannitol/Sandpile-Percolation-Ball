@@ -5,18 +5,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 # Harmonic polynomials of degree at most two
 
 Let `E` be a finite-dimensional real inner product space. A function `Q : E → ℝ` is a *harmonic
-quadratic* (`IsHarmonicQuadratic Q`) if it is harmonic on the whole space and has the form
+quadratic* if it is harmonic on the whole space and has the form
 `Q(X) = c + ℓ(X) + b(X, X) / 2` for a constant `c`, a continuous linear form `ℓ` and a symmetric
 continuous bilinear form `b`.
 
-* `hasFDerivAt_quadratic`: the gradient `∇Q(X) = ℓ + b(X, ·)` is affine.
-* `sum_eq_zero_of_harmonicOnNhd_quadratic`: harmonicity means that `b` has trace zero,
-  `∑ᵢ b(eᵢ, eᵢ) = 0` in any orthonormal basis `(eᵢ)`.
-* `IsHarmonicQuadratic.add`, `isHarmonicQuadratic_zero`: harmonic quadratics form an additive
-  group.
-* `isHarmonicQuadratic_of_eq_sub`: the form may be centered at any point `X₁`.
-* `HarmonicAt.isHarmonicQuadratic_taylorPoly`: the second-order Taylor polynomial of a function
-  harmonic near a point is a harmonic quadratic.
+The gradient of such a function is affine, harmonicity means that `b` has trace zero, harmonic
+quadratics form an additive group and may be centered at any point, and the second-order Taylor
+polynomial of a function harmonic near a point is a harmonic quadratic.
 -/
 
 open InnerProductSpace Set Filter Topology Laplacian
@@ -62,8 +57,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- `Q` is a harmonic polynomial of degree at most two: `Q` is harmonic on the whole space and
 `Q(X) = c + ℓ(X) + b(X, X) / 2` for a constant `c`, a linear form `ℓ` and a symmetric bilinear
-form `b`. Harmonicity amounts to `b` having trace zero
-(`sum_eq_zero_of_harmonicOnNhd_quadratic`). -/
+form `b`. Harmonicity amounts to `b` having trace zero. -/
 def IsHarmonicQuadratic (Q : E → ℝ) : Prop :=
   HarmonicOnNhd Q univ ∧ ∃ (c : ℝ) (ℓ : E →L[ℝ] ℝ) (b : E →L[ℝ] E →L[ℝ] ℝ),
     (∀ u v, b u v = b v u) ∧ ∀ X, Q X = c + ℓ X + b X X / 2

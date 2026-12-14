@@ -4,28 +4,23 @@ import SandpilePercolationBall.Lifts.LiftPolynomial
 /-!
 # A uniform lower bound for the distance of the pair kernel from harmonic polynomials
 
-This is the continuum half of the visibility estimate (visible) of Section 4.3 of the proof. Work
-in units of the observation scale: the observation ball is `B₀ = B_ρ(0)` (`ρ = 1/10` in the
-proof). The parameters `(z, n, σ, B₁, w)` of the pair kernel `K` (`dipolePairKernel`) range over
-the compact set `dipolePairParams d ρ R`:
-`ρ ≤ |z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`, `ρ ≤ |z + σ n|` (both poles outside `B₀`), and the
-normalization of the jets `|B₁| + |σ B₁ - w| + |w| = 1`, that is
-`|B₁| + σ (|A₁| + |A₂|) = 1` with `A₂ = w / σ`, `A₁ = B₁ - A₂` for `σ > 0`. A single dipole
-`A · ∇_z Γ(|X - z|)` with `|A| = 1` is the case `(z, n, 0, A, 0)`; the merged limit
+This is the continuum half of a form of Lemma 4.6(a). Work in units of the observation scale: the
+observation ball is `B₀ = B_ρ(0)`. The parameters `(z, n, σ, B₁, w)` of the pair kernel `K` range
+over the compact set `dipolePairParams d ρ R`: `ρ ≤ |z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`,
+`ρ ≤ |z + σ n|`, so that both poles are outside `B₀`, and
+`|B₁| + |σ B₁ - w| + |w| = 1`, that is `|B₁| + σ (|A₁| + |A₂|) = 1` with `A₂ = w / σ`,
+`A₁ = B₁ - A₂` for `σ > 0`. A single dipole
+`A · ∇_z Γ(|X - z|)` with `|A| = 1` is the case `(z, n, 0, A, 0)`; the limit of coinciding poles
 `B₁ · ∇_z Γ + (w ⊗ n) : D_z² Γ` is the case `σ = 0`, normalized by `|B₁| + 2 |w| = 1`.
 
-The lower bound is stated in the form needed for sampling: the set where `|K - q| ≥ c₀` contains
-a ball of radius `δ` in `B₀`, uniformly in the parameters and in `q`. In particular
-`sup_{B₀} |K - q| ≥ c₀`, and any set of sample points with at least `N` points in every ball of
-radius `δ` in `B₀` has at least `N` points where `|K - q| ≥ c₀`.
+The lower bound holds on a ball: the set where `|K - q| ≥ c₀` contains a ball of radius `δ` in
+`B₀`, uniformly in the parameters and in `q`. In particular `sup_{B₀} |K - q| ≥ c₀`, and a set of
+points with at least `N` points in every ball of radius `δ` in `B₀` has at least `N` points where
+`|K - q| ≥ c₀`.
 
-## Main results
-
-* `exists_ball_le_abs_dipolePairKernel_sub_harmonicPolys`: there are `c₀ > 0` and `δ > 0` such
-  that for all parameters in the compact set and every harmonic polynomial `q` of degree at most
-  `j`, the set `{X ∈ B₀ : |K(X) - q(X)| ≥ c₀}` contains a ball of radius `δ`.
-* `exists_ball_le_abs_dipolePairKernel_sub`: the same for any finite-dimensional space of
-  functions analytic on the whole space (for instance the polynomials of bounded degree).
+`exists_ball_le_abs_dipolePairKernel_sub_harmonicPolys` gives this for the harmonic polynomials `q`
+of degree at most `j`, and `exists_ball_le_abs_dipolePairKernel_sub` for any finite-dimensional
+space of functions analytic on the whole space.
 
 ## Proof
 
@@ -34,9 +29,8 @@ space `V`. Fix a basis `(b_i)` of `V`. For `(t, u)` on the compact half-sphere
 `max(|t|, |u|) = 1`, `t ≥ 0`, the function `t K - ∑ u_i b_i` does not vanish identically on `B₀`:
 for `t > 0` since `K` is not in `V`, and for `t = 0` since `u ≠ 0` and a nonzero element of `V`
 does not vanish on an open set. Joint continuity and compactness then give `m, δ > 0` such that
-each of these functions has modulus at least `m` on some ball of radius `δ` in `B₀`
-(`exists_forall_ball_le_abs_of_isCompact`). Finally `K - ∑ v_i b_i = s (t K - ∑ u_i b_i)` with
-`s = max(1, |v|) ≥ 1`, `t = 1/s`, `u = v/s`.
+each of these functions has modulus at least `m` on some ball of radius `δ` in `B₀`. Finally
+`K - ∑ v_i b_i = s (t K - ∑ u_i b_i)` with `s = max(1, |v|) ≥ 1`, `t = 1/s`, `u = v/s`.
 -/
 
 open Set Filter Topology Metric InnerProductSpace
@@ -163,7 +157,7 @@ theorem exists_forall_ball_le_abs_sub_of_isCompact {T E : Type*} [TopologicalSpa
 /-! ### The parameter set -/
 
 /-- The parameters `(z, n, σ, B₁, w)` of the pair kernel with both poles `z`, `z + σ n` outside
-the ball `B_ρ(0)`, `|z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`, and the normalization of the jets
+the ball `B_ρ(0)`, `|z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`, and the normalization
 `|B₁| + |σ B₁ - w| + |w| = 1`. -/
 def dipolePairParams (d : ℕ) (ρ R : ℝ) : Set (Space d × Space d × ℝ × Space d × Space d) :=
   {p | ρ ≤ ‖p.1‖ ∧ ‖p.1‖ ≤ R ∧ ‖p.2.1‖ = 1 ∧ 0 ≤ p.2.2.1 ∧ p.2.2.1 ≤ R ∧
@@ -214,7 +208,7 @@ theorem analyticOnNhd_of_mem_harmonicPolys {j : ℕ} {P : Space d → ℝ}
   have h2 := analyticOnNhd_taylorPoly P 0 j
   rwa [← h] at h2
 
-/-- **Uniform visibility of the pair kernel**, for a finite-dimensional space `V` of functions
+/-- **The pair kernel is far from `V`**, for a finite-dimensional space `V` of functions
 analytic on the whole space. There are `c₀ > 0` and `δ > 0` such that for all parameters in
 `dipolePairParams d ρ R` and all `q ∈ V`, `|K - q| ≥ c₀` on some ball of radius `δ` contained
 in `B_ρ(0)`. -/
@@ -247,8 +241,8 @@ theorem exists_ball_le_abs_dipolePairKernel_sub (hd : 2 ≤ d) (ha : a ≠ 0) {�
     obtain ⟨rfl, rfl⟩ := Prod.mk_eq_zero.mp h0
     simp at hN
 
-/-- **Uniform visibility of the pair kernel from harmonic polynomials** (continuum half of
-(visible)). Let `d ≥ 2`, `a ≠ 0`, `ρ > 0`, `R` and `j` be given. There are `c₀ > 0` and `δ > 0`
+/-- **The pair kernel is far from harmonic polynomials**, the continuum half of a form of
+Lemma 4.6(a). Let `d ≥ 2`, `a ≠ 0`, `ρ > 0`, `R` and `j` be given. There are `c₀ > 0` and `δ > 0`
 such that for all `z, n, B₁, w ∈ ℝ^d` and `σ ∈ ℝ` with `ρ ≤ |z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`,
 `ρ ≤ |z + σ n|` and `|B₁| + |σ B₁ - w| + |w| = 1`, and every harmonic polynomial `q` of degree at
 most `j`, there is a ball of radius `δ` contained in `B_ρ(0)` on which `|K - q| ≥ c₀`, where `K`

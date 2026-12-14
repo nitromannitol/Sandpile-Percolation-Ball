@@ -5,30 +5,29 @@ import Mathlib.MeasureTheory.Covering.Besicovitch
 import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
 
 /-!
-# The forcing density vanishes on the critical set
+# The right side vanishes on the critical set
 
 Let `d ≥ 2`, `κ > 0`, let `O ⊆ ℝ^d` be open and let `W` be continuous on `O` with `-κ Δ W = g`
 weakly on `O`, where `g` is measurable with `|g| ≤ M` almost everywhere on `O`. Then `W` is `C¹` on
-`O` (`IsWeakLaplacianEqOn.contDiffOn_one`), and:
+`O`, and:
 
 * `ae_eq_zero_of_fderiv_eq_zero`: `g = 0` almost everywhere on the critical set
   `Z = {X ∈ O | ∇W(X) = 0}`;
-* `volume_fderiv_eq_zero_of_ne_zero`, `volume_fderiv_eq_zero_of_ge`: if `g ≠ 0` (for instance
-  `g ≥ 1 / 2`) almost everywhere on `O`, then `Z` is a null set.
+* `volume_fderiv_eq_zero_of_ne_zero`, `volume_fderiv_eq_zero_of_ge`: if `g ≠ 0`, for instance
+  `g ≥ 1 / 2`, almost everywhere on `O`, then `Z` is a null set.
 
 ## Proof
 
-Let `X₀` be a Lebesgue point of `g` at which `Z` has density one (`eq_zero_of_tendsto_density`);
-almost every point of `Z` is such a point (`ae_tendsto_average_abs_sub_ball`,
-`Besicovitch.ae_tendsto_measure_inter_div`). Suppose `g(X₀) ≠ 0`. For a small radius `r`, the
-second-order expansion (`exists_harmonic_quadratic_approx`) gives a harmonic quadratic
+Let `X₀` be a Lebesgue point of `g` at which `Z` has density one;
+almost every point of `Z` is such a point. Suppose `g(X₀) ≠ 0`. For a small radius `r`, the
+second-order expansion gives a harmonic quadratic
 `Q(X) = c + ℓ(X) + b(X, X) / 2` with `|F - Q| ≤ ε r²` on `B_r(X₀)`, where
-`F = W + g(X₀) |X - X₀|² / (2 d κ)`. The gradient bound (`IsWeakLaplacianEqOn.norm_fderiv_sub_le`)
+`F = W + g(X₀) |X - X₀|² / (2 d κ)`. The gradient bound
 gives `|∇(F - Q)| ≤ r T(ε)` on `B_{r/2}(X₀)`, with `T(ε) → 0` as `ε → 0`. On `Z`, `∇W = 0`, so the
 affine map `X ↦ ∇(F - Q)(X) = v + L (X - X₀)`, `L = (g(X₀) / (d κ)) ⟪·, ·⟫ - b`, is bounded by
 `r T(ε)` on `Z ∩ B_{r/2}(X₀)`. Since `Z` has density close to one, it meets every ball of radius
-`r / 16` centered in `B̄_{r/4}(X₀)` (`nonempty_inter_ball_of_lt_measure_inter_div`), hence
-`‖L‖ ≤ 16 T(ε)` (`mul_opNorm_le_of_forall_mem_ball`). Taking the trace in an orthonormal basis and
+`r / 16` centered in `B̄_{r/4}(X₀)`, hence
+`‖L‖ ≤ 16 T(ε)`. Taking the trace in an orthonormal basis and
 using that `b` has trace zero, `|g(X₀)| / κ = |∑ᵢ L(eᵢ, eᵢ)| ≤ d ‖L‖ ≤ 16 d T(ε)`, which is
 impossible for `ε` small.
 -/
@@ -239,7 +238,7 @@ theorem eq_zero_of_tendsto_density (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsOpen O)
     field_simp
   linarith
 
-/-- **The forcing density vanishes on the critical set.** Let `κ > 0`, let `O` be open and let `W`
+/-- **The right side vanishes on the critical set.** Let `κ > 0`, let `O` be open and let `W`
 be continuous on `O` with `-κ Δ W = g` weakly on `O`, where `g` is measurable with `|g| ≤ M`
 almost everywhere on `O`. Then `g = 0` almost everywhere on `{X ∈ O | ∇W(X) = 0}`. -/
 theorem ae_eq_zero_of_fderiv_eq_zero (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsOpen O)
@@ -255,7 +254,7 @@ theorem ae_eq_zero_of_fderiv_eq_zero (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsOpen 
     hX₀Z
   exact eq_zero_of_tendsto_density hd hκ hO hW hc hgm hg hX₀O (hX₀leb hX₀O) (hX₀d ⟨hX₀O, hX₀Z⟩)
 
-/-- **The critical set is null where the forcing does not vanish.** Under the hypotheses of
+/-- **The critical set is null where the right side does not vanish.** Under the hypotheses of
 `ae_eq_zero_of_fderiv_eq_zero`, if `g ≠ 0` almost everywhere on `O`, then
 `{X ∈ O | ∇W(X) = 0}` is a null set. -/
 theorem volume_fderiv_eq_zero_of_ne_zero (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsOpen O)
@@ -267,7 +266,7 @@ theorem volume_fderiv_eq_zero_of_ne_zero (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsO
   filter_upwards [ae_eq_zero_of_fderiv_eq_zero hd hκ hO hW hc hgm hg, hg₀] with X h1 h2 hX
   exact h2 hX.1 (h1 hX.1 hX.2)
 
-/-- **The critical set is null when the forcing is bounded below.** Under the hypotheses of
+/-- **The critical set is null when the right side is bounded below.** Under the hypotheses of
 `ae_eq_zero_of_fderiv_eq_zero`, if `g ≥ 1 / 2` almost everywhere on `O`, then
 `{X ∈ O | ∇W(X) = 0}` is a null set. -/
 theorem volume_fderiv_eq_zero_of_ge (hd : 2 ≤ d) (hκ : 0 < κ) (hO : IsOpen O)

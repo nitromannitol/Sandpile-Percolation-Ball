@@ -2,15 +2,14 @@ import SandpilePercolationBall.Continuum.Identification
 import SandpilePercolationBall.Continuum.BallPotential
 
 /-!
-# Identification of a Newtonian candidate profile
+# Identification of the profile `Γ - Γ ⋆ σ`
 
-Section 1 of the proof produces, along a subsequence, a bounded compactly supported density
-`σ ≥ 0` (the weak limit of the rescaled heights) and the candidate profile `U = Γ - Γ ⋆ σ`.
-This file specializes the identification theorem `eq_odometerProfile_of_weak_obstacle` to such
-candidates: the weak equation `a ΔU = σ - δ₀`, the weak equation of the explicit profile and the
-continuity of `U - P` across the origin are all supplied by the Newtonian potential theory, so
-only positivity, the support condition, the value of `σ` on `{U > 0}` and nondegeneracy remain
-as hypotheses.
+Section 8.3 of the paper produces, along a subsequence, a bounded compactly supported density
+`σ ≥ 0`, the weak limit of the rescaled sandpiles, and the limit `U = Γ - Γ ⋆ σ` of the rescaled
+odometer functions. This file specializes `eq_odometerProfile_of_weak_obstacle` to such `U`. The
+Newtonian potential theory supplies the weak equation `a ΔU = σ - δ₀`, the weak equation of the
+explicit profile and the continuity of `U - P` across the origin. Positivity, the support condition,
+the value of `σ` on `{U > 0}` and nondegeneracy remain as hypotheses.
 -/
 
 open MeasureTheory Laplacian Set Filter Topology Metric Function
@@ -19,11 +18,11 @@ namespace SandpileBall
 
 variable {d : ℕ} {a ρ : ℝ}
 
-/-- The candidate profile `U = Γ - Γ ⋆ σ` attached to a density `σ`. -/
+/-- The profile `U = Γ - Γ ⋆ σ` attached to a density `σ`. -/
 noncomputable def candidateProfile (d : ℕ) (a : ℝ) (σ : Space d → ℝ) (X : Space d) : ℝ :=
   fundamentalSolution d a ‖X‖ - newtonPotential d a σ X
 
-/-- The candidate profile solves `a ΔU = σ - δ₀` weakly. -/
+/-- The profile `Γ - Γ ⋆ σ` solves `a ΔU = σ - δ₀` weakly. -/
 theorem integral_candidateProfile_mul_laplacian (hd : 2 ≤ d) (ha : 0 < a)
     {σ : Space d → ℝ} (hσ : Measurable σ) (hσb : ∃ C, ∀ Y, |σ Y| ≤ C)
     (hσc : HasCompactSupport σ) (φ : Space d → ℝ)

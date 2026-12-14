@@ -5,15 +5,14 @@ import SandpilePercolationBall.Continuum.HarmonicEstimatesTaylor
 
 Let `E` be a finite-dimensional real inner product space and let `W : E → ℝ` be harmonic near
 `x₀`. Then every Taylor polynomial `T_j W = taylorPoly W x₀ j` of `W` at `x₀` is harmonic on the
-whole space (`HarmonicAt.harmonicOnNhd_taylorPoly`, `HarmonicAt.laplacian_taylorPoly_eq_zero`).
+whole space.
 
 ## Proof
 
-The argument does not use the symmetry of iterated derivatives. Let `W̃` be a smooth function
-equal to `W` near `x₀` (a mollification of `W`), let `φ` be a test function and set
-`F(t) = ∫ W̃(x₀ + t (X - x₀)) Δφ(X) dX`. Since `Δ[X ↦ f(a + t X)] = t² (Δf)(a + t X)`
-(`laplacian_comp_add_smul`), Green's identity shows `F(t) = 0` for `t` near `0`. Differentiating
-under the integral (`iteratedDeriv_integral_comp_add_smul_mul`),
+Let `W̃` be a smooth function
+equal to `W` near `x₀`, for instance a mollification of `W`, let `φ` be a test function and set
+`F(t) = ∫ W̃(x₀ + t (X - x₀)) Δφ(X) dX`. Since `Δ[X ↦ f(a + t X)] = t² (Δf)(a + t X)`, Green's
+identity shows `F(t) = 0` for `t` near `0`. Differentiating under the integral,
 `0 = F⁽ᵏ⁾(0) = ∫ D^k W(x₀)(X - x₀, …, X - x₀) Δφ(X) dX`. Hence `T_j W` is weakly harmonic on the
 whole space, and harmonic by Weyl's lemma.
 -/

@@ -24,7 +24,7 @@ The weak equation follows from Fubini's theorem and the fundamental solution wit
 obtained from `integral_fundamentalSolution_mul_laplacian_of_finrank_eq` by translation. For
 continuity, the potentials of the continuous kernels `Γ_ε` are continuous by dominated convergence,
 and they converge to the potential of `Γ` uniformly on compact sets, because `Γ_ε → Γ` in `L¹` on
-balls. The behaviour at infinity follows from the Lipschitz bound
+balls. The behavior at infinity follows from the Lipschitz bound
 `|Γ(r) - Γ(s)| ≤ |r - s| / (d ω_d a m^{d-1})` for `r, s ≥ m`.
 -/
 
@@ -295,7 +295,7 @@ theorem continuous_newtonPotential_of_finrank_eq (hd : 2 ≤ d) (hE : finrank �
     exact continuous_integral_radial_mul (k := fun r => fundamentalSolution d a √(r ^ 2 + ε ^ 2))
       (continuous_regularizedProfile hε) hσ hσi hσc
 
-/-! ### Behaviour at infinity -/
+/-! ### Behavior at infinity -/
 
 /-- Algebraic core of `tendsto_newtonPotential_sub_of_finrank_eq`. -/
 private lemma decay_aux {R S κ m : ℝ} {n : ℕ} (hR : 0 ≤ R) (hS : 0 ≤ S) (hκ : 0 < κ)
@@ -305,7 +305,7 @@ private lemma decay_aux {R S κ m : ℝ} {n : ℕ} (hR : 0 ≤ R) (hS : 0 ≤ S)
   exact div_le_div_of_nonneg_left (by positivity) (by positivity)
     (mul_le_mul_of_nonneg_left (le_self_pow₀ hm hn) hκ.le)
 
-/-- **Behaviour at infinity of the Newtonian potential**: `Γ ⋆ σ - (∫ σ) Γ → 0` at infinity. -/
+/-- **Behavior at infinity of the Newtonian potential**: `Γ ⋆ σ - (∫ σ) Γ → 0` at infinity. -/
 theorem tendsto_newtonPotential_sub_of_finrank_eq (hd : 2 ≤ d) (hE : finrank ℝ E = d)
     (ha : 0 < a) {σ : E → ℝ} (hσ : Measurable σ) (hσb : ∃ C, ∀ Y, |σ Y| ≤ C)
     (hσc : HasCompactSupport σ) :
@@ -381,7 +381,7 @@ theorem integral_newtonPotential_mul_laplacian (hd : 2 ≤ d) (ha : 0 < a) (hσ 
   integral_newtonPotential_mul_laplacian_of_finrank_eq hd finrank_euclideanSpace_fin rfl ha hσ
     hσb hσc (hφ.of_le (WithTop.coe_le_coe.mpr le_top)) hφc
 
-/-- **Behaviour at infinity of the Newtonian potential**: `Γ ⋆ σ - (∫ σ) Γ → 0` at infinity
+/-- **Behavior at infinity of the Newtonian potential**: `Γ ⋆ σ - (∫ σ) Γ → 0` at infinity
 in `ℝ^d`. -/
 theorem tendsto_newtonPotential_sub (hd : 2 ≤ d) (ha : 0 < a) (hσ : Measurable σ)
     (hσb : ∃ C, ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) :

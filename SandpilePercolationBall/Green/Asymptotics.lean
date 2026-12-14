@@ -2,30 +2,16 @@ import SandpilePercolationBall.Green.Normalized
 import SandpilePercolationBall.Green.Threshold
 
 /-!
-# Asymptotics of the Green function beyond a threshold
+# Asymptotics of the Green function beyond a minimal scale
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`
-(`IsNormalizedGreenFunction`). The estimate of Dario and Gu with `δ = 1/2` gives the display
-`(dg)` of the manuscript: beyond a random threshold `T(y)` at the pole `y`,
-`|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}` (`HasGreenAsymptotics`). In dimension two
-the normalized Green function is the one of Dario and Gu minus the constant `K(y)`, which cancels
-the constant of their estimate.
+Let `g` be the Green function of the infinite cluster `V` normalized at infinity by `Γ`. The
+estimate of Dario and Gu with `δ = 1/2` gives (2.4) of Lemma 2.3: beyond a random minimal scale
+`T(y)`, `|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}`. In dimension
+two the normalized Green function is the one of Dario and Gu minus the constant `K(y)`, which
+cancels the constant of their estimate.
 
-The thresholds have stretched exponential tails, so they are polylogarithmic in polynomial boxes,
-eventually almost surely (`Green/Threshold.lean`).
-
-## Main statements
-
-* `HasGreenAsymptotics d a C ω g T`: the bound `(dg)` with constant `C` and thresholds `T`.
-* `HasGreenAsymptotics.of_isNormalizedGreenFunction`: since the normalized Green function is
-  unique on `V`, the bound passes from one normalized Green function to any other.
-* `HasGreenAsymptotics.isNormalizedGreenFunction`: conversely, the bound and the equation
-  `L g(·, y) = δ_y` on `V` imply the normalization at infinity, as `2 - d - 1/2 < 0`.
-* `ae_hasGreenAsymptotics`: given the Green function estimate of Dario and Gu, there are
-  constants `C, C₁ > 0` such that almost surely there are thresholds `T ≥ 1`, polylogarithmic
-  (`T(y) ≤ (log l)^{C₁}`) in every polynomial box `{|y|_∞ ≤ l^{C₀}}` for `l` large, a normalized
-  Green function exists, and every normalized Green function satisfies `(dg)` with constant `C`
-  and thresholds `T`.
+The minimal scales have stretched exponential tails, so they are polylogarithmic in polynomial
+boxes, eventually almost surely, see `Green/Threshold.lean`.
 -/
 
 open MeasureTheory Filter Topology
@@ -34,8 +20,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The bound `(dg)`: for poles `y` and sites `x ≠ y` of the infinite cluster at distance at
-least the threshold `T(y)` from `y`, `|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}`. -/
+/-- The bound (2.4): for sites `y` and `x ≠ y` of the infinite cluster at distance at least the
+minimal scale `T(y)` from `y`, `|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}`. -/
 def HasGreenAsymptotics (d : ℕ) (a C : ℝ) (ω : Config d) (g : Site d → Site d → ℝ)
     (T : Site d → ℝ) : Prop :=
   ∀ y ∈ infiniteCluster ω, ∀ x ∈ infiniteCluster ω, x ≠ y →
@@ -47,7 +33,7 @@ namespace HasGreenAsymptotics
 
 variable {a C : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- The bound `(dg)` holds for every normalized Green function as soon as it holds for one:
+/-- The bound (2.4) holds for every normalized Green function as soon as it holds for one:
 normalized Green functions agree on the infinite cluster. -/
 theorem of_isNormalizedGreenFunction (h : HasGreenAsymptotics d a C ω g T)
     (hg : IsNormalizedGreenFunction d a ω g) {g' : Site d → Site d → ℝ}
@@ -56,7 +42,7 @@ theorem of_isNormalizedGreenFunction (h : HasGreenAsymptotics d a C ω g T)
   rw [← hg.eq hg' hx hy]
   exact h y hy x hx hxy hT
 
-/-- Under `(dg)`, `g(x, y) - Γ(|x - y|) → 0` as `x → ∞` in the infinite cluster. -/
+/-- Under (2.4), `g(x, y) - Γ(|x - y|) → 0` as `x → ∞` in the infinite cluster. -/
 theorem tendsto (hd : 2 ≤ d) (h : HasGreenAsymptotics d a C ω g T) {y : Site d}
     (hy : y ∈ infiniteCluster ω) :
     Tendsto (fun x : infiniteCluster ω =>
@@ -79,7 +65,7 @@ theorem tendsto (hd : 2 ≤ d) (h : HasGreenAsymptotics d a C ω g T) {y : Site 
     show -((d : ℝ) - 3 / 2) = 2 - (d : ℝ) - 1 / 2 by ring]
   exact h y hy x x.2 hxy ((le_max_left _ _).trans hx)
 
-/-- The bound `(dg)` together with `L g(·, y) = δ_y` on the infinite cluster implies that `g` is
+/-- The bound (2.4) together with `-Δ g(·, y) = δ_y` on the infinite cluster implies that `g` is
 the normalized Green function. -/
 theorem isNormalizedGreenFunction (hd : 2 ≤ d) (h : HasGreenAsymptotics d a C ω g T)
     (hlap : ∀ y ∈ infiniteCluster ω, ∀ x ∈ infiniteCluster ω,
@@ -103,17 +89,17 @@ lemma div_rpow_mul_ite_eq {r : ℝ} (hr : 0 < r) (C : ℝ) (d : ℕ) :
     Real.rpow_neg hr.le, Real.rpow_add hr]
   field_simp
 
-/-- **The Green function beyond polylogarithmic thresholds.** Given the Green function estimate
+/-- **The Green function beyond polylogarithmic minimal scales.** Given the Green function estimate
 of Dario and Gu in dimension `d ≥ 2`, there are constants `C, C₁ > 0` such that almost surely
-there are thresholds `T ≥ 1` with the following properties.
+there are minimal scales `T ≥ 1` with the following properties.
 * For every `C₀` and all large `l`, `T(y) ≤ (log l)^{C₁}` for all sites `y` with
   `|y|_∞ ≤ l^{C₀}`.
 * There is a Green function `g` of the infinite cluster normalized at infinity by `Γ`, for the
   conductivity `a = θκ`.
-* Every such `g` satisfies `(dg)`: `|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}` for `x ≠ y`
+* Every such `g` satisfies (2.4): `|g(x, y) - Γ(|x - y|)| ≤ C |x - y|^{2 - d - 1/2}` for `x ≠ y`
   in the infinite cluster with `|x - y| ≥ T(y)`.
 
-The thresholds are `T(y) = max (M(y), 1)` for the random scales `M(y)` of Dario and Gu with
+The minimal scales are `T(y) = max (M(y), 1)` for the random scales `M(y)` of Dario and Gu with
 `δ = 1/2`, and `C₁ = 2 / s` for their tail exponent `s`. -/
 theorem ae_hasGreenAsymptotics (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hgreen : GreenFunctionEstimate d p κ) :
@@ -133,7 +119,7 @@ theorem ae_hasGreenAsymptotics (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
   set a := homogenizedConductivity d p κ
   set T : Site d → ℝ := fun y => max (M y ω) 1
   set g : Site d → Site d → ℝ := fun x y => gDG y x - (if d = 2 then K y ω else 0)
-  -- The estimate of Dario and Gu is `(dg)` for `g`.
+  -- The estimate of Dario and Gu is (2.4) for `g`.
   have hasym : HasGreenAsymptotics d a C ω g T := by
     intro y hy x hx hxy hTxy
     have hr : 0 < dist (toEuclidean x) (toEuclidean y) :=

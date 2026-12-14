@@ -17,8 +17,7 @@ essentially bounded on `O`.
 ## Proof
 
 On a ball `B ⊆ O`, `W + N[σ 1_B]` is continuous and weakly harmonic on `B`, hence smooth there by
-Weyl's lemma (`IsWeakHarmonicOn.contDiffOn`), while `N[σ 1_B]` is `C¹` on the whole space
-(`contDiff_one_newtonPotential`).
+Weyl's lemma, while `N[σ 1_B]` is `C¹` on the whole space.
 -/
 
 open MeasureTheory Set Filter Topology Metric Laplacian

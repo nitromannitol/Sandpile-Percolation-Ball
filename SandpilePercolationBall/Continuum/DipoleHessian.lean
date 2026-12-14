@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Module.Connected
 
 Fix `d ≥ 2`, a conductivity `a ≠ 0`, a pole `z ∈ ℝ^d`, a vector `A ∈ ℝ^d` and a symmetric
 matrix `B`. Write `Y = X - z` and `κ = 1 / (d ω_d a)`. Since the radial derivative of the
-fundamental solution is `Γ'(r) = -κ r^{1-d}` (`hasDerivAt_fundamentalSolution`), the derivatives
+fundamental solution is `Γ'(r) = -κ r^{1-d}`, the derivatives
 of `z ↦ Γ(|X - z|)` with respect to the pole are
 `∇_z Γ(|X - z|) = κ Y / |Y|^d` and `D_z² Γ(|X - z|) = κ (d Y ⊗ Y / |Y|^{d+2} - I / |Y|^d)`.
 Hence, for `B` trace-free,
@@ -22,37 +22,22 @@ Hessian term of order `|Y|^{-d}`.
 
 ## Main results
 
-* `analyticOnNhd_dipoleHessianKernel`: the kernel is real-analytic away from the pole.
-* `dipoleHessianKernel_eq_zero_of_eventually_abs_le`: if the kernel is bounded on a punctured
-  neighbourhood of its pole, then `A = 0` and `B = 0`.
-* `dipoleHessianKernel_eq_zero_of_eqOn`: if the kernel agrees on a nonempty open set `U ∌ z`
-  with a function `P` that is analytic on `ℝ^d \ {z}` and continuous at `z`, then `A = 0` and
-  `B = 0`.
-* `not_exists_analyticOnNhd_eqOn_dipoleHessianKernel`,
-  `not_exists_mvPolynomial_eqOn_dipoleHessianKernel`, `not_eqOn_taylorPoly_dipoleHessianKernel`:
-  for `(A, B) ≠ 0`, the kernel does not agree on any nonempty open set `U ∌ z` with an entire
-  analytic function, with a polynomial in the coordinates, or with a Taylor polynomial
-  `taylorPoly W x₀ j` (in particular with any harmonic polynomial).
-* `sum_dipoleHessianKernel_eq_zero_of_eqOn` and the corresponding `not_…_sum_dipoleHessianKernel`
-  statements: the same for a finite sum of kernels with distinct poles; if the sum agrees on a
-  nonempty open set containing no pole with a function analytic off the poles and continuous at
-  each of them, then all coefficients vanish.
-* `dipoleHessianKernel_add`, `dipoleHessianKernel_smul`: the kernel is linear in `(A, B)`;
-  `continuousOn_dipoleHessianKernel`: it is jointly continuous in `(z, A, B, X)` for `X ≠ z`;
-  `tendstoUniformlyOn_dipoleHessianKernel`: it depends continuously on `(z, A, B)`, uniformly on
-  compact sets avoiding the pole.
+The kernel is real-analytic away from the pole. If it agrees on a nonempty open set `U ∌ z` with a
+function that is analytic on `ℝ^d \ {z}` and continuous at `z`, then `A = 0` and `B = 0`. Hence for
+`(A, B) ≠ 0` it agrees on no such set with a polynomial, in particular with no harmonic polynomial.
+The same holds for a finite sum of kernels with distinct poles. The kernel is linear in `(A, B)` and
+jointly continuous in `(z, A, B, X)` for `X ≠ z`.
 
-The identification of the kernel with derivatives of `Γ` in the pole is
-`dipoleHessianKernel_eq_fderiv` (in `DipoleHessianDeriv`).
+The kernel is identified with derivatives of `Γ` in the pole in `dipoleHessianKernel_eq_fderiv`.
 
 ## Proof
 
 Both the kernel and `P` are analytic on the punctured space `ℝ^d \ {z}`, which is connected for
 `d ≥ 2`. Agreement on `U` therefore propagates to all of `ℝ^d \ {z}`, so the kernel is bounded
-near the pole. (With several poles, the complement of the poles is still connected, and near each
-pole the other kernels are continuous.) On a ray `X = z + t e` with `|e| = 1` and `t > 0`,
+near the pole. With several poles, the complement of the poles is still connected, and near each
+pole the other kernels are continuous. On a ray `X = z + t e` with `|e| = 1` and `t > 0`,
 `t^d F(z + t e) = κ (t ⟪A, e⟫ + d ⟪e, B e⟫)`, and the bound `|F| ≤ M` near `z` forces
-`⟪e, B e⟫ = 0` (letting `t → 0`) and then `⟪A, e⟫ = 0` (using `d ≥ 2`). Thus `A = 0`, and
+`⟪e, B e⟫ = 0` by letting `t → 0`, and then `⟪A, e⟫ = 0` since `d ≥ 2`. Thus `A = 0`, and
 `B = 0` because a symmetric matrix with vanishing quadratic form is zero.
 -/
 
@@ -64,8 +49,7 @@ variable {d : ℕ} {a : ℝ}
 
 /-- The dipole-plus-Hessian kernel with pole `z`:
 `κ (⟪A, X - z⟫ / |X - z|^d + d ⟪X - z, B (X - z)⟫ / |X - z|^{d+2})` with `κ = 1 / (d ω_d a)`.
-For `B` trace-free it equals `A · ∇_z Γ(|X - z|) + B : D_z² Γ(|X - z|)`
-(`dipoleHessianKernel_eq_fderiv`). -/
+For `B` trace-free it equals `A · ∇_z Γ(|X - z|) + B : D_z² Γ(|X - z|)`. -/
 noncomputable def dipoleHessianKernel (d : ℕ) (a : ℝ) (z A : Space d)
     (B : Matrix (Fin d) (Fin d) ℝ) (X : Space d) : ℝ :=
   (d * unitBallVolume d * a)⁻¹ * (⟪A, X - z⟫_ℝ / ‖X - z‖ ^ d +
@@ -123,7 +107,7 @@ theorem isPreconnected_compl_singleton_space (hd : 2 ≤ d) (z : Space d) :
     IsPreconnected ({z}ᶜ : Set (Space d)) :=
   isPreconnected_compl_space_of_countable hd (countable_singleton z)
 
-/-! ### Behaviour on rays from the pole -/
+/-! ### Behavior on rays from the pole -/
 
 /-- On the ray `z + t e` with `|e| = 1`,
 `t^d F(z + t e) = κ (t ⟪A, e⟫ + d ⟪e, B e⟫)`. -/
@@ -176,7 +160,7 @@ private lemma eq_zero_of_abs_mul_add_le {κ α β M δ : ℝ} (hd : 2 ≤ d) (h�
 
 /-! ### The main theorems -/
 
-/-- **Local form.** If the kernel is bounded on a punctured neighbourhood of its pole, then
+/-- **Local form.** If the kernel is bounded on a punctured neighborhood of its pole, then
 `A = 0` and `B = 0`. -/
 theorem dipoleHessianKernel_eq_zero_of_eventually_abs_le (hd : 2 ≤ d) (ha : a ≠ 0)
     {z A : Space d} {B : Matrix (Fin d) (Fin d) ℝ} (hB : B.IsSymm) {M : ℝ}
@@ -185,7 +169,7 @@ theorem dipoleHessianKernel_eq_zero_of_eventually_abs_le (hd : 2 ≤ d) (ha : a 
   have hκ : (d * unitBallVolume d * a)⁻¹ ≠ 0 :=
     inv_ne_zero (mul_ne_zero (mul_ne_zero (Nat.cast_ne_zero.mpr (by omega))
       (unitBallVolume_pos d).ne') ha)
-  -- The behaviour on rays.
+  -- The behavior on rays.
   have hray : ∀ e : Space d, ‖e‖ = 1 →
       ⟪A, e⟫_ℝ = 0 ∧ ⟪e, B.toEuclideanLin e⟫_ℝ = 0 := by
     intro e he
@@ -224,7 +208,7 @@ theorem dipoleHessianKernel_eq_zero_of_eventually_abs_le (hd : 2 ≤ d) (ha : a 
         simpa [hx'] using h1
     exact Matrix.toEuclideanLin.map_eq_zero_iff.mp hT
 
-/-- A function continuous at `z` is bounded on a neighbourhood of `z`. -/
+/-- A function continuous at `z` is bounded on a neighborhood of `z`. -/
 private lemma eventually_abs_le_of_continuousAt {f : Space d → ℝ} {z : Space d}
     (hf : ContinuousAt f z) : ∀ᶠ X in 𝓝 z, |f X| ≤ |f z| + 1 :=
   ((continuous_abs.tendsto _).comp hf).eventually (eventually_le_nhds (lt_add_one _))

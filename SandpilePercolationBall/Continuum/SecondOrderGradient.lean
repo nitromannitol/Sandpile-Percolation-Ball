@@ -6,12 +6,12 @@ import SandpilePercolationBall.Continuum.HarmonicEstimates
 # Local decomposition and interior gradient bounds for `a Δ U = σ`
 
 Let `d ≥ 2`, `a > 0`, let `O ⊆ ℝ^d` be open and let `U` be continuous on `O` with `a Δ U = σ`
-weakly on `O` (`IsWeakLaplacianEqOn a U σ O`), where `σ` is measurable.
+weakly on `O`, where `σ` is measurable.
 
 * `IsWeakLaplacianEqOn.add_contDiff`: adding a `C²` function `f` to `U` adds `a Δ f` to `σ`.
 * `IsWeakLaplacianEqOn.exists_harmonicOnNhd_add`: **local decomposition**. If `ball X₀ R ⊆ O`,
   `|σ| ≤ M` on that ball and `∫_{B_R(X₀)} |σ| ≤ ε M |B_R|` with `0 < ε ≤ 1`, then `U + ν` is
-  harmonic on `B_R(X₀)` for a `C¹` function `ν` (a Newtonian potential, normalized by `ν(X₀) = 0`)
+  harmonic on `B_R(X₀)` for a `C¹` function `ν`, a Newtonian potential normalized by `ν(X₀) = 0`,
   with `|∇ν| ≤ (2 / a) M R ε^{1/d}` everywhere and `|ν| ≤ (4 / a) M R² ω_d(ε)` on `B_R(X₀)`.
 * `IsWeakLaplacianEqOn.norm_fderiv_sub_le`: if moreover `P` is harmonic on `B_R(X₀)` and
   `|U - P| ≤ K` there, then on `B_{R/2}(X₀)`,

@@ -3,32 +3,26 @@ import SandpilePercolationBall.Green.MultiFlip
 import SandpilePercolationBall.Green.MultiFlipPacking
 
 /-!
-# Decay of the mixed kernel
+# Decay of the kernel `D_i G b_j`
 
-Let `g` be a symmetric Green function of the infinite cluster `V` normalized at infinity, with the
-bound `(dg)` beyond the thresholds `T`, and let `K_ij = D_i G b_j` be its mixed kernel
-(`mixedKernel`) at bonds `i = (x_i, k)` and `j = (x_j, l)` with all four endpoints in `V`. If all
-scales `s ≥ T₀` are good at `x_i` and at `x_j`, and `r = |x_i - x_j| ≥ T₀²`, then
+Let `g` be a symmetric Green function of the infinite cluster `V` normalized at infinity, satisfying
+(2.4) beyond the minimal scales `T`, and let `K_ij = D_i G b_j`, which is `mixedKernel g`, at bonds
+`i = (x_i, k)` and `j = (x_j, l)` with all four endpoints in `V`. If all scales `s ≥ T₀` are good at
+`x_i` and at `x_j`, and `r = |x_i - x_j| ≥ T₀²`, then
 
-  `|K_ij| ≤ C T₀² r^{-d}`
+  `|K_ij| ≤ C T₀² r^{-d}`.
 
-(`exists_abs_mixedKernel_le`). Consequently, `|K_ij| ≤ C T₀² (d₀ ∨ r)^{-d}` whenever the sites are
-at distance at least `d₀` (`abs_mixedKernel_le_meshKernel`), which is the mesh kernel bound used
-for the drop system.
+Consequently, `|K_ij| ≤ C T₀² (d₀ ∨ r)^{-d}` whenever the sites are at distance at least `d₀`, which
+is the form of the bound for `meshKernel`.
 
 ## Proof
 
-By the mixed asymptotics `(mixed)` (`exists_abs_bondDiff_bondDiff_green_sub_le`), `K_ij` is within
+By `exists_abs_bondDiff_bondDiff_green_sub_le`, a form of (5.2), `K_ij` is within
 `C₁ T₀² r^{-d-1/128} ≤ C₁ T₀² r^{-d}` of `ξ_iᵀ (I - d n nᵀ) ξ_j / (d ω_d a r^d)`, where
-`ξ_i = Φ x_i - Φ (x_i + e_k)` for a coordinate lift `Φ` and `n = (x_i - x_j) / r` is a unit
-vector. Since `x_i + e_k` is at distance `1` from `x_i`, the lift bound gives `|ξ_i| ≤ C_l T₀`, and
-likewise `|ξ_j| ≤ C_l T₀`. As `|⟪ξ, ξ'⟫ - d ⟪ξ, n⟫ ⟪ξ', n⟫| ≤ (1 + d) |ξ| |ξ'|` for `|n| ≤ 1`,
+`ξ_i = Φ x_i - Φ (x_i + e_k)` for harmonic coordinates `Φ` and `n = (x_i - x_j) / r` is a unit
+vector. Since `x_i + e_k` is at distance `1` from `x_i`, the bound on `Φ` gives `|ξ_i| ≤ C_l T₀`,
+and likewise `|ξ_j| ≤ C_l T₀`. As `|⟪ξ, ξ'⟫ - d ⟪ξ, n⟫ ⟪ξ', n⟫| ≤ (1 + d) |ξ| |ξ'|` for `|n| ≤ 1`,
 the leading term is at most `(1 + d) C_l² T₀² / (d ω_d a r^d)`.
-
-## Main results
-
-* `exists_abs_mixedKernel_le`: the bound `|K_ij| ≤ C T₀² r^{-d}`.
-* `abs_mixedKernel_le_meshKernel`: the same bound in terms of the mesh kernel.
 -/
 
 open InnerProductSpace
@@ -69,16 +63,16 @@ theorem abs_le_of_abs_sub_div_mul_le {K M D R C₁ B t : ℝ} (hD : 0 < D) (hR :
   calc |K| ≤ C₁ * t * R⁻¹ + B / D * t * R⁻¹ := by linarith
     _ = (C₁ + B / D) * t * R⁻¹ := by ring
 
-/-- The mixed kernel is the double bond difference `D_j D_i g`. -/
+/-- `mixedKernel g` is the double bond difference `D_j D_i g`. -/
 theorem mixedKernel_eq_bondDiff_bondDiff (g : Site d → Site d → ℝ) (i j : Bond d) :
     mixedKernel g i j = bondDiff (fun y => bondDiff (fun x => g x y) i) j := by
   simp only [mixedKernel, bondDiff]
   ring
 
-/-- **Decay of the mixed kernel.** Let `g` be a symmetric normalized Green function of the
-infinite cluster with the bound `(dg)`, and let `i`, `j` be bonds with all four endpoints in the
+/-- **Decay of `D_i G b_j`.** Let `g` be a symmetric normalized Green function of the
+infinite cluster with the bound (2.4), and let `i`, `j` be bonds with all four endpoints in the
 infinite cluster. If all scales `s ≥ T₀` are good at `x_i` and at `x_j`, with `T₀` large enough,
-and `r = |x_i - x_j| ≥ T₀²`, then the mixed kernel satisfies `|K_ij| ≤ C T₀² r^{-d}`. -/
+and `r = |x_i - x_j| ≥ T₀²`, then `K = mixedKernel g` satisfies `|K_ij| ≤ C T₀² r^{-d}`. -/
 theorem exists_abs_mixedKernel_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
@@ -132,7 +126,7 @@ theorem exists_abs_mixedKernel_le {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ 
   rw [← mul_assoc] at hM
   exact hM
 
-/-- **The mixed kernel against the mesh kernel.** If `|K_pq| ≤ C T₀² r^{-d}` for the distance
+/-- **The bound in terms of `d₀ ∨ r`.** If `|K_pq| ≤ C T₀² r^{-d}` for the distance
 `r = |x_p - x_q|` of the sites of the bonds `e p` and `e q`, and `d₀ ≤ r` with `d₀ > 0`, then
 `|K_pq| ≤ C T₀² (d₀ ∨ r)^{-d}`. -/
 theorem abs_mixedKernel_le_meshKernel {ι : Type*} {e : ι → Bond d} {g : Site d → Site d → ℝ}

@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# Identification of the limiting odometer
+# Identification of the limit odometer function
 
 Let `d ≥ 2`, `a > 0`, `ρ > 0`, `b = ballRadius d ρ`, `B = ball 0 b` and `P = odometerProfile d a ρ`.
 Let `U : ℝ^d → ℝ` and a density `σ` satisfy
@@ -19,16 +19,16 @@ Let `U : ℝ^d → ℝ` and a density `σ` satisfy
 * nondegeneracy: for some `c > 0` and almost every `X` with `σ(X) > 0`, for all small `ε > 0`
   there is `Y ∈ ball X ε` with `U(Y) ≥ c ε²`.
 
-**Theorem** (`eq_odometerProfile_of_weak_obstacle`): `U = P` away from the origin, and
+**Theorem**: `U = P` away from the origin, and
 `σ = ρ 1_B` almost everywhere.
 
 ## Proof
 
 Let `Z` be the continuous function equal to `U - P` away from the origin. Since `P` is locally
-integrable (`locallyIntegrable_odometerProfile`), subtracting the two weak equations gives
+integrable, subtracting the two weak equations gives
 `∫ Z · a Δφ = ∫ (σ - ρ 1_B) φ` for every test function `φ`: the Dirac masses cancel.
 
-* `σ = 0` almost everywhere on `{X ≠ 0, U X = 0}` (`IsWeakLaplacianEqOn.ae_eq_zero_of_eq_zero`),
+* `σ = 0` almost everywhere on `{X ≠ 0, U X = 0}`,
   hence `σ ≤ ρ` almost everywhere.
 * On `{Z > 0}`, away from the origin, `U > P ≥ 0`, so `σ = ρ ≥ ρ 1_B`: `Z` is weakly subharmonic
   on the bounded open set `{Z > 0}` and vanishes on its frontier, so `Z ≤ 0` by the maximum
@@ -118,7 +118,7 @@ theorem locallyIntegrable_odometerProfile (hd : 2 ≤ d) (hρ : 0 < ρ) (a : ℝ
 
 /-! ### The identification theorem -/
 
-/-- **Identification of the limiting odometer.** Let `d ≥ 2`, `a > 0`, `ρ > 0` and
+/-- **Identification of the limit odometer function.** Let `d ≥ 2`, `a > 0`, `ρ > 0` and
 `P = odometerProfile d a ρ`, with `b = ballRadius d ρ`. Let `0 ≤ σ ≤ M` almost everywhere, and
 let `U` solve `a Δ U = σ - δ₀` weakly on `ℝ^d`, where `P` solves `a Δ P = ρ 1_{B_b} - δ₀` weakly.
 Assume that `U - P` agrees away from the origin with a continuous function, that `U ≥ 0` away

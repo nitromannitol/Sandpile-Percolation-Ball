@@ -2,47 +2,37 @@ import SandpilePercolationBall.Green.MultiFlipSystem
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# The second reference as a Schur complement
+# Changing the base configuration
 
-Let `ι` be a finite set of positions with a symmetric kernel `K` (the mixed kernel of a first
-reference graph), and let a configuration differ from the first reference by the conductance
-changes `s`. Its drops `z` solve the drop system `z i + ∑ⱼ K i j s j z j = w i`, where `w` are
-the drops of the first reference.
+Let `ι` be a finite set of bonds with a symmetric kernel `K`, in the application `mixedKernel` of a
+configuration `ω⁰`, and let a second configuration differ from `ω⁰` by the conductance changes `s`.
+Its drops `z` solve `z i + ∑ⱼ K i j s j z j = w i`, where `w` are the drops for `ω⁰`; compare
+Lemma 6.7(b).
 
-A *second reference* changes the first one by `s₂` instead. Its drops `z₂`, the drops `U₂` of a
-potential with drops `U` on the first reference, and its kernel `K₂` solve the drop systems with
-`s₂`:
+Let a third configuration differ from `ω⁰` by `s₂`. Its drops `z₂`, the drops `U₂` of a potential
+with drops `U` for `ω⁰`, and its kernel `K₂` solve
 
   `z₂ i + ∑ⱼ K i j s₂ j z₂ j = w i`,  `U₂ i + ∑ⱼ K i j s₂ j U₂ j = U i`,
   `K₂ i l + ∑ⱼ K i j s₂ j K₂ j l = K i l`.
 
-If `I + K diag s₂` is invertible, then relative to the second reference the configuration solves
-the drop system with the kernel `K₂` and the changes `s - s₂` (`eq_sub_sum_of_dropSystem`):
+If `I + K diag s₂` is invertible, then the drops of the second configuration solve the system with
+the third one as base, with the kernel `K₂` and the changes `s - s₂`:
 
   `z i = z₂ i - ∑ⱼ K₂ i j (s j - s₂ j) z j`,
 
-and the change of the pairing of the drops with `U` is carried by `U₂`
-(`sum_sub_sum_eq_of_dropSystem`):
+and the change of the pairing of the drops with `U` is carried by `U₂`:
 
   `∑_q s q z q U q - ∑_q s₂ q z₂ q U q = ∑_q (s q - s₂ q) z q U₂ q`.
 
 The second identity uses the symmetry of `K`; it follows from the identity
-`K₂ i l + ∑ⱼ K₂ i j s₂ j K j l = K i l` (`dropSystem_right`), which holds without symmetry.
+`K₂ i l + ∑ⱼ K₂ i j s₂ j K j l = K i l`, which holds without symmetry.
 
-When the changes `s - s₂` are carried by an injective family `sel` of selected positions, at which
-`s₂ = 0` and `s (sel b) = σ b x b` with `x b ∈ {0, 1}`, the signed changed drops
-`Z b = σ b x b z (sel b)` solve the walk system
+When the changes `s - s₂` are carried by an injective family `sel` of selected bonds, at which
+`s₂ = 0` and `s (sel b) = σ b x b` with `x b ∈ {0, 1}`, the signed drops
+`Z b = σ b x b z (sel b)` satisfy
 `Z b = t b x b (z₂ (sel b) - ∑_{b' ≠ b} K₂ (sel b) (sel b') Z b')` with
 `t b = σ b / (1 + σ b K₂ (sel b) (sel b))`, and the change of the pairing is
-`∑_b U₂ (sel b) Z b` (`walk_system_of_dropSystem`).
-
-## Main statements
-
-* `SandpileBall.eq_of_dropSystem`: uniqueness for an invertible drop system.
-* `SandpileBall.eq_sub_sum_of_dropSystem`: the drop system relative to the second reference.
-* `SandpileBall.dropSystem_right`: the kernel identity on the right.
-* `SandpileBall.sum_sub_sum_eq_of_dropSystem`: the change of the pairing.
-* `SandpileBall.walk_system_of_dropSystem`: the walk system on the selected positions.
+`∑_b U₂ (sel b) Z b`. Compare the sum over walks of Lemma 6.7(c).
 -/
 
 open Finset
@@ -51,7 +41,7 @@ namespace SandpileBall
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {K : ι → ι → ℝ} {s₂ : ι → ℝ}
 
-/-- **Uniqueness.** If `I + K diag s₂` is invertible, two solutions of the same drop system
+/-- **Uniqueness.** If `I + K diag s₂` is invertible, two solutions of the same linear system
 agree. -/
 theorem eq_of_dropSystem (hA : IsUnit (dropMatrix K s₂).det) {y y' w : ι → ℝ}
     (hy : ∀ i, y i + ∑ j, K i j * s₂ j * y j = w i)
@@ -69,8 +59,8 @@ variable (hA : IsUnit (dropMatrix K s₂).det) {K₂ : ι → ι → ℝ}
   (hK₂ : ∀ i l, K₂ i l + ∑ j, K i j * s₂ j * K₂ j l = K i l)
 include hA hK₂
 
-/-- **The drop system relative to the second reference.** If `z` solves the drop system with the
-changes `s` and `z₂` the one with the changes `s₂`, both with right-hand side `w`, then
+/-- **The system for the drops with `s₂` as base.** If `z` solves the system with the changes `s`
+and `z₂` the one with the changes `s₂`, both with right-hand side `w`, then
 `z i = z₂ i - ∑ⱼ K₂ i j (s j - s₂ j) z j`. -/
 theorem eq_sub_sum_of_dropSystem {s z z₂ w : ι → ℝ}
     (hz : ∀ i, z i + ∑ j, K i j * s j * z j = w i)
@@ -132,8 +122,8 @@ theorem dropSystem_right (i l : ι) : K₂ i l + ∑ j, K₂ i j * s₂ j * K j 
   simp only [hE] at hl
   linarith
 
-/-- **The change of the pairing.** Let `K` be symmetric, let `z`, `z₂` solve the drop systems
-with the changes `s`, `s₂` and right-hand side `w`, and `U₂` the drop system with the changes
+/-- **The change of the pairing.** Let `K` be symmetric, let `z`, `z₂` solve the systems with
+the changes `s`, `s₂` and right-hand side `w`, and `U₂` the system with the changes
 `s₂` and right-hand side `U`. Then
 `∑_q s q z q U q - ∑_q s₂ q z₂ q U q = ∑_q (s q - s₂ q) z q U₂ q`. -/
 theorem sum_sub_sum_eq_of_dropSystem (hK : ∀ i j, K i j = K j i) {s z z₂ w U U₂ : ι → ℝ}
@@ -184,7 +174,7 @@ theorem sum_sub_sum_eq_of_dropSystem (hK : ∀ i j, K i j = K j i) {s z z₂ w U
   rw [e₂, e₃]
   ring
 
-/-- **The walk system on the selected positions.** Let `K` be symmetric and `I + K diag s₂`
+/-- **The system on the selected bonds.** Let `K` be symmetric and `I + K diag s₂`
 invertible. Let `sel : β → ι` be injective, `s₂ (sel b) = 0`, `s = s₂` off the range of `sel`,
 `s (sel b) = σ b x b` with `x b ∈ {0, 1}`, and `1 + σ b K₂ (sel b) (sel b) ≠ 0`. With the drops
 `z`, `z₂`, `U₂` of `sum_sub_sum_eq_of_dropSystem`, the signed changed drops
@@ -204,7 +194,7 @@ theorem walk_system_of_dropSystem (hK : ∀ i j, K i j = K j i) {β : Type*} [Fi
       (z₂ (sel b) - ∑ b' ∈ univ.erase b, K₂ (sel b) (sel b') * (σ b' * x b' * z (sel b')))) ∧
     ∑ q, s q * z q * U q - ∑ q, s₂ q * z₂ q * U q =
       ∑ b, U₂ (sel b) * (σ b * x b * z (sel b)) := by
-  -- the changes relative to the second reference are carried by the selected positions
+  -- `s - s₂` is carried by the selected bonds
   have hsum : ∀ F : ι → ℝ, ∑ j, (s j - s₂ j) * F j = ∑ b, σ b * x b * F (sel b) := by
     intro F
     refine (Fintype.sum_of_injective sel hsel _ _ (fun j hj => ?_) fun b => ?_).symm

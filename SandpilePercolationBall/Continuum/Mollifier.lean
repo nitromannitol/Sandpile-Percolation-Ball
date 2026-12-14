@@ -8,12 +8,13 @@ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 Let `E` be a finite-dimensional real inner product space with an additive Haar measure `μ`.
 For `δ > 0` the mollifier `ρ_δ = mollifier μ δ` is the function
 `y ↦ c_δ · smoothTransition (1 - ‖y‖² / δ²)`, normalized by `c_δ` so that `∫ ρ_δ dμ = 1`. It is
-smooth, nonnegative, radial (a function of `‖y‖²`), positive on `ball 0 δ` and zero outside it.
+smooth, nonnegative, radial, that is a function of `‖y‖²`, positive on `ball 0 δ` and zero outside
+it.
 
 The mollification of a locally integrable `W` is the convolution
 `mollify μ δ W x = ∫ W(t) ρ_δ(x - t) dμ(t)`. It is smooth, its Laplacian is obtained by letting `Δ`
-fall on the kernel (`laplacian_mollify`), and it is uniformly close to `W` wherever `W` has small
-oscillation on balls of radius `δ` (`abs_mollify_sub_le`).
+fall on the kernel, and it is uniformly close to `W` wherever `W` has small
+oscillation on balls of radius `δ`.
 -/
 
 open MeasureTheory Laplacian InnerProductSpace Set Filter Topology Metric Function
@@ -43,7 +44,7 @@ section Basic
 variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] (μ : Measure E)
 
 /-- The radial mollifier `ρ_δ`: smooth, nonnegative, positive on `ball 0 δ`, zero outside it, and of
-total mass `1` with respect to `μ` (when `μ` is a Haar measure and `δ > 0`). -/
+total mass `1` with respect to `μ` when `μ` is a Haar measure and `δ > 0`. -/
 noncomputable def mollifier (δ : ℝ) (y : E) : ℝ :=
   (∫ z, bumpProfile δ (‖z‖ ^ 2) ∂μ)⁻¹ * bumpProfile δ (‖y‖ ^ 2)
 

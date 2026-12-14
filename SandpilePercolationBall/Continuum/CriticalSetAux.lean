@@ -5,13 +5,9 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Auxiliary facts for the critical set
 
-* `mul_opNorm_le_of_forall_mem_ball`: **an affine map that is small on a well-spread set has a small
-  linear part.** If `‖v + L (y - X₀)‖ ≤ τ` for all `y ∈ S`, and `S` meets every ball of radius
-  `ρ / 16` centered in `B̄_{ρ/4}(X₀)`, then `ρ ‖L‖ ≤ 16 τ`.
-* `nonempty_inter_ball_of_lt_measure_inter_div`: a set occupying more than a fraction
-  `1 - (s / t)ⁿ` of `B̄_t(X₀)` meets every ball of radius `s` contained in `B̄_t(X₀)`.
-* `ae_tendsto_average_abs_sub_ball`: almost every point of an open set `O` is a Lebesgue point,
-  with averages over open balls, of a measurable function that is bounded on `O`.
+An affine map that is small on a set meeting every small ball has a small linear part, a set of
+large density meets every such ball, and almost every point of an open set `O` is a Lebesgue point,
+with averages over open balls, of a measurable function that is bounded on `O`.
 
 ## Proof
 
@@ -19,9 +15,8 @@ For the first statement, pick `y₀ ∈ S ∩ B_{ρ/16}(X₀)` and, for `‖u‖
 `y ∈ S ∩ B_{ρ/16}(X₀ + u)`; then `L u = (v + L (y - X₀)) - (v + L (y₀ - X₀)) - L w` with
 `‖w‖ ≤ ρ / 8`, so `‖L u‖ ≤ 2 τ + ‖L‖ ρ / 8`. By homogeneity `‖L‖ ≤ 8 τ / ρ + ‖L‖ / 2`. The second
 statement compares `μ (B_s(c)) = (s / t)ⁿ μ (B̄_t(X₀))`. The third follows from the Lebesgue
-differentiation theorem for the uniformly locally doubling measure `volume`
-(`IsUnifLocDoublingMeasure.ae_tendsto_average_norm_sub`) applied to `1_O g`, since spheres are
-null sets.
+differentiation theorem for the uniformly locally doubling measure `volume` applied to `1_O g`,
+since spheres are null sets.
 -/
 
 open MeasureTheory Set Filter Topology Metric Module

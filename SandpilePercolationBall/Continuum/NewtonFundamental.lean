@@ -19,7 +19,7 @@ The regularized kernels `Γ_ε(X) = Γ(√(|X|² + ε²))` are smooth, so Green'
 space gives `∫ Γ_ε a Δφ = ∫ a Δ Γ_ε φ = -∫ η_ε φ` with
 `η_ε(x) = ε² / (ω_d (|x|² + ε²)^{(d+2)/2})`. The substitution `x = ε y` turns `∫ η_ε φ` into
 `∫ η(y) φ(ε y) dy`, which tends to `φ(0)` by dominated convergence since `∫ η = 1`; the mass of `η`
-is computed in polar coordinates (`integral_fun_norm_addHaar`). On the other side, `Γ_ε → Γ`
+is computed in polar coordinates. On the other side, `Γ_ε → Γ`
 pointwise away from the origin with `|Γ_ε| ≤ |Γ| + C` on bounded sets, by monotonicity of the
 radial profile, so `∫ Γ_ε a Δφ → ∫ Γ a Δφ` by dominated convergence.
 -/

@@ -6,11 +6,7 @@ import SandpilePercolationBall.Lattice.Basic
 
 Let `E` be a nontrivial finite-dimensional real inner product space with an additive Haar measure
 `μ`, and let `O ⊆ E` be bounded and open. If `W` is continuous on `closure O` and weakly
-subharmonic on `O`, then `W ≤ M` on `frontier O` implies `W ≤ M` on `O`
-(`IsWeakSubharmonicOn.le_of_forall_frontier_le`).
-
-Nontriviality of `E` is necessary: in a zero-dimensional space, `O = univ` is bounded, open and
-has empty frontier, every function is weakly subharmonic, and the conclusion fails.
+subharmonic on `O`, then `W ≤ M` on `frontier O` implies `W ≤ M` on `O`.
 
 ## Proof
 

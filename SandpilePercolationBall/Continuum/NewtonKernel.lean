@@ -18,8 +18,8 @@ For `ε > 0` the regularized fundamental solution is `Γ_ε(X) = Γ(√(|X|² + 
   `-a Δ Γ_ε(x) = ε² / (ω_d (|x|² + ε²)^{(d+2)/2})`.
 
 The right-hand side of the last identity is `ε^{-d} η(x / ε)`, where
-`η(y) = (1 + |y|²)^{-(d+2)/2} / ω_d` is an approximate identity of total mass one
-(see `SandpilePercolationBall.Continuum.NewtonFundamental`).
+`η(y) = (1 + |y|²)^{-(d+2)/2} / ω_d` is an approximate identity of total mass one, see
+`SandpilePercolationBall.Continuum.NewtonFundamental`.
 
 The statements hold in any real inner product space `E` of dimension `d`.
 -/
