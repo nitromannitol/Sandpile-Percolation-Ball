@@ -16,7 +16,6 @@ import SandpilePercolationBall.Percolation.Density
 import SandpilePercolationBall.Sandpile.Growth
 import SandpilePercolationBall.Continuum.WeakPoisson
 import SandpilePercolationBall.Continuum.MaximumPrinciple
-import SandpilePercolationBall.Probability.TorusLine
 import SandpilePercolationBall.Green.Asymptotics
 import SandpilePercolationBall.Green.NearSource
 import SandpilePercolationBall.Percolation.DensityAt
@@ -66,7 +65,6 @@ import SandpilePercolationBall.LocalDensity.Heights
 import SandpilePercolationBall.Probability.Median
 import SandpilePercolationBall.LocalDensity.Anchor
 import SandpilePercolationBall.LinearAlgebra.WalkExpansion
-import SandpilePercolationBall.Green.SymmetryInput
 import SandpilePercolationBall.LocalDensity.SupportLipschitz
 import SandpilePercolationBall.LocalDensity.TestMembership
 import SandpilePercolationBall.Continuum.DipoleHessian
@@ -122,13 +120,10 @@ import SandpilePercolationBall.Percolation.PatternTest
 import SandpilePercolationBall.LocalDensity.SignalWitnessScale
 import SandpilePercolationBall.Percolation.Reveal
 import SandpilePercolationBall.Green.LocalGradientScale
-import SandpilePercolationBall.Combinatorics.Patterns
 import SandpilePercolationBall.LocalDensity.Assembly
 import SandpilePercolationBall.LocalDensity.AnnealedProduct
 import SandpilePercolationBall.Green.JetsLift
 import SandpilePercolationBall.LocalDensity.FluxChoicesScale
-import SandpilePercolationBall.Percolation.RegularTile
-import SandpilePercolationBall.Green.KilledRegime
 import SandpilePercolationBall.Green.MultiFlipSecondRef
 import SandpilePercolationBall.LocalDensity.Laws
 import SandpilePercolationBall.LocalDensity.DetLower
@@ -137,7 +132,6 @@ import SandpilePercolationBall.LocalDensity.CutIdentityPoly
 import SandpilePercolationBall.Green.ObservationDecay
 import SandpilePercolationBall.LocalDensity.UniqueOriginal
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementMixed
-import SandpilePercolationBall.LinearAlgebra.EndpointReplacementRates
 import SandpilePercolationBall.LocalDensity.ForcingLowerLimit
 import SandpilePercolationBall.LocalDensity.Medians
 import SandpilePercolationBall.LocalDensity.CompactFamily
