@@ -167,3 +167,5 @@ import SandpilePercolationBall.Green.VisibleAssemblyPerim
 import SandpilePercolationBall.Percolation.PerimInputsVisible
 import SandpilePercolationBall.LocalDensity.RegularityBandProb
 import SandpilePercolationBall.LocalDensity.ProtectBaseProb
+import SandpilePercolationBall.Percolation.CancelLinear
+import SandpilePercolationBall.Percolation.CancelBridge
