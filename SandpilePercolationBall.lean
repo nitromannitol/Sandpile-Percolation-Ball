@@ -89,3 +89,4 @@ import SandpilePercolationBall.LocalDensity.Majorant
 import SandpilePercolationBall.LocalDensity.MajorantFourier
 import SandpilePercolationBall.Green.ShellsBracket
 import SandpilePercolationBall.LocalDensity.LayerFlux
+import SandpilePercolationBall.Green.FlipLift
