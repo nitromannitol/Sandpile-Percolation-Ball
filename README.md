@@ -218,6 +218,40 @@ Proved so far, without `sorry` and with only the standard axioms:
   their zeros, the vanishing of the density on the zero set under nondegeneracy, and the
   identification of the limiting profile with `U` by comparison with the obstacle problem;
   the normalization `κ = 1` of the diffusivity on the full lattice.
+* **Linear estimates (Section 2).** Symmetry of the Green function; harmonic measure on finite
+  balls of the cluster with the mean value identity and the torsion comparison; energy
+  identities; discrete-to-continuum and continuum-to-discrete approximation of harmonic
+  functions at good scales; lifts of harmonic polynomials of every degree with the
+  approximation estimate `(ad)`, the sublinear Liouville theorem and the coordinate lift `Φ`,
+  unique up to constants (`Lifts/`); identification of scaled limits of potentials with weakly
+  converging bounded charges as weak solutions of the homogenized equation; the formulas for
+  changing finitely many conductances, including for coordinate lifts, and effective
+  resistance bounds through bypasses (`Green/Flip*.lean`).
+* **Continuum lemmas replacing Calderón–Zygmund theory.** `C¹` regularity and Lipschitz bounds
+  for weak solutions with bounded forcing through Newtonian potentials; `L²` Hessian bounds of
+  mollified solutions; second-order expansion at Lebesgue points of the forcing by harmonic
+  quadratics; the critical set of a weak solution carries no forcing; averages over cells and
+  rounding with a common offset; no nonzero dipole plus trace-free Hessian kernel agrees with a
+  harmonic polynomial on an open set (`Continuum/`).
+* **Tests at the actual phases (Section 3.3), in part.** Phase shifts by harmonic functions;
+  lower bounds for heights of burnable configurations; membership in the failed test event from
+  a stencil bound; the Lipschitz bound `(lip)` for slopes of supports through harmonic
+  measure; the slope volume count of maximizers through the ergodic theorem
+  (`LocalDensity/`).
+* **Where a compact potential can be nonzero (Section 4), in part.** Edge isoperimetry and
+  diameter bounds; connectivity of minimal cuts and their count; flow decompositions; the
+  exponential form of the deletion counting bound; the drop identity for closing a bond with a
+  bypass; sparse failures of local tests along large connected sets of tiles.
+* **Cancellation (Section 5), in part.** Iterated twin differences and the bound on
+  characteristic functions of phases with small mixed interactions across blocks of Bernoulli
+  bits; Hadamard's inequality, Cramer's rule and drop systems; the walk expansion.
+* **First moments (Section 6), in part.** Small-interval bounds from characteristic function
+  bounds; cosine kernels on compact groups; the doubling index for families of norms; shells
+  bracket zero for decaying potentials of neutral poles, and small exterior flux of killed
+  potentials in failing layers.
+* **Simultaneous tests (Section 7), in part.** The majorant of a failed local test by a neutral
+  trigonometric polynomial with controlled coefficients, and measurability of test events.
+* **Probability.** Finite energy and mixing of the shift, the switching inequality, medians.
 
 ## Building
 
