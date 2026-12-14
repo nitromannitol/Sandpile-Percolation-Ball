@@ -91,3 +91,5 @@ import SandpilePercolationBall.Green.ShellsBracket
 import SandpilePercolationBall.LocalDensity.LayerFlux
 import SandpilePercolationBall.Green.FlipLift
 import SandpilePercolationBall.Percolation.SparseFailures
+import SandpilePercolationBall.Combinatorics.Components
+import SandpilePercolationBall.Sandpile.MonotonePath
