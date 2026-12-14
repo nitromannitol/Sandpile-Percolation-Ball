@@ -242,7 +242,7 @@ theorem exists_closedLetterInCluster (hd : 2 ≤ d) (P : TileParams d) (ha : 0 <
   have h1 : e.1 + unitVec e.2 ∈ latticeCube e.1 1 :=
     add_unitVec_mem_latticeCube (center_mem_latticeCube e.1 0) e.2
   have hpg₂ : IsPreGoodCube (closeBond e ω₂) e.1 n :=
-    isPreGoodCube_closeBond_of_isRegularTile hr₂ hl0 hB0 e hNμ (hsub _ h0)
+    isPreGoodCube_closeBond_of_isRegularTile hr₂ e hNμ (hsub _ h0)
   have hbyp := reachable_of_mem_infiniteCluster_of_isPreGoodCube hpg₂ hc1 hc2
     (fun k => by rw [sub_self, abs_zero, mul_zero]; positivity)
     (fun k => by
@@ -266,9 +266,9 @@ theorem exists_closedLetterInCluster (hd : 2 ≤ d) (P : TileParams d) (ha : 0 <
     rwa [hE₂.2.2.2.2.2.2 e, liftDrop_eq hE₂.2.2.2.1 hΦ₂ hxc hx2] at h
   obtain ⟨j, hj⟩ := exists_norm_le_mul_abs_apply hd1 (liftDiff Φ₂ e)
   have hb₂ := abs_sub_bondDiff_le hd hext hl hB hμ hμB hCg hN hTx h4T hω₂' hr₂ hxd
-    (isPreGoodCube_of_isRegularTile hr₂ hl0 hB0 hNμ (hsub _ h0)) hxc hΦ₂ e.2 hx2 j
+    (isPreGoodCube_of_isRegularTile hr₂ hNμ (hsub _ h0)) hxc hΦ₂ e.2 hx2 j
   have hb₁ := abs_sub_bondDiff_le hd hext hl hB hμ hμB hCg hN hTx h4T hω₁' hr₁ hxd
-    (isPreGoodCube_of_isRegularTile hr₁ hl0 hB0 hNμ (hsub _ h0)) hx₁ hΦ e.2
+    (isPreGoodCube_of_isRegularTile hr₁ hNμ (hsub _ h0)) hx₁ hΦ e.2
     (hmem _ h1 hc2) j
   have hcmp := abs_bondDiff_localExtension_le (ω := ω₂) (ω' := ω₁) hxc he2 (by omega) hbyp hx₁
     hagr j

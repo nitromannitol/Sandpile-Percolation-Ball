@@ -19,7 +19,7 @@ scales `M(y)` are not asserted to be measurable: all bounds are for the outer me
 ## Main results
 
 * `exists_measure_not_greenScaleAt_le`: the outer probability that `GreenScaleAt` fails at some
-  scale `s ≥ S` is at most `A exp(-S^b / A)`.
+  scale `s ≥ S` is at most `A exp(-S^c / A)`, with the exponent `c` of the tail of `M(y)`.
 * `exists_measure_not_isGoodScale_le`: the same for `IsGoodScale`.
 -/
 
@@ -202,20 +202,20 @@ private theorem exists_measure_not_greenScaleAt_le_of_ten_le {p : unitInterval} 
         ring_nf
 
 /-- **Green scales at all large scales.** Let `M(y)` be random scales with
-`ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`. There are `A, b > 0` such that for every center `x` and every
+`ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`. There is `A > 0` such that for every center `x` and every
 `S ≥ 1`, the outer probability that the Green thresholds `max (M(y), 1)` fail to be at most
-`s / 10` in `B_{10 s}(x)` at some scale `s ≥ S` is at most `A exp(-S^b / A)`. -/
+`s / 10` in `B_{10 s}(x)` at some scale `s ≥ S` is at most `A exp(-S^c / A)`. -/
 theorem exists_measure_not_greenScaleAt_le {p : unitInterval} {Cg c : ℝ} (hCg : 0 < Cg)
     (hc : 0 < c) {M : Site d → Config d → ℝ}
     (hM : ∀ (y : Site d) (R : ℝ), 0 ≤ R →
       (percolation d p).real {ω | R ≤ M y ω} ≤ Cg * Real.exp (-(R ^ c) / Cg)) :
-    ∃ A b : ℝ, 0 < A ∧ 0 < b ∧ ∀ (x : Site d) (S : ℝ), 1 ≤ S →
+    ∃ A : ℝ, 0 < A ∧ ∀ (x : Site d) (S : ℝ), 1 ≤ S →
       percolation d p {ω | ∃ s ≥ S, ¬ GreenScaleAt ω (fun y => max (M y ω) 1) x s} ≤
-        ENNReal.ofReal (A * Real.exp (-(S ^ b) / A)) := by
+        ENNReal.ofReal (A * Real.exp (-(S ^ c) / A)) := by
   obtain ⟨B₁, B₂, hB₂, hB⟩ := exists_measure_not_greenScaleAt_le_of_ten_le hCg hc hM
   obtain ⟨A, hA, h₁, h₂⟩ := exists_tail_constant_of_le (B₁ := B₁) hB₂ hc.le
     (by norm_num : (0 : ℝ) ≤ 10)
-  refine ⟨A, c, hA, hc, fun x S hS => ?_⟩
+  refine ⟨A, hA, fun x S hS => ?_⟩
   rcases le_or_gt 10 S with hS10 | hS10
   · exact (hB x S hS10).trans (ENNReal.ofReal_le_ofReal (h₁ S (by linarith)))
   · refine prob_le_one.trans ?_
@@ -239,9 +239,9 @@ theorem exists_measure_not_isGoodScale_le (hd : 2 ≤ d) {p : unitInterval}
           (densityConstant d 10) (fun y => max (M y ω) 1) x s} ≤
         ENNReal.ofReal (A * Real.exp (-(S ^ b) / A)) := by
   obtain ⟨A₁, c₁, hA₁, hc₁, h₁⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
-  obtain ⟨A₂, c₂, hA₂, hc₂, h₂⟩ := exists_measure_not_greenScaleAt_le hCg hc hM
+  obtain ⟨A₂, hA₂, h₂⟩ := exists_measure_not_greenScaleAt_le hCg hc hM
   obtain ⟨A, b, hA, hb, h⟩ :=
-    (StretchedExpBound.exp_neg_rpow hA₁ hc₁).add (StretchedExpBound.exp_neg_rpow hA₂ hc₂)
+    (StretchedExpBound.exp_neg_rpow hA₁ hc₁).add (StretchedExpBound.exp_neg_rpow hA₂ hc)
   refine ⟨A, b, hA, hb, fun x S hS => ?_⟩
   have hsub : {ω | ∃ s ≥ S, ¬ IsGoodScale ω (percolationProbability d p)
       (densityConstant d 10) (fun y => max (M y ω) 1) x s} ⊆
@@ -256,9 +256,9 @@ theorem exists_measure_not_isGoodScale_le (hd : 2 ≤ d) {p : unitInterval}
   calc percolation d p _ ≤ percolation d p (_ ∪ _) := measure_mono hsub
     _ ≤ _ := measure_union_le _ _
     _ ≤ ENNReal.ofReal (A₁ * Real.exp (-(S ^ c₁) / A₁)) +
-          ENNReal.ofReal (A₂ * Real.exp (-(S ^ c₂) / A₂)) :=
+          ENNReal.ofReal (A₂ * Real.exp (-(S ^ c) / A₂)) :=
         add_le_add (measure_le_ofReal_of_measureReal_le (h₁ x S hS)) (h₂ x S hS)
-    _ = ENNReal.ofReal (A₁ * Real.exp (-(S ^ c₁) / A₁) + A₂ * Real.exp (-(S ^ c₂) / A₂)) :=
+    _ = ENNReal.ofReal (A₁ * Real.exp (-(S ^ c₁) / A₁) + A₂ * Real.exp (-(S ^ c) / A₂)) :=
         (ENNReal.ofReal_add (by positivity) (by positivity)).symm
     _ ≤ ENNReal.ofReal (A * Real.exp (-(S ^ b) / A)) := ENNReal.ofReal_le_ofReal (h S hS)
 

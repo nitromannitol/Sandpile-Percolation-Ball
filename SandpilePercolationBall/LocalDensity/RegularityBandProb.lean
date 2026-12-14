@@ -1,5 +1,6 @@
 import SandpilePercolationBall.LocalDensity.RegularityBand
 import SandpilePercolationBall.LocalDensity.RegularityBandTail
+import SandpilePercolationBall.LocalDensity.PassRegularTail
 import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 
 /-!
@@ -21,7 +22,7 @@ are contained in the union of
   `s ≥ S_D`, with probability at most `A exp(-S_D^b / A)`
   (`measureReal_exists_not_hasDensityAt_le`); the Green thresholds fail at `c` at some scale
   `s ≥ S_D`, with outer probability at most `A exp(-S_D^c / A)`
-  (`exists_measure_exists_not_greenScaleAt_le`).
+  (`exists_measure_not_greenScaleAt_le`).
 
 For `K b ≥ 9`, `K c ≥ 9` and `K ≥ 9` the total is at most `exp(-(log D)^8)` for large `D`
 (`eventually_box_mul_exp_neg_le`).
@@ -80,7 +81,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
             A₃ * Real.exp (-((Real.log D ^ K) ^ c) / A₃))) := by
   obtain ⟨A₁, hA₁, hconn⟩ := exists_measureReal_le_connThreshold_le hgood
   obtain ⟨A₂, b, hA₂, hb, hdensity⟩ := measureReal_exists_not_hasDensityAt_le hd hdens 10
-  obtain ⟨A₃, hA₃, hgreen⟩ := exists_measure_exists_not_greenScaleAt_le hCg hc hM
+  obtain ⟨A₃, hA₃, hgreen⟩ := exists_measure_not_greenScaleAt_le hCg hc hM
   refine ⟨A₁, A₂, A₃, b, hA₁, hA₂, hA₃, hb, fun K D o' hS => ?_⟩
   set S := Real.log D ^ K with hSdef
   set μ := percolation d p with hμ
@@ -128,7 +129,7 @@ theorem exists_measure_not_isBandRegular_le (hd : 2 ≤ d) (hgood : GoodCubeEsti
         div_le_div_of_nonneg_right (by linarith [Nat.lt_floor_add_one S]) hA₁.le
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h₁) hA₁.le
     have e₂ := measure_le_ofReal_of_measureReal_le (hdensity x S hS1)
-    have e₃ := hgreen x S hS
+    have e₃ := hgreen x S hS1
     calc μ (F x) ≤ μ {ω | ((⌊S⌋₊ : ℝ) + 1) ≤ (connThreshold ω x : ℝ)} +
           μ {ω | ∃ s ≥ S, ¬ HasDensityAt ω θ ((10 : ℕ) : ℝ)
             (densityConstant d ((10 : ℕ) : ℝ)) x s} +

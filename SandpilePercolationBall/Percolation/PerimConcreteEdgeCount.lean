@@ -81,8 +81,8 @@ theorem dist_ctr_le_of_mem_latticeCube {l : ℕ} {o x : Site d}
     _ = 7 * d * l := by ring
 
 /-- **Steps of large drop at a regular position are good letters.** -/
-theorem isGoodLetter_of_drop (hB : 0 < P.B) {n : ℕ} (hn2 : 2 ≤ n)
-    (hnμ : (side d k : ℝ) ^ P.μ ≤ n) (hnl : n ≤ side d k)
+theorem isGoodLetter_of_drop {n : ℕ} (hn2 : 2 ≤ n) (hnμ : (side d k : ℝ) ^ P.μ ≤ n)
+    (hnl : n ≤ side d k)
     (hN : 8 * side d k ≤ 2 * side d k ^ P.B) {ω : Config d} (hω : ω ∈ envSet P p) {o : Site d}
     (hreg : IsRegularTile P (side d k) (side d k • o) ω) {u : Site d → ℝ} {e : Bond d}
     (he : ω e = true) (hV : e.1 ∈ infiniteCluster ω) (hu : bondDiff u e ≠ 0)
@@ -93,7 +93,6 @@ theorem isGoodLetter_of_drop (hB : 0 < P.B) {n : ℕ} (hn2 : 2 ≤ n)
     rw [h, norm_zero] at hthr
     linarith
   obtain ⟨B', hB'⟩ := hE.2.2.2.2.2.1 e he hV hdrop
-  have hl : 0 < side d k := side_pos hk
   have hQ : ∀ y ∈ latticeCube e.1 n, y ∈ latticeCube (side d k • o) (8 * side d k) := by
     intro y hy c
     have h1 := abs_le.1 (hy c)
@@ -102,7 +101,7 @@ theorem isGoodLetter_of_drop (hB : 0 < P.B) {n : ℕ} (hn2 : 2 ≤ n)
     push_cast at h2 ⊢
     constructor <;> omega
   have hpre : IsPreGoodCube (closeBond e ω) e.1 n :=
-    isPreGoodCube_closeBond_of_isRegularTile hreg hl hB e hnμ
+    isPreGoodCube_closeBond_of_isRegularTile hreg e hnμ
       fun y hy => latticeCube_mono (by omega) (hQ y hy)
   obtain ⟨w, -⟩ := exists_walk_closeBond_length_le_of_isPreGoodCube he hV hB' hn2 hpre
   refine ⟨he, hu, hV, reachable_restrictConfig_of_openGraphIn (Q := latticeCube e.1 n)

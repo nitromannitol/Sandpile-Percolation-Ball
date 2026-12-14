@@ -132,7 +132,7 @@ private lemma exists_openAdj_lt {P : TileParams d} (hd : 1 ≤ d) (hl : 4 ≤ l)
   have hu₀ : u x₀ = 0 := witnessPot_eq_zero_of_tileIndex_eq hb hx₀t
   obtain ⟨y₀, hy₀u, hy₀, hy₀t⟩ := exists_witnessPot_ne_zero hw hb (by norm_num) hsep
   have hpre : IsPreGoodCube ω (l • o) (4 * l) :=
-    isPreGoodCube_of_isRegularTile hreg hl0 hB (by push_cast; linarith) hsub
+    isPreGoodCube_of_isRegularTile hreg (by push_cast; linarith) hsub
   have hx₀c : ∀ i, 10 * |x₀ i - (l • o) i| ≤ 9 * ((4 * l : ℕ) : ℤ) := by
     intro i
     have h := abs_le.1 (hx₀Q i)
@@ -300,7 +300,7 @@ theorem exists_edgeLetters (hd : 2 ≤ d) (P : TileParams d) (ha : 0 < P.a) (hθ
       (hgood x (dist_ctr_le_of_mem_latticeCube hx)) hxi 0 Φ hΦ y hy
   refine hBcard.trans (card_le_card_filter_isGoodLetter fun e he => ?_)
   obtain ⟨hωe, he1, he2, hdiff, hQ, hne, hdrop⟩ := hBe e he
-  refine ⟨isGoodLetter_of_drop hB0 hn2 (by linarith) hnl hM hω hreg' hωe he1 hdiff
+  refine ⟨isGoodLetter_of_drop hn2 (by linarith) hnl hM hω hreg' hωe he1 hdiff
     (latticeCube_mono (by omega) hQ) hthr0 ?_, exists_letter_eq hd1 e.2 (fun c => ?_) hne⟩
   · rw [liftDrop_eq hE.2.2.2.1 hΦ he1 he2]
     linarith

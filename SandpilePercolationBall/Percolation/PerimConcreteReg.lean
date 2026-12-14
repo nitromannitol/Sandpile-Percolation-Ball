@@ -4,17 +4,17 @@ import SandpilePercolationBall.LocalDensity.PassRegularCube
 /-!
 # Regular tiles: local cubes and memberships
 
-Let the tile of center `c` be regular (`IsRegularTile P l c ω`, with `l, B > 0`). The tile test at
-the scale `l` provides good completions `ω'` of `ω` and of every configuration obtained from `ω`
-by closing a single bond, agreeing with it on the bonds of `bondsNear c (4 l^B)`, whose
-connectivity thresholds are at most `l^μ` on the cube `Q_{2 l^B}(c)` and whose large cubes are all
-pre-good. Hence, for `N ≥ l^μ` and `Q_N(y) ⊆ Q_{2 l^B}(c)`:
+Let the tile of center `c` be regular (`IsRegularTile P l c ω`). The tile test at the scale `l`
+provides good completions `ω'` of `ω` and of every configuration obtained from `ω` by closing a
+single bond, agreeing with it on the bonds of `bondsNear c (4 l^B)`, whose connectivity
+thresholds are at most `l^μ` on the cube `Q_{2 l^B}(c)` and whose large cubes are all pre-good.
+Hence, for `N ≥ l^μ` and `Q_N(y) ⊆ Q_{2 l^B}(c)`:
 
 * the cube `Q_N(y)` is pre-good for `ω`, and for `ω` with any single bond closed;
-* a site of `Q_N(z)` joined inside `Q_N(z)` to a site at distance at least `N / 10` lies in the
-  infinite cluster of `ω` (it does for the completion, whose infinite cluster agrees with that of
-  `ω` on `Q_{2 l^B}(c)`); in particular a site `y` with a local label at `Q_N(y)` does, and every
-  such cube `Q_N(z)` contains a site of the infinite cluster.
+* if `l, B > 0`, a site of `Q_N(z)` joined inside `Q_N(z)` to a site at distance at least `N / 10`
+  lies in the infinite cluster of `ω` (it does for the completion, whose infinite cluster agrees
+  with that of `ω` on `Q_{2 l^B}(c)`); in particular a site `y` with a local label at `Q_N(y)`
+  does, and every such cube `Q_N(z)` contains a site of the infinite cluster.
 
 Finally an open path of `ω` with a bond `e` closed, inside a set `Q` of base points of bonds of a
 finite set `Z`, is an open path of `ω` restricted to `Z \ {e}`.
@@ -40,17 +40,17 @@ private lemma goodCompletion_props {ω' ω₀ : Config d} (hG : GoodCompletion P
   · exact latticeCube_mono (by omega) (hy hx)
 
 /-- **Pre-good cubes in a regular tile.** -/
-theorem isPreGoodCube_of_isRegularTile (hreg : IsRegularTile P l c ω) (_hl : 0 < l)
-    (_hB : 0 < P.B) {y : Site d} {N : ℕ} (hN : (l : ℝ) ^ P.μ ≤ N)
-    (hy : latticeCube y N ⊆ latticeCube c (2 * l ^ P.B)) : IsPreGoodCube ω y N := by
+theorem isPreGoodCube_of_isRegularTile (hreg : IsRegularTile P l c ω) {y : Site d} {N : ℕ}
+    (hN : (l : ℝ) ^ P.μ ≤ N) (hy : latticeCube y N ⊆ latticeCube c (2 * l ^ P.B)) :
+    IsPreGoodCube ω y N := by
   have h0 : tileTest P l c ω := by simpa only [pow_zero, one_mul] using hreg 0
   obtain ⟨ω', hG, hag, -⟩ := h0.1.1
   obtain ⟨h1, h2⟩ := goodCompletion_props hG hag hN hy
   exact (isPreGoodCube_congr h2).1 (h1 N le_rfl)
 
 /-- **Pre-good cubes in a regular tile after closing a bond.** -/
-theorem isPreGoodCube_closeBond_of_isRegularTile (hreg : IsRegularTile P l c ω) (_hl : 0 < l)
-    (_hB : 0 < P.B) (b : Bond d) {y : Site d} {N : ℕ} (hN : (l : ℝ) ^ P.μ ≤ N)
+theorem isPreGoodCube_closeBond_of_isRegularTile (hreg : IsRegularTile P l c ω) (b : Bond d)
+    {y : Site d} {N : ℕ} (hN : (l : ℝ) ^ P.μ ≤ N)
     (hy : latticeCube y N ⊆ latticeCube c (2 * l ^ P.B)) : IsPreGoodCube (closeBond b ω) y N := by
   have h0 : tileTest P l c ω := by simpa only [pow_zero, one_mul] using hreg 0
   obtain ⟨ω', hG, hag, -⟩ := h0.1.2 b
@@ -94,7 +94,7 @@ theorem exists_mem_infiniteCluster_of_isRegularTile (hd : 1 ≤ d) (hreg : IsReg
     (hl : 0 < l) (hB : 0 < P.B) {z : Site d} {N : ℕ} (hN1 : 1 ≤ N) (hN : (l : ℝ) ^ P.μ ≤ N)
     (hz : latticeCube z N ⊆ latticeCube c (2 * l ^ P.B)) :
     ∃ x ∈ latticeCube z N, x ∈ infiniteCluster ω := by
-  obtain ⟨c', hc', hcr, -⟩ := isPreGoodCube_of_isRegularTile hreg hl hB hN hz
+  obtain ⟨c', hc', hcr, -⟩ := isPreGoodCube_of_isRegularTile hreg hN hz
   obtain ⟨yp, hyp, hrp, hpi⟩ := hcr ⟨0, hd⟩ 1 (Or.inl rfl)
   obtain ⟨ym, hym, hrm, hmi⟩ := hcr ⟨0, hd⟩ (-1) (Or.inr rfl)
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
