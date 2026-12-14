@@ -158,3 +158,4 @@ import SandpilePercolationBall.LocalDensity.NoTwoOriginals
 import SandpilePercolationBall.Percolation.PerimBound
 import SandpilePercolationBall.LocalDensity.PropTest
 import SandpilePercolationBall.LocalDensity.PropTestLower
+import SandpilePercolationBall.LocalDensity.MedianClaim
