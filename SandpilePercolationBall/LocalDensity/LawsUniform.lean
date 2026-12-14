@@ -5,20 +5,10 @@ import SandpilePercolationBall.LocalDensity.LawsLimit
 
 Fix a configuration `ω` for which the Green function input holds with the conductivity `θ κ` and
 the density input with the density `θ`, where `θ, κ > 0`. The scaled limit theorems of
-`LawsLimit` hold for arbitrary sequences of phases; arguing by contradiction along sequences, they
-give statements which are uniform over all phases.
-
-* **Relative compactness** (`exists_subseq_tendsto_scaledInterp_of_seq`). Every sequence of
-  interpolations `Ṽ_{m_k}(r_k)` has a uniformly convergent subsequence, for arbitrary radii `m_k`:
-  if `m_k → ∞` along a subsequence this is the scaled limit theorem; otherwise some radius `a`
-  repeats, and the values `v_a(r)(x) / a²` on the finite set `D_a` are bounded by
-  `(1 + 2d τ_{D_a}(x)) / a²` uniformly in the phase.
-* **Uniform interpolation error** (`eventually_forall_abs_scaledInterp_sub_le`). For every
-  `ε > 0`, for all large `m` and all phases `r`, `|Ṽ_m(r)(x / m) - v_m(r)(x) / m²| ≤ ε` at every
-  site `x ∈ D_m`.
-* **Uniform proximity to the limit profiles** (`eventually_scaledInterp_mem_of_isOpen`). For every
-  open set `U` containing the limit profiles, for all large `m`, `Ṽ_m(r) ∈ U` for every phase `r`
-  with `L r = 0` in `𝕋` on `D_m`.
+`LawsLimit` hold for arbitrary sequences of fractional parts `r`. Arguing by contradiction along
+sequences, they give statements which are uniform in `r`: the interpolations `Ṽ_m(r)` are
+relatively compact, the interpolation error tends to zero, and `Ṽ_m(r)` approaches the limit
+profiles when `Δr = 0` in `𝕋` on `D_m`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -38,7 +28,7 @@ theorem smul_mem_closedBall_of_mem_clusterBall {ω : Config d} {R : ℝ} {x : Si
   exact h.le
 
 /-- For a fixed radius `a`, the scaled values `v_a(r)(x) / a²` on `D_a` are bounded uniformly in
-the phase `r`. -/
+`r`. -/
 theorem exists_forall_norm_le_ballPhasePotential (ω : Config d) (a : ℕ) :
     ∃ C : ℝ, ∀ r : Site d → UnitAddCircle,
       ‖fun x : clusterBall ω 0 a => ballPhasePotential ω a r x / (a : ℝ) ^ 2‖ ≤ C := by
@@ -64,7 +54,7 @@ variable (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ) {ω : Config
   (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)
 include hd hθ hκ hgreen hdens
 
-/-- **Relative compactness of the interpolations.** For arbitrary radii `m_k` and phases `r_k`,
+/-- **Relative compactness of the interpolations.** For arbitrary radii `m_k` and functions `r_k`,
 the interpolations `Ṽ_{m_k}(r_k)` have a uniformly convergent subsequence. -/
 theorem exists_subseq_tendsto_scaledInterp_of_seq (m : ℕ → ℕ)
     (r : ℕ → Site d → UnitAddCircle) :
@@ -98,8 +88,8 @@ theorem exists_subseq_tendsto_scaledInterp_of_seq (m : ℕ → ℕ)
   rw [hk]
   rfl
 
-/-- **Uniform interpolation error.** For every `ε > 0`, for all large `m`, every phase `r` and
-every site `x ∈ D_m`, `|Ṽ_m(r)(x / m) - v_m(r)(x) / m²| ≤ ε`. -/
+/-- **Uniform interpolation error.** For every `ε > 0`, for all large `m`, every `r` and every
+site `x ∈ D_m`, `|Ṽ_m(r)(x / m) - v_m(r)(x) / m²| ≤ ε`. -/
 theorem eventually_forall_abs_scaledInterp_sub_le {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ m : ℕ in atTop, ∀ r : Site d → UnitAddCircle, ∀ x ∈ clusterBall ω 0 m,
       |extendBall (scaledInterp ω m (ballPhasePotential ω m r)) ((m : ℝ)⁻¹ • toEuclidean x) -
@@ -129,7 +119,7 @@ theorem eventually_forall_abs_scaledInterp_sub_le {ε : ℝ} (hε : 0 < ε) :
 
 /-- **Uniform proximity to the limit profiles.** For every open set `U` of continuous functions
 on the closed unit ball containing the limit profiles, for all large `m`, `Ṽ_m(r) ∈ U` for every
-phase `r` with `L r = 0` in `𝕋` on `D_m`. -/
+`r` with `Δr = 0` in `𝕋` on `D_m`. -/
 theorem eventually_scaledInterp_mem_of_isOpen {U : Set C(closedBall (0 : Space d) 1, ℝ)}
     (hU : IsOpen U) (hGU : limitProfiles d θ κ ⊆ U) :
     ∀ᶠ m : ℕ in atTop, ∀ r : Site d → UnitAddCircle,

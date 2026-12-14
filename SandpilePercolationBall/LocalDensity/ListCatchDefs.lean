@@ -5,36 +5,23 @@ import SandpilePercolationBall.LocalDensity.Majorant
 import SandpilePercolationBall.LocalDensity.SimulNormsSignal
 
 /-!
-# The list events of Proposition `test`
+# The list events
 
-Section 7 of the source (S2–S4 of the blueprint). At the scale `n`, with `R = n^{1/d}`,
-`N = listLength R s₀` and `D = listScale R s₀`, a *list label* consists of a start `o`, a set `Z`
-of centres among the `N` positions `o + p_t e₁` of the list, integer slope labels `k_z` (the
-slopes are `b_z = ζ m k_z`), a reference centre `z₀ ∈ Z` and an annulus index `i < I`,
-`I = ⌊D^{0.02}⌋`. The labels arise from the labelled lists of `labelledLists` (a translation, a set
-of selected positions, slope labels) and an index `i`; the admissible ones obey the bounds of
-Proposition `test` (`IsAdmissibleLabel`).
+At the scale `n`, with `R = n^{1/d}`, `N = listLength R s₀` and `D = listScale R s₀`, a list label
+consists of a start `o`, a set `Z` of centers among the `N` positions `o + p_t e₁` of the list,
+integer slope labels `k_z` with slopes `b_z = ζ m k_z`, a reference center `z₀ ∈ Z` and an annulus
+index `i < ⌊D^{0.02}⌋`. A label is admissible if it obeys the bounds of (3.4).
 
-The *list event* of a label (`listGood`) is the set of configurations `ω` such that
+The list event of a label (`listGood`) is the set of configurations `ω` such that
 
 * `ω` is regular at scale `D` about `o`;
-* on every completion of the reveal for `A' = A_i` (the annuli of radii in
-  `[D + i L₀, 2 D - i L₀]`, `L₀ = ⌈4 D^{0.85}⌉`, about the starts of the copies) coordinate lifts
-  are unique up to constants, and the chosen lift is one;
-* every centre `z ∈ Z` is a cluster site where the event `E_m` holds, unmarked, with Haar
-  probability of `B_z(η / 2)` at most `q`, and its phase `r_z`, computed with the chosen lift, lies
-  in `B_z(η)` up to a constant;
-* `(simul)` holds at the index `i` for the poles supported on the sets `S_z`, neutral separately;
-* the tangent estimate `|D_e H - R ∇P_t(e / R) · ξ_e| ≤ C_tan R^{1-γ}` holds at the unrevealed bits.
-
-## Main definitions
-
-* `ListEnv`, `ListData`: the fixed environment and data.
-* `listCentre`, `listStarts`, `listRevealSet`, `poleSites`, `poleSpace`: the geometry of a list.
-* `majorantDegree`, `listProtectSetup`, `listJ`: the degree of the majorants, the marking, and the
-  bound on the sums of the coefficients.
-* `ListLabel`, `IsAdmissibleLabel`, `listLabels`: the labels at scale `n`.
-* `ListGood`, `listGood`, `listEventData`: the list events.
+* harmonic coordinates are unique up to constants after any change of the bonds allowed to vary,
+  which lie in annuli about the left endpoints of the groups of the list;
+* every center `z ∈ Z` is a vertex of the infinite cluster where `E_m` holds, is not marked, has
+  `μ_z (B_z(η / 2)) ≤ q`, and has `r_z ∈ B_z(η)` up to a constant;
+* the norms at the annulus indices `i` and `i + 1` are comparable, as in Lemma 6.10;
+* the drops of `H` satisfy `|D_e H - R ∇P_t(e / R) · ξ_e| ≤ C_tan R^{1-γ}` at the bonds allowed to
+  vary.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -47,37 +34,37 @@ variable {d : ℕ}
 /-! ### The data -/
 
 /-- The environment of the list events: the Green conductivity `a`, the regularity events `Reg`,
-the bypass length `B`, the diffusivity `κ` of the paraboloid, the integers `A`, `K` and the events
-`E` of Proposition `row`, and the coordinate of the lift moments. -/
+the path length `B`, the diffusivity `κ` of the paraboloid, the integers `A`, `K` and the events
+`E` of `RowProperty`, and the coordinate used in the pairing with the harmonic coordinates. -/
 structure ListEnv (d : ℕ) where
   /-- The Green conductivity. -/
   a : ℝ
   /-- The regularity events. -/
   Reg : ℕ → Site d → Set (Config d)
-  /-- The bypass length. -/
+  /-- The bound on the length of the paths joining the endpoints of a closed bond. -/
   B : ℕ
   /-- The diffusivity of the paraboloid. -/
   κ : ℝ
-  /-- The integer `A` of the local lattices. -/
+  /-- The integer `A` of the lattices `L_z`. -/
   A : ℕ
   /-- The spacing factor `K` of the rows. -/
   K : ℕ
-  /-- The events `E_m` of Proposition `row`. -/
+  /-- The events `E_m` of Proposition 3.5. -/
   E : ℕ → Set (Config d)
-  /-- The coordinate of the lift moments. -/
+  /-- The coordinate of the harmonic coordinates paired with a charge. -/
   coord : Fin d
 
-/-- The data of the list events: the data `X₀, ρ, P, t, lam, ζ, η, C` of Proposition `test`, the
-threshold `q`, the radius `m`, the initial size `s₀`, the margin `δ`, and the exponent `γ` and
-constant `C_tan` of the tangent estimate. -/
+/-- The data of the list events: the data `X₀, ρ, P, t, lam, ζ, η, C` of `PropTest`, the threshold
+`q`, the radius `m`, the initial size `s₀`, the margin `δ`, and the exponent `γ` and constant
+`C_tan` of the estimate for the drops of `H`. -/
 structure ListData (d : ℕ) where
-  /-- The centre of the ball. -/
+  /-- The center of the ball. -/
   X₀ : Space d
   /-- The radius of the ball. -/
   ρ : ℝ
   /-- The harmonic quadratic. -/
   P : Space d → ℝ
-  /-- The forcing of the tangent solution. -/
+  /-- The right side `t` of the equation `-Δ H = t`. -/
   t : ℝ
   /-- The constant of the test events. -/
   lam : ℝ
@@ -89,15 +76,15 @@ structure ListData (d : ℕ) where
   C : ℝ
   /-- The bound on the Haar probabilities. -/
   q : ℝ
-  /-- The radius of the local data. -/
+  /-- The radius of the cubes at the centers. -/
   m : ℕ
-  /-- The initial size of the patterns. -/
+  /-- The initial size of the groups. -/
   s₀ : ℕ
   /-- The interior margin. -/
   δ : ℝ
-  /-- The exponent of the tangent estimate. -/
+  /-- The exponent of the estimate for the drops of `H`. -/
   γ : ℝ
-  /-- The constant of the tangent estimate. -/
+  /-- The constant of the estimate for the drops of `H`. -/
   Ctan : ℝ
 
 /-- The conditions on the data: positivity, `η m² ≥ 6`, `m, s₀ ≥ 1`, `s₀` large compared with
@@ -130,17 +117,17 @@ noncomputable abbrev listD (Θ : ListData d) (n : ℕ) : ℕ := listScale (scale
 noncomputable def listPosAt (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) : ℕ → ℤ :=
   listPos Θ.s₀ (Γ.K * Θ.m) (listExp (scale d n) Θ.s₀) (listD Θ n)
 
-/-- The centre `o + p_t e₁` of the index `t` of the list with start `o`. -/
+/-- The center `o + p_t e₁` of the index `t` of the list with start `o`. -/
 noncomputable def listCentre (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (o : Site d) (t : ℕ) :
     Site d :=
   o + axisPoint (listPosAt Γ Θ n t)
 
-/-- The `N` centres of the list with start `o`. -/
+/-- The `N` centers of the list with start `o`. -/
 noncomputable def listCentres (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (o : Site d) :
     Finset (Site d) :=
   (range (listN Θ n)).image (listCentre Γ Θ n o)
 
-/-- The left endpoints `o + 20 D u e₁` of the copies of the list with start `o`. -/
+/-- The left endpoints `o + 20 D u e₁` of the groups of the list with start `o`. -/
 noncomputable def listStarts (Θ : ListData d) (n : ℕ) (o : Site d) : Finset (Site d) :=
   (range (listCopies (scale d n) Θ.s₀)).image fun u : ℕ =>
     o + axisPoint (20 * listD Θ n * (u : ℤ))
@@ -154,14 +141,14 @@ noncomputable def annulusCount (D : ℕ) : ℕ := ⌊(D : ℝ) ^ (0.02 : ℝ)⌋
 /-- The floor `R^{-2}` of the norms `N_i`. -/
 noncomputable def listFloor (d n : ℕ) : ℝ≥0 := Real.toNNReal ((scale d n ^ 2)⁻¹)
 
-/-- The bound `r = N (2m + 3)^d` on the dimension of the space of poles. -/
+/-- The bound `r = N (2m + 3)^d` on the dimension of the space of charges. -/
 noncomputable def listRank (Θ : ListData d) (n : ℕ) : ℕ := listN Θ n * (2 * Θ.m + 3) ^ d
 
-/-- The sites `⋃_{z ∈ Z} S_z`, `S_z = V ∩ Q_{m+1}(z)`, carrying the poles. -/
+/-- The sites `⋃_{z ∈ Z} S_z`, `S_z = V ∩ Q_{m+1}(z)`, carrying the charges. -/
 noncomputable def poleSites (ω : Config d) (Z : Finset (Site d)) (m : ℕ) : Finset (Site d) :=
   Z.biUnion fun z => cubeSites ω z (m + 1)
 
-/-- The real space of poles supported on `⋃_{z ∈ Z} S_z`, neutral on each `S_z`. -/
+/-- The real space of charges supported on `⋃_{z ∈ Z} S_z`, neutral on each `S_z`. -/
 def poleSpace (ω : Config d) (Z : Finset (Site d)) (m : ℕ) : Submodule ℝ (Site d → ℝ) where
   carrier := {f | (∀ y, y ∉ poleSites ω Z m → f y = 0) ∧
     ∀ z ∈ Z, ∑ x ∈ cubeSites ω z (m + 1), f x = 0}
@@ -194,8 +181,8 @@ theorem majorantDegree_spec (hd : 0 < d) (m : ℕ) :
   simp only [majorantDegree, h, ↓reduceDIte]
   exact Nat.find_spec h
 
-/-- The protect setup of the lists: axis `e₁`, spacing `K m`, radius `m`, coefficients at most
-the degree `N(m, d)`, the local lattices of index `A` and the event `E_m`. -/
+/-- The data of the marking for the lists: axis `e₁`, spacing `K m`, radius `m`, coefficients at
+most the degree `N(m, d)`, the lattices `L_z` with the integer `A` and the event `E_m`. -/
 noncomputable def listProtectSetup (Γ : ListEnv d) (m : ℕ) : ProtectSetup d where
   e := axisPoint 1
   b₀ := Γ.K * m
@@ -210,31 +197,31 @@ noncomputable def listJ (d m : ℕ) : ℝ :=
 
 /-! ### Labels -/
 
-/-- A list label: the start `o`, the centres `Z`, the integer slope labels `k`, the reference
-centre `z₀` and the annulus index `i`. -/
+/-- A list label: the start `o`, the centers `Z`, the integer slope labels `k`, the reference
+center `z₀` and the annulus index `i`. -/
 structure ListLabel (d : ℕ) where
   /-- The start. -/
   o : Site d
-  /-- The centres. -/
+  /-- The centers. -/
   Z : Finset (Site d)
   /-- The integer slope labels. -/
   k : Site d → Site d
-  /-- The reference centre. -/
+  /-- The reference center. -/
   z₀ : Site d
   /-- The annulus index. -/
   i : ℕ
 
-/-- The slope `b_z = ζ m k_z` of a centre. -/
+/-- The slope `b_z = ζ m k_z` of a center. -/
 noncomputable def listSlope (Θ : ListData d) (ℓ : ListLabel d) (z : Site d) : Space d :=
   (Θ.ζ * Θ.m) • toEuclidean (ℓ.k z)
 
-/-- The tangent slope `h = R ∇P_t(o / R)` at the start `o`. -/
+/-- The slope `h = R ∇P_t(o / R)` at the start `o`. -/
 noncomputable def listTangentSlope (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (o : Site d) :
     Space d :=
   scale d n • gradient (paraboloid Γ.κ Θ.X₀ Θ.ρ Θ.P Θ.t) ((scale d n)⁻¹ • toEuclidean o)
 
 open Classical in
-/-- The set `A' = A_i ∩ Q_{D²}(o)` of the reveal of a label. -/
+/-- The part of the annuli `A_i` of a label within `Q_{D²}(o)`, where bonds may vary. -/
 noncomputable def listRevealSet (Θ : ListData d) (n : ℕ) (ℓ : ListLabel d) : Finset (Site d) :=
   (siteCubeAt ℓ.o (listD Θ n ^ 2)).filter
     (· ∈ annulusUnion (listStarts Θ n ℓ.o) (listD Θ n) (annulusStep (listD Θ n)) ℓ.i)
@@ -253,8 +240,8 @@ noncomputable def listTranslations (Θ : ListData d) (n : ℕ) : Finset (Site d)
 noncomputable def listLabelBound (Θ : ListData d) (n : ℕ) : ℕ := ⌊Θ.C * scale d n / Θ.ζ⌋₊
 
 open Classical in
-/-- The label of a labelled list `(o, S, k)` and an index `i`: the centres `o + p_t e₁`, `t ∈ S`,
-with the labels `k_t`, the reference centre of the least `t ∈ S`, and the index `i`. -/
+/-- The label of a labeled list `(o, S, k)` and an index `i`: the centers `o + p_t e₁`, `t ∈ S`,
+with the labels `k_t`, the reference center of the least `t ∈ S`, and the index `i`. -/
 noncomputable def listLabelOf (Γ : ListEnv d) (Θ : ListData d) (n : ℕ)
     (x : Site d × Finset (Fin (listN Θ n)) × (Fin (listN Θ n) → Fin d → ℤ)) (i : ℕ) :
     ListLabel d where
@@ -264,9 +251,10 @@ noncomputable def listLabelOf (Γ : ListEnv d) (Θ : ListData d) (n : ℕ)
   z₀ := if h : x.2.1.Nonempty then listCentre Γ Θ n x.1 (x.2.1.min' h) else x.1
   i := i
 
-/-- **Admissible labels** at scale `n`: at least `c₁ N` centres, all among the centres of the
-list, the reference centre among them, the start at interior margin `δ`, the slopes obeying
-`|b_z| ≤ C R`, `|b_z - b_y| ≤ C (|z - y| + m)` and `|a_z| ≥ c_* R`, and the index `i < I`. -/
+/-- **Admissible labels** at scale `n`: at least `c₁ N` centers, all among the centers of the
+list, the reference center among them, the start at interior margin `δ`, the slopes obeying
+`|b_z| ≤ C R`, `|b_z - b_y| ≤ C (|z - y| + m)` and `|R ∇P_t(z/R) + b_z| ≥ c_* R`, and the index
+`i < I`. -/
 structure IsAdmissibleLabel (Γ : ListEnv d) (Θ : ListData d) (cstar c₁ : ℝ) (n : ℕ)
     (ℓ : ListLabel d) : Prop where
   le_card : c₁ * listN Θ n ≤ ℓ.Z.card
@@ -281,7 +269,7 @@ structure IsAdmissibleLabel (Γ : ListEnv d) (Θ : ListData d) (cstar c₁ : ℝ
   index_lt : ℓ.i < annulusCount (listD Θ n)
 
 open Classical in
-/-- The admissible labels at scale `n`, images of the labelled lists with translations in
+/-- The admissible labels at scale `n`, images of the labeled lists with translations in
 `listTranslations`, slope labels at most `M = ⌊C R / ζ⌋` with increments bounded with `Λ = C / ζ`,
 and the indices `i < I`. -/
 noncomputable def listLabels (Γ : ListEnv d) (Θ : ListData d) (cstar c₁ : ℝ) (n : ℕ) :
@@ -292,7 +280,7 @@ noncomputable def listLabels (Γ : ListEnv d) (Θ : ListData d) (cstar c₁ : �
 
 /-! ### The list events -/
 
-/-- The unrevealed bits of the reveal of a label on `ω`. -/
+/-- The bonds allowed to vary for a label on `ω`. -/
 noncomputable abbrev listBits (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (ℓ : ListLabel d)
     (ω : Config d) : Finset (Bond d) :=
   revealBits (listRevealSet Θ n ℓ) (listD Θ n) Γ.B ω

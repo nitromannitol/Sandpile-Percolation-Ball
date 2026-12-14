@@ -3,23 +3,16 @@ import SandpilePercolationBall.LocalDensity.ListMajGeom
 import SandpilePercolationBall.LocalDensity.Protect
 
 /-!
-# The total pole of a choice of frequencies
+# The charge of a choice of frequencies
 
-Section 7 of the source (S3 of the blueprint). For a configuration `ω₀` of the list event of a
-label and a choice `σ` of one frequency of the majorant per centre, the total pole
-`F = ∑_z f_z`, `f_z = -σ_z`, is a real pole on `⋃_z S_z`, neutral on each `S_z` (the sets `S_z` of
-distinct centres are disjoint), with entries at most `N(m, d)`, and vanishing near the annuli.
+For a configuration `ω₀` of the list event of a label and a choice `σ` of one frequency of the
+majorant per center, let `F = ∑_z f_z` with `f_z = -σ_z`. It is supported on `⋃_z S_z`, neutral
+on each `S_z`, bounded by `N(m, d)`, and vanishes near the annuli.
 
-If some `σ_z` is nonzero, the copy containing `z` carries an admissible choice list of
-(protect): the poles are pattern coefficients, and the nonzero ones are good choices (the events
-`E_m` hold at the centres and the restrictions lie outside the local lattices). Since the centres
-are unmarked and coordinate lifts are unique, (protect) gives the lower bound
-`|∑_{x ∈ V ∩ Q_r(y₀)} F(x) Φ_i(x)| ≥ exp(-P₀ - s^{1.3})` on the moment of `F` in the cube of
-radius `r = 3 D / 2` about the left endpoint `y₀` of the copy, where `F` is neutral.
-
-## Main definitions
-
-* `listTotalPole`: the total pole of a choice of frequencies.
+If some `σ_z` is nonzero, then, as the centers are not marked,
+`|∑_{x ∈ V ∩ Q_r(y₀)} F(x) Φ_i(x)| ≥ exp(-P₀ - s^{1.3})`, where `y₀` is the left endpoint of the
+group of `z`, `r = 3 D / 2`, and `F` is neutral on `V ∩ Q_r(y₀)`. This plays the role of
+Lemma 5.10.
 -/
 
 open MeasureTheory Finset
@@ -28,7 +21,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The total pole `F = ∑_z f_z`, `f_z = -σ_z`, of a choice `σ` of frequencies. -/
+/-- The charge `F = ∑_z f_z`, `f_z = -σ_z`, of a choice `σ` of frequencies. -/
 noncomputable def listTotalPole (Z : Finset (Site d)) (σ : ∀ z ∈ Z, Site d → ℤ) :
     Site d → ℝ :=
   fun x => ∑ z ∈ Z, ((-piExtend Z σ z x : ℤ) : ℝ)
@@ -38,7 +31,7 @@ variable {Γ : ListEnv d} {Θ : ListData d} {cstar c₁ : ℝ} {n : ℕ} {ℓ : 
 
 /-! ### The frequencies of a choice -/
 
-/-- The chosen frequency at a centre is a frequency of the majorant. -/
+/-- The chosen frequency at a center is a frequency of the majorant. -/
 theorem piExtend_mem_freq (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {z : Site d}
     (hz : z ∈ ℓ.Z) : piExtend ℓ.Z σ z ∈ (listMajorant Γ Θ ω₀).freq z := by
   rw [piExtend_of_mem σ hz]
@@ -54,7 +47,7 @@ theorem mem_cubeSites_of_piExtend_ne_zero (hσ : σ ∈ ℓ.Z.pi (listMajorant �
     apply hx
     simp only [piExtend, hz, ↓reduceDIte, Pi.zero_apply]
 
-/-- The cubes `Q_{m+1}(z)` of the centres, `m + 1 ≤ D`. -/
+/-- The cubes `Q_{m+1}(z)` of the centers, `m + 1 ≤ D`. -/
 theorem succ_m_le_listD (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) : Θ.m + 1 ≤ listD Θ n := by
   have h := hH.loc_le
   have hm := hH.valid.one_le_m
@@ -63,7 +56,7 @@ theorem succ_m_le_listD (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) : Θ.m + 
   unfold listLocRadius at h
   omega
 
-/-- The entries of the chosen frequencies at a different centre vanish on `S_z`. -/
+/-- The entries of the chosen frequencies at a different center vanish on `S_z`. -/
 theorem piExtend_eq_zero_of_mem_cubeSites (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {z z' x : Site d} (hz : z ∈ ℓ.Z)
     (hzz' : z' ≠ z) (hx : x ∈ cubeSites ω₀ z (Θ.m + 1)) : piExtend ℓ.Z σ z' x = 0 := by
@@ -73,7 +66,7 @@ theorem piExtend_eq_zero_of_mem_cubeSites (hH : ListMajHyp Γ Θ cstar c₁ n �
     hH.five_le_K hH.valid ω₀ (hH.label.subset_centres hz') (hH.label.subset_centres hz) hzz'
   exact Finset.disjoint_left.1 hdis hx' hx
 
-/-- At a point of `S_z`, `z ∈ Z`, the total pole is the pole `-σ_z`. -/
+/-- At a point of `S_z`, `z ∈ Z`, the charge `F` is `-σ_z`. -/
 theorem listTotalPole_eq_of_mem (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {z x : Site d} (hz : z ∈ ℓ.Z)
     (hx : x ∈ cubeSites ω₀ z (Θ.m + 1)) :
@@ -82,7 +75,7 @@ theorem listTotalPole_eq_of_mem (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
   rw [piExtend_eq_zero_of_mem_cubeSites hH hσ hz hne hx]
   simp
 
-/-- Off all the sets `S_z`, the total pole vanishes. -/
+/-- Off all the sets `S_z`, the charge `F` vanishes. -/
 theorem listTotalPole_eq_zero_of_forall_notMem (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq)
     {x : Site d} (h : ∀ z ∈ ℓ.Z, x ∉ cubeSites ω₀ z (Θ.m + 1)) : listTotalPole ℓ.Z σ x = 0 := by
   refine Finset.sum_eq_zero fun z hz => ?_
@@ -91,7 +84,7 @@ theorem listTotalPole_eq_zero_of_forall_notMem (hσ : σ ∈ ℓ.Z.pi (listMajor
     exact h z hz (mem_cubeSites_of_piExtend_ne_zero hσ hne).2
   simp [this]
 
-/-- The total pole lies in the space of poles of the list: it is supported on `⋃_z S_z` and
+/-- The charge `F` lies in the space of charges of the list: it is supported on `⋃_z S_z` and
 neutral on each `S_z`. -/
 theorem listTotalPole_mem_poleSpace (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) :
@@ -107,7 +100,7 @@ theorem listTotalPole_mem_poleSpace (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω�
       exact_mod_cast this
     rw [h', neg_zero]
 
-/-- The entries of the total pole are at most `N(m, d)`. -/
+/-- The entries of `F` are at most `N(m, d)`. -/
 theorem abs_listTotalPole_le (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (x : Site d) :
     |listTotalPole ℓ.Z σ x| ≤ majorantDegree d Θ.m := by
@@ -121,7 +114,7 @@ theorem abs_listTotalPole_le (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     rw [listTotalPole_eq_zero_of_forall_notMem hσ h, abs_zero]
     positivity
 
-/-- The total pole vanishes on the `K'`-neighbourhoods of the annuli. -/
+/-- The charge `F` vanishes on the `K'`-neighborhoods of the annuli. -/
 theorem listTotalPole_eq_zero_of_mem_annulusNbhd (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {K' L₀ i : ℕ}
     (hK' : 4 * (Θ.m + 1 + K') + listD Θ n < 4 * listD Θ n) {x : Site d}
@@ -135,7 +128,7 @@ theorem listTotalPole_eq_zero_of_mem_annulusNbhd (hH : ListMajHyp Γ Θ cstar c�
       (hH.label.subset_centres hz) ((mem_cubeSites.1 hx').1) L₀ i hx
   simp [this]
 
-/-- The potential of the poles `f_z` over `Q_{D²}(o)` is the potential of the total pole over
+/-- The potential of the charges `f_z` over `Q_{D²}(o)` is the potential of `F` over
 `⋃_z S_z`. -/
 theorem sum_sum_mul_eq_listTotalPole (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (g : Site d → Site d → ℝ) (x : Site d) :
@@ -158,9 +151,9 @@ theorem sum_sum_mul_eq_listTotalPole (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω�
       (succ_m_le_listD hH) (hH.label.subset_centres hz) hy),
     key z hz (poleSites ω₀ ℓ.Z Θ.m) (fun y hy => Finset.mem_biUnion.2 ⟨z, hz, hy⟩)]
 
-/-! ### The choice list of a copy -/
+/-! ### The frequencies along a group -/
 
-/-- The choice list `c p = -σ_{y + p e₁}` of the pattern with left endpoint `y`. -/
+/-- The choice list `c p = -σ_{y + p e₁}` of the group with left endpoint `y`. -/
 noncomputable def listChoice (Γ : ListEnv d) (m : ℕ) (Z : Finset (Site d))
     (σ : ∀ z ∈ Z, Site d → ℤ) (y : Site d) : ℤ → Site d → ℤ :=
   fun p x => -piExtend Z σ (patternCentre (listProtectSetup Γ m) y p) x
@@ -192,8 +185,8 @@ theorem sum_listChoice_eq_zero (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀)
     rw [h1, ← h2, hs]
   · exact Finset.sum_eq_zero fun x _ => of_not_not fun h => hzZ (listChoice_ne_zero hσ h).1
 
-/-- The choice list of a copy is admissible: its poles are pattern coefficients, and the nonzero
-ones are good choices. -/
+/-- The choice list of a group is admissible: its charges have the form of the coefficients of the
+group, and the nonzero ones are good choices. -/
 theorem isAdmissibleList_listChoice (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (y : Site d) (j : ℕ) :
     IsAdmissibleList (listProtectSetup Γ Θ.m) Θ.s₀ ω₀ j y (listChoice Γ Θ.m ℓ.Z σ y) := by
@@ -222,12 +215,12 @@ theorem isAdmissibleList_listChoice (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω�
     rw [this]
     exact neg_mem hmem
 
-/-! ### Geometry of a copy -/
+/-! ### Geometry of a group -/
 
 theorem abs_smul_axisPoint_le (p : ℤ) (i : Fin d) : |(p • (axisPoint 1 : Site d)) i| ≤ |p| := by
   by_cases h : (i : ℕ) = 0 <;> simp [axisPoint, h]
 
-/-- The cubes `Q_ρ` of the centres of a copy lie in `Q_{D + D / 2}(y)`. -/
+/-- The cubes `Q_ρ` of the centers of a group lie in `Q_{D + D / 2}(y)`. -/
 theorem mem_latticeCube_of_centre {y x : Site d} {p : ℤ} {ρ D : ℕ} (hp0 : 0 ≤ p)
     (hp4 : 4 * p ≤ D) (hρ : ρ ≤ D) (hx : x ∈ latticeCube (y + p • axisPoint 1) ρ) :
     x ∈ latticeCube y (D + D / 2) := by
@@ -241,7 +234,7 @@ theorem mem_latticeCube_of_centre {y x : Site d} {p : ℤ} {ρ D : ℕ} (hp0 : 0
   have h4 : ((ρ + p : ℤ)) ≤ ((D + D / 2 : ℕ) : ℤ) := by omega
   linarith
 
-/-- The cubes `Q_ρ` of the centres of another copy avoid `Q_{2 D}(y)`, when `ρ ≤ D`. -/
+/-- The cubes `Q_ρ` of the centers of another group avoid `Q_{2 D}(y)`, when `ρ ≤ D`. -/
 theorem notMem_latticeCube_of_ne {o x : Site d} {ρ D u u' : ℕ} {q : ℤ} (hd : 0 < d)
     (hq0 : 0 ≤ q) (hq4 : 4 * q ≤ D) (hne : u' ≠ u) (hρ : ρ ≤ D) (hD : 1 ≤ D)
     (hx : x ∈ latticeCube (o + axisPoint (20 * D * (u' : ℤ)) + q • axisPoint 1) ρ) :
@@ -271,7 +264,7 @@ theorem notMem_latticeCube_of_ne {o x : Site d} {ρ D u u' : ℕ} {q : ℤ} (hd 
     have h4 := le_abs_self (20 * (D : ℤ) * ((u' : ℤ) - u) + q)
     nlinarith
 
-/-- Near the left endpoint of a copy, the total pole is the sum of the choice list of the copy. -/
+/-- Near the left endpoint of a group, `F` is the sum of the choice list of the group. -/
 theorem listTotalPole_eq_listPole (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {u : ℕ} {y x : Site d}
     (hy : y = ℓ.o + axisPoint (20 * listD Θ n * (u : ℤ)))
@@ -315,9 +308,9 @@ theorem listTotalPole_eq_listPole (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     refine ((mem_cubeSites.1 hx).1 i).trans ?_
     exact_mod_cast (by omega : listD Θ n + listD Θ n / 2 ≤ 2 * listD Θ n)
 
-/-- **The moment lower bound**, by (protect). If some frequency of the choice is nonzero, then
-about the left endpoint `y₀` of its copy the total pole is neutral on `V ∩ Q_r(y₀)`,
-`r = D + ⌊D / 2⌋`, with moment at least `exp(-P₀ - s^{1.3})` against the chosen lift. -/
+/-- **The lower bound for the pairing.** If some frequency of the choice is nonzero, then about
+the left endpoint `y₀` of its group `F` is neutral on `V ∩ Q_r(y₀)`, `r = D + ⌊D / 2⌋`, and its
+pairing with the chosen harmonic coordinate is at least `exp(-P₀ - s^{1.3})` in absolute value. -/
 theorem exists_listMoment (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (hne : ∃ z, ∃ hz : z ∈ ℓ.Z, σ z hz ≠ 0) :
     ∃ y₀ ∈ listStarts Θ n ℓ.o,

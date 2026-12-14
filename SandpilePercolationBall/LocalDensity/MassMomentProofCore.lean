@@ -5,34 +5,16 @@ import SandpilePercolationBall.LocalDensity.ProtectMoment
 import SandpilePercolationBall.LocalDensity.PassLayerNumeric
 
 /-!
-# The conditional bound of (massmoment)
+# The conditional bound for the pairing
 
-Section 6 of the proof, estimate (massmoment), the deterministic part. Fix `D` large and a
-configuration `ω` regular at scale `D` about the origin, with the normalized Green function `g`
-set to zero off the infinite cluster. Let `f` be a neutral integer charge carried by a nonempty
-set `S ⊆ V ∩ Q_{D/4}(0)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` is not finitely supported on
-`V`, and suppose some layer does not fail. Then:
+Fix `D` large and a configuration `ω` regular at scale `D` about the origin. Let `f` be a neutral
+integer charge carried by `S ⊆ V ∩ Q_{D/4}(0)` whose potential `u` is not finitely supported, and
+suppose that `u` does not decay across some annulus. Then there are a large drop of `u` across a
+bond near some `x_* ∈ Q_{2D}(0)` and, by changing bonds near `x_*`, a small conditional
+probability that the pairing of `f` with a harmonic coordinate is at most `e^{-C D^d}`
+(`eventually_exists_revealAverage_le`).
 
-* the doubling search gives a witness edge `(x_*, y_*)` with `x_* ∈ Q_{2D}(0)` and a dyadic level
-  `W ≥ e^{-C₂ D^d} / (2 · 5^d D^{d + J})`, `C₂ = 6 d 5^d` (`exists_witness_of_not_layerFails`);
-* the reveal about `x_*` carries the display `(signal)` (`exists_signalWitness_momentReveal`);
-* with `b = (log D)^{1.8}`, the interval `|β| ≤ e^{-(C₂ + 1) D^d}` lies in `|β| ≤ W / (2 e^b)`,
-  so `(sinc)` bounds the conditional probability given the reveal about `x_*` that the moment
-  `β(f) = ∑_{y ∈ S} f(y) Φ(y)_i` against the chosen lifts is at most `e^{-(C₂ + 1) D^d}` by
-  `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`.
-
-The regularity of the reveal is an input (`RevealRegularityInput`): events `Reg D` failing with
-probability at most `e^{-(log D)^8}` whose members are regular (`RevealData.Regular`) for every
-reveal at scale `D` about the origin with candidates in the first coordinate direction and bypass
-length `B`, for every normalized Green function.
-
-## Main definitions
-
-* `RevealRegularityInput`: the regularity events of the reveal.
-
-## Main statements
-
-* `eventually_exists_revealAverage_le`: the conditional bound for some witness position.
+The regularity needed for changing bonds is an assumption, `RevealRegularityInput`.
 -/
 
 open Filter Real
@@ -41,12 +23,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The regularity events of the reveal at scale `D` about the origin.** For the conductivity
-`a`, the supply data `sd`, the bypass length `B` and the constants `θ, C₀, C_g, C_P` of the
-regularity, a family of events `Reg D` such that, for `D` large, `ℙ((Reg D)ᶜ) ≤ e^{-(log D)^8}`,
-and every configuration `ω ∈ Reg D` is regular (`RevealData.Regular`) for every normalized Green
-function and every reveal of scale `D` about the origin with reference `ω`, candidates in the first
-coordinate direction and bypass length `B`. -/
+/-- **Regularity for changing bonds at scale `D` about the origin.** For the conductivity `a`, the
+supply data `sd`, the path length `B` and the constants `θ, C₀, C_g, C_P`, a family of events
+`Reg D` such that, for `D` large, `ℙ((Reg D)ᶜ) ≤ e^{-(log D)^8}`, and every `ω ∈ Reg D` is regular
+(`RevealData.Regular`) for every normalized Green function and all data `RevealData` of scale `D`
+about the origin with reference `ω`, candidates in the first coordinate direction and path length
+`B`. -/
 structure RevealRegularityInput (p : unitInterval) (a : ℝ) (sd : SupplyData d) (B : ℕ)
     (θ C₀ Cg CP : ℝ) (Reg : ℕ → Set (Config d)) : Prop where
   measureReal_compl_le : ∀ᶠ D : ℕ in atTop,
@@ -55,17 +37,16 @@ structure RevealRegularityInput (p : unitInterval) (a : ℝ) (sd : SupplyData d)
     (rd.dir : ℕ) = 0 → rd.B = B → rd.ω₀ = ω → ∀ g : Site d → Site d → ℝ,
       IsNormalizedGreenFunction d a ω g → rd.Regular sd g a θ C₀ Cg CP
 
-/-- **The conditional bound of (massmoment).** Let `d ≥ 2`, `0 < p < 1`, and fix the constants of
-the regularity, the supply data and the bypass length `B`. For all large `D` the following holds.
-Let `ω` be regular for every reveal at scale `D` about the origin with candidates in the first
-coordinate direction and bypass length `B`, let `g` be a normalized Green function of `ω`
-vanishing at the sites off the infinite cluster `V`, and let `f` be a neutral integer charge
-carried by a nonempty set `S ⊆ V ∩ Q_{D/4}(0)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` is not
-finitely supported on `V`. Suppose that some layer `k < ⌈log D⌉` does not fail, and that all the
-completions of the reveals about the sites of `Q_{2D}(0)` have a coordinate lift at the origin.
-Let `T` be a set of configurations on which the moment `∑_{y ∈ S} f(y) Φ(y)_i` against the chosen
-coordinate lift `Φ` has absolute value at most `e^{-(6 d 5^d + 1) D^d}`. Then for some site
-`x_* ∈ Q_{2D}(0)` the conditional probability of `T` given the reveal about `x_*` is at most
+/-- **The conditional bound for the pairing.** Let `d ≥ 2`, `0 < p < 1`, and fix the constants of
+the regularity, the supply data and the path length `B`. For all large `D` the following holds.
+Let `ω` be regular as in `RevealRegularityInput`, let `g` be a normalized Green function of `ω`
+vanishing off the infinite cluster `V`, and let `f` be a neutral integer charge carried by a
+nonempty set `S ⊆ V ∩ Q_{D/4}(0)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` is not finitely
+supported on `V`. Suppose that some annulus `k < ⌈log D⌉` has no decay, and that harmonic
+coordinates exist after all changes of the bonds near the sites of `Q_{2D}(0)`. Let `T` be a set
+of configurations on which `∑_{y ∈ S} f(y) Φ(y)_i`, for the chosen harmonic coordinates `Φ`, has
+absolute value at most `e^{-(6 d 5^d + 1) D^d}`. Then for some site `x_* ∈ Q_{2D}(0)` the
+conditional probability of `T` given the bonds which are kept fixed near `x_*` is at most
 `(π² / 2) (D^{100 d} e^{-(log D)^{1.8}} + e^{-D^{0.1}})`. -/
 theorem eventually_exists_revealAverage_le (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     {a θ C₀ Cg CP : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hCP : 0 < CP) (sd : SupplyData d) (B : ℕ) :
@@ -97,7 +78,7 @@ theorem eventually_exists_revealAverage_le (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 <
     with D hD₀ hnum hwidth hroom
   intro ω hreg g hg hg0 S f hS hSne hneutral hSD hnc ⟨k, hk, hpass⟩ hlift i T hT
   obtain ⟨hD2, hPD4, hPB, hD84, hceil, hb19, hexp, -⟩ := hnum
-  -- the regularity of the reveal about the origin
+  -- the regularity about the origin
   have hreg₀ := hreg (momentReveal hd0 D B 0 ω) rfl rfl rfl rfl rfl g hg
   obtain ⟨Tg, hG, -⟩ := hreg₀.green
   have hPD0 : 0 ≤ polylogThreshold CP D := Real.rpow_nonneg (Real.log_natCast_nonneg D) CP
@@ -109,11 +90,11 @@ theorem eventually_exists_revealAverage_le (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 <
       Nat.le_floor (hreg₀.connThreshold_le c (hbox c hc))⟩
   have hroomk := hroom (layerLo D k) (layerHi D k) ⌊polylogThreshold CP D⌋₊
     (by rw [layerHi_sub_layerLo]; exact hwidth.2) (Nat.floor_le hPD0)
-  -- the witness edge
+  -- the bond with a large drop
   obtain ⟨xs, ys, W, hxy, hxs, hloc, hharm, hW, hWP, hWlt, hnear, hpath, hWlow⟩ :=
     exists_witness_of_not_layerFails hd ha hg hG hS hSne hneutral rfl (by omega) hSD hnc
       (by omega) hk hpass hT' hroomk (PD := polylogThreshold CP D) hPD4
-  -- the display `(signal)` for the reveal about `x_*`
+  -- the hypothesis of a large drop, about `x_*`
   have hneutralR : ∑ y ∈ S, (f y : ℝ) = 0 := by rw [← Int.cast_sum, hneutral, Int.cast_zero]
   obtain ⟨xs', hsig⟩ := exists_signalWitness_momentReveal hd0 hg0 (f := fun y => (f y : ℝ))
     (fun y hy => hS hy) hneutralR rfl hxy hxs hD84 hceil

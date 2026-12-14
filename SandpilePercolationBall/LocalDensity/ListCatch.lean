@@ -8,26 +8,12 @@ import SandpilePercolationBall.LocalDensity.ListCatchUnique
 /-!
 # Violations are caught by list events
 
-Section 7 of the source (S2–S4). The catching of violations of Proposition `test` by list events
-(`ListCatch`), assembled from:
-
-* the majorants on the list events (`ListMajorantsProperty`) and their null measurability
-  (`ListGoodNullMeasurable`);
-* the tangent estimate, almost surely for all large scales (`TangentEventually`);
-* the ergodic counts of the bad centres (`listErgodicCount`), the count of the sites in thin
-  shells (`exists_card_shell_le`), uniqueness of lifts on finite modifications
-  (`liftsUniqueOnOverwrite`), the entropy of the labels (`eventually_card_listLabels_le`), and
-  the catching of a violation at one scale (`exists_mem_listLabels_of_testViolation`).
-
-The list events at the scale `n` are measurable subsets, almost surely equal, of the list events
-of the admissible labels, enumerated.
-
-## Main statements
-
-* `listCatch_of_parts`: `ListCatch` from the parts.
-* `listCatch_of_inputs`: `ListCatch` from the published estimates, (protect), Proposition `row`,
-  the tangent estimate, and the majorants on the list events with their measurability.
-* `prop_test_of_listInputs`: Proposition `test` from these inputs, (cancel) and regularity.
+A violation of the tests of a form of Proposition 3.6 (`PropTest`) lies in one of a controlled
+number of list events (`ListCatch`). This is the counterpart of the counting of lists in Lemma 5.6
+and of the reduction in Section 6.9. The proof combines the majorants on the list events, the
+ergodic count of the centers where the local events fail, the estimate for the drops of the
+solution `H`, the uniqueness of the harmonic coordinates after changing finitely many bonds, and
+the count of the labels of the lists.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -43,10 +29,10 @@ theorem one_le_listJ (d m : ℕ) : 1 ≤ listJ d m := by
   linarith
 
 /-- **Violations are caught by list events, from the parts.** Let `d ≥ 2`, `a > 0` and `K ≥ 1`.
-Assume that almost surely coordinate lifts exist and are unique, also on all finite
-modifications, and a normalized Green function exists; the ergodic counts of the bad centres;
-the tangent estimate; and the majorants on the list events with their null measurability. Then
-violations of Proposition `test` are caught by list events. -/
+Assume that almost surely harmonic coordinates exist and are unique, also after changing finitely
+many bonds, that a normalized Green function exists, and that the ergodic count of the bad
+centers, the estimate for the drops of `H`, and the majorants on the list events with their null
+measurability hold. Then violations of the tests are caught by list events. -/
 theorem listCatch_of_parts (hd : 2 ≤ d) {p : unitInterval} {Γ : ListEnv d} (ha : 0 < Γ.a)
     (hK : 1 ≤ Γ.K)
     (hae : ∀ᵐ ω ∂percolation d p,
@@ -148,17 +134,18 @@ theorem listCatch_of_parts (hd : 2 ≤ d) {p : unitInterval} {Γ : ListEnv d} (h
     exact hnullω n ℓ hℓ hgood
 
 /-- The environment of the list events for the conductivity `θ(p) κ`, the regularity events
-`Reg`, the bypass length `B`, the diffusivity `κ`, the data `A, K, E` of Proposition `row` and the
-second coordinate. -/
+`Reg`, the path length `B`, the diffusivity `κ`, the integers `A, K` and events `E` of
+`RowProperty`, and the second coordinate. -/
 noncomputable def listEnvOf (hd : 2 ≤ d) (p : unitInterval) (κ : ℝ)
     (Reg : ℕ → Site d → Set (Config d)) (B A K : ℕ) (E : ℕ → Set (Config d)) : ListEnv d :=
   ⟨homogenizedConductivity d p κ, Reg, B, κ, A, K, E, ⟨1, by omega⟩⟩
 
-/-- **Violations are caught by list events, from the inputs.** Let `d ≥ 2`, `0 < p < 1` with the
-good-cube and Green function estimates for the diffusivity `κ > 0` and the density tail. Assume
-the failure bounds of (protect) for the second coordinate, Proposition `row` with `A, K, E`, the
-tangent estimate, and the majorants on the list events with their null measurability. Then
-violations of Proposition `test` are caught by list events, for the conductivity `θ(p) κ`. -/
+/-- **Violations are caught by list events, from the inputs.** Let `d ≥ 2` and `0 < p < 1` with
+the good cube and Green function estimates for the diffusivity `κ > 0` and the density tail.
+Assume the failure bounds `ProtectFailureInput` for the second coordinate, a form of
+Proposition 3.5 with `A, K, E`, the estimate for the drops of `H`, and the majorants on the list
+events with their null measurability. Then violations of the tests are caught by list events, for
+the conductivity `θ(p) κ`. -/
 theorem listCatch_of_inputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}
@@ -178,12 +165,9 @@ theorem listCatch_of_inputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : 
     (hG.mono fun _ ⟨_, _, _, hg, _⟩ => hg)
     (listErgodicCount (by omega) hae hprotect hrow.measurableSet hrow.tendsto) htan hmaj hmeas
 
-/-- **Proposition `test` from its inputs and the remaining parts of the catching.** Let `d ≥ 2`,
-`0 < p < 1` with the good-cube and Green function estimates for the diffusivity `κ > 0` and the
-density tail. Assume (cancel) for (finiteF) with the conductivity `θ(p) κ`, the regularity
-events `Reg` and the bypass length `B`; the failure bounds of (protect) for the second
-coordinate; regularity; Proposition `row` with `A, K, E`; the tangent estimate; and the majorants
-on the list events with their null measurability. Then Proposition `test` holds. -/
+/-- **A form of Proposition 3.6.** Under the hypotheses of `listCatch_of_inputs`, assume also the
+cancellation estimate `CancelFiniteInput` for the conductivity `θ(p) κ` with the regularity events
+`Reg` and the path length `B`, and the regularity of these events. Then `PropTest` holds. -/
 theorem prop_test_of_listInputs (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ}

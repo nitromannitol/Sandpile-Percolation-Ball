@@ -4,26 +4,15 @@ import SandpilePercolationBall.LocalDensity.ListMajScale
 import SandpilePercolationBall.Lifts.TangentRateCalculus
 
 /-!
-# The hypotheses of (finiteF) for the majorants of a list
+# The hypotheses of the cancellation estimate for the majorants of a list
 
-Section 7 of the source (S3 of the blueprint). For a label `ℓ` and a configuration `ω₀` of its
-list event, and a choice `σ` of one frequency of the majorant per centre, the setup of (finiteF)
-has the poles `f_z = -σ_z`, the slopes `b_z`, the reference slope `b₀ = b_{z₀}`, the tangent
-slope `h = R ∇P_t(o / R)` and the reveal set `A_i ∩ Q_{D²}(o)`. Here we check the hypotheses of
-(finiteF) other than the signal:
-
-* the poles are neutral, supported on the sets `S_z ⊆ V ∩ Q_{D²}(o)`, with total size at most
-  `N (2m + 3)^d N(m, d)`;
-* `|b_z - b₀| ≤ C (|z - z₀| + m)` with `|z - z₀| ≤ 2 d D²`;
-* the tangent estimate at the bits holds with `h` in place of `R ∇P_t(e / R)`: the gradient of the
-  paraboloid is `G`-Lipschitz, `|e - o| ≤ d D²`, and the drop `|ξ_e|` of the lift across a bit is
-  at most `B C_reg (log D)^k`, along the bypass of length at most `B` of the bit, inside a band
-  about a left endpoint;
-* `|h| ≤ G R` and `c_* R / 2 ≤ |b₀ + h| ≤ (C + G) R`.
-
-## Main definitions
-
-* `listSetup`: the setup of (finiteF) of a label, a choice of frequencies and a level `W`.
+For a label `ℓ`, a configuration `ω₀` of its list event and a choice `σ` of one frequency of the
+majorant per center, `listSetup` collects the charges `f_z = -σ_z`, the slopes `b_z`, the
+reference slope `b₀ = b_{z₀}`, the slope `h = R ∇P_t(o / R)` and the region `A_i ∩ Q_{D²}(o)`.
+This file checks the hypotheses `FiniteFData` of the cancellation estimate, except for the large
+drop of the potential: the charges are neutral and of controlled size, the slopes are close to
+each other, `|D_e H - ⟨h, ξ_e⟩|` is small at the bonds allowed to vary, and `|b₀ + h|` is of
+order `R`.
 -/
 
 open MeasureTheory Finset Metric
@@ -33,8 +22,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The setup of (finiteF) of the label `ℓ` at scale `n`, for the choice `σ` of frequencies and
-the level `W`. -/
+/-- The data of the cancellation estimate for the label `ℓ` at scale `n`, for the choice `σ` of
+frequencies and the size `W` of the drop. -/
 noncomputable def listSetup (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (ℓ : ListLabel d)
     (σ : ∀ z ∈ ℓ.Z, Site d → ℤ) (W : ℝ) : FiniteFSetup d where
   D := listD Θ n
@@ -51,17 +40,17 @@ noncomputable def listSetup (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (ℓ : 
 variable {Γ : ListEnv d} {Θ : ListData d} {cstar c₁ : ℝ} {n : ℕ} {ℓ : ListLabel d}
   {ω₀ : Config d} {σ : ∀ z ∈ ℓ.Z, Site d → ℤ}
 
-/-- The paraboloid `P_t` of the data. -/
+/-- The function `P_t` of the data. -/
 local notation "Pt" => paraboloid Γ.κ Θ.X₀ Θ.ρ Θ.P Θ.t
 
-/-! ### The poles -/
+/-! ### The charges -/
 
-/-- The pole at a centre of `Z` is minus the chosen frequency. -/
+/-- The charge at a center of `Z` is minus the chosen frequency. -/
 private theorem listSetup_f_of_mem (W : ℝ) {z : Site d} (hz : z ∈ ℓ.Z) (x : Site d) :
     (listSetup Γ Θ n ℓ σ W).f z x = -σ z hz x := by
   simp only [listSetup, piExtend_of_mem σ hz]
 
-/-- The pole at a centre is supported on `S_z`. -/
+/-- The charge at a center is supported on `S_z`. -/
 theorem listSetup_mem_cubeSites (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) {W : ℝ}
     {z : Site d} (hz : z ∈ ℓ.Z) {x : Site d} (hx : (listSetup Γ Θ n ℓ σ W).f z x ≠ 0) :
     x ∈ cubeSites ω₀ z (Θ.m + 1) := by
@@ -102,7 +91,7 @@ theorem listSetup_support_cluster (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω�
     ∀ z ∈ ℓ.Z, ∀ x, (listSetup Γ Θ n ℓ σ W).f z x ≠ 0 → x ∈ infiniteCluster ω₀ :=
   fun _ hz _ hx => (mem_cubeSites.1 (listSetup_mem_cubeSites hσ hz hx)).2
 
-/-- The poles vanish off `S_z`. -/
+/-- The charges vanish off `S_z`. -/
 private theorem listSetup_f_eq_zero (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (W : ℝ)
     {z : Site d} (hz : z ∈ ℓ.Z) {x : Site d} (hx : x ∉ cubeSites ω₀ z (Θ.m + 1)) :
     (listSetup Γ Θ n ℓ σ W).f z x = 0 :=
@@ -117,7 +106,7 @@ theorem listSetup_neutral (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
   simp only [listSetup_f_of_mem W hz, Finset.sum_neg_distrib]
   rw [listMajorant_freq_sum (Finset.mem_pi.1 hσ z hz), neg_zero]
 
-/-- The `ℓ¹` norm of a pole is at most `(2 m + 3)^d N(m, d)`. -/
+/-- The `ℓ¹` norm of a charge is at most `(2 m + 3)^d N(m, d)`. -/
 private theorem sum_abs_pole_le (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq) (W : ℝ) {z : Site d} (hz : z ∈ ℓ.Z) :
     ∑ x ∈ (listSetup Γ Θ n ℓ σ W).cube, |((listSetup Γ Θ n ℓ σ W).f z x : ℝ)| ≤
@@ -276,7 +265,7 @@ theorem listSetup_le_norm_add (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) {G 
     listTangentSlope Γ Θ n ℓ.o) (listSlope Θ ℓ ℓ.z₀ + listTangentSlope Γ Θ n ℓ.o)
   linarith
 
-/-! ### The tangent estimate -/
+/-! ### The drops of `H` -/
 
 /-- A bound `M` on the drops of `Φ` across the open bonds `a ∼ b` with `a` in the infinite
 cluster and in `Q_n(x₀)` telescopes along an open walk from a site of the cluster in `Q_m(x₀)`
@@ -304,8 +293,9 @@ private theorem norm_sub_le_length_mul_of_walk {ω : Config d} {Φ : Site d → 
       _ ≤ M + p.length * M := add_le_add h₁ h₂
       _ = (p.length + 1) * M := by ring
 
-/-- **The drops of the lift across the bits.** Every unrevealed bit `e` has a bypass of length at
-most `B` inside a band about a left endpoint, so `|Φ(e₁) - Φ(e₂)| ≤ B C_reg (log D)^k`. -/
+/-- **The drops of the harmonic coordinates across the bonds allowed to vary.** The endpoints of
+such a bond `e` are joined by a path of at most `B` bonds, so
+`|Φ(e₁) - Φ(e₂)| ≤ B C_reg (log D)^k`. -/
 theorem norm_chosenLift_sub_le (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) {Creg : ℝ} {k : ℕ}
     (hreg : RegularAt (listD Θ n) ℓ.o ω₀ Creg k) {e : Bond d}
     (he : e ∈ listBits Γ Θ n ℓ ω₀) :

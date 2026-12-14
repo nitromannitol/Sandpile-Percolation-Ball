@@ -3,17 +3,12 @@ import SandpilePercolationBall.LocalDensity.TangentEventually
 import SandpilePercolationBall.Percolation.CancelSupplyData
 
 /-!
-# Proposition `test` from the remaining inputs
+# A form of Proposition 3.6 from the remaining inputs
 
-Section 7 of the source. With the regularity events `cancelReg` of Sections 5 and 7 (direction
-`e₁`), built from the published estimates, the tangent estimate proved from the published
-estimates, and the majorants of the list events, Proposition `test` follows from (cancel) for
-these regularity events, the failure bounds of (protect), Proposition `row`, and the null
-measurability of the list events.
-
-## Main statements
-
-* `prop_test_of_all`: Proposition `test` from the remaining inputs.
+With the regularity events `cancelReg` in the direction `e₁`, `PropTest` follows from the
+cancellation estimate `CancelFiniteInput` for these events, the failure bounds
+`ProtectFailureInput`, a form of Proposition 3.5 (`RowProperty`) and the null measurability of the
+list events (`prop_test_of_all`).
 -/
 
 open MeasureTheory
@@ -22,11 +17,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Proposition `test` from the remaining inputs.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0` with the
-good-cube and Green function estimates and the density tail, and `A ≥ 1`. Assume (cancel) for the
-regularity events `cancelReg` in the direction `e₁`, for all their parameters, the failure bounds
-of (protect) for the second coordinate, Proposition `row` with `A, K, E`, and the null
-measurability of the list events of these regularity events. Then Proposition `test` holds for
+/-- **A form of Proposition 3.6 from the remaining inputs.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0`
+with the good cube and Green function estimates and the density tail, and `A ≥ 1`. Assume
+`CancelFiniteInput` for the regularity events `cancelReg` in the direction `e₁`, for all their
+parameters, `ProtectFailureInput` for the second coordinate, `RowProperty` with `A, K, E`, and the
+null measurability of the list events of these regularity events. Then `PropTest` holds for
 `A`. -/
 theorem prop_test_of_all (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)

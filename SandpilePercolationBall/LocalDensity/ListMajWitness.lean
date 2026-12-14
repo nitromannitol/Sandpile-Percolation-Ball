@@ -2,17 +2,11 @@ import SandpilePercolationBall.LocalDensity.ListMajFields
 import SandpilePercolationBall.LocalDensity.ListMajPole
 
 /-!
-# The levels of the signal of the poles of a list
+# Bounds for the norms of the charges of a list
 
-Section 7 of the source (S3(d) of the blueprint). For the total pole `F` of a nonzero choice of
-frequencies, the norm `N_I(F)` of the last annulus is at least the lower level
-`exp(-P₀ - s^{1.3}) / (2 D)^{2d+1}` (by the cut identity at radius `r = D + D / 2` about the left
-endpoint of a copy), and every norm `N_i(F)` is at most the upper level `(1 + r) N(m, d)`.
-
-## Main statements
-
-* `exists_listLower`: the lower bound `N_I(F) ≥ listLowerLevel`.
-* `simulNorm_listTotalPole_le`: the upper bound `N_i(F) ≤ listUpperLevel`.
+For the charge `F` of a nonzero choice of frequencies, the norm `N_I(F)` of the last annulus is
+at least `exp(-P₀ - s^{1.3}) / (2 D)^{2d+1}` (`exists_listLower`), and every norm `N_i(F)` is at
+most `(1 + r) N(m, d)` (`simulNorm_listTotalPole_le`).
 -/
 
 open MeasureTheory Finset
@@ -22,7 +16,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The poles of a list lie on the infinite cluster. -/
+/-- The charges of a list lie on the infinite cluster. -/
 theorem poleSites_subset_infiniteCluster (ω : Config d) (Z : Finset (Site d)) (m : ℕ) :
     ((poleSites ω Z m : Finset (Site d)) : Set (Site d)) ⊆ infiniteCluster ω := by
   intro x hx
@@ -30,7 +24,7 @@ theorem poleSites_subset_infiniteCluster (ω : Config d) (Z : Finset (Site d)) (
   exact (mem_cubeSites.1 hz).2
 
 /-- **The lower bound on the last annulus.** For `D` large, on the list event, for every nonzero
-choice of frequencies, the norm `N_I(F)` of the total pole is at least `listLowerLevel`. -/
+choice of frequencies, the norm `N_I(F)` is at least `listLowerLevel`. -/
 theorem exists_listLower (Γ : ListEnv d) (Creg : ℝ) (k : ℕ) :
     ∃ D₀ : ℕ, ∀ (Θ : ListData d) (cstar c₁ C G : ℝ) (n : ℕ) (ℓ : ListLabel d) (ω₀ : Config d)
       (σ : ∀ z ∈ ℓ.Z, Site d → ℤ) (g : Site d → Site d → ℝ),

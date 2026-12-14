@@ -2,38 +2,16 @@ import SandpilePercolationBall.LocalDensity.ListCatchDefs
 import SandpilePercolationBall.LocalDensity.CompactLatticeMeas
 
 /-!
-# Measurability of the comparison of the norms of the poles
+# Measurability of the comparison of norms
 
-Fix centres `Z`, a radius `m`, a floor `κ`, a constant `C` and two finite sets of bonds `E₁ ω`,
-`E₂ ω` depending measurably on the configuration `ω`, with countably many values. For a function
-`g` of two sites, consider the condition
+Fix centers `Z`, a radius `m`, a floor `κ`, a constant `C` and two finite sets of bonds `E₁ ω`,
+`E₂ ω` depending measurably on the configuration `ω`, with countably many values. The set of pairs
+`(ω, g)` such that
 
-`N_{E₁ ω}(f) ≤ C N_{E₂ ω}(f)` for every pole `f ∈ poleSpace ω Z m`,
+`N_{E₁ ω}(f) ≤ C N_{E₂ ω}(f)` for every charge `f ∈ poleSpace ω Z m`
 
-where `N_E = simulNorm (poleSites ω Z m) g κ E`. This file shows that the set of pairs `(ω, g)`
-satisfying it is measurable for the product σ-algebra.
-
-* **Splitting along a key.** If a condition `R a y` only depends on `a` through a key `key a`
-  with countably many values and measurable fibres, and `{y | R a y}` is measurable for each `a`,
-  then `{(a, y) | R a y}` is measurable: it is the countable union over the values `i` of the key
-  of the rectangles `{key = i} × {y | R a_i y}` for a representative `a_i` of the fibre.
-* **The key.** The sites `poleSites ω Z m` and the space `poleSpace ω Z m` only depend on the
-  sets `S_z = cubeSites ω z (m + 1)`, `z ∈ Z`, so the condition only depends on
-  `((S_z)_{z ∈ Z}, E₁ ω, E₂ ω)`.
-* **Closedness in `g`.** For a fixed `ω`, `g ↦ N_E(f)` is continuous for the product topology:
-  it is the maximum of a constant and of finitely many drops `|D_e G f|`, each of which reads
-  finitely many values of `g`. Hence the set of admissible `g` is an intersection of closed sets.
-
-The bonds `annulusBonds ω Z D L₀ K i` of the annuli are an example of measurable sets of bonds.
-
-## Main statements
-
-* `measurableSet_prod_of_key`: the splitting lemma.
-* `measurableSet_annulusBonds_eq`: the event `{ω | E_i(ω) = T}` is measurable.
-* `simulNorm_congr_green`: `N_E` only reads `g` at the endpoints of the bonds of `E`.
-* `continuous_simulNorm_green`: `g ↦ N_E(f)` is continuous.
-* `poleSites_congr`, `poleSpace_congr`: the poles only depend on the sets `S_z`.
-* `measurableSet_simulComparison`: the comparison of the norms is a measurable condition.
+is measurable (`measurableSet_simulComparison`). The condition depends on `ω` only through the
+sets `S_z` and the sets of bonds, and for fixed `ω` it is closed in `g`.
 -/
 
 open MeasureTheory
@@ -43,11 +21,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Splitting along a key -/
+/-! ### Splitting along a countable-valued function -/
 
-/-- **Splitting along a key.** Let `key : α → ι` take countably many values, with measurable
-fibres. If the condition `R a y` only depends on `a` through `key a` and is measurable in `y` for
-each `a`, then the set `{(a, y) | R a y}` is measurable. -/
+/-- **Splitting along a countable-valued function.** Let `key : α → ι` take countably many values,
+with measurable fibers. If the condition `R a y` depends on `a` only through `key a` and is
+measurable in `y` for each `a`, then the set `{(a, y) | R a y}` is measurable. -/
 theorem measurableSet_prod_of_key {α Y ι : Type*} [MeasurableSpace α] [MeasurableSpace Y]
     [Countable ι] {key : α → ι} (hkey : ∀ i, MeasurableSet {a | key a = i})
     {R : α → Y → Prop} (hR : ∀ a a', key a = key a' → ∀ y, R a y ↔ R a' y)
@@ -110,15 +88,15 @@ theorem continuous_simulNorm_green (S : Finset (Site d)) (κ : ℝ≥0) (E : Fin
   simp only [bondDropSeminorm_apply, bondDiff]
   fun_prop
 
-/-! ### Dependence of the poles on the configuration -/
+/-! ### Dependence of the charges on the configuration -/
 
-/-- The sites `⋃_{z ∈ Z} S_z` of the poles only depend on the sets `S_z = V ∩ Q_{m+1}(z)`. -/
+/-- The sites `⋃_{z ∈ Z} S_z` of the charges depend only on the sets `S_z = V ∩ Q_{m+1}(z)`. -/
 theorem poleSites_congr {ω ω' : Config d} {Z : Finset (Site d)} {m : ℕ}
     (h : ∀ z ∈ Z, cubeSites ω z (m + 1) = cubeSites ω' z (m + 1)) :
     poleSites ω Z m = poleSites ω' Z m :=
   Finset.biUnion_congr rfl h
 
-/-- The space of poles only depends on the sets `S_z = V ∩ Q_{m+1}(z)`. -/
+/-- The space of charges depends only on the sets `S_z = V ∩ Q_{m+1}(z)`. -/
 theorem poleSpace_congr {ω ω' : Config d} {Z : Finset (Site d)} {m : ℕ}
     (h : ∀ z ∈ Z, cubeSites ω z (m + 1) = cubeSites ω' z (m + 1)) :
     poleSpace ω Z m = poleSpace ω' Z m := by
@@ -129,10 +107,9 @@ theorem poleSpace_congr {ω ω' : Config d} {Z : Finset (Site d)} {m : ℕ}
 
 /-! ### Measurability of the comparison -/
 
-/-- **Measurability of the comparison of the norms.** Let `E₁ ω`, `E₂ ω` be finite sets of
-bonds with measurable level sets. The set of pairs `(ω, g)` such that
-`N_{E₁ ω}(f) ≤ C N_{E₂ ω}(f)` for every pole `f ∈ poleSpace ω Z m`, where
-`N_E = simulNorm (poleSites ω Z m) g κ E`, is measurable. -/
+/-- **Measurability of the comparison of norms.** Let `E₁ ω`, `E₂ ω` be finite sets of bonds with
+measurable level sets. The set of pairs `(ω, g)` such that `N_{E₁ ω}(f) ≤ C N_{E₂ ω}(f)` for every
+charge `f ∈ poleSpace ω Z m`, where `N_E = simulNorm (poleSites ω Z m) g κ E`, is measurable. -/
 theorem measurableSet_simulComparison (Z : Finset (Site d)) (m : ℕ) (κ : ℝ≥0) (C : ℝ)
     {E₁ E₂ : Config d → Finset (Bond d)} (hE₁ : ∀ T, MeasurableSet {ω | E₁ ω = T})
     (hE₂ : ∀ T, MeasurableSet {ω | E₂ ω = T}) :

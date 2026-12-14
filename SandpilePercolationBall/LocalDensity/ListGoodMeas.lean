@@ -9,34 +9,13 @@ import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 /-!
 # Null measurability of the list events
 
-Section 7 of the source (S4(b)). The list event of a label (`ListGood`) is the intersection of
-five events, each of which is null measurable under the published estimates.
+The list event of a label (`ListGood`) is an intersection of events for the regularity, the
+harmonic coordinates, the centers, the comparison of norms and the drops of `H`. Each of these is
+null measurable under the good cube and Green function estimates and the density tail
+(`listGoodNullMeasurable`).
 
-* **Regularity**: the regularity events are measurable.
-* **Lifts on the completions**: almost surely, coordinate lifts exist and are unique up to
-  constants on every finite modification of the configuration, so this event has full measure.
-* **The centres**: for each centre `z`, membership in the infinite cluster, the event `E_m` and the
-  local Haar probability of `B_z(η / 2)` are measurable, and the marking is null measurable. The
-  phase `r_z` reads the coordinate lift `Φ` on `S_z ⊆ V` only up to the constant `⟨b_z, Φ(z)⟩`,
-  which is absorbed by the shift `c`; the differences `Φ(x) - Φ(z)` are almost surely equal to a
-  random variable (`exists_measurable_ae_chosenLift_sub`). The shift may be taken rational
-  (`exists_rat_phaseShiftTest_iff`), and for a fixed shift the test condition is jointly
-  measurable in the configuration and the phase (`measurableSet_phaseShiftTest`).
-* **The comparison `(simul)`**: the norms only read the normalized Green function on pairs of
-  sites of `V`, where it is unique and almost surely equal to a random variable
-  (`exists_measurable_ae_eq_isNormalizedGreenFunction`); the comparison is jointly measurable in
-  the configuration and the Green function (`measurableSet_simulComparison`).
-* **The tangent estimate**: both endpoints of an unrevealed bit lie in `V`, so the drop of the
-  chosen lift across it is the drop `ξ_e`, almost surely equal to a random variable
-  (`aemeasurable_liftDrop`).
-
-## Main statements
-
-* `listGoodNullMeasurable_of`: null measurability of the list events from measurability of the
-  regularity events and of the events `E_m`, uniqueness of lifts on finite modifications and
-  existence of the normalized Green function.
-* `listGoodNullMeasurable`: the list events of the regularity events `cancelReg` are null
-  measurable, under the published estimates.
+The harmonic coordinates enter only through their differences, and the normalized Green function
+only on pairs of vertices of `V`. Both are almost surely equal to random variables.
 -/
 
 open MeasureTheory Filter Topology
@@ -51,10 +30,10 @@ theorem nullMeasurableSet_of_ae_mem {s : Set (Config d)} (h : ∀ᵐ ω ∂perco
     NullMeasurableSet s (percolation d p) :=
   MeasurableSet.univ.nullMeasurableSet.congr (ae_eq_univ.2 (ae_iff.1 h)).symm
 
-/-- **The tangent clause.** If almost surely coordinate lifts exist and are unique up to
-constants, the event that `|D_e H - ⟨v_e, Φ(e) - Φ(e + e_i)⟩| ≤ C` across every retained
-candidate `e` with an endpoint in the infinite cluster is null measurable, where `H` is the
-tangent solution and `Φ` the chosen coordinate lift. -/
+/-- **The drops of `H`.** If almost surely harmonic coordinates exist and are unique up to
+constants, the event that `|D_e H - ⟨v_e, Φ(e) - Φ(e + e_i)⟩| ≤ C` across every retained bond `e`
+with an endpoint in the infinite cluster is null measurable, where `H` is the solution on the ball
+and `Φ` the chosen harmonic coordinates. -/
 theorem nullMeasurableSet_tangentClause
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -83,10 +62,10 @@ theorem nullMeasurableSet_tangentClause
   obtain ⟨h₁, h₂⟩ := mem_infiniteCluster_of_mem_retainedBondsInCluster he
   rw [← hωL e, liftDrop_eq hω.1 (isCoordinateLift_chosenLift hω.2) h₁ h₂]
 
-/-- **The phase clause.** If almost surely coordinate lifts exist and are unique up to
-constants, the event that `z` lies in the infinite cluster and that the phase `r_z`, computed with
-the tangent solution `H` and the chosen coordinate lift, lies in the test event `B_z(η)` up to a
-constant is null measurable. -/
+/-- **The functions `r_z`.** If almost surely harmonic coordinates exist and are unique up to
+constants, the event that `z` lies in the infinite cluster and that `r_z`, computed with the
+solution `H` and the chosen harmonic coordinates, lies in `B_z(η)` up to a constant is null
+measurable. -/
 theorem nullMeasurableSet_phaseClause
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)
@@ -126,9 +105,9 @@ theorem nullMeasurableSet_phaseClause
   · rintro ⟨c, hc⟩
     exact ⟨_, (phaseShiftTest_iff_of_eq_add key lam η c).1 hc⟩
 
-/-- **The comparison clause `(simul)`.** If almost surely a normalized Green function exists, the
-event that some normalized Green function satisfies the comparison `N_i ≤ C N_j` of the norms on
-the poles supported on the sets `S_z`, neutral on each, is null measurable. -/
+/-- **The comparison of norms.** If almost surely a normalized Green function exists, the event
+that some normalized Green function satisfies `N_i ≤ C N_j` on the charges supported on the sets
+`S_z`, neutral on each, is null measurable. -/
 theorem nullMeasurableSet_simulClause {a : ℝ}
     (hg : ∀ᵐ ω ∂percolation d p, ∃ g, IsNormalizedGreenFunction d a ω g)
     (Z : Finset (Site d)) (m : ℕ) (κ : ℝ≥0) (C : ℝ) (Zs : Finset (Site d)) (D L₀ K i j : ℕ) :
@@ -161,10 +140,10 @@ theorem nullMeasurableSet_simulClause {a : ℝ}
   · rw [hcongr g hg, hcongr g hg]
     exact h f hf
 
-/-- **The clause of the lifts.** If almost surely coordinate lifts exist and are unique up to
-constants on every finite modification of the configuration, then almost surely, on every
-completion of a finite set of bits, coordinate lifts are unique up to constants and the chosen
-lift is one; in particular this event is null measurable. -/
+/-- **Uniqueness of the coordinates.** If almost surely harmonic coordinates exist and are unique
+up to constants on every finite modification of the configuration, then almost surely, after every
+change of a finite set of bonds, harmonic coordinates are unique up to constants and the chosen
+ones are such; in particular this event is null measurable. -/
 theorem nullMeasurableSet_liftsClause (huniq : LiftsUniqueOnOverwrite d p)
     (S : Config d → Finset (Bond d)) :
     NullMeasurableSet {ω | ∀ x : S ω → Bool, CoordinateLiftsUnique (overwrite ω (S ω) x) ∧
@@ -174,9 +153,9 @@ theorem nullMeasurableSet_liftsClause (huniq : LiftsUniqueOnOverwrite d p)
     ⟨(hω (S ω) x).1, isCoordinateLift_chosenLift (hω (S ω) x).2⟩)
 
 /-- **Null measurability of the list events.** Let the regularity events and the events `E_m` be
-measurable, and assume that almost surely coordinate lifts exist and are unique up to constants,
-also on every finite modification of the configuration, and that a normalized Green function
-exists. Then the list events are null measurable. -/
+measurable, and assume that almost surely harmonic coordinates exist and are unique up to
+constants, also on every finite modification of the configuration, and that a normalized Green
+function exists. Then the list events are null measurable. -/
 theorem listGoodNullMeasurable_of {Γ : ListEnv d}
     (hReg : ∀ D o, MeasurableSet (Γ.Reg D o)) (hE : ∀ m, MeasurableSet (Γ.E m))
     (hae : ∀ᵐ ω ∂percolation d p,
@@ -237,11 +216,11 @@ theorem listGoodNullMeasurable_of {Γ : ListEnv d}
     (nullMeasurableSet_simulClause hgreen ℓ.Z Θ.m _ _ _ _ _ _ _ _)).inter
     (nullMeasurableSet_tangentClause hae _ _ _ _ _ _ _ _ _)
 
-/-- **Null measurability of the list events of the cancellation regularity events** (S4(b)).
-Let `d ≥ 2`, `0 < p < 1` with the good-cube and Green function estimates for the diffusivity
-`κ > 0` and the density tail, and let the events `E_m` be measurable. Then the list events of the
-environment with conductivity `θ(p) κ`, the regularity events `cancelReg` in the direction `e₁`
-with bypass length `B`, and the data `A, K, E` are null measurable. -/
+/-- **Null measurability of the list events for `cancelReg`.** Let `d ≥ 2` and `0 < p < 1` with
+the good cube and Green function estimates for the diffusivity `κ > 0` and the density tail, and
+let the events `E_m` be measurable. Then the list events with conductivity `θ(p) κ`, the
+regularity events `cancelReg` in the direction `e₁` with path length `B`, and the data `A, K, E`
+are null measurable. -/
 theorem listGoodNullMeasurable (hd : 2 ≤ d) (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {A K : ℕ} {E : ℕ → Set (Config d)}

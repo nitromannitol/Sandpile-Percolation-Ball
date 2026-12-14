@@ -3,47 +3,18 @@ import SandpilePercolationBall.LinearAlgebra.Hadamard
 import SandpilePercolationBall.LocalDensity.Heights
 
 /-!
-# Killed potentials of integer charges: denominators and the determinant
+# Potentials of integer charges with zero boundary values
 
-Let `D` be a finite set of sites of the infinite cluster `V`. The Laplacian with zero exterior
-values on `D` is given by the integer matrix `L_D = dirichletMatrix ω D`, indexed by `D`, whose
-entry `L_D x y` is the Laplacian at `x` of the indicator of `y`: the degree of `x` on the diagonal,
-and minus the number of open bonds joining `x` and `y` off the diagonal (zero or one).
+Let `D` be a finite set of vertices of the infinite cluster `V`, and let
+`L_D = dirichletMatrix ω D` be the integer matrix of `-Δ` with zero values outside `D`. Then
+`det L_D ≠ 0` and, by Hadamard's inequality, `|det L_D| ≤ (2 d + 1) ^ #D`. For an integer charge
+`f`, the potential `w = G_D f` satisfies `det L_D · w(x) ∈ ℤ` by Cramer's rule. Hence a nonzero
+value of `Δw` is at least `1 / |det L_D|` in absolute value, and a nonzero flux at a site outside
+`D` forces `|w| ≥ 1 / (2 d (2 d + 1) ^ #D)` at one of its neighbors in `D`. This is a form of
+Lemma 5.3.
 
-* *Invertibility.* `det L_D ≠ 0`, since a function vanishing off `D` and harmonic on `D` vanishes
-  (`eq_of_laplacian_eq`).
-* *Hadamard's bound.* Every row of `L_D` has squared Euclidean norm at most
-  `(2 d)² + 2 d ≤ (2 d + 1)²`, so `|det L_D| ≤ (2 d + 1) ^ #D`.
-* *Integrality.* For an integer charge `f`, the killed potential `w = G_D f` satisfies
-  `det L_D · w(x) ∈ ℤ` at every site (Cramer's rule).
-* *Lower bound.* The Laplacian of `w` at any site `y` is an integer combination of the values of
-  `w` on `D`. If it is nonzero, it is therefore at least `1 / |det L_D|` in absolute value. At a
-  site `y` outside `D` (an *exterior flux*), it is at most `2 d` times the largest value of `|w|` at
-  the open neighbours of `y` in `D`; hence this largest value is at least
-  `1 / (2 d (2 d + 1) ^ #D)`.
-
-To handle the `2 d` neighbours of a site uniformly we index them by `p = (i, s) : Fin d × Bool`:
-`neighbour x p` is `x + eᵢ` or `x - eᵢ`, joined to `x` by the bond `neighbourBond x p`.
-
-## Main definitions
-
-* `neighbour x p`, `neighbourBond x p`: the neighbours of a site and the bonds leading to them.
-* `openBondCount ω x y`: the number of open bonds joining `x` and `y`.
-* `dirichletMatrix ω D`: the integer matrix of the Laplacian with zero exterior values on `D`.
-
-## Main statements
-
-* `laplacian_eq_sum_neighbour`: the Laplacian as a sum over the `2 d` neighbours.
-* `neighbour_injective`, `openBondCount_le_one`, `openBondCount_eq_ite`.
-* `dirichletMatrix_apply_self`, `dirichletMatrix_apply_of_ne`: the entries of `L_D`.
-* `dirichletMatrix_map_mulVec`: `L_D` applied to a function vanishing off `D` is its Laplacian.
-* `det_dirichletMatrix_ne_zero`, `abs_det_dirichletMatrix_le`: `det L_D ≠ 0` and
-  `|det L_D| ≤ (2 d + 1) ^ #D`.
-* `exists_int_det_mul_killedPotential_eq`: integrality of `det L_D · G_D f`.
-* `one_le_abs_det_mul_abs_laplacian_killedPotential`: a nonzero Laplacian value of `G_D f` is at
-  least `1 / |det L_D|`.
-* `one_le_two_mul_pow_mul_of_notMem`: an exterior flux of `G_D f` that is nonzero forces
-  `1 ≤ 2 d (2 d + 1) ^ #D · max |G_D f|` over the open neighbours of the exterior site.
+The `2 d` neighbors of a site are indexed by `p = (i, s) : Fin d × Bool`: `neighbour x p` is
+`x + eᵢ` or `x - eᵢ`, joined to `x` by the bond `neighbourBond x p`.
 -/
 
 namespace SandpileBall
@@ -52,11 +23,11 @@ open Finset Matrix
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### The neighbours of a site -/
+/-! ### The neighbors of a site -/
 
 section Neighbour
 
-/-- The lattice neighbour of `x` in the direction `p = (i, s)`: `x + eᵢ` if `s = true` and
+/-- The lattice neighbor of `x` in the direction `p = (i, s)`: `x + eᵢ` if `s = true` and
 `x - eᵢ` if `s = false`. -/
 def neighbour (x : Site d) (p : Fin d × Bool) : Site d :=
   if p.2 then x + unitVec p.1 else x - unitVec p.1
@@ -84,7 +55,7 @@ theorem sum_neighbour_directions {M : Type*} [AddCommMonoid M] (F : Fin d × Boo
   rw [Fintype.sum_prod_type]
   simp only [Fintype.sum_bool]
 
-/-- The Laplacian at `x` as a sum over the `2 d` neighbours of `x`. -/
+/-- The Laplacian at `x` as a sum over the `2 d` neighbors of `x`. -/
 theorem laplacian_eq_sum_neighbour {G : Type*} [AddCommGroup G] (ω : Config d)
     (h : Site d → G) (x : Site d) :
     laplacian ω h x =
@@ -105,7 +76,7 @@ theorem unitVec_injective : Function.Injective (unitVec : Fin d → Site d) := b
   have := congrFun h i
   simp [unitVec, hij] at this
 
-/-- The `2 d` neighbours of a site are pairwise distinct. -/
+/-- The `2 d` neighbors of a site are pairwise distinct. -/
 theorem neighbour_injective (x : Site d) : Function.Injective (neighbour x) := by
   rintro ⟨i, s⟩ ⟨j, t⟩ h
   cases s <;> cases t <;> simp only [neighbour_true, neighbour_false] at h
@@ -120,7 +91,7 @@ theorem neighbour_injective (x : Site d) : Function.Injective (neighbour x) := b
   · rw [add_right_inj] at h
     rw [unitVec_injective h]
 
-/-- A site is not its own neighbour. -/
+/-- A site is not its own neighbor. -/
 theorem neighbour_ne_self (x : Site d) (p : Fin d × Bool) : neighbour x p ≠ x := by
   obtain ⟨i, s⟩ := p
   cases s
@@ -128,7 +99,7 @@ theorem neighbour_ne_self (x : Site d) (p : Fin d × Bool) : neighbour x p ≠ x
     exact unitVec_ne_zero i
   · exact add_unitVec_ne_self x i
 
-/-- The neighbour of `x` across an open bond is an open neighbour of `x`. -/
+/-- The neighbor of `x` across an open bond is an open neighbor of `x`. -/
 theorem openAdj_neighbour {x : Site d} {p : Fin d × Bool} (h : ω (neighbourBond x p) = true) :
     OpenAdj ω x (neighbour x p) := by
   obtain ⟨i, s⟩ := p
@@ -136,7 +107,7 @@ theorem openAdj_neighbour {x : Site d} {p : Fin d × Bool} (h : ω (neighbourBon
   · exact openAdj_sub_unitVec h
   · exact openAdj_add_unitVec h
 
-/-- Every open neighbour of `x` is the neighbour of `x` across an open bond. -/
+/-- Every open neighbor of `x` is the neighbor of `x` across an open bond. -/
 theorem exists_neighbour_of_openAdj {x y : Site d} (h : OpenAdj ω x y) :
     ∃ p, ω (neighbourBond x p) = true ∧ neighbour x p = y := by
   obtain ⟨i, ⟨rfl, hω⟩ | ⟨rfl, hω⟩⟩ := h
@@ -161,8 +132,8 @@ theorem neighbourBond_neighbour_not (x : Site d) (i : Fin d) (s : Bool) :
   · simp only [neighbour_true, Bool.not_true, neighbourBond_false, add_sub_cancel_right,
       neighbourBond_true]
 
-/-- **Bound on the Laplacian.** If `|h x - h z| ≤ M` at every open neighbour `z` of `x`, with
-`M ≥ 0`, then `|laplacian ω h x| ≤ 2 d M`. -/
+/-- **Bound on the Laplacian.** If `|h x - h z| ≤ M` at every open neighbor `z` of `x`, with
+`M ≥ 0`, then `|Δh(x)| ≤ 2 d M`. -/
 theorem abs_laplacian_le_two_mul_mul_of_forall {h : Site d → ℝ} {x : Site d} {M : ℝ}
     (hM : 0 ≤ M) (hb : ∀ z, OpenAdj ω x z → |h x - h z| ≤ M) :
     |laplacian ω h x| ≤ 2 * d * M := by
@@ -188,7 +159,7 @@ end Neighbour
 section OpenBondCount
 
 /-- The number of open bonds joining `x` and `y`. It is at most one (`openBondCount_le_one`),
-and equal to one exactly when `x` and `y` are open neighbours (`openBondCount_eq_ite`). -/
+and equal to one exactly when `x` and `y` are open neighbors (`openBondCount_eq_ite`). -/
 def openBondCount (ω : Config d) (x y : Site d) : ℕ :=
   #{p : Fin d × Bool | ω (neighbourBond x p) = true ∧ neighbour x p = y}
 
@@ -202,7 +173,7 @@ theorem openBondCount_self (ω : Config d) (x : Site d) : openBondCount ω x x =
   refine card_eq_zero.2 (filter_eq_empty_iff.2 fun p _ h => neighbour_ne_self x p h.2)
 
 open Classical in
-/-- Exactly one open bond joins two open neighbours, and none joins two other sites. -/
+/-- Exactly one open bond joins two open neighbors, and none joins two other sites. -/
 theorem openBondCount_eq_ite (ω : Config d) (x y : Site d) :
     openBondCount ω x y = if OpenAdj ω x y then 1 else 0 := by
   split_ifs with h
@@ -229,14 +200,14 @@ theorem sum_openBondCount_le (ω : Config d) (D : Finset (Site d)) (x : Site d) 
 
 end OpenBondCount
 
-/-! ### The matrix of the Laplacian with zero exterior values -/
+/-! ### The matrix of `-Δ` with zero boundary values -/
 
 section DirichletMatrix
 
 variable {D : Finset (Site d)}
 
-/-- The Laplacian at `x` of the indicator of `y`: the degree of `x` if `x = y`, and minus the
-number of open bonds joining `x` and `y` otherwise. -/
+/-- `-Δ` of the indicator of `y`, at `x`: the degree of `x` if `x = y`, and minus the number of
+open bonds joining `x` and `y` otherwise. -/
 theorem laplacian_single_apply (ω : Config d) (x y : Site d) :
     laplacian ω (Pi.single y (1 : ℤ)) x =
       (if x = y then (degree ω x : ℤ) else 0) - openBondCount ω x y := by
@@ -259,10 +230,9 @@ theorem laplacian_single_apply (ω : Config d) (x y : Site d) :
   · push_cast
     rfl
 
-/-- The integer matrix of the Laplacian with zero exterior values on a finite set `D`: the entry
-`(x, y)` is the Laplacian at `x` of the indicator of `y`. It is the degree of `x` on the diagonal
-(`dirichletMatrix_apply_self`), and minus the number of open bonds joining `x` and `y` off the
-diagonal (`dirichletMatrix_apply_of_ne`). -/
+/-- The integer matrix of `-Δ` with zero values outside a finite set `D`. Its entry `(x, y)` is
+the degree of `x` on the diagonal (`dirichletMatrix_apply_self`), and minus the number of open
+bonds joining `x` and `y` off the diagonal (`dirichletMatrix_apply_of_ne`). -/
 def dirichletMatrix (ω : Config d) (D : Finset (Site d)) : Matrix D D ℤ :=
   Matrix.of fun x y => laplacian ω (Pi.single (y : Site d) 1) x
 
@@ -335,7 +305,7 @@ theorem laplacian_intCast_apply_of_ring {R : Type*} [Ring R] (g : Site d → ℤ
   split_ifs <;> simp
 
 /-- The Laplacian at any site `y` of a function `w` vanishing off `D` is the integer combination
-`∑_{x ∈ D} (L 1_x)(y) · w x` of its values on `D`. -/
+of its values on `D` with coefficients given by the indicators. -/
 theorem laplacian_eq_sum_of_eq_zero {R : Type*} [CommRing R] {w : Site d → R}
     (hw : ∀ z, z ∉ D → w z = 0) (y : Site d) :
     laplacian ω w y = ∑ x ∈ D, ((laplacian ω (Pi.single x (1 : ℤ)) y : ℤ) : R) * w x := by
@@ -352,8 +322,8 @@ theorem laplacian_eq_sum_of_eq_zero {R : Type*} [CommRing R] {w : Site d → R}
   refine sum_congr rfl fun x _ => ?_
   rw [laplacian_const_mul_apply, laplacian_intCast_apply_of_ring, mul_comm]
 
-/-- `L_D` applied to the restriction to `D` of a function vanishing off `D` is the restriction of
-its Laplacian. -/
+/-- `L_D` applied to the restriction to `D` of a function `w` vanishing off `D` is the restriction
+of `-Δw`. -/
 theorem dirichletMatrix_map_mulVec {R : Type*} [CommRing R] {w : Site d → R}
     (hw : ∀ z, z ∉ D → w z = 0) :
     (dirichletMatrix ω D).map (Int.cast : ℤ → R) *ᵥ (fun y : D => w y) =
@@ -384,9 +354,8 @@ theorem det_dirichletMatrix_ne_zero (hD : (D : Set (Site d)) ⊆ infiniteCluster
   rw [← hwv, hw0]
   rfl
 
-/-- **Integrality of killed potentials.** On a finite set `D` of sites of the infinite cluster,
-the killed potential `G_D f` of an integer charge `f`, multiplied by `det L_D`, is an integer at
-every site. -/
+/-- **Integrality.** On a finite set `D` of sites of the infinite cluster, the potential `G_D f`
+of an integer charge `f`, multiplied by `det L_D`, is an integer at every site. -/
 theorem exists_int_det_mul_killedPotential_eq (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℤ) :
     ∃ z : Site d → ℤ, ∀ x,
@@ -405,10 +374,8 @@ theorem exists_int_det_mul_killedPotential_eq (hD : (D : Set (Site d)) ⊆ infin
     exact hz ⟨x, hxD⟩
   · simp only [hxD, ↓reduceDIte, hw x hxD, mul_zero, Int.cast_zero]
 
-/-- **Lower bound for nonzero Laplacian values.** On a finite set `D` of sites of the infinite
-cluster, the Laplacian at any site `y` of the killed potential `G_D f` of an integer charge is an
-integer combination of the values of `G_D f`, whose denominators divide `det L_D`. If it is
-nonzero, then `1 ≤ |det L_D| · |L (G_D f) (y)|`. -/
+/-- **Lower bound for nonzero Laplacians.** On a finite set `D` of sites of the infinite cluster,
+if `Δ(G_D f)(y) ≠ 0` for an integer charge `f`, then `1 ≤ |det L_D| · |Δ(G_D f)(y)|`. -/
 theorem one_le_abs_det_mul_abs_laplacian_killedPotential
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (f : Site d → ℤ) {y : Site d}
     (hy : laplacian ω (killedPotential ω D fun x => (f x : ℝ)) y ≠ 0) :
@@ -429,10 +396,9 @@ theorem one_le_abs_det_mul_abs_laplacian_killedPotential
   exact one_le_abs_det_mul_abs_sum _ (det_dirichletMatrix_ne_zero hD) (fun x : D => f x) hx
     (fun x : D => laplacian ω (Pi.single (x : Site d) (1 : ℤ)) y) hy
 
-/-- **Exterior fluxes of killed potentials.** Let `D` be a finite set of sites of the infinite
-cluster, `f` an integer charge and `w = G_D f`. If at a site `y ∉ D` the exterior flux `L w (y)`
-is nonzero, and `|w| ≤ M` at the open neighbours of `y` in `D`, then
-`1 ≤ 2 d |det L_D| M`. -/
+/-- **Fluxes.** Let `D` be a finite set of sites of the infinite cluster, `f` an integer charge
+and `w = G_D f`. If `Δw(y) ≠ 0` at a site `y ∉ D`, and `|w| ≤ M` at the open neighbors of `y` in
+`D`, then `1 ≤ 2 d |det L_D| M`. -/
 theorem one_le_two_mul_abs_det_mul_of_notMem (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℤ) {y : Site d} (hyD : y ∉ D)
     (hy : laplacian ω (killedPotential ω D fun x => (f x : ℝ)) y ≠ 0) {M : ℝ}
@@ -440,7 +406,7 @@ theorem one_le_two_mul_abs_det_mul_of_notMem (hD : (D : Set (Site d)) ⊆ infini
     1 ≤ 2 * d * |((dirichletMatrix ω D).det : ℝ)| * M := by
   set w := killedPotential ω D fun x => (f x : ℝ)
   have hw : ∀ z, z ∉ D → w z = 0 := fun z hz => killedPotential_eq_zero_of_notMem _ hz
-  -- Some open neighbour of `y` carries a nonzero value, so `M ≥ 0`.
+  -- Some open neighbor of `y` carries a nonzero value, so `M ≥ 0`.
   have hM0 : 0 ≤ M := by
     by_contra hneg
     apply hy
@@ -464,9 +430,8 @@ theorem one_le_two_mul_abs_det_mul_of_notMem (hD : (D : Set (Site d)) ⊆ infini
         mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
     _ = 2 * d * |((dirichletMatrix ω D).det : ℝ)| * M := by ring
 
-/-- **Exterior fluxes of killed potentials**, with Hadamard's bound: under the hypotheses of
-`one_le_two_mul_abs_det_mul_of_notMem`, `1 ≤ 2 d (2 d + 1) ^ #D M`, that is, the values of
-`G_D f` at the open neighbours of `y` are not all below `1 / (2 d (2 d + 1) ^ #D)`. -/
+/-- **Fluxes**, with Hadamard's bound: under the hypotheses of
+`one_le_two_mul_abs_det_mul_of_notMem`, `1 ≤ 2 d (2 d + 1) ^ #D M`. -/
 theorem one_le_two_mul_pow_mul_of_notMem (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℤ) {y : Site d} (hyD : y ∉ D)
     (hy : laplacian ω (killedPotential ω D fun x => (f x : ℝ)) y ≠ 0) {M : ℝ}

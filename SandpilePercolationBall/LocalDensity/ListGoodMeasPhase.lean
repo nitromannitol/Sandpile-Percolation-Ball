@@ -3,35 +3,16 @@ import SandpilePercolationBall.LocalDensity.PhaseShift
 import SandpilePercolationBall.LocalDensity.Props
 
 /-!
-# The test event up to a constant, for real phases
+# The test event up to a constant
 
-Fix a configuration `ω`, a centre `z` and a radius `m`, and write `D = D_m(z)` for the cluster
-ball and `S = S_z = V ∩ Q_{m+1}(z)`. For a real function `φ` and a real shift `c`, let `r_c` be the
-phase `y ↦ φ y + c` on `S`, extended by `0` off `S`. The condition `PhaseShiftTest ω φ z m lam η c`
-says that some `x ∈ D` has `|v_D(r_c)(x) - lam τ_D(x)| > η m²`. For the phase
-`φ = -H - b · Φ + t T_z`, this is membership of the shifted phase `r_z + c` in the test event
-`B_z(η)`.
+Fix a configuration `ω`, a center `z` and a radius `m`, and let `D = D_m(z)` and
+`S = S_z = V ∩ Q_{m+1}(z)`. For a real function `φ` and a real shift `c`, let `r_c` be `φ + c` mod
+`1` on `S`, extended by `0` off `S`. The condition `PhaseShiftTest ω φ z m lam η c` says that some
+`x ∈ D` has `|v_D(r_c)(x) - lam τ_D(x)| > η m²`. For `φ = -H - b · Φ + t T_z` this is membership
+of `r_z + c` in `B_z(η)`.
 
-The condition only depends on `φ` up to constants on `S`, which are absorbed in the shift. Since
-`D` and its stencil lie in `S`, for `c ≥ c₀` close to `c₀` the representatives in `[0, 1)` of
-`r_c` are those of `r_{c₀}` plus `c - c₀` on `D` and its stencil, and the translation by the
-harmonic constant `c - c₀` gives `v_D(r_c) = v_D(r_{c₀}) + (c - c₀)` on `D`. Hence the condition is
-open on the right in `c`, and some real shift satisfies it exactly when some rational shift does.
-For a fixed shift, the condition is a measurable set of pairs `(ω, φ)`.
-
-## Main definitions
-
-* `PhaseShiftTest ω φ z m lam η c`: the test event at the shift `c` for the real phase `φ`.
-
-## Main statements
-
-* `testPhase_add_mem_testEvent_iff`: the shifted phase `r_z + c` lies in `B_z(η)` exactly when the
-  test holds at the shift `c` for `-H - b · Φ + t T_z`.
-* `phaseShiftTest_iff_of_eq_add`: invariance under constants on `S_z`.
-* `phasePotential_shift_eq_add`: small nonnegative shifts translate the phase potential.
-* `PhaseShiftTest.eventually_nhdsGE`, `exists_rat_phaseShiftTest_iff`: right openness in the
-  shift and reduction to rational shifts.
-* `measurableSet_phaseShiftTest`: joint measurability in the configuration and the phase.
+The condition depends on `φ` only up to constants on `S`, and it holds at some real shift exactly
+when it holds at some rational shift. For a fixed shift it is a measurable condition on `(ω, φ)`.
 -/
 
 open MeasureTheory Filter Topology
@@ -42,8 +23,8 @@ namespace SandpileBall
 variable {d : ℕ}
 
 open Classical in
-/-- The test event at the shift `c` for a real phase `φ`: with `D = D_m(z)` and the phase `r_c`
-equal to `φ + c` on `S_z = V ∩ Q_{m+1}(z)` and to `0` off `S_z`, some `x ∈ D` has
+/-- The test at the shift `c` for a real function `φ`: with `D = D_m(z)` and `r_c` equal to
+`φ + c` mod `1` on `S_z = V ∩ Q_{m+1}(z)` and to `0` off `S_z`, some `x ∈ D` has
 `|v_D(r_c)(x) - lam τ_D(x)| > η m²`. -/
 def PhaseShiftTest (ω : Config d) (φ : Site d → ℝ) (z : Site d) (m : ℕ) (lam η c : ℝ) : Prop :=
   ∃ x ∈ clusterBall ω z m, η * (m : ℝ) ^ 2 <
@@ -51,8 +32,8 @@ def PhaseShiftTest (ω : Config d) (φ : Site d → ℝ) (z : Site d) (m : ℕ) 
         (fun y => if y ∈ cubeSites ω z (m + 1) then ((φ y + c : ℝ) : UnitAddCircle) else 0) x -
       lam * torsion ω (clusterBall ω z m) x|
 
-/-- The phase `r_z = {-H - b · Φ + t T_z}` translated by `c` lies in the test event `B_z(η)`
-exactly when the test holds at the shift `c` for the real phase `-H - b · Φ + t T_z`. -/
+/-- `r_z + c` lies in `B_z(η)` exactly when the test holds at the shift `c` for the function
+`-H - b · Φ + t T_z`, where `r_z = {-H - b · Φ + t T_z}`. -/
 theorem testPhase_add_mem_testEvent_iff (ω : Config d) (H : Site d → ℝ) (Φ : Site d → Space d)
     (t : ℝ) (A m : ℕ) (z : Site d) (b : Space d) (lam η c : ℝ) :
     (fun x => testPhase ω H Φ t A m z b x + (c : UnitAddCircle)) ∈ testEvent ω z m lam η ↔
@@ -82,7 +63,7 @@ theorem phaseShiftTest_iff_of_eq_add {ω : Config d} {φ φ' : Site d → ℝ} {
   unfold PhaseShiftTest
   rw [hr]
 
-/-- **Small shifts translate the phase potential.** Let `r_c` be the phase `φ + c` on
+/-- **Small shifts translate the potential.** Let `r_c` be `φ + c` mod `1` on
 `S_z = V ∩ Q_{m+1}(z)`, extended by `0`. If `{φ + c} = {φ + c₀} + (c - c₀)` on `S_z`, then
 `v_D(r_c) = v_D(r_{c₀}) + (c - c₀)` on `D = D_m(z)`. -/
 theorem phasePotential_shift_eq_add {ω : Config d} {φ : Site d → ℝ} {z : Site d} {m : ℕ}
@@ -147,8 +128,8 @@ theorem exists_rat_phaseShiftTest_iff {ω : Config d} {φ : Site d → ℝ} {z :
   obtain ⟨q, hq₁, hq₂⟩ := exists_rat_btwn (show c₀ < u from hu)
   exact ⟨q, hsub ⟨hq₁.le, hq₂⟩⟩
 
-/-- **Measurability of the test at a fixed shift**, jointly in the configuration and the real
-phase. -/
+/-- **Measurability of the test at a fixed shift**, jointly in the configuration and the function
+`φ`. -/
 theorem measurableSet_phaseShiftTest (z : Site d) (m : ℕ) (lam η c : ℝ) :
     MeasurableSet {q : Config d × (Site d → ℝ) | PhaseShiftTest q.1 q.2 z m lam η c} := by
   have hρ : ∀ y, Measurable fun q : Config d × (Site d → ℝ) =>

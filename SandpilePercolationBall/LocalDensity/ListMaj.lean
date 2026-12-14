@@ -5,19 +5,12 @@ import SandpilePercolationBall.LocalDensity.ListCatch
 /-!
 # The majorants of the list events
 
-Section 7 of the source (S2–S3 of the blueprint). Every configuration `ω₀` of the list event of an
-admissible label at a large scale `n` carries the majorants `listMajorant`: their constant terms
-are `2 μ_z(B_z(η / 2)) ≤ 2 q`, their coefficients sum to at most `J`, they bound the indicator of
-the list event on every completion of the reveal, and for every choice of frequencies not all
-zero the hypotheses of (finiteF) hold on `ω₀`, with the constant
-`C = max 3 (C_tan + 1) + C_slope + G`, `G` a bound on the gradient of the paraboloid and on its
-Lipschitz constant on `B̄_ρ(X₀)`, and `c = c_* / 2`.
-
-## Main statements
-
-* `listMajorantsProperty_of`: the majorants of the list events, for `d ≥ 2`, `a > 0`, `K ≥ 5`,
-  `A ≥ 1` and regularity events with the properties of `RegularityInput`.
-* `listMajorantsProperty`: the same for the environment `listEnvOf` of Proposition `test`.
+Every configuration `ω₀` of the list event of an admissible label at a large scale carries the
+majorants `listMajorant`, as in Lemma 5.1. Their constant terms are `2 μ_z(B_z(η / 2)) ≤ 2 q`,
+their coefficients sum to at most `J`, they bound the indicator of the list event after every
+change of the bonds allowed to vary, and every choice of frequencies not all zero satisfies the
+hypotheses `FiniteFData` of the cancellation estimate on `ω₀` (`listMajorantsProperty_of`,
+`listMajorantsProperty`).
 -/
 
 open MeasureTheory Filter Topology Finset Metric
@@ -98,8 +91,8 @@ theorem listMajorantsProperty_of {p : unitInterval} {Γ : ListEnv d} (hd : 2 ≤
       band_lower := hband₁
       band_upper := hband₂ }⟩
 
-/-- **The majorants of the list events of Proposition `test`.** For `d ≥ 2`, the published
-estimates with `κ > 0`, `A ≥ 1`, Proposition `row` with `A, K, E` and regularity events with the
+/-- **The majorants of the list events for `listEnvOf`.** For `d ≥ 2`, the published estimates
+with `κ > 0`, `A ≥ 1`, a form of Proposition 3.5 with `A, K, E` and regularity events with the
 properties of `RegularityInput`. -/
 theorem listMajorantsProperty (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
     (hgood : GoodCubeEstimate d p) {A K : ℕ} {E : ℕ → Set (Config d)}

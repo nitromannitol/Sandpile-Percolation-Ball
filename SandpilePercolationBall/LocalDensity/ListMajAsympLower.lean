@@ -1,10 +1,10 @@
 import SandpilePercolationBall.LocalDensity.ListMajAsymp
 
 /-!
-# Asymptotics for the levels of the majorants of the lists
+# Asymptotics for the sizes of the drops
 
 The inequalities of `ListMajNumeric` involving the radius `R = exp L` and the lower and upper
-levels of the poles, as statements about large `L = log R` and `D` with `LogScale L D`.
+bounds on the size `W` of the drop, for large `L = log R` and `D` with `LogScale L D`.
 -/
 
 open Filter Topology
@@ -37,7 +37,7 @@ theorem eventually_slope_gap {G cstar : ℝ} (d : ℕ) (hc : 0 < cstar) :
   rw [h3]
   exact h1.trans (h2.trans (Real.exp_le_exp.2 (by linarith [s.hi])))
 
-/-- The floor `R^{-2} M` is below the lower level, for large `L`. -/
+/-- The floor `R^{-2} M` is below the lower bound, for large `L`. -/
 theorem eventually_floor_lt (P M : ℝ) (d : ℕ) :
     ∀ᶠ L : ℝ in atTop, ∀ (D : ℕ) (R S : ℝ), LogScale L D → Real.exp L = R →
       S ≤ L ^ (0.884 : ℝ) →
@@ -59,7 +59,7 @@ theorem eventually_floor_lt (P M : ℝ) (d : ℕ) :
     _ = Real.exp (-(2 * L) + M) := (Real.exp_add _ _).symm
     _ ≤ _ := Real.exp_le_exp.2 (by linarith)
 
-/-- `-log` of the lower level is at most `L^{0.9}`, for large `L`. -/
+/-- `-log` of the lower bound is at most `L^{0.9}`, for large `L`. -/
 theorem eventually_log_lower (P : ℝ) (d : ℕ) :
     ∀ᶠ L : ℝ in atTop, ∀ (D : ℕ) (S : ℝ), LogScale L D → S ≤ L ^ (0.884 : ℝ) →
       -Real.log (Real.exp (-P - S) / (2 * (D : ℝ)) ^ (2 * d + 1)) ≤ L ^ (0.9 : ℝ) := by
@@ -70,7 +70,7 @@ theorem eventually_log_lower (P : ℝ) (d : ℕ) :
   rw [s.exp_eq, Real.log_exp, neg_neg]
   linarith
 
-/-- The lower level times `c_* R / 2` dominates `D^{100 d}`, for large `L`. -/
+/-- The lower bound times `c_* R / 2` dominates `D^{100 d}`, for large `L`. -/
 theorem eventually_band_lower (P : ℝ) {cstar : ℝ} (d : ℕ) (hc : 0 < cstar) :
     ∀ᶠ L : ℝ in atTop, ∀ (D : ℕ) (R S : ℝ), LogScale L D → Real.exp L = R →
       S ≤ L ^ (0.884 : ℝ) →
@@ -91,7 +91,7 @@ theorem eventually_band_lower (P : ℝ) {cstar : ℝ} (d : ℕ) (hc : 0 < cstar)
   push_cast at hlow hL ⊢
   linarith
 
-/-- `log` of the upper level is at most `L^{0.9}`, for large `L`. -/
+/-- `log` of the upper bound is at most `L^{0.9}`, for large `L`. -/
 theorem eventually_log_upper {A M : ℝ} (hA : 0 ≤ A) (hM : 0 ≤ M) :
     ∀ᶠ L : ℝ in atTop, ∀ N : ℝ, 0 ≤ N → N ≤ 2 * L →
       Real.log ((1 + N * A) * M) ≤ L ^ (0.9 : ℝ) := by
@@ -116,7 +116,7 @@ theorem eventually_log_upper {A M : ℝ} (hA : 0 ≤ A) (hM : 0 ≤ M) :
     have h9 : L ^ (0.1 : ℝ) / 0.1 = 10 * L ^ (0.1 : ℝ) := by ring
     linarith
 
-/-- The upper level bound `C R (1 + N A) M ≤ exp ((log D)^{1.9})`, for large `L`. -/
+/-- The upper bound `C R (1 + N A) M ≤ exp ((log D)^{1.9})`, for large `L`. -/
 theorem eventually_band_upper {C A M : ℝ} (hA : 0 ≤ A) (hM : 0 ≤ M) :
     ∀ᶠ L : ℝ in atTop, ∀ (D : ℕ) (R N : ℝ), LogScale L D → Real.exp L = R → 0 ≤ N →
       N ≤ 2 * L → C * R * ((1 + N * A) * M) ≤ Real.exp (Real.log D ^ (1.9 : ℝ)) := by

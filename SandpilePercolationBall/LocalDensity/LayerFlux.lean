@@ -3,41 +3,14 @@ import SandpilePercolationBall.Green.Symmetry
 import SandpilePercolationBall.LocalDensity.Interface
 
 /-!
-# A failing layer has small exterior flux
+# The flux out of a cube when the potential decays across an annulus
 
-Let `V = infiniteCluster ω`, `L = laplacian ω`, and let `u` satisfy `L u = f` on `V` and tend to
-zero at infinity along `V`, for a charge `f` vanishing on `V` outside the cube `Q_r(z)`. Write
-`M(t) = sup_{V ∖ Q_t(z)} |u|` (`exteriorSup`). For radii `r < b`, the layer between them *fails*
-when `M(b) < δ M(r)`, with `0 ≤ δ ≤ 1/2` (in the application `δ = D^{-J}`).
-
-Let `w` be the killed solution on `V ∩ Q_b(z)`: `w` vanishes off `V ∩ Q_b(z)` and `L w = f` on
-`V ∩ Q_b(z)` (`killedPotential ω (cubeSites ω z b) f`). Solving `L w = f` with zero exterior
-values on all sites of `Q_b(z)` connected to its exterior gives `w` on `V` and zero on the other
-components, since `f` is carried by `V`; on the whole lattice it is the function considered here.
-Put `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|` (`annulusMax`). The exterior Laplacian of `w` is its
-Laplacian at the sites outside `Q_b(z)`; it vanishes outside the exit set of `V ∩ Q_b(z)`.
-
-* `|w - u| ≤ M(b)` on `V`: on `V ∩ Q_b(z)` the difference is harmonic with exterior values those
-  of `-u`, which are at most `M(b)` in absolute value, and on `V ∖ Q_b(z)` it equals `-u`.
-* Hence `|L w| = |L (w - u)| ≤ 4 d M(b)` at the sites of `V` outside `Q_b(z)`, where `L u = 0`.
-* `M(r)` is attained on the shell `S_{r+1}(z)`, which lies in the annulus, so
-  `A ≥ M(r) - M(b) > 0`.
-* From `M(b) < δ M(r) ≤ δ (A + M(b))` and `δ ≤ 1/2`, `M(b) ≤ 2 δ A`, so the exterior Laplacian
-  of `w` is at most `8 d δ A`.
-
-## Main definitions
-
-* `annulusSites ω z r b`: the sites of `V` in `Q_b(z) ∖ Q_r(z)`.
-* `annulusMax ω z r b w`: `A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`.
-
-## Main statements
-
-* `abs_laplacian_apply_le`: `|L φ x| ≤ 2 d K` when `φ` varies by at most `K` along the open bonds
-  at `x`.
-* `abs_killedPotential_cubeSites_sub_le`: `|w - u| ≤ M(b)` on `V`.
-* `abs_laplacian_killedPotential_cubeSites_le`: `|L w| ≤ 4 d M(b)` outside `Q_b(z)`.
-* `flux_small_of_fail`, `flux_small_of_fail_pow`: a failing layer gives `A ≥ M(r) - M(b) > 0`
-  and `|L w| ≤ 8 d δ A` outside `Q_b(z)`, for `δ ≤ 1/2` and for `δ = D^{-J}`.
+Let `V = infiniteCluster ω`, and let `u` satisfy `-Δu = f` on `V` and tend to zero at infinity
+along `V`, for a charge `f` vanishing on `V` outside the cube `Q_r(z)`. Write `M(t)` for the
+supremum of `|u|` on `V ∖ Q_t(z)` (`exteriorSup`). Let `r < b` and suppose that `M(b) < δ M(r)`,
+with `0 ≤ δ ≤ 1/2`. Let `w` solve `-Δw = f` on `V ∩ Q_b(z)` and vanish off this set, and let `A`
+be the maximum of `|w|` on `V ∩ (Q_b(z) ∖ Q_r(z))` (`annulusMax`). Then `|w - u| ≤ M(b)` on `V`,
+`A ≥ M(r) - M(b) > 0`, and `|Δw| ≤ 8 d δ A` outside `Q_b(z)` (`flux_small_of_fail`).
 -/
 
 open Filter Topology
@@ -46,7 +19,7 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-- If `φ` varies by at most `K` along the open bonds at `x`, then `|L φ x| ≤ 2 d K`. -/
+/-- If `φ` varies by at most `K` along the open bonds at `x`, then `|Δφ x| ≤ 2 d K`. -/
 theorem abs_laplacian_apply_le {φ : Site d → ℝ} {x : Site d} {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ y, OpenAdj ω x y → |φ x - φ y| ≤ K) : |laplacian ω φ x| ≤ 2 * d * K := by
   have hterm : ∀ i : Fin d, |(if ω (x, i) then φ x - φ (x + unitVec i) else 0) +
@@ -100,15 +73,15 @@ theorem mem_annulusSites_of_mem_shellSites_succ (hrb : r < b)
 
 end Annulus
 
-/-! ### The killed solution on a cube -/
+/-! ### The solution on a cube -/
 
 section Killed
 
 variable {f u : Site d → ℝ} {z : Site d} {b : ℕ}
 
-/-- **Comparison with the killed solution.** Let `L u = f` on `V ∩ Q_b(z)`, with `u → 0` at
-infinity along the infinite cluster, and let `w` be the killed solution of `L w = f` on
-`V ∩ Q_b(z)`. Then `|w - u| ≤ M(b)` on the infinite cluster. -/
+/-- **Comparison with the solution on the cube.** Let `-Δu = f` on `V ∩ Q_b(z)`, with `u → 0` at
+infinity along the infinite cluster, and let `w` solve `-Δw = f` on `V ∩ Q_b(z)` with zero values
+outside. Then `|w - u| ≤ M(b)` on the infinite cluster. -/
 theorem abs_killedPotential_cubeSites_sub_le (hu : ∀ x ∈ cubeSites ω z b, laplacian ω u x = f x)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0)) {x : Site d}
     (hx : x ∈ infiniteCluster ω) :
@@ -125,10 +98,10 @@ theorem abs_killedPotential_cubeSites_sub_le (hu : ∀ x ∈ cubeSites ω z b, l
   · rw [killedPotential_eq_zero_of_notMem f hxD, zero_sub, abs_neg]
     exact abs_le_exteriorSup hu0 hx (hout x hx hxD)
 
-/-- **The exterior Laplacian of the killed solution.** Let `L u = f` on the infinite cluster,
-with `u → 0` at infinity along it and `f` vanishing on the infinite cluster outside `Q_b(z)`, and
-let `w` be the killed solution of `L w = f` on `V ∩ Q_b(z)`. Then `|L w| ≤ 4 d M(b)` at every
-site outside `Q_b(z)`. -/
+/-- **The flux of the solution on the cube.** Let `-Δu = f` on the infinite cluster, with `u → 0`
+at infinity along it and `f` vanishing on the infinite cluster outside `Q_b(z)`, and let `w` solve
+`-Δw = f` on `V ∩ Q_b(z)` with zero values outside. Then `|Δw| ≤ 4 d M(b)` at every site outside
+`Q_b(z)`. -/
 theorem abs_laplacian_killedPotential_cubeSites_le
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))
@@ -149,7 +122,7 @@ theorem abs_laplacian_killedPotential_cubeSites_le
         refine (abs_sub _ _).trans ?_
         linarith [hclose x hxV, hclose y (mem_infiniteCluster_of_openAdj hxV hxy)]
     linarith
-  · -- Off the infinite cluster, `w` vanishes at `x` and at its open neighbours.
+  · -- Off the infinite cluster, `w` vanishes at `x` and at its open neighbors.
     have hD := coe_cubeSites_subset ω z b
     have hzero : ∀ y ∉ infiniteCluster ω, w y = 0 := fun y hy =>
       killedPotential_eq_zero_of_notMem f fun hyD => hy (hD hyD)
@@ -160,16 +133,15 @@ theorem abs_laplacian_killedPotential_cubeSites_le
 
 end Killed
 
-/-! ### A failing layer -/
+/-! ### Decay across an annulus -/
 
-/-- **A failing layer gives small exterior flux.** Let `L u = f` on the infinite cluster, with
+/-- **Decay across an annulus gives a small flux.** Let `-Δu = f` on the infinite cluster, with
 `u → 0` at infinity along it and `f` vanishing on the infinite cluster outside `Q_r(z)`. Let
-`r < b`, `0 ≤ δ ≤ 1/2`, and assume that the layer fails: `M(b) < δ M(r)`, where
-`M(t) = sup_{V ∖ Q_t(z)} |u|`. Let `w` be the killed solution of `L w = f` on `V ∩ Q_b(z)` and
-`A = max_{V ∩ (Q_b(z) ∖ Q_r(z))} |w|`. Then
+`r < b`, `0 ≤ δ ≤ 1/2` and `M(b) < δ M(r)`, and let `w` solve `-Δw = f` on `V ∩ Q_b(z)` with zero
+values outside. Then
 * `|w - u| ≤ M(b)` on the infinite cluster;
-* `A ≥ M(r) - M(b)` and `A > 0`;
-* the exterior Laplacian of `w` is small: `|L w| ≤ 8 d δ A` at every site outside `Q_b(z)`. -/
+* `A ≥ M(r) - M(b)` and `A > 0`, where `A` is the maximum of `|w|` on the annulus;
+* `|Δw| ≤ 8 d δ A` at every site outside `Q_b(z)`. -/
 theorem flux_small_of_fail {f u : Site d → ℝ} {z : Site d} {r b : ℕ} {δ : ℝ}
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))
@@ -222,9 +194,9 @@ theorem flux_small_of_fail {f u : Site d → ℝ} {z : Site d} {r b : ℕ} {δ :
     mul_le_mul_of_nonneg_left hMbA (by positivity)
   linarith
 
-/-- **A failing layer gives small exterior flux, at scale `D`.** The case `δ = D^{-J}` of
-`flux_small_of_fail`, for `D ≥ 2` and `J ≥ 1`: if `M(b) < D^{-J} M(r)`, then `|w - u| ≤ M(b)` on
-the infinite cluster, `A ≥ M(r) - M(b)`, `A > 0`, and `|L w| ≤ 8 d D^{-J} A` outside `Q_b(z)`. -/
+/-- The case `δ = D^{-J}` of `flux_small_of_fail`, for `D ≥ 2` and `J ≥ 1`: if
+`M(b) < D^{-J} M(r)`, then `|w - u| ≤ M(b)` on the infinite cluster, `A ≥ M(r) - M(b)`, `A > 0`,
+and `|Δw| ≤ 8 d D^{-J} A` outside `Q_b(z)`. -/
 theorem flux_small_of_fail_pow {f u : Site d → ℝ} {z : Site d} {r b : ℕ} {D : ℝ} {J : ℕ}
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)
     (hu0 : Tendsto (fun x : infiniteCluster ω => u x) cofinite (𝓝 0))

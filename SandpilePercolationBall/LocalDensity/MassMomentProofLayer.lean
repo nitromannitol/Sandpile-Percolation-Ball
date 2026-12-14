@@ -3,20 +3,15 @@ import SandpilePercolationBall.LocalDensity.DetLower
 import SandpilePercolationBall.LocalDensity.PassLayer
 
 /-!
-# The witness edge in a passing layer of (massmoment)
+# A bond with a large drop when the potential does not decay across an annulus
 
-Section 6 of the proof, estimate (massmoment). Let `u = ∑_{y ∈ S} g(·, y) f(y)` be the potential
-of a neutral integer charge carried by `S ⊆ V ∩ Q_{D/4}(0)`, with `g` the normalized Green
-function satisfying `(dg)`, and suppose `u` is not finitely supported on `V`. If the layer `k`
-does not fail, `M(b_k) ≥ D^{-J} M(r_k)` with `J = 100 (d + 1)`, then the doubling search from the
-shell at `t = a_k + ⌊3 (b_k - a_k) / 4⌋` gives a witness edge `(x_*, y_*)` and a dyadic level `W`
-(`exists_signal_witness_of_pass`). The determinant bound `M(s) ≥ e^{-C₂ D^d}` for `D ≤ s ≤ 2 D`,
-`C₂ = 6 d 5^d` (`M_ge_exp`), gives `M(b_k) > 0` and the lower bound
-`W ≥ M(r_k) / (2 · 5^d D^{d + J}) ≥ e^{-C₂ D^d} / (2 · 5^d D^{d + J})`.
-
-## Main statements
-
-* `exists_witness_of_not_layerFails`: the witness edge in a layer which does not fail.
+Let `u = ∑_{y ∈ S} g(·, y) f(y)` be the potential of a neutral integer charge carried by
+`S ⊆ V ∩ Q_{D/4}(0)`, not finitely supported on `V`. If `M(b_k) ≥ D^{-J} M(r_k)` with
+`J = 100 (d + 1)` for the radii of an annulus `k`, then there are a bond `(x_*, y_*)` in the
+annulus across which `u` has a drop comparable to a dyadic size `W`, with
+`W ≥ e^{-C₂ D^d} / (2 · 5^d D^{d + J})` and `C₂ = 6 d 5^d`, such that the drops of `u` near this
+bond are not much larger (`exists_witness_of_not_layerFails`). The lower bound comes from the
+determinant bound (`M_ge_exp`).
 -/
 
 open Filter
@@ -25,18 +20,17 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The witness edge in a layer which does not fail.** Let `d ≥ 2`, `g` the normalized Green
-function of `V` with `a > 0` satisfying `(dg)`, `f` a neutral integer charge carried by a
-nonempty finite set `S ⊆ V ∩ Q_{D/4}(0)` whose potential `u = ∑_{y ∈ S} g(·, y) f(y)` is not
-finitely supported on `V`, `D ≥ 1` and `s = ⌊D / ⌈log D⌉⌋ ≥ 2`. Let the layer `k < ⌈log D⌉` not
-fail, assume that at every site of `Q_{2D}(0)` all large cubes are pre-good and the connectivity
-threshold is at most `P`, and that the layer leaves room for the doubling search with
-`ρ = ⌈4 D^{0.84}⌉` and `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)` moves. Let `P_D ≥ 4`. Then there is
-an open bond `(x_*, y_*)` with `x_* ∈ V` and a level `W > 0`, with `Δ = |u x_* - u y_*|`, such that
-`Q_ρ(x_*) ⊆ Q_{2D}(0)`, `u` is harmonic on `V ∩ Q_ρ(x_*)`, `W / P_D ≤ Δ < 2 W`, every open bond
-of `V` meeting `Q_ρ(x_*)` has drop at most `P_D W`, open paths of length at most `B` in
-`Q_ρ(x_*)` starting in `V` have drop at most `2 B Δ`, and
-`W ≥ e^{-6 d 5^d D^d} / (2 · 5^d D^{d + J})`. -/
+/-- **A bond with a large drop when the potential does not decay.** Let `d ≥ 2`, `g` the
+normalized Green function of `V` with `a > 0` satisfying the asymptotics (2.4), `f` a neutral
+integer charge carried by a nonempty finite set `S ⊆ V ∩ Q_{D/4}(0)` whose potential
+`u = ∑_{y ∈ S} g(·, y) f(y)` is not finitely supported on `V`, `D ≥ 1` and
+`⌊D / ⌈log D⌉⌋ ≥ 2`. Let the annulus `k < ⌈log D⌉` have no decay, assume that at every site of
+`Q_{2D}(0)` all large cubes are pre-good and `connThreshold` is at most `P`, and that the annulus
+is wide enough. Let `P_D ≥ 4`. Then there are an open bond `(x_*, y_*)` with `x_* ∈ V` and
+`W > 0`, with `Δ = |u x_* - u y_*|`, such that with `ρ = ⌈4 D^{0.84}⌉`: `Q_ρ(x_*) ⊆ Q_{2D}(0)`,
+`u` is harmonic on `V ∩ Q_ρ(x_*)`, `W / P_D ≤ Δ < 2 W`, every open bond of `V` meeting
+`Q_ρ(x_*)` has drop at most `P_D W`, open paths of length at most `B` in `Q_ρ(x_*)` starting in
+`V` have drop at most `2 B Δ`, and `W ≥ e^{-6 d 5^d D^d} / (2 · 5^d D^{d + J})`. -/
 theorem exists_witness_of_not_layerFails (hd : 2 ≤ d) {a C : ℝ} (ha : 0 < a) {ω : Config d}
     {g : Site d → Site d → ℝ} {T : Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g)
     (hasym : HasGreenAsymptotics d a C ω g T) {S : Finset (Site d)}

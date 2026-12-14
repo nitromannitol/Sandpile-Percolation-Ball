@@ -5,18 +5,11 @@ import SandpilePercolationBall.LocalDensity.ListMajLocal
 /-!
 # The majorants bound the indicator of the list event
 
-Section 7 of the source (S2 of the blueprint). Let `ω₀` be a configuration of the list event of a
-label, and `ω` a completion of its reveal. The bits lie in the annuli, far from the centres, and
-the reveal does not change the infinite cluster, so `ω` and `ω₀` have the same labelled graph in
-`Q_{R_loc}(z)` for every centre `z`. Hence the phase `r_z = t τ_z - (H + b_z · Φ)` of `ω`, with the
-chosen lift `Φ` of `ω` (a coordinate lift, by the list event of `ω₀`), lies in the local group of
-`ω₀`, and the factor of `z` in the product of the majorants is `p_z(r_z) ≥ 0`. If moreover `ω` is
-in the list event, then `r_z + c ∈ B_z(η)` for some constant `c`, so `p_z(r_z) = p_z(r_z + c) ≥ 1`.
-
-## Main statements
-
-* `listMajorant_indicator_le`: the indicator of the list event on the completions of the reveal is
-  at most the real part of the product of the majorants.
+Let `ω₀` be a configuration of the list event of a label, and let `ω` differ from `ω₀` only at
+the bonds allowed to vary. These bonds are far from the centers and do not change the infinite
+cluster, so `ω` and `ω₀` have the same labeled graph near every center `z`. Hence `r_z`, computed
+for `ω`, lies in `L_z^⊥` of `ω₀`, and the factor of `z` in the product of the majorants is
+`p_z(r_z) ≥ 0`. It is at least `1` if `ω` is in the list event (`listMajorant_indicator_le`).
 -/
 
 open MeasureTheory Complex Finset
@@ -35,7 +28,7 @@ private theorem listLocRadius_facts (hm : 1 ≤ Θ.m) :
   simp only [listLocRadius]
   omega
 
-/-- The sites of the cubes about a centre, of radius at most `D`, lie in `Q_{D²}(o)`. -/
+/-- The sites of the cubes about a center, of radius at most `D`, lie in `Q_{D²}(o)`. -/
 private theorem mem_siteCubeAt_of_mem_latticeCube_listCentres (hK : 1 ≤ Γ.K)
     (hΘ : Θ.IsValid Γ) (hs : ListScaleGood Θ n) (hD : 2 ≤ listD Θ n) {r : ℕ}
     (hr : r ≤ listD Θ n) {o z y : Site d}
@@ -86,8 +79,8 @@ private theorem dist_lt_of_mem_latticeCube (hH : ListMajHyp Γ Θ cstar c₁ n �
     dist_eq_norm _ _
   linarith
 
-/-- The factor of a centre is the real majorant of its phase, which is at least `1` when the
-completion is in the list event. -/
+/-- The factor of a center is the real majorant at `r_z`, which is at least `1` when the changed
+configuration is in the list event. -/
 private theorem listFactor_spec (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (x : listBits Γ Θ n ℓ ω₀ → Bool) {z : Site d} (hz : z ∈ ℓ.Z) :
     ∃ p : ℝ, 0 ≤ p ∧ (overwrite ω₀ (listBits Γ Θ n ℓ ω₀) x ∈ listGood Γ Θ ℓ n → 1 ≤ p) ∧
@@ -140,7 +133,8 @@ private theorem listFactor_spec (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
   rw [Set.indicator_of_mem hu', Pi.one_apply, majorant_add_const hr c] at h1
   exact h1
 
-/-- **The majorants bound the indicator of the list event** on every completion of the reveal. -/
+/-- **The majorants bound the indicator of the list event** after every change of the bonds allowed
+to vary. -/
 theorem listMajorant_indicator_le (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (x : listBits Γ Θ n ℓ ω₀ → Bool) :
     (listGood Γ Θ ℓ n).indicator 1 (overwrite ω₀ (listBits Γ Θ n ℓ ω₀) x) ≤

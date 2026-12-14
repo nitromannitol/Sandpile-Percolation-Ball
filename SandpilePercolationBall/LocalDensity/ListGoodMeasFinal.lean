@@ -2,18 +2,13 @@ import SandpilePercolationBall.LocalDensity.Final
 import SandpilePercolationBall.LocalDensity.ListGoodMeas
 
 /-!
-# The local density theorem from (cancel) and (protect)
+# Theorem 3.3 from the cancellation estimate
 
-The list events of Section 7 are null measurable under the published estimates
-(`listGoodNullMeasurable`), for the measurable events `E_m` of Proposition `row`. Hence the
-conclusion of the local density theorem follows from the finite form of (cancel) and the failure
-bounds of (protect) alone.
-
-## Main statements
-
-* `local_density_of_cancel_protect'`: the conclusion of the local density theorem from the finite
-  form of (cancel) and the failure bounds of (protect).
-* `local_density_of_cancelFinite`: the same from the finite form of (cancel) alone.
+The list events are null measurable (`listGoodNullMeasurable`), for the measurable events `E_m` of
+a form of Proposition 3.5. Hence the conclusion of Theorem 3.3 follows from the cancellation
+estimate `CancelFiniteInput` and the failure bounds `ProtectFailureInput`
+(`local_density_of_cancel_protect'`), and, since these bounds are proved, from the cancellation
+estimate alone (`local_density_of_cancelFinite`).
 -/
 
 open MeasureTheory Filter Topology
@@ -22,11 +17,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The local density theorem from (cancel) and (protect).** Let `d ≥ 2`, `p < 1`, `κ` the
-homogenized diffusivity, and assume the good-cube and Green function estimates and the density
-tail. Suppose that (cancel) holds in its finite form for the regularity events of the
-cancellation estimate, and that the failure bounds of (protect) hold whenever Proposition `row`
-does. Then the conclusion of the local density theorem holds. -/
+/-- **Theorem 3.3 from the cancellation estimate and the failure bounds.** Let `d ≥ 2`, `p < 1`,
+`κ` the homogenized diffusivity, and assume the good cube and Green function estimates and the
+density tail. Suppose that `CancelFiniteInput` holds for the regularity events `cancelReg`, and
+that `ProtectFailureInput` holds whenever `RowProperty` does. Then the conclusion of Theorem 3.3
+holds. -/
 theorem local_density_of_cancel_protect' (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)
@@ -61,9 +56,9 @@ theorem local_density_of_cancel_protect' (hd : 2 ≤ d) {p : unitInterval} (hp�
       (listGoodNullMeasurable hd hp₀ hp₁ hκ0 hgood hdens hgreen hrow.measurableSet)
   exact local_density_of_row_test hd hκ hgood hdens hgreen hrow htest
 
-/-- **The local density theorem from (cancel).** As `local_density_of_cancel_protect'`, with the
-failure bounds of (protect) proved (`protectFailureInput_of_all`): the conclusion of the local
-density theorem follows from the finite form of (cancel) alone. -/
+/-- **Theorem 3.3 from the cancellation estimate.** As `local_density_of_cancel_protect'`, with
+the failure bounds proved (`protectFailureInput_of_all`): the conclusion of Theorem 3.3 follows
+from `CancelFiniteInput` alone. -/
 theorem local_density_of_cancelFinite (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ)

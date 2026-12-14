@@ -4,10 +4,10 @@ import SandpilePercolationBall.Percolation.FiniteEnergy
 import SandpilePercolationBall.Percolation.RevealOverwrite
 
 /-!
-# Coordinate lifts on all finite modifications
+# Harmonic coordinates after finitely many changes
 
-Almost surely, on every configuration obtained by overwriting finitely many bonds, coordinate
-lifts exist and are unique up to constants (`liftsUniqueOnOverwrite`). This follows from the
+Almost surely, on every configuration obtained by overwriting finitely many bonds, harmonic
+coordinates exist and are unique up to constants (`liftsUniqueOnOverwrite`). This follows from the
 almost sure statement for the configuration itself and finite energy.
 -/
 
@@ -26,9 +26,9 @@ lemma overwrite_eq_piecewise (ω : Config d) (S : Finset (Bond d)) (x : S → Bo
   funext b
   by_cases hb : b ∈ S <;> simp [Finset.piecewise, hb]
 
-/-- **Lifts on all finite modifications.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0`, and assume the
-good-cube and Green function estimates and the density tail. Almost surely, on every
-configuration obtained from `ω` by overwriting finitely many bonds, coordinate lifts exist and
+/-- **Harmonic coordinates after finitely many changes.** Let `d ≥ 2`, `0 < p < 1`, `κ > 0`, and
+assume the good cube and Green function estimates and the density tail. Almost surely, on every
+configuration obtained from `ω` by overwriting finitely many bonds, harmonic coordinates exist and
 are unique up to constants. -/
 theorem liftsUniqueOnOverwrite (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)

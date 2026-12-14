@@ -3,10 +3,9 @@ import SandpilePercolationBall.LocalDensity.ListCatchDefs
 /-!
 # Counting the admissible list labels
 
-The admissible labels at scale `n` have at most `N` centres, and, for all large `n`, there are at
-most `(2 (|X₀| + ρ + 1) + 3)^d (2 C / ζ + 1)^d R^{2d} e^{C₃ N} D^{0.02}` of them, where
-`R = n^{1/d}` and `C₃ = entropyConst d ((C / ζ) K)`: this is the entropy bound for the labelled
-lists, times the number `⌊D^{0.02}⌋` of annulus indices.
+The admissible labels at scale `n` have at most `N` centers, and for all large `n` there are at
+most a constant times `R^{2d} e^{C₃ N} D^{0.02}` of them, where `R = n^{1/d}`. This is the count
+of the labeled lists, as in Lemma 5.6, times the number of annulus indices.
 -/
 
 open Filter Finset
@@ -22,7 +21,7 @@ theorem isAdmissibleLabel_of_mem_listLabels {Γ : ListEnv d} {Θ : ListData d} {
   classical
   exact (Finset.mem_filter.1 hℓ).2
 
-/-- An admissible label has at most `N` centres. -/
+/-- An admissible label has at most `N` centers. -/
 theorem card_Z_le_of_mem_listLabels {Γ : ListEnv d} {Θ : ListData d} {cstar c₁ : ℝ} {n : ℕ}
     {ℓ : ListLabel d} (hℓ : ℓ ∈ listLabels Γ Θ cstar c₁ n) : ℓ.Z.card ≤ listN Θ n := by
   have h := (isAdmissibleLabel_of_mem_listLabels hℓ).subset_centres
@@ -30,7 +29,7 @@ theorem card_Z_le_of_mem_listLabels {Γ : ListEnv d} {Θ : ListData d} {cstar c�
   refine Finset.card_image_le.trans ?_
   simp
 
-/-- The number of admissible labels is at most the number of labelled lists times the number of
+/-- The number of admissible labels is at most the number of labeled lists times the number of
 annulus indices. -/
 theorem card_listLabels_le_mul (Γ : ListEnv d) (Θ : ListData d) (cstar c₁ : ℝ) (n : ℕ) :
     (listLabels Γ Θ cstar c₁ n).card ≤
@@ -66,8 +65,8 @@ theorem card_listTranslations_le {Θ : ListData d} {n : ℕ} (hρ : 0 < Θ.ρ) {
   push_cast
   nlinarith
 
-/-- **Entropy of the labels** (S2(d)): for all large `n`, with `R = n^{1/d}`, there are at most
-`(2 (|X₀| + ρ + 1) + 3)^d (2 C / ζ + 1)^d R^{2d} e^{C₃ N} D^{0.02}` admissible labels, where
+/-- **The number of labels**, as in Lemma 5.6: for all large `n`, with `R = n^{1/d}`, there are at
+most `(2 (|X₀| + ρ + 1) + 3)^d (2 C / ζ + 1)^d R^{2d} e^{C₃ N} D^{0.02}` admissible labels, where
 `C₃ = entropyConst d ((C / ζ) K)`. -/
 theorem eventually_card_listLabels_le {Γ : ListEnv d} {Θ : ListData d} (hd : 1 ≤ d)
     (hΘ : Θ.IsValid Γ) (hK : 1 ≤ Γ.K) (cstar c₁ : ℝ) :

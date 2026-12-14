@@ -4,16 +4,11 @@ import SandpilePercolationBall.Percolation.Ergodic
 import SandpilePercolationBall.Shape.Representation
 
 /-!
-# Ergodic counts of the bad centres
+# Ergodic count of the bad centers
 
-The ergodic theorem for the two stationary events "the event `E_m` fails at `z`" and "`z` is
-marked" bounds the number of bad centres in `Q_{⌈c R⌉}(0)` by `ε R^d`: the frequencies in the cubes
-`Q_N(0)` converge almost surely to `P((E_m)ᶜ)` and to `P(origin marked)`, which are small for `m`
-and then `s₀` large.
-
-## Main results
-
-* `listErgodicCount`: the ergodic count `ListErgodicCount` of the bad centres (S2(a)).
+The ergodic theorem, applied to the events that `E_m` fails at `z` and that `z` is marked, shows
+that for `m` and then `s₀` large, at most `ε R^d` points of `Q_{⌈c R⌉}(0)` are bad
+(`listErgodicCount`). This is Step 1 in the proof of Lemma 5.6.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -113,10 +108,10 @@ private lemma listErgTrivial (hd : 1 ≤ d) {c ε : ℝ} (hc : c ≤ 0) (hε : 0
   exact (Nat.cast_le.2 h1).trans (by simpa using h3)
 
 open Classical in
-/-- **Ergodic counts of the bad centres** (S2(a)). If coordinate lifts exist and are unique almost
-surely, the failure bounds of (protect) hold, and `P(E_m) → 1`, then for every `c` and `ε > 0`,
-for `m` and then `s₀` large, almost surely for all large `n` at most `ε R^d` sites of
-`Q_{⌈c R⌉}(0)` fail `E_m` or are marked. -/
+/-- **Ergodic count of the bad centers**, as in Step 1 in the proof of Lemma 5.6. If harmonic
+coordinates exist and are unique almost surely, the failure bounds `ProtectFailureInput` hold, and
+`P(E_m) → 1`, then for every `c` and `ε > 0`, for `m` and then `s₀` large, almost surely for all
+large `n` at most `ε R^d` sites of `Q_{⌈c R⌉}(0)` fail `E_m` or are marked. -/
 theorem listErgodicCount (hd : 1 ≤ d) {p : unitInterval} {Γ : ListEnv d}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)

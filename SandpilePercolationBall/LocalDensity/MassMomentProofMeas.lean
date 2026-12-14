@@ -3,25 +3,13 @@ import SandpilePercolationBall.Percolation.FiniteEnergy
 import SandpilePercolationBall.Percolation.RevealOverwrite
 
 /-!
-# Events of the moment, and lifts of the completions
+# Events of the pairing, and changes of finitely many bonds
 
-Two almost sure facts used in the proof of (massmoment).
-
-* *The moment is measurable on a full event.* Let `f` be an integer pole vanishing off a finite
-  set `F`, with `f(x₀) ≠ 0`, and suppose that almost surely coordinate lifts exist and are unique
-  up to constants. Then there is an event `G` of full probability such that for every Borel set
-  `B` the set `{ω ∈ G : f is neutral on V, β(f) ∈ B}` is measurable, where `β(f)` is the moment of
-  `f` against the chosen coordinate lift. This is the Lusin–Souslin argument of
-  `aemeasurable_indicator_liftMoment_of_ne_zero`: on `G ∩ {f neutral on V}`, the pairs `(ω, Φ)` of
-  configurations and coordinate lifts normalized at `x₀` form a Borel set on which the projection
-  to `ω` is injective.
-* *Finite modifications.* By finite energy, if an event has full probability, then almost surely
-  every configuration obtained by overwriting finitely many bonds belongs to it.
-
-## Main statements
-
-* `exists_measurableSet_liftMoment`: the events of the moment on a full event.
-* `ae_forall_overwrite_mem`: full events are stable under overwriting finitely many bonds.
+Two almost sure facts used to bound the pairing of a charge with a harmonic coordinate. For an
+integer charge `f` which is not zero, the events of the pairing are measurable on a set of full
+probability (`exists_measurableSet_liftMoment`). By finite energy, an event of full probability
+almost surely contains every configuration obtained by overwriting finitely many bonds
+(`ae_forall_overwrite_mem`).
 -/
 
 open MeasureTheory
@@ -30,10 +18,11 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The events of the moment on a full event.** If almost surely coordinate lifts exist and are
-unique up to constants, and `f` is an integer pole vanishing off a finite set `F` with
-`f(x₀) ≠ 0`, then there is an event `G` of full probability such that for every Borel set `B`,
-`{ω ∈ G : f is neutral on V, β(f) ∈ B}` is measurable. -/
+/-- **The events of the pairing.** If almost surely harmonic coordinates exist and are unique up
+to constants, and `f` is an integer charge vanishing off a finite set `F` with `f(x₀) ≠ 0`, then
+there is an event `G` of full probability such that for every Borel set `B`,
+`{ω ∈ G : f is neutral on V, β(f) ∈ B}` is measurable, where `β(f)` is the pairing of `f` with
+the chosen harmonic coordinate. -/
 theorem exists_measurableSet_liftMoment (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ)

@@ -5,18 +5,8 @@ import SandpilePercolationBall.LocalDensity.SimulNormsScale
 # The numeric conditions at a large scale
 
 At the scale `n`, with `R = n^{1/d}`, `N = listLength R s₀` and `D = listScale R s₀`, the catching
-of violations by list events uses: `R ≥ 1`, `R` large for the lists, `N ≥ 1`,
-`4 d D² ≤ min(δ, 1) R`, and the condition `r log₂ ((R^{-2} + r) / R^{-2}) < ⌊D^{0.02}⌋` of
-`(simul)` with `r = N (2m + 3)^d`. All hold for large `n`, since
-`log D ≤ 1.5 (log R)^{0.612} + 1` and `N ≤ 2 log R`.
-
-## Main definitions
-
-* `ListScaleGood`: the numeric conditions at the scale `n`.
-
-## Main statements
-
-* `eventually_listScaleGood`: the conditions hold for all large `n`.
+of violations by list events uses the inequalities collected in `ListScaleGood`. They hold for all
+large `n` (`eventually_listScaleGood`).
 -/
 
 open Filter Topology
@@ -26,7 +16,8 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The numeric conditions at the scale `n`: `R ≥ 1`, `R` large for the lists, `N ≥ 1`,
-`4 d D² ≤ min(δ, 1) R`, and the condition of `(simul)` with `r = N (2m + 3)^d`. -/
+`4 d D² ≤ min(δ, 1) R`, and the condition for the comparison of norms with
+`r = N (2m + 3)^d`. -/
 structure ListScaleGood (Θ : ListData d) (n : ℕ) : Prop where
   one_le : 1 ≤ scale d n
   large : IsLargeRadius (scale d n) Θ.s₀

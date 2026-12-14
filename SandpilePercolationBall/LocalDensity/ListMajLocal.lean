@@ -4,23 +4,12 @@ import SandpilePercolationBall.LocalDensity.AnnealedProductLocal
 import SandpilePercolationBall.LocalDensity.InterfacePairing
 
 /-!
-# Locality of the majorants on the completions of a reveal
+# Locality of the majorants
 
-Section 7 of the source (S2 of the blueprint). Let `ω` agree with `ω₀` on the labelled graph of
-`Q_{R_loc}(z)`. The phase `r_z = t τ_z - (H + b · Φ)` of `ω` restricted to `S_z`, with `τ_z` the
-local torsion function, `H` the tangent solution and `Φ` a coordinate lift of `ω`, satisfies
-`L r_z = t - t - 0 = 0` near `z`, so it lies in the local group `𝒯_z` of `ω₀`; the characters of
-the frequencies on `S_z` are the characters `e(⟨g, r_z⟩)`; and the test events of `ω` and `ω₀` at
-`z` coincide.
-
-## Main statements
-
-* `listChar_eq_mFourier`: characters of frequencies supported on `S` as characters of the torus.
-* `sameLabeledGraph_overwrite`: completions of a reveal far from `Q` agree with `ω₀` on `Q`.
-* `listPhase_mem_torusAnnihilator`: the phase of a centre lies in the local group.
-* `mem_testEvent_of_sameLabeledGraph`, `localTorsion_eq_of_sameLabeledGraph`: locality of the
-  test events and of the local torsion functions.
-* `majorant_add_const`: the majorant is invariant under constant shifts on the local group.
+Let `ω` agree with `ω₀` on the labeled graph of `Q_{R_loc}(z)`. Then
+`r_z = t τ_z - (H + b · Φ)`, computed for `ω` on `S_z`, is harmonic near `z`, so it lies in
+`L_z^⊥` of `ω₀` (`listPhase_mem_torusAnnihilator`), and the test events of `ω` and `ω₀` at `z`
+coincide. The majorant is invariant under constant shifts on `L_z^⊥`.
 -/
 
 open MeasureTheory Complex Finset UnitAddTorus
@@ -31,7 +20,7 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The character of a frequency `g` supported on `S ⊆ Q` is the character `e(⟨g, r⟩)` of the
-torus on `S`, at the phase `r = θ - (H + b · Ψ ω)`. -/
+torus on `S`, at `r = θ - (H + b · Ψ ω)`. -/
 theorem listChar_eq_mFourier (Ψ : Config d → Site d → Space d) (X₀ : Space d) (ρ : ℝ)
     (P : Space d → ℝ) (t R : ℝ) {Q S : Finset (Site d)} (hSQ : S ⊆ Q) (θ : Site d → ℝ)
     (b : Space d) {g : Site d → ℤ} (hg : ∀ x, g x ≠ 0 → x ∈ S) (ω : Config d) :
@@ -51,8 +40,8 @@ theorem listChar_eq_mFourier (Ψ : Config d → Site d → Space d) (X₀ : Spac
   push_cast
   simp only [Finset.mul_sum, mul_assoc]
 
-/-- A completion of a reveal agrees with `ω₀` on the labelled graph of `Q` when no bit has both
-endpoints in `Q` and the infinite cluster is unchanged. -/
+/-- A change of finitely many bonds preserves the labeled graph of `Q` when no changed bond has
+both endpoints in `Q` and the infinite cluster is unchanged. -/
 theorem sameLabeledGraph_overwrite {Q : Set (Site d)} {ω₀ : Config d} {S : Finset (Bond d)}
     (x : S → Bool) (hS : ∀ e ∈ S, e.1 ∈ Q → e.1 + unitVec e.2 ∉ Q)
     (hV : infiniteCluster (overwrite ω₀ S x) = infiniteCluster ω₀) :
@@ -60,7 +49,7 @@ theorem sameLabeledGraph_overwrite {Q : Set (Site d)} {ω₀ : Config d} {S : Fi
   refine ⟨fun b h1 h2 => ?_, fun y _ => by rw [hV]⟩
   exact overwrite_apply_of_notMem x fun hb => hS b hb h1 h2
 
-/-- The local torsion functions agree when the labelled graphs agree on
+/-- The local torsion functions agree when the labeled graphs agree on
 `Q_{4 d (A + 2) m + 1}(z)`. -/
 theorem localTorsion_eq_of_sameLabeledGraph {ω ω' : Config d} {z : Site d} {m A R : ℕ}
     (h : SameLabeledGraph (latticeCube z R) ω ω') (hR : torsionRadius d A * m + 1 ≤ R) :
@@ -69,7 +58,7 @@ theorem localTorsion_eq_of_sameLabeledGraph {ω ω' : Config d} {z : Site d} {m 
   push_cast at this
   exact this
 
-/-- The test events agree when the labelled graphs agree on `Q_{m+2}(z)`. -/
+/-- The test events agree when the labeled graphs agree on `Q_{m+2}(z)`. -/
 theorem mem_testEvent_of_sameLabeledGraph {ω ω' : Config d} {z : Site d} {m R : ℕ}
     (h : SameLabeledGraph (latticeCube z R) ω ω') (hR : m + 2 ≤ R) {lam η : ℝ}
     {u : Site d → UnitAddCircle}
@@ -91,7 +80,8 @@ theorem mem_testEvent_of_sameLabeledGraph {ω ω' : Config d} {z : Site d} {m R 
     hext, ← hS]
   rwa [hext] at hlt
 
-/-- The sites of `V ∩ Q_{A m}(z)` lie in the cluster ball of radius `C_A m`, `C_A = 4 d (A + 2)`. -/
+/-- The sites of `V ∩ Q_{A m}(z)` lie in the cluster ball of radius `C_A m`,
+`C_A = 4 d (A + 2)`. -/
 private theorem mem_clusterBall_of_mem_latticeCube (hd : 0 < d) {ω : Config d} {z x : Site d}
     {m A : ℕ} (hm : 1 ≤ m) (hx : x ∈ latticeCube z (A * m)) (hV : x ∈ infiniteCluster ω) :
     x ∈ clusterBall ω z ((torsionRadius d A : ℝ) * m) := by
@@ -112,10 +102,10 @@ private theorem mem_clusterBall_of_mem_latticeCube (hd : 0 < d) {ω : Config d} 
   nlinarith [mul_nonneg hA (zero_le_one.trans hm'),
     mul_pos (zero_lt_one.trans_le hd') (zero_lt_one.trans_le hm')]
 
-/-- **The phase of a centre lies in the local group.** Let `ω` agree with `ω₀` on the labelled
-graph of `Q_R(z)`, `R ≥ (4 d (A + 2) + A + 2) m + 2`, let `Φ` be a coordinate lift of `ω`, and let
-the sites of `V ∩ Q_{A m}(z)` lie in the ball of the tangent solution `H` of `ω`. Then
-`t τ_z - (H + b · Φ)`, restricted to `S_z`, lies in the local group `𝒯_z` of `ω₀`. -/
+/-- **The function `r_z` lies in `L_z^⊥`**, as in Section 3.4. Let `ω` agree with `ω₀` on
+the labeled graph of `Q_R(z)`, `R ≥ (4 d (A + 2) + A + 2) m + 2`, let `Φ` be harmonic coordinates
+of `ω`, and let the sites of `V ∩ Q_{A m}(z)` lie in the ball of the solution `H` of `ω`. Then
+`t τ_z - (H + b · Φ)`, restricted to `S_z`, lies in `L_z^⊥` of `ω₀`. -/
 theorem listPhase_mem_torusAnnihilator (hd : 0 < d) {ω ω₀ : Config d} {z : Site d} {m A R : ℕ}
     (hm : 1 ≤ m) (hloc : SameLabeledGraph (latticeCube z R) ω ω₀)
     (hR : (torsionRadius d A + A + 2) * m + 2 ≤ R) {Φ : Site d → Space d}
@@ -157,7 +147,7 @@ theorem listPhase_mem_torusAnnihilator (hd : 0 < d) {ω ω₀ : Config d} {z : S
     hSm, hHx, hIx]
   ring
 
-/-- **Constant shifts.** On the local group, the majorant is invariant under constant shifts. -/
+/-- **Constant shifts.** On `L_z^⊥`, the majorant is invariant under constant shifts. -/
 theorem majorant_add_const {ω : Config d} {z : Site d} {m A N : ℕ} {lam η : ℝ}
     {r : cubeSites ω z (m + 1) → UnitAddCircle} (hr : r ∈ torusAnnihilator (localLattice ω z m A))
     (c : ℝ) :

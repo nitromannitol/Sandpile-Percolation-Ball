@@ -3,35 +3,14 @@ import SandpilePercolationBall.LocalDensity.Majorant
 /-!
 # The majorant as a trigonometric polynomial
 
-We expand the majorant `p_z` of `Majorant.lean` in characters of the local group `𝒯_z`.
-For `r ∈ 𝒯_z` and `c ∈ ℝ`, the point `t = r + c 𝟙` lies in `𝒯_z`, so by translation
-invariance of the Haar measure `μ_z`,
-```
-  ∫ 1_B(t + h) K_N(h) dμ_z(h) = ∫ 1_B(h) K_N(h - t) dμ_z(h)
-    = ∑_n c_n β(n) e(-⟨n, r⟩) e(-c ∑_x n_x),
-```
-where `K_N = ∑_n c_n e(⟨n, ·⟩)` and `β(n) = ∫ 1_B e(⟨n, ·⟩) dμ_z`. Integrating over
-`c ∈ [0, 1]` keeps exactly the neutral frequencies `∑_x n_x = 0`. The frequencies `n` of the local
-lattice are neutral, their characters equal `1` on `𝒯_z`, and `β(n) = μ_z(B)` for them; since
-`∑_{n ∈ Λ} c_n = ∫ K_N dμ_z = Z`, they contribute the constant `2 μ_z(B)`. Writing `g = -n`,
+This file expands the majorant `p_z` of `Majorant.lean` in characters. It gives the Fourier
+representation of Lemma 5.1(c): for `r ∈ L_z^⊥`,
 ```
   p_z(r) = 2 μ_z(B) + ∑_{g ∈ 𝒢_z} c_g e(⟨g, r⟩),   c_g = (2 / Z) c_{-g} β(-g),
 ```
-where `𝒢_z` consists of the neutral `g` with `|g|_∞ ≤ N` outside the local lattice, and
-`∑_g |c_g| ≤ (2 / Z) ∑_n c_n = 2 / Z`.
-
-## Main definitions
-
-* `indicatorFourier μ B n`: the Fourier coefficient `∫ 1_B e(⟨n, ·⟩) dμ`.
-* `majorantFreq ω z m A N`: the frequencies `𝒢_z`.
-* `majorantCoeff ω z m A N lam η g`: the coefficients `c_g`.
-
-## Main statements
-
-* `integral_Icc_mFourier_const`: `∫_0^1 e(c ∑_x n_x) dc` is the indicator of `∑_x n_x = 0`.
-* `integral_indicator_add_mul_cosKernel_eq`: the expansion of the inner integral.
-* `majorant_eq_trigPoly`: the majorant is a trigonometric polynomial on `𝒯_z`.
-* `mem_majorantFreq`, `sum_norm_majorantCoeff_le`: its frequencies and coefficients.
+where `B = B_z(η/2)`, `c_n` are the Fourier coefficients of the kernel `K_N`,
+`β(n) = ∫ 1_B e(⟨n, ·⟩) dμ_z`, and `𝒢_z` consists of the neutral `g` with `|g|_∞ ≤ N` outside
+`L_z`. Moreover `∑_g |c_g| ≤ 2 / Z`.
 -/
 
 open MeasureTheory UnitAddTorus
@@ -47,7 +26,7 @@ section Character
 
 variable {S : Type*} [Fintype S]
 
-/-- The character `e(⟨n, ·⟩)` is continuous along the constant phases. -/
+/-- The character `e(⟨n, ·⟩)` is continuous along the constants. -/
 theorem continuous_mFourier_const (n : S → ℤ) :
     Continuous fun c : ℝ => mFourier n (fun _ => (c : UnitAddCircle)) :=
   (mFourier n).continuous.comp (by fun_prop)
@@ -61,7 +40,7 @@ theorem mFourier_apply_neg (n : S → ℤ) (r : S → UnitAddCircle) :
     mFourier n (-r) = mFourier (-n) r := by
   simp only [mFourier_apply_eq_toCircle, Pi.neg_apply, smul_neg, neg_smul]
 
-/-- The character `e(⟨n, ·⟩)` at the constant phase `c 𝟙` is `e(c ∑_x n_x)`. -/
+/-- The character `e(⟨n, ·⟩)` at the constant `c 𝟙` is `e(c ∑_x n_x)`. -/
 theorem mFourier_const_apply (n : S → ℤ) (c : ℝ) :
     mFourier n (fun _ => (c : UnitAddCircle)) =
       Complex.exp (2 * π * Complex.I * ((∑ s, n s : ℤ) : ℝ) * c) := by
@@ -70,7 +49,7 @@ theorem mFourier_const_apply (n : S → ℤ) (c : ℝ) :
   push_cast
   simp only [Finset.mul_sum, Finset.sum_mul]
 
-/-- **Averaging over constant phases.** `∫_0^1 e(c ∑_x n_x) dc` is `1` if `n` is neutral and `0`
+/-- **Averaging over constants.** `∫_0^1 e(c ∑_x n_x) dc` is `1` if `n` is neutral and `0`
 otherwise. -/
 theorem integral_Icc_mFourier_const (n : S → ℤ) :
     ∫ c in Set.Icc (0 : ℝ) 1, mFourier n (fun _ => (c : UnitAddCircle)) =
@@ -196,8 +175,7 @@ end Expansion
 /-! ### The majorant as a trigonometric polynomial -/
 
 open Classical in
-/-- The frequencies `𝒢_z` of the majorant: the neutral `g` with `|g|_∞ ≤ N` outside the local
-lattice. -/
+/-- The frequencies `𝒢_z` of the majorant: the neutral `g` with `|g|_∞ ≤ N` outside `L_z`. -/
 noncomputable def majorantFreq (ω : Config d) (z : Site d) (m A N : ℕ) :
     Finset (cubeSites ω z (m + 1) → ℤ) :=
   (cosKernelSupport (cubeSites ω z (m + 1)) N).filter fun g =>
@@ -211,8 +189,7 @@ noncomputable def majorantCoeff (ω : Config d) (z : Site d) (m A N : ℕ) (lam 
   ((2 / ∫ h, cosKernel N h ∂localHaar ω z m A : ℝ) : ℂ) * cosKernelCoeff N (-g) *
     indicatorFourier (localHaar ω z m A) (testEvent ω z m lam (η / 2)) (-g)
 
-/-- **The frequencies of the majorant** are neutral, bounded by `N`, and lie outside the local
-lattice. -/
+/-- **The frequencies of the majorant** are neutral, bounded by `N`, and lie outside `L_z`. -/
 theorem mem_majorantFreq {z : Site d} {m A N : ℕ} {g : cubeSites ω z (m + 1) → ℤ} :
     g ∈ majorantFreq ω z m A N ↔
       (∀ x, |g x| ≤ N) ∧ ∑ x, g x = 0 ∧ g ∉ localLattice ω z m A := by
@@ -251,7 +228,7 @@ theorem sum_norm_majorantCoeff_le (ω : Config d) (z : Site d) (m A N : ℕ) (la
         rw [← Finset.mul_sum, sum_cosKernelSupport_neg N (cosKernelCoeff N), sum_cosKernelCoeff,
           mul_one]
 
-/-- **The majorant is a trigonometric polynomial on the local group.** For `r ∈ 𝒯_z`,
+/-- **The majorant is a trigonometric polynomial on `L_z^⊥`.** For `r ∈ L_z^⊥`,
 `p_z(r) = 2 μ_z(B_z(η/2)) + ∑_{g ∈ 𝒢_z} c_g e(⟨g, r⟩)`. -/
 theorem majorant_eq_trigPoly {z : Site d} {m A N : ℕ} {lam η : ℝ}
     {r : cubeSites ω z (m + 1) → UnitAddCircle} (hr : r ∈ torusAnnihilator (localLattice ω z m A)) :
@@ -295,7 +272,7 @@ theorem majorant_eq_trigPoly {z : Site d} {m A N : ℕ} {lam η : ℝ}
     rw [← sum_cosKernelSupport_neg, Finset.sum_filter]
     refine Finset.sum_congr rfl fun g _ => ?_
     simp only [neg_neg, hT, mul_ite, mul_one, mul_zero]
-  -- The frequencies of the local lattice give the constant term.
+  -- The frequencies of `L_z` give the constant term.
   have hΛpart : ∑ g ∈ box with g ∈ Λ, T g = (μ.real B : ℂ) * Z := by
     have hZΛ : Z = ∑ n ∈ box with n ∈ Λ, cosKernelCoeff N n :=
       integral_cosKernel_haarAnnihilator N
@@ -313,7 +290,7 @@ theorem majorant_eq_trigPoly {z : Site d} {m A N : ℕ} {lam η : ℝ}
       refine Finset.sum_congr rfl fun g _ => ?_
       simp only [neg_mem_iff, neg_neg]
     rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hsum, hZΛ, Complex.ofReal_sum]
-  -- Split the neutral frequencies according to the local lattice.
+  -- Split the neutral frequencies according to whether they lie in `L_z`.
   have hsplit : ∑ g ∈ box with ∑ x, g x = 0, T g =
       ∑ g ∈ box with g ∈ Λ, T g + ∑ g ∈ majorantFreq ω z m A N, T g := by
     have h1 : (box.filter fun g => ∑ x, g x = 0).filter (· ∈ Λ) = box.filter (· ∈ Λ) := by

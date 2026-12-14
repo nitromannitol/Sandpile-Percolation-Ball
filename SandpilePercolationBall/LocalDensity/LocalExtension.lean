@@ -4,40 +4,22 @@ import SandpilePercolationBall.Green.DeletionDrop
 /-!
 # Local harmonic extensions of the coordinates
 
-Section 2.2 of the proof, "Changing the graph" (the extension comparison). Fix a site `x` of the
-infinite cluster `V`, a radius `n`, and let `D` be the set of sites of the cube `Q_n(x)` joined
-to `x` inside it by an open path; `D` lies in `V`. For a coordinate `l`, the *local extension*
-`H = X_l - G_D (L X_l)` of `X_l(y) = y_l` is the function equal to `X_l` off `D` and harmonic on
-`D`. Only the internal component of `x` and its exits enter `H`, so `H` only depends on the bonds
-with base point in `Q_{n+1}(x)` (`localExtension_congr`).
+Fix a vertex `x` of the infinite cluster `V`, a radius `n`, and let `D` be the set of sites of
+the cube `Q_n(x)` joined to `x` inside it by an open path. For a coordinate `l`, the local
+extension `H` is the function equal to `X_l(y) = y_l` off `D` and harmonic on `D`. It depends only
+on the bonds with base point in `Q_{n+1}(x)` (`localExtension_congr`).
 
-*Deletion.* Let `e = (x, i)` be an open bond with a bypass inside `Q_n(x)`, and let `ω'` agree
-with `ω` with `e` closed on the bonds with base point in `Q_{n+1}(x)`, with `x` in the infinite
-cluster of `ω'`. The bypass keeps the infinite cluster and the set `D`, and closing `e`
-multiplies the increment of `H` across `e` by `1 / (1 - K) ≥ 1`, `K` the effective resistance
-(`deletion_drop_ge`). Hence `|D_e H^ω| ≤ |D_e H^{ω'}|`
-(`abs_bondDiff_localExtension_le`): the increment across the closed pair, in a configuration
-agreeing locally with the deleted one, is at least the increment across the open bond.
-
-## Main definitions
-
-* `localExtension ω x n l`: the harmonic extension of the coordinate `X_l` from outside the
-  component of `x` in `Q_n(x)`.
-
-## Main statements
-
-* `localExtension_eq_of_notMem`, `laplacian_localExtension`: exterior values and harmonicity.
-* `localExtension_congr`: locality.
-* `abs_bondDiff_localExtension_le`: the increment across a deleted bond.
+If `e = (x, i)` is an open bond whose endpoints are joined inside `Q_n(x)` by an open path not
+using `e`, then closing `e` does not decrease the drop of `H` across `e`
+(`abs_bondDiff_localExtension_le`). This is the argument in the proof of Lemma 4.9(c).
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω ω' : Config d}
 
-/-- The harmonic extension `H = X_l - G_D (L X_l)` of the coordinate `X_l(y) = y_l` from outside
-the set `D` of sites of `Q_n(x)` joined to `x` inside `Q_n(x)`: `H = X_l` off `D` and `L H = 0`
-on `D`. -/
+/-- The function equal to the coordinate `X_l(y) = y_l` off the set `D` of sites of `Q_n(x)`
+joined to `x` inside `Q_n(x)`, and harmonic on `D`. -/
 noncomputable def localExtension (ω : Config d) (x : Site d) (n : ℕ) (l : Fin d) :
     Site d → ℝ :=
   fun y => (y l : ℝ) -
@@ -85,11 +67,11 @@ theorem localExtension_congr (hx : x ∈ infiniteCluster ω) (hx' : x ∈ infini
   funext y
   simp only [localExtension, hK]
 
-/-- **Closing a bond does not decrease the increment of the local extension.** Let `e = (x, i)`
-be an open bond of `ω` with `x` in the infinite cluster, `n ≥ 1`, and let the endpoints of `e` be
-joined inside `Q_n(x)` by an open path of `ω` with `e` closed. If `x` lies in the infinite
-cluster of `ω'`, and `ω'` agrees with `ω` with `e` closed on the bonds with base point in
-`Q_{n+1}(x)`, then `|D_e H^ω| ≤ |D_e H^{ω'}|` for the local extensions of each coordinate. -/
+/-- **Closing a bond does not decrease the drop of the local extension.** Let `e = (x, i)` be an
+open bond of `ω` with `x` in the infinite cluster, `n ≥ 1`, and let the endpoints of `e` be joined
+inside `Q_n(x)` by an open path of `ω` with `e` closed. If `x` lies in the infinite cluster of
+`ω'`, and `ω'` agrees with `ω` with `e` closed on the bonds with base point in `Q_{n+1}(x)`, then
+`|D_e H^ω| ≤ |D_e H^{ω'}|` for the local extensions of each coordinate. -/
 theorem abs_bondDiff_localExtension_le {e : Bond d} (hx : e.1 ∈ infiniteCluster ω)
     (he : ω e = true) (hn : 1 ≤ n)
     (hbyp : (openGraphIn (closeBond e ω) (latticeCube e.1 n)).Reachable e.1 (e.1 + unitVec e.2))

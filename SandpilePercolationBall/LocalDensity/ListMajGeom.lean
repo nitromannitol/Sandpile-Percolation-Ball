@@ -3,21 +3,11 @@ import SandpilePercolationBall.LocalDensity.ListCatchHit
 /-!
 # The geometry of the lists
 
-Section 7 of the source. At the scale `n`, with `D = listD Θ n`, a list with start `o` consists of
-copies of the pattern of size `s = 2^j s₀`, with left endpoints `o + 20 D u e₁`; the centres of a
-copy lie on the segment of length `D / 4` to the right of its left endpoint, and distinct centres
-are at least `K m` apart. The annuli `A_i` about the left endpoints lie at sup distance at least
-`D` from the left endpoint of the copy and at least `18 D` from the others. Hence:
-
-* the cubes `Q_ρ(z)` about the centres, for `ρ` small compared with `D`, avoid the
-  neighbourhoods of the annuli, so the unrevealed bits are far from the centres;
-* the annuli lie in `Q_{D²}(o)`, and every site of an annulus lies, with its cube of radius
-  `D / 8`, in a band of sup radii `r ± D / 8` about a left endpoint, `D ≤ r ≤ 2 D`.
-
-## Main definitions
-
-* `listLocRadius`: the radius `R_loc = (4 d (A + 2) + A + 2) m + 2` of the local data of a centre.
-* `ListMajHyp`: the standing hypotheses on a label and a configuration of its list event.
+At the scale `n`, with `D = listD Θ n`, a list with start `o` consists of groups of size
+`s = 2^j s₀` with left endpoints `o + 20 D u e₁`. The centers of a group lie within `D / 4` to the
+right of its left endpoint, and distinct centers are at least `K m` apart. The annuli `A_i` about
+the left endpoints stay far from all centers. Hence the bonds allowed to vary are far from the
+centers, and the annuli lie in `Q_{D²}(o)`.
 -/
 
 open MeasureTheory Finset
@@ -27,9 +17,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The radius `R_loc = (4 d (A + 2) + A + 2) m + 2` of the local data of a centre: the local
-lattice, the local torsion function and the test event of `z` only depend on the labelled graph
-in `Q_{R_loc}(z)`. -/
+/-- The radius `R_loc = (4 d (A + 2) + A + 2) m + 2`: the lattice `L_z`, the local torsion
+function and the test event of `z` depend only on the labeled graph in `Q_{R_loc}(z)`. -/
 def listLocRadius (Γ : ListEnv d) (Θ : ListData d) : ℕ :=
   (torsionRadius d Γ.A + Γ.A + 2) * Θ.m + 2
 
@@ -95,10 +84,10 @@ private theorem listPosAt_mem {t : ℕ} (ht : t < listN Θ n) :
   rw [listPositionsOf_eq_image]
   exact Finset.mem_image_of_mem _ (Finset.mem_range.2 ht)
 
-/-! ### Centres and copies -/
+/-! ### Centers and groups -/
 
-/-- Every centre of the list lies in a copy: it is `y + q e₁`, with `y = o + 20 D u e₁` a left
-endpoint and `q` a position of the pattern of size `2^j s₀`, `0 ≤ q`, `4 q ≤ D`. -/
+/-- Every center of the list lies in a group: it is `y + q e₁`, with `y = o + 20 D u e₁` a left
+endpoint and `q` a position of the group of size `2^j s₀`, `0 ≤ q`, `4 q ≤ D`. -/
 theorem exists_start_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     {z : Site d} (hz : z ∈ listCentres Γ Θ n o) :
     ∃ u < listCopies (scale d n) Θ.s₀, ∃ q ∈ patternPositions Θ.s₀ (Γ.K * Θ.m)
@@ -112,7 +101,7 @@ theorem exists_start_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
   rw [hp, axisPoint_add, smul_axisPoint_one]
   abel
 
-/-- Conversely, every position of the pattern in a copy is a centre of the list. -/
+/-- Conversely, every position of a group is a center of the list. -/
 theorem mem_listCentres_of_mem_patternPositions (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     {u : ℕ} (hu : u < listCopies (scale d n) Θ.s₀) {q : ℤ}
     (hq : q ∈ patternPositions Θ.s₀ (Γ.K * Θ.m) (listExp (scale d n) Θ.s₀)) :
@@ -128,7 +117,7 @@ theorem mem_listCentres_of_mem_patternPositions (hK : 1 ≤ Γ.K) (hΘ : Θ.IsVa
   rw [h, axisPoint_add, smul_axisPoint_one]
   abel
 
-/-- The left endpoints of the copies lie in `Q_{D² / 4}(o)`, on the first axis. -/
+/-- The left endpoints of the groups lie in `Q_{D² / 4}(o)`, on the first axis. -/
 theorem mem_listStarts_iff {y : Site d} :
     y ∈ listStarts Θ n o ↔ ∃ u < listCopies (scale d n) Θ.s₀,
       y = o + axisPoint (20 * listD Θ n * (u : ℤ)) := by
@@ -163,7 +152,7 @@ theorem mem_latticeCube_of_mem_listStarts (hΘ : Θ.IsValid Γ)
   push_cast
   nlinarith [sq_nonneg ((listD Θ n : ℤ))]
 
-/-- Distinct centres of the list are at least `K m` apart along the first axis, and agree in the
+/-- Distinct centers of the list are at least `K m` apart along the first axis, and agree in the
 other coordinates. -/
 theorem le_abs_sub_of_mem_listCentres (hd : 0 < d) (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     {z z' : Site d} (hz : z ∈ listCentres Γ Θ n o) (hz' : z' ∈ listCentres Γ Θ n o)
@@ -176,7 +165,7 @@ theorem le_abs_sub_of_mem_listCentres (hd : 0 < d) (hK : 1 ≤ Γ.K) (hΘ : Θ.I
     (listPosAt_mem ht') hne
   rwa [axis_diff hd]
 
-/-- For `K ≥ 5`, the sets `S_z` of distinct centres are disjoint. -/
+/-- For `K ≥ 5`, the sets `S_z` of distinct centers are disjoint. -/
 theorem disjoint_cubeSites_of_mem_listCentres (hd : 0 < d) (hK : 5 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     (ω : Config d) {z z' : Site d} (hz : z ∈ listCentres Γ Θ n o)
     (hz' : z' ∈ listCentres Γ Θ n o) (hzz' : z ≠ z') :
@@ -194,7 +183,7 @@ theorem disjoint_cubeSites_of_mem_listCentres (hd : 0 < d) (hK : 5 ≤ Γ.K) (h�
   push_cast at a1 a2 h
   linarith
 
-/-- For `m + 1 ≤ D`, the sets `S_z` of the centres lie in `Q_{D²}(o)`. -/
+/-- For `m + 1 ≤ D`, the sets `S_z` of the centers lie in `Q_{D²}(o)`. -/
 theorem mem_siteCubeAt_of_mem_cubeSites (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     (hs : ListScaleGood Θ n) (hm : Θ.m + 1 ≤ listD Θ n) {ω : Config d} {z x : Site d}
     (hz : z ∈ listCentres Γ Θ n o) (hx : x ∈ cubeSites ω z (Θ.m + 1)) :
@@ -219,8 +208,8 @@ theorem mem_siteCubeAt_of_mem_cubeSites (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
   push_cast
   nlinarith
 
-/-- A centre of the copy with left endpoint `y` is in `Q_{D/4 + ρ}(y)` with its cube `Q_ρ`; the
-cubes `Q_ρ` of the centres of the other copies avoid `Q_{2 D}(y)` when `ρ ≤ D`. -/
+/-- A center of the group with left endpoint `y` is in `Q_{D/4 + ρ}(y)` with its cube `Q_ρ`; the
+cubes `Q_ρ` of the centers of the other groups avoid `Q_{2 D}(y)` when `ρ ≤ D`. -/
 theorem notMem_latticeCube_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ) {u : ℕ}
     {ρ : ℕ} (hρ : ρ ≤ listD Θ n) {z x : Site d} (hz : z ∈ listCentres Γ Θ n o)
     (hzu : ∀ q : ℤ, 0 ≤ q → 4 * q ≤ listD Θ n →
@@ -261,8 +250,8 @@ theorem notMem_latticeCube_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsVali
 
 /-! ### The annuli -/
 
-/-- **The annuli avoid the centres.** If `4 (ρ + K') + D < 4 D`, the cube `Q_ρ(z)` about a centre
-avoids the `K'`-neighbourhood of every annulus union `A_i`. -/
+/-- **The annuli avoid the centers.** If `4 (ρ + K') + D < 4 D`, the cube `Q_ρ(z)` about a center
+avoids the `K'`-neighborhood of every annulus union `A_i`. -/
 theorem notMem_annulusNbhd_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ) {ρ K' : ℕ}
     (h : 4 * (ρ + K') + listD Θ n < 4 * listD Θ n) {z y : Site d}
     (hz : z ∈ listCentres Γ Θ n o) (hy : y ∈ latticeCube z ρ) (L₀ i : ℕ) :
@@ -306,7 +295,7 @@ theorem notMem_annulusNbhd_of_mem_listCentres (hK : 1 ≤ Γ.K) (hΘ : Θ.IsVali
     push_cast at hq' ⊢
     linarith
 
-/-- The `K'`-neighbourhoods of the annuli lie in `Q_{D²}(o)` when `K' ≤ D` and `D ≥ 8`. -/
+/-- The `K'`-neighborhoods of the annuli lie in `Q_{D²}(o)` when `K' ≤ D` and `D ≥ 8`. -/
 theorem mem_siteCubeAt_of_mem_annulusNbhd (hΘ : Θ.IsValid Γ)
     (hs : ListScaleGood Θ n) {K' : ℕ} (hK' : K' ≤ listD Θ n) (hD : 8 ≤ listD Θ n) {L₀ i : ℕ}
     {x : Site d} (hx : x ∈ annulusNbhd (listStarts Θ n o) (listD Θ n) L₀ K' i) :
@@ -360,21 +349,21 @@ theorem exists_cutBand_of_mem_annulusUnion {L₀ i w : ℕ} {x : Site d}
       rw [h3, abs_neg] at h1
       linarith
 
-/-- The sites of the reveal set lie in the annulus union `A_i`. -/
+/-- The sites of the region where bonds may vary lie in the annulus union `A_i`. -/
 theorem mem_annulusUnion_of_mem_listRevealSet {ℓ : ListLabel d} {x : Site d}
     (hx : x ∈ listRevealSet Θ n ℓ) :
     x ∈ annulusUnion (listStarts Θ n ℓ.o) (listD Θ n) (annulusStep (listD Θ n)) ℓ.i := by
   classical
   exact (Finset.mem_filter.1 hx).2
 
-/-- The unrevealed bits are bonds `(x, e₁)` with `x` in the reveal set. -/
+/-- The bonds allowed to vary are bonds `(x, e₁)` with `x` in that region. -/
 theorem fst_mem_listRevealSet_of_mem_listBits {ℓ : ListLabel d} {ω : Config d} {e : Bond d}
     (he : e ∈ listBits Γ Θ n ℓ ω) : e.1 ∈ listRevealSet Θ n ℓ := by
   have h1 := retainedBondsInCluster_subset he
   exact (Finset.mem_filter.1 (Finset.mem_product.1 h1).1).1
 
-/-- **The bits avoid the centres.** If `4 (ρ + 1) + D < 4 D`, both endpoints of every unrevealed
-bit lie outside the cube `Q_ρ(z)` of every centre `z`. -/
+/-- **The varying bonds avoid the centers.** If `4 (ρ + 1) + D < 4 D`, both endpoints of every
+bond allowed to vary lie outside the cube `Q_ρ(z)` of every center `z`. -/
 theorem notMem_latticeCube_of_mem_listBits (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ)
     {ℓ : ListLabel d} {ρ : ℕ}
     (h : 4 * (ρ + 1) + listD Θ n < 4 * listD Θ n) {ω : Config d} {e : Bond d}

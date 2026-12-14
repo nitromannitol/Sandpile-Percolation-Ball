@@ -5,38 +5,17 @@ import SandpilePercolationBall.LocalDensity.RowRepInput
 import SandpilePercolationBall.Percolation.CancelSupplyData
 
 /-!
-# The estimate (massmoment)
+# Pairings of charges without compact potential are not too small
 
-Section 6 of the proof, estimate (massmoment). Let `f` be a neutral integer charge in
-`Q_{D/4}(0)`, let `i` be a coordinate and let `β(f) = ∑_y f(y) Φ(y)_i` be its moment against the
-coordinate lift at the origin. Then, with `C = 6 d 5^d + 1`,
-`ℙ(supp f ⊆ V, f is not a compact charge, |β(f)| ≤ e^{-C D^d}) ≤ e^{-(log D)^{1.8} / 2}`
-for `D` large.
+Let `f` be a neutral integer charge in `Q_{D/4}(0)`, let `i` be a coordinate and let
+`β(f) = ∑_y f(y) Φ(y)_i` be its pairing with the harmonic coordinate. With `C = 6 d 5^d + 1`, for
+`D` large,
+`ℙ(supp f ⊆ V, f has no compact potential, |β(f)| ≤ e^{-C D^d}) ≤ e^{-(log D)^{1.8} / 2}`
+(`massMomentInput`). The paper argues with a bound on fluxes instead, Lemma 5.4.
 
-Write `S` for the support of `f` and `u = ∑_{y ∈ S} g(·, y) f(y)` for its potential, with the
-normalized Green function `g` set to zero off `V`. Up to a null event, the event of
-(massmoment) is contained in the union of
-
-* the event that `S ⊆ V`, `u` is not finitely supported on `V` and every layer fails, of
-  probability at most `e^{-(log D)²/2} + e^{-(log D)²}` by `(pass)`;
-* the complement of the regularity event at scale `D`, of probability at most `e^{-(log D)^8}`;
-* for each site `x_*` of `Q_{2D}(0)`, the intersection of the event `T = {|β(f)| ≤ e^{-C D^d}}`
-  with the event that the conditional probability of `T` given the reveal about `x_*` is at most
-  `ε = (π² / 2) (D^{100 d} e^{-(log D)^{1.8}} + e^{-D^{0.1}})`. This intersection has probability
-  at most `ε`, because the conditional probability of `T` is the conditional expectation of its
-  indicator and the conditioning event is determined by the revealed configuration.
-
-Outside the first two events some layer passes, and the doubling search followed by `(sinc)`
-places the configuration in the third one (`eventually_exists_revealAverage_le`). The sum of the
-probabilities is at most `e^{-(log D)^{1.8} / 2}` for `D` large.
-
-## Main statements
-
-* `massMomentInput_of_revealRegularity`: the estimate (massmoment), given the regularity of the
-  reveal.
-* `exists_revealRegularityInput_cancelReg`: the regularity of the reveal, from the regularity
-  events `cancelReg` of the cancellation estimate.
-* `massMomentInput`: the estimate (massmoment).
+Outside an event of small probability, the potential of `f` has a large drop across some bond near
+a point `x_*` of `Q_{2D}(0)`. Changing bonds near `x_*` then shows that the conditional
+probability that `|β(f)| ≤ e^{-C D^d}` is small.
 -/
 
 open MeasureTheory Filter Real
@@ -45,9 +24,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Exponents for `(pass)` in dimension `d ≥ 2`: with `y = 1 / d`, the exponents
-`γ = y² / 1000`, `β₀ = y / 500`, `α = y / 10`, `τ = y² / 2000` and `α₁ = y / 40` satisfy
-`0 < γ < 1/10`, `γ (d - 1) < β₀`, `2 d α < 2/5`, `0 < τ < γ`, `α₁ < α` and
+/-- Exponents for the decay of the potential across annuli in dimension `d ≥ 2`: with `y = 1 / d`,
+the exponents `γ = y² / 1000`, `β₀ = y / 500`, `α = y / 10`, `τ = y² / 2000` and `α₁ = y / 40`
+satisfy `0 < γ < 1/10`, `γ (d - 1) < β₀`, `2 d α < 2/5`, `0 < τ < γ`, `α₁ < α` and
 `8 (τ + β₀) < α₁`. -/
 private theorem massMoment_pass_exponents (hd : 2 ≤ d) :
     ∃ γ β₀ α τ α₁ : ℝ, 0 < γ ∧ γ < 1 / 10 ∧ γ * (d - 1) < β₀ ∧ 2 * d * α < 2 / 5 ∧
@@ -74,14 +53,13 @@ private theorem massMoment_pass_exponents (hd : 2 ≤ d) :
   · linarith
   · nlinarith
 
-/-- **The estimate (massmoment), given the regularity of the reveal.** Let `d ≥ 2`, `p < 1`, and
-assume the good-cube and Green-function estimates with `κ > 0` and the density tail, so that
-`a = θ(p) κ > 0`. Assume the regularity of the reveal (`RevealRegularityInput`) for the
-conductivity `a`, supply data `sd`, bypass length `B` and constants `θ > 0`, `C₀`, `C_g`,
-`C_P > 0`. Then (massmoment) holds with `C = 6 d 5^d + 1` and `c = 1/2`: for `D` large, every
-neutral integer charge `f` in `Q_{D/4}(0)` and every coordinate `i`, the probability that
-`supp f ⊆ V`, that `f` is not a compact charge and that the moment of `f` against a coordinate
-lift at the origin is at most `e^{-C D^d}` in absolute value is at most
+/-- **The bound on the pairing, given `RevealRegularityInput`.** Let `d ≥ 2`, `p < 1`, and assume
+the good cube and Green function estimates with `κ > 0` and the density tail, so that
+`a = θ(p) κ > 0`, and `RevealRegularityInput` for the conductivity `a`, supply data `sd`, path
+length `B` and constants `θ > 0`, `C₀`, `C_g`, `C_P > 0`. Then with `C = 6 d 5^d + 1` and
+`c = 1/2`: for `D` large, every neutral integer charge `f` in `Q_{D/4}(0)` and every coordinate
+`i`, the probability that `supp f ⊆ V`, that `f` has no compact potential and that the pairing of
+`f` with the harmonic coordinate is at most `e^{-C D^d}` in absolute value is at most
 `e^{-(log D)^{1.8} / 2}`. -/
 theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
     (hp₁ : (p : ℝ) < 1) {κ : ℝ}
@@ -157,7 +135,7 @@ theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
     IsNormalizedGreenFunction d a ω (gsel ω) ∧
     (Function.support (u ω) ∩ infiniteCluster ω).Infinite ∧
     ∀ k < numLayers D, LayerFails ω 0 D k (u ω)} with hPF_def
-  -- the pass-fail event
+  -- the event that the potential decays across every annulus
   have hPF : μ.real PF ≤ Real.exp (-(1 / 2) * Real.log D ^ 2) + Real.exp (-(Real.log D ^ 2)) := by
     let P : PassData d :=
       { z := 0, f := fun x => (f x : ℝ), S := S,
@@ -175,7 +153,7 @@ theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
       (G := {ω | ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ}) (hae.mono fun _ h => h.2)]
       with ω h₁ h₂ h₃
     exact ⟨h₁, h₂.1, h₃⟩
-  -- the event of (massmoment) is almost surely in the union
+  -- the event to be bounded is almost surely in the union
   have hsub : E ≤ᵐ[μ] (PF ∪ (Reg D)ᶜ ∪ ⋃ xs ∈ siteCubeAt (0 : Site d) (2 * D), A xs ∩ T) := by
     filter_upwards [hH] with ω ⟨hωG, hgex, hlift⟩ hωE
     obtain ⟨hV, hncc, -, hβ⟩ := hωE
@@ -221,12 +199,11 @@ theorem massMomentInput_of_revealRegularity (hd : 2 ≤ d) {p : unitInterval}
     _ ≤ Real.exp (-(1 / 2 * Real.log D ^ (1.8 : ℝ))) := by
         linarith [hnum.2.2.2.2.2.2.2]
 
-/-- **Regularity of the reveal from the regularity events of the cancellation estimate.** For
-`d ≥ 2`, `p < 1`, `κ > 0`, the good-cube and Green function estimates and the density tail,
-there are supply data `sd`, a bypass length `B`, a constant `C_g` and an exponent `K ≥ 1` such
-that the regularity events `cancelReg` of scale `D` about the origin, for the first coordinate
-direction, give the regularity of the reveal with `θ = θ(p)`, `C₀` the density constant at
-radius `10` and `P_D = (log D)^K`. -/
+/-- **`RevealRegularityInput` from the regularity events of the cancellation estimate.** For
+`d ≥ 2`, `p < 1`, `κ > 0`, the good cube and Green function estimates and the density tail, there
+are supply data `sd`, a path length `B`, a constant `C_g` and an exponent `K ≥ 1` such that the
+events `cancelReg` of scale `D` about the origin, for the first coordinate direction, satisfy it
+with `θ = θ(p)`, `C₀` the density constant at radius `10` and `P_D = (log D)^K`. -/
 theorem exists_revealRegularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
     (hp₁ : (p : ℝ) < 1) {κ : ℝ} (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
@@ -244,12 +221,12 @@ theorem exists_revealRegularityInput_cancelReg (hd : 2 ≤ d) {p : unitInterval}
     have h := regular_of_mem_cancelReg hω rd hD ho hω₀ (Fin.ext hdir) hB hg
     exact_mod_cast h
 
-/-- **The estimate (massmoment).** Let `d ≥ 2`, `p < 1`, and assume the good-cube and
-Green-function estimates with `κ > 0` and the density tail. Then (massmoment) holds with
-`C = 6 d 5^d + 1` and `c = 1/2`: for `D` large, every neutral integer charge `f` in `Q_{D/4}(0)`
-and every coordinate `i`, the probability that `supp f ⊆ V`, that `f` is not a compact charge and
-that the moment of `f` against a coordinate lift at the origin is at most `e^{-C D^d}` in
-absolute value is at most `e^{-(log D)^{1.8} / 2}`. -/
+/-- **The bound on the pairing.** Let `d ≥ 2`, `p < 1`, and assume the good cube and Green
+function estimates with `κ > 0` and the density tail. Then with `C = 6 d 5^d + 1` and `c = 1/2`:
+for `D` large, every neutral integer charge `f` in `Q_{D/4}(0)` and every coordinate `i`, the
+probability that `supp f ⊆ V`, that `f` has no compact potential and that the pairing of `f` with
+the harmonic coordinate is at most `e^{-C D^d}` in absolute value is at most
+`e^{-(log D)^{1.8} / 2}`. -/
 theorem massMomentInput (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) : MassMomentInput d p := by

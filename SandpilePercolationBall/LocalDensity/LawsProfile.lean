@@ -7,34 +7,14 @@ import Mathlib.Topology.MetricSpace.ThickenedIndicator
 /-!
 # The set of limit profiles is closed
 
-Let `B̄₁` be the closed unit ball of `ℝᵈ` and `B₁` the open one. For `θ, κ ∈ ℝ`, the *limit
-profiles* (`limitProfiles d θ κ`) are the continuous functions `W` on `B̄₁` which vanish on the
-unit sphere and solve `θ κ ΔW = -f` weakly in `B₁` (for the extension `extendBall W` of `W` to
-`ℝᵈ`), for some measurable `f` with `0 ≤ f ≤ (2 d - 1) θ`.
+Let `B₁` be the open unit ball of `ℝᵈ`. For `θ, κ ∈ ℝ`, the limit profiles
+(`limitProfiles d θ κ`) are the continuous functions `W` on the closed unit ball which vanish on
+the unit sphere and solve `θ κ ΔW = -f` weakly in `B₁`, for some measurable `f` with
+`0 ≤ f ≤ (2 d - 1) θ`.
 
-## Main results
-
-* `exists_density_of_integral_le`: a finite measure `ν` carried by a compact set `K` with
-  `∫ φ dν ≤ C ∫ φ dX` for all continuous, compactly supported `φ ≥ 0` has a measurable density
-  `f` with `0 ≤ f ≤ C` everywhere and `f = 0` outside `K`.
-* `isClosed_limitProfiles`: the limit profiles form a closed set for uniform convergence.
-
-## Proof
-
-For a compact `K'` and `r > 0`, the thickened indicator `φ` of `K'` is continuous, compactly
-supported, with values in `[0, 1]`, equal to `1` on `K'` and to `0` off `cthickening r K'`, so
-`ν K' ≤ ∫ φ dν ≤ C ∫ φ ≤ C vol(cthickening r K')`; letting `r → 0` gives `ν K' ≤ C vol(K')`, and
-inner regularity gives `ν ≤ C vol`. The Radon–Nikodym derivative of `ν`, truncated at `C` and
-restricted to `K`, is the density.
-
-Let `W_k → W` uniformly with `W_k` limit profiles, with densities `f_k`. The finite measures
-`μ_k = 1_{B̄₁} f_k dX` have mass at most `(2 d - 1) θ vol(B̄₁)` and are carried by `B̄₁`, so they
-lie in a compact set of finite measures (Prokhorov) and have a cluster point `μ`. Integration
-against a bounded continuous function is continuous on finite measures. For a smooth `φ` with
-compact support in `B₁`, `∫ φ dμ_k = -∫ W_k θ κ Δφ → -∫ W θ κ Δφ`, hence `∫ φ dμ = -∫ W θ κ Δφ`;
-and for continuous compactly supported `φ ≥ 0`, `∫ φ dμ_k ≤ (2 d - 1) θ ∫ φ`, a closed condition,
-hence `∫ φ dμ ≤ (2 d - 1) θ ∫ φ`. The density `f` of `μ` then solves `θ κ ΔW = -f` in `B₁`. The
-boundary condition passes to the limit pointwise.
+This file proves that the limit profiles form a closed set for uniform convergence
+(`isClosed_limitProfiles`). It uses that a finite measure on a compact set which is dominated by a
+multiple of Lebesgue measure has a bounded density (`exists_density_of_integral_le`).
 -/
 
 open MeasureTheory Filter Topology Metric Set Laplacian

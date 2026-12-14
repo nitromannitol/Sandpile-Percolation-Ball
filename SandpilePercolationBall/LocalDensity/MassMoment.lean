@@ -2,38 +2,17 @@ import SandpilePercolationBall.LocalDensity.MassMomentDeterminant
 import SandpilePercolationBall.LocalDensity.Interface
 
 /-!
-# The far field of a noncompact potential is not too small
+# The potential of a charge without compact potential is not too small far away
 
-Let `f` be an integer charge supported in a finite set `D` of sites of the infinite cluster `V`,
-and let `u` solve `L u = f` on `V`, with `|u| ≤ M` on `V ∖ D`. Let `w = G_D f` be the killed
-potential of `f` on `D`, and call the values `L w (y)` at the sites `y` of the exit set of `D` the
-*exterior fluxes* of `w`.
+Let `f` be an integer charge supported in a finite set `D` of vertices of the infinite cluster
+`V`, and let `u` solve `-Δu = f` on `V` with `|u| ≤ M` on `V ∖ D`. Let `w = G_D f` be the
+potential of `f` with zero values outside `D`. The *flux* of `w` at a site `y` outside `D` is
+`Δw(y)`.
 
-* *Zero fluxes give a compact representation.* If all exterior fluxes vanish, then `L w = f` at
-  every site (`f` being extended by zero off `D`), so `f` is compactly representable on `D`: it
-  lies in `compactLattice ω D`. If moreover `u → 0` at infinity along `V`, then `u = w` on `V` by
-  the maximum principle on large balls, so `u` vanishes at all but finitely many sites of `V`.
-* *Fluxes are controlled by the far field.* By comparison `|u - w| ≤ M` on `D`, while `w = 0` and
-  `|u| ≤ M` on `V ∖ D`; since `L u = 0` at an exit site `y`, `|L w (y)| = |L (w - u) (y)| ≤ 4 d M`.
-* *Fluxes are not too small.* A nonzero exterior flux is at least `1 / |det L_D|` in absolute
-  value, and `|det L_D| ≤ (2 d + 1) ^ #D` by Hadamard's inequality.
-
-Hence if `f` is not compactly representable on `D`, then `1 ≤ 4 d (2 d + 1) ^ #D M`. For
-`D = V ∩ Q_t(z)` with `t ≤ 2 R` and `R ≥ 1`, this gives `M ≥ exp (-6 d 5 ^ d R ^ d)`: the
-supremum `M(t)` of `|u|` on `V ∖ Q_t(z)` is at least `e^{-C₂ R^d}`.
-
-## Main statements
-
-* `laplacian_killedPotential_eq_ite`: if all exterior fluxes of `G_D f` vanish, then
-  `L (G_D f) = f 1_D` at every site.
-* `mem_compactLattice_of_forall_exitSet`, `exists_mem_exitSet_laplacian_killedPotential_ne_zero`:
-  zero exterior fluxes give a compact representation.
-* `notMem_compactLattice_of_tendsto_zero`: a decaying potential that does not vanish at all but
-  finitely many sites of `V` has a charge that is not compactly representable.
-* `abs_laplacian_killedPotential_le`: the exterior fluxes are at most `4 d M`.
-* `one_le_four_mul_pow_mul_of_notMem_compactLattice`: `1 ≤ 4 d (2 d + 1) ^ #D M`.
-* `exp_neg_le_of_notMem_compactLattice`, `exp_neg_le_of_support_infinite`: the lower bound
-  `M ≥ exp (-6 d 5 ^ d R ^ d)` for cubes `D = V ∩ Q_t(z)`, `t ≤ 2 R`.
+If all fluxes vanish, then `-Δw = f` everywhere, so `f` has a compact potential. The fluxes are at
+most `4 d M` in absolute value, and a nonzero flux is at least `1 / |det(-Δ_D)|`. Hence if `f` has
+no compact potential on `D`, then `1 ≤ 4 d (2 d + 1) ^ #D M`. For `D = V ∩ Q_t(z)` with `t ≤ 2 R`
+this gives `M ≥ exp (-6 d 5 ^ d R ^ d)`. This is a form of Lemma 5.3.
 -/
 
 open Filter Topology
@@ -44,7 +23,7 @@ open Finset
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Exterior fluxes and compact representations -/
+/-! ### Fluxes and compact potentials -/
 
 section Flux
 
@@ -59,9 +38,8 @@ theorem laplacian_eq_zero_of_notMem_exitSet {w : Site d → ℝ} (hw : ∀ z, z 
   rw [this, laplacian_zero]
   rfl
 
-/-- **Zero exterior fluxes.** Let `D` be a finite set of sites of the infinite cluster. If the
-Laplacian of the killed potential `G_D f` vanishes on the exit set of `D`, then
-`L (G_D f) = f 1_D` at every site. -/
+/-- **Zero fluxes.** Let `D` be a finite set of sites of the infinite cluster. If `Δ(G_D f)`
+vanishes on the exit set of `D`, then `-Δ(G_D f) = f 1_D` at every site. -/
 theorem laplacian_killedPotential_eq_ite (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℝ) (hflux : ∀ y ∈ exitSet ω D, laplacian ω (killedPotential ω D f) y = 0)
     (x : Site d) : laplacian ω (killedPotential ω D f) x = if x ∈ D then f x else 0 := by
@@ -74,9 +52,9 @@ theorem laplacian_killedPotential_eq_ite (hD : (D : Set (Site d)) ⊆ infiniteCl
     · exact laplacian_eq_zero_of_notMem_exitSet
         (fun z hz => killedPotential_eq_zero_of_notMem f hz) hxD hx
 
-/-- **Zero exterior fluxes give a compact representation.** Let `D` be a finite set of sites of
-the infinite cluster and `f` an integer charge. If all exterior fluxes of `G_D f` vanish, then
-the restriction of `f` to `D` is compactly representable, with witness `G_D f`. -/
+/-- **Zero fluxes give a compact potential.** Let `D` be a finite set of sites of the infinite
+cluster and `f` an integer charge. If all fluxes of `G_D f` vanish, then the restriction of `f` to
+`D` has the compact potential `G_D f`. -/
 theorem mem_compactLattice_of_forall_exitSet (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     (f : Site d → ℤ)
     (hflux : ∀ y ∈ exitSet ω D, laplacian ω (killedPotential ω D fun x => (f x : ℝ)) y = 0) :
@@ -92,8 +70,8 @@ theorem mem_compactLattice_of_forall_exitSet (hD : (D : Set (Site d)) ⊆ infini
     · simp only [hxD, ↓reduceIte, extendByZero_of_mem _ hxD]
     · simp only [hxD, ↓reduceIte, extendByZero_of_notMem _ hxD, Int.cast_zero]
 
-/-- **Some exterior flux is nonzero.** If the restriction to `D` of an integer charge `f` is not
-compactly representable, then some exterior flux of `G_D f` is nonzero. -/
+/-- **Some flux is nonzero.** If the restriction to `D` of an integer charge `f` has no compact
+potential, then some flux of `G_D f` is nonzero. -/
 theorem exists_mem_exitSet_laplacian_killedPotential_ne_zero
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℤ}
     (hnc : (fun x : D => f x) ∉ compactLattice ω D) :
@@ -108,14 +86,10 @@ end Flux
 
 section Decay
 
-/-- **Decaying potentials with infinite support are not compact.** Let `f` be an integer charge
-vanishing off a finite set `S`, and let `L u = f` on the infinite cluster `V` with `u → 0` at
+/-- **A decaying potential with infinite support is not compact.** Let `f` be an integer charge
+vanishing off a finite set `S`, and let `-Δu = f` on the infinite cluster `V` with `u → 0` at
 infinity along `V`. If `u` does not vanish at all but finitely many sites of `V`, then the
-restriction of `f` to `S` is not compactly representable.
-
-Indeed, for a compact representation `w`, the difference `u - w` is harmonic on `V` and tends to
-zero at infinity, so it is the limit of the killed potentials of `0` on large balls, which
-vanish. -/
+restriction of `f` to `S` has no compact potential. -/
 theorem notMem_compactLattice_of_tendsto_zero {S : Finset (Site d)} {f : Site d → ℤ}
     (hf : ∀ x, x ∉ S → f x = 0) {u : Site d → ℝ}
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)
@@ -163,9 +137,9 @@ section LowerBound
 
 variable {D : Finset (Site d)}
 
-/-- **Exterior fluxes are controlled by the far field.** Let `D` be a finite set of sites of the
-infinite cluster, `L u = f` on `D`, and `|u| ≤ M` on `V ∖ D`. At a site `y` of the exit set of `D`
-where `L u (y) = 0`, the exterior flux of the killed potential `G_D f` is at most `4 d M`. -/
+/-- **Fluxes are controlled by the values far away.** Let `D` be a finite set of sites of the
+infinite cluster, `-Δu = f` on `D`, and `|u| ≤ M` on `V ∖ D`. At a site `y` of the exit set of `D`
+where `Δu(y) = 0`, the flux of `G_D f` is at most `4 d M` in absolute value. -/
 theorem abs_laplacian_killedPotential_le (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {f u : Site d → ℝ} {M : ℝ} (hu : ∀ x ∈ D, laplacian ω u x = f x)
     (hM : ∀ x ∈ infiniteCluster ω, x ∉ D → |u x| ≤ M) {y : Site d} (hy : y ∈ exitSet ω D)
@@ -197,10 +171,9 @@ theorem abs_laplacian_killedPotential_le (hD : (D : Set (Site d)) ⊆ infiniteCl
         abs_laplacian_le_two_mul_mul_of_forall (by linarith) hb
     _ = 4 * d * M := by ring
 
-/-- **Lower bound for the far field.** Let `D` be a finite set of sites of the infinite cluster,
-`f` an integer charge vanishing off `D` whose restriction to `D` is not compactly representable,
-and `L u = f` on the infinite cluster `V`. If `|u| ≤ M` on `V ∖ D`, then
-`1 ≤ 4 d (2 d + 1) ^ #D M`. -/
+/-- **Lower bound far away.** Let `D` be a finite set of sites of the infinite cluster, `f` an
+integer charge vanishing off `D` whose restriction to `D` has no compact potential, and `-Δu = f`
+on the infinite cluster `V`. If `|u| ≤ M` on `V ∖ D`, then `1 ≤ 4 d (2 d + 1) ^ #D M`. -/
 theorem one_le_four_mul_pow_mul_of_notMem_compactLattice
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℤ} (hf : ∀ x, x ∉ D → f x = 0)
     {u : Site d → ℝ} (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x) {M : ℝ}
@@ -256,10 +229,10 @@ theorem card_cubeSites_le_pow (ω : Config d) (z : Site d) (t : ℕ) :
   unfold cubeSites
   exact (card_filter_le _ _).trans_eq (card_siteCubeAt z t)
 
-/-- **Lower bound for the far field on cubes** (the bound `M(t) ≥ e^{-C₂ R^d}`). Let `R ≥ 1`,
-`t ≤ 2 R`, and let `f` be an integer charge vanishing off `V ∩ Q_t(z)` whose restriction to
-`V ∩ Q_t(z)` is not compactly representable. If `L u = f` on the infinite cluster `V` and
-`|u| ≤ M` on `V ∖ Q_t(z)`, then `M ≥ exp (-6 d 5 ^ d R ^ d)`. -/
+/-- **Lower bound outside a cube.** Let `R ≥ 1`, `t ≤ 2 R`, and let `f` be an integer charge
+vanishing off `V ∩ Q_t(z)` whose restriction to `V ∩ Q_t(z)` has no compact potential. If
+`-Δu = f` on the infinite cluster `V` and `|u| ≤ M` on `V ∖ Q_t(z)`, then
+`M ≥ exp (-6 d 5 ^ d R ^ d)`. -/
 theorem exp_neg_le_of_notMem_compactLattice {z : Site d} {R t : ℕ} (hR : 1 ≤ R)
     (ht : t ≤ 2 * R) {f : Site d → ℤ} (hf : ∀ x, x ∉ cubeSites ω z t → f x = 0)
     {u : Site d → ℝ} (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x) {M : ℝ}
@@ -284,11 +257,10 @@ theorem exp_neg_le_of_notMem_compactLattice {z : Site d} {R t : ℕ} (hR : 1 ≤
     _ ≤ E⁻¹ * (E * M) := le_mul_of_one_le_right (inv_nonneg.2 (Real.exp_pos _).le) h1
     _ = M := by rw [← mul_assoc, inv_mul_cancel₀ (Real.exp_pos _).ne', one_mul]
 
-/-- **Lower bound for the far field of a noncompact decaying potential** (the bound
-`M(t) ≥ e^{-C₂ R^d}`). Let `R ≥ 1`, `t ≤ 2 R`, and let `f` be an integer charge vanishing off
-`V ∩ Q_t(z)`. Let `L u = f` on the infinite cluster `V`, with `u → 0` at infinity along `V`, and
-suppose that `u` does not vanish at all but finitely many sites of `V`. If `|u| ≤ M` on
-`V ∖ Q_t(z)`, then `M ≥ exp (-6 d 5 ^ d R ^ d)`. -/
+/-- **Lower bound outside a cube for a decaying potential.** Let `R ≥ 1`, `t ≤ 2 R`, and let `f`
+be an integer charge vanishing off `V ∩ Q_t(z)`. Let `-Δu = f` on the infinite cluster `V`, with
+`u → 0` at infinity along `V`, and suppose that `u` does not vanish at all but finitely many sites
+of `V`. If `|u| ≤ M` on `V ∖ Q_t(z)`, then `M ≥ exp (-6 d 5 ^ d R ^ d)`. -/
 theorem exp_neg_le_of_support_infinite {z : Site d} {R t : ℕ} (hR : 1 ≤ R) (ht : t ≤ 2 * R)
     {f : Site d → ℤ} (hf : ∀ x, x ∉ cubeSites ω z t → f x = 0) {u : Site d → ℝ}
     (hu : ∀ x ∈ infiniteCluster ω, laplacian ω u x = f x)

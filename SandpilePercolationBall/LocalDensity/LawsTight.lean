@@ -5,27 +5,14 @@ import SandpilePercolationBall.LocalDensity.LawsMeasurable
 # Tightness of the laws of the interpolations
 
 Under the annealed law `annealedMeasure p m` of the pair `(ω, r)`, the interpolation
-`Ṽ_m = Ṽ_m(ω, r) ∈ C(B̄₁)` of the scaled phase potential is a random continuous function on the
-closed unit ball (`measurable_scaledInterp`); its law is `interpLaw p m`.
+`Ṽ_m(ω, r)` of the rescaled potential with fractional parts `r` is a random continuous function on
+the closed unit ball; its law is `interpLaw p m`.
 
-**Tightness of mixtures** (`isTightMeasureSet_range_map_compProd`). Let `Y` be a complete
-separable metric space and let `F_m(ω, r) ∈ Y` be measurable. Suppose that for almost every `ω`,
-every sequence `F_{m_k}(ω, r_k)` has a convergent subsequence. Then the laws of `F_m` under
-`P ⊗ κ_m` form a tight family. Indeed, let `(g_l)` be dense and
-`U_{j,L} = ⋃_{l < L} B(g_l, 1 / (j + 1))`. For almost every `ω` and every `j` there is `L` with
-`F_m(ω, r) ∈ U_{j,L}` for all `m, r` (otherwise a sequence avoiding `U_{j,L}` for `L = 0, 1, …`
-would have a convergent subsequence, whose limit lies in some `B(g_l, 1 / (2j + 2))`). The events
-`G_{j,L}` that the kernels give no mass to `F_m ∉ U_{j,L}`, for all `m`, are measurable and
-increase in `L` to a full event; choosing `L_j` with `P(G_{j,L_j}ᶜ) ≤ ε_j`, `∑ ε_j ≤ ε`, the set
-`⋂_j ⋃_{l < L_j} B̄(g_l, 1 / (j + 1))` is closed and totally bounded, hence compact, and its
-complement has probability at most `ε` under every law.
-
-**Theorem** (`isTightMeasureSet_interpLaw`). If the Green function input with the conductivity
-`θ κ` and the density input with the density `θ` hold almost surely, `θ, κ > 0`, `d ≥ 2`, the laws
-of `Ṽ_m` are tight; by Prokhorov's theorem every sequence of them has a weakly convergent
-subsequence (`exists_subseq_tendsto_interpLaw`). The scaled heights have deterministically bounded
-masses, so the pairs `(Ṽ_m, μ_m)` stay in a fixed compact set of
-`C(B̄₁) × 𝓜(B̄₁)` up to probability `ε` (`exists_isCompact_prod_scaledHeights`).
+If for almost every `ω` every sequence `F_{m_k}(ω, r_k)` has a convergent subsequence, then the laws
+of `F_m` are tight (`isTightMeasureSet_range_map_compProd`).
+Hence the laws of `Ṽ_m` are tight and have weakly convergent subsequences
+(`isTightMeasureSet_interpLaw`, `exists_subseq_tendsto_interpLaw`), and so are the pairs of `Ṽ_m`
+and the scaled heights (`exists_isCompact_prod_scaledHeights`).
 -/
 
 open MeasureTheory Filter Topology Metric ProbabilityTheory
@@ -155,7 +142,7 @@ end Abstract
 
 section Laws
 
-/-- The interpolation `Ṽ_m(ω, r)` of the scaled phase potential is a measurable function of the
+/-- The interpolation `Ṽ_m(ω, r)` of the rescaled potential is a measurable function of the
 pair `(ω, r)`. -/
 theorem measurable_scaledInterp (m : ℕ) :
     Measurable fun q : Config d × (Site d → UnitAddCircle) =>

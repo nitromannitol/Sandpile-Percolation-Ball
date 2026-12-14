@@ -5,28 +5,13 @@ import SandpilePercolationBall.Green.Normalized
 # The normalized Green function is a random variable
 
 If almost surely the infinite cluster `V` has a Green function `g` normalized at infinity by `Γ`
-(`IsNormalizedGreenFunction`), then some measurable function `G` of the configuration almost
-surely agrees with every normalized Green function on `V × V`
+(`IsNormalizedGreenFunction`), then some measurable function of the configuration almost surely
+agrees with every normalized Green function on `V × V`
 (`exists_measurable_ae_eq_isNormalizedGreenFunction`).
 
-The space `Config d × (ℤ^d → ℤ^d → ℝ)` of pairs of a configuration and a candidate Green
-function is a standard Borel space. The pairs `(ω, g)` such that `g` is a normalized Green
-function of `ω` form a Borel set (`measurableSet_isNormalizedGreenFunction`): the Laplacian
-equations are countably many Borel conditions, and the convergence to zero at infinity along `V`
-is equivalent to the countable family of conditions `|h(x)| ≤ (n + 1)⁻¹` for `x ∈ V` with
-`|x - y| > N` (`tendsto_subtype_cofinite_zero_iff`), since finite sets of sites are bounded.
-Among the normalized Green functions vanishing off `V × V` there is exactly one: setting a
-normalized Green function to zero off `V × V` does not change its Laplacian at the sites of `V`,
-whose open neighbours lie in `V`, and two normalized Green functions agree on `V × V` by the
-maximum principle (`IsNormalizedGreenFunction.eq`). The measurable selection theorem for
-uniquely solvable Borel relations (`exists_measurable_forall_mem_of_existsUnique`) concludes.
-
-## Main results
-
-* `tendsto_subtype_cofinite_zero_iff`: pointwise form of convergence to zero at infinity.
-* `measurableSet_isNormalizedGreenFunction`: the normalized Green functions form a Borel set.
-* `exists_measurable_ae_eq_isNormalizedGreenFunction`: the normalized Green function is almost
-  surely equal on `V × V` to a random variable.
+The pairs `(ω, g)` such that `g` is a normalized Green function of `ω` form a Borel set, and the
+normalized Green function vanishing off `V × V` is unique by the maximum principle. Measurable
+selection for uniquely solvable Borel relations concludes.
 -/
 
 open MeasureTheory Filter Topology

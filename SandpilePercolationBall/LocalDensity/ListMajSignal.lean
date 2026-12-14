@@ -3,26 +3,14 @@ import SandpilePercolationBall.LocalDensity.ListMajPole
 import SandpilePercolationBall.LocalDensity.ListMajWitness
 
 /-!
-# The signal of the poles of a list
+# A large drop for the charges of a list
 
-Section 7 of the source (S3(d) of the blueprint). Let `ω₀` be a configuration of the list event of
-a label, `σ` a choice of frequencies of the majorants, not all zero, and `F` the total pole. By
-(protect) and the cut identity at radius `r = 3 D / 2` about the left endpoint of a copy with a
-nonzero choice, the norm `N_I(F)` of the last annulus is at least
-`L = exp(-P₀ - s^{1.3}) / (2 D)^{2d+1}`, which exceeds the floor `R^{-2} ‖F‖_∞`. By (simul) at the
-index `i` of the label, the witness lemma gives a level `W = N_{i+1}(F) ≥ L` and an open bond `e₀`
-of `V` in the annulus `A_{i+1}`, with the cube `Q_{D^{0.84}}(e₀)` inside `A_i`, where the potential
-`u = ∑_y g(·, y) F(y)` has drop `W` across `e₀` and drops at most `32 (r + 1) W` across the open
-bonds near `A_i`, and at most `32 B (r + 1) W` across the bits (along their bypasses). The unit
-current bound gives `W ≤ (1 + r) N(m, d)`.
-
-## Main definitions
-
-* `FiniteFSignal`: the signal hypothesis of (finiteF).
-
-## Main statements
-
-* `exists_listSignal`: the signal hypothesis and the bounds on the level `W`.
+Let `ω₀` be a configuration of the list event of a label, `σ` a choice of frequencies of the
+majorants, not all zero, and `F` the corresponding charge. The lower bound for the pairing of `F`
+and a comparison of norms, as in Lemma 6.10, give an open bond `e₀` of `V` near an annulus across
+which the potential of `F` has a drop `W`, while the drops nearby and at the bonds allowed to vary
+are not much larger than `W`. This is the hypothesis `FiniteFSignal` of the cancellation estimate,
+and it plays the role of Lemma 5.11 (`exists_listSignal`).
 -/
 
 open MeasureTheory Finset
@@ -32,8 +20,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The signal hypothesis of (finiteF)** for the setup `S` on `ω₀`, with the Green conductivity
-`a`, the bypass length `B` and the constant `C`. -/
+/-- **The hypothesis of a large drop** in `FiniteFData`, for the data `S` on `ω₀`, with the Green
+conductivity `a`, the path length `B` and the constant `C`. -/
 def FiniteFSignal (a : ℝ) (B : ℕ) (C : ℝ) (S : FiniteFSetup d) (ω₀ : Config d) : Prop :=
   ∃ g : Site d → Site d → ℝ, IsNormalizedGreenFunction d a ω₀ g ∧
     ∃ e₀ : Bond d, ω₀ e₀ = true ∧ e₀.1 ∈ infiniteCluster ω₀ ∧
@@ -53,8 +41,8 @@ section Signal
 variable {Γ : ListEnv d} {Θ : ListData d} {cstar c₁ C G Creg : ℝ} {k n : ℕ} {ℓ : ListLabel d}
   {ω₀ : Config d} {σ : ∀ z ∈ ℓ.Z, Site d → ℤ}
 
-/-- The `K'`-neighbourhoods of the annuli, `K' = B + 5`, avoid the cubes `Q_{m+1}(z)` of the
-centres. -/
+/-- The `K'`-neighborhoods of the annuli, `K' = B + 5`, avoid the cubes `Q_{m+1}(z)` of the
+centers. -/
 private theorem four_lt (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) :
     4 * (Θ.m + 1 + (Γ.B + 5)) + listD Θ n < 4 * listD Θ n := by
   have h := hH.loc_le
@@ -64,9 +52,9 @@ private theorem four_lt (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀) :
     omega
   omega
 
-/-- **The signal hypothesis from the comparable scale.** If `N_i(F) ≤ 32 (r + 1) W` for
-`W = N_{i+1}(F)` and the floor is dominated by `N_I(F)`, the signal hypothesis of (finiteF) holds
-at the level `W`. -/
+/-- **The large drop from the comparison of norms.** If `N_i(F) ≤ 32 (r + 1) W` for
+`W = N_{i+1}(F)` and the floor is dominated by `N_I(F)`, then `FiniteFSignal` holds with the drop
+size `W`. -/
 theorem finiteFSignal_of_simul (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
     (hσ : σ ∈ ℓ.Z.pi (listMajorant Γ Θ ω₀).freq)
     (hnum : ListMajNumeric Γ Θ C G Creg cstar k n) {g : Site d → Site d → ℝ}
@@ -136,9 +124,9 @@ theorem finiteFSignal_of_simul (hH : ListMajHyp Γ Θ cstar c₁ n ℓ ω₀)
 
 end Signal
 
-/-- **The signal of the poles of a list** and the bounds on its level `W`: for `D` large, on the
-list event, for every choice of frequencies not all zero, the signal hypothesis of (finiteF) holds
-with a level `W`, `|log W| ≤ (log R)^{0.9}` and `D^{100 d} ≤ |b₀ + h| W ≤ exp((log D)^{1.9})`. -/
+/-- **A large drop for the charges of a list** and the bounds on its size `W`: for `D` large, on
+the list event, for every choice of frequencies not all zero, `FiniteFSignal` holds with some `W`
+such that `|log W| ≤ (log R)^{0.9}` and `D^{100 d} ≤ |b₀ + h| W ≤ exp((log D)^{1.9})`. -/
 theorem exists_listSignal (Γ : ListEnv d) (Creg : ℝ) (k : ℕ) :
     ∃ D₀ : ℕ, ∀ (Θ : ListData d) (cstar c₁ C G : ℝ) (n : ℕ) (ℓ : ListLabel d) (ω₀ : Config d)
       (σ : ∀ z ∈ ℓ.Z, Site d → ℤ),

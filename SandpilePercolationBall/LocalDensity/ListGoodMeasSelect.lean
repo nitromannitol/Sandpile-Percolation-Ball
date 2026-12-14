@@ -1,28 +1,16 @@
 import SandpilePercolationBall.LocalDensity.ProtectMomentMeas
 
 /-!
-# Measurable selection of lift differences
+# Measurable selection of differences of harmonic coordinates
 
 Let `S ⊆ α × β` be a Borel subset of a product of standard Borel spaces, and `U ⊆ α` a Borel set
-over which every fibre of `S` is a single point. Then the function sending `a ∈ U` to the unique
-`b` with `(a, b) ∈ S` extends to a Borel function on `α`
-(`exists_measurable_forall_mem_of_existsUnique`). Indeed, for a Borel set `W ⊆ β`, its preimage
-on `U` is the projection of `S ∩ (U × W)`, and the projection is injective on `S ∩ (U × β)`, so
-the Lusin–Souslin theorem applies.
+over which every fiber of `S` is a single point. Then the function sending `a ∈ U` to this point
+extends to a Borel function on `α` (`exists_measurable_forall_mem_of_existsUnique`), by the
+Lusin–Souslin theorem.
 
-We apply this to the coordinate lift. If almost surely coordinate lifts exist and are unique up to
-constants, then for a fixed site `z` the differences `Φ(x) - Φ(z)` of the chosen coordinate lift,
-for `x` in the infinite cluster `V`, are almost surely equal to a measurable function of the
-configuration on the event `z ∈ V` (`exists_measurable_ae_chosenLift_sub`): they are the values of
-the unique lift normalized by `Φ(z) = 0` and `Φ = 0` off `V`, and these normalized lifts form a
-Borel set (`measurableSet_normalizedLiftsAt`).
-
-## Main results
-
-* `exists_measurable_forall_mem_of_existsUnique`: measurable selection in uniquely solvable
-  Borel relations between standard Borel spaces.
-* `exists_measurable_ae_chosenLift_sub`: the lift differences are a random variable on the
-  infinite cluster.
+Consequently, if harmonic coordinates exist and are unique up to constants almost surely, then for
+a fixed site `z` the differences `Φ(x) - Φ(z)`, `x ∈ V`, are almost surely equal to a measurable
+function of the configuration on the event `z ∈ V` (`exists_measurable_ae_chosenLift_sub`).
 -/
 
 open MeasureTheory
@@ -33,7 +21,7 @@ variable {d : ℕ}
 
 open scoped Classical in
 /-- **Measurable selection for uniquely solvable Borel relations.** If `S ⊆ α × β` is Borel, with
-`α` and `β` standard Borel, and over a Borel set `U` every fibre of `S` is a single point, then
+`α` and `β` standard Borel, and over a Borel set `U` every fiber of `S` is a single point, then
 some Borel function `F : α → β` has its graph over `U` inside `S`. -/
 theorem exists_measurable_forall_mem_of_existsUnique {α β : Type*} [MeasurableSpace α]
     [StandardBorelSpace α] [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
@@ -76,8 +64,8 @@ theorem exists_measurable_forall_mem_of_existsUnique {α β : Type*} [Measurable
   exact ((hS.inter (measurable_fst hU)).inter (measurable_snd hW)).image_of_measurable_injOn
     measurable_fst (hinj.mono Set.inter_subset_left)
 
-/-- A lift normalized at a site `z` of the infinite cluster is the difference `Φ(x) - Φ(z)` of
-any coordinate lift `Φ`, on the infinite cluster, when lifts are unique up to constants. -/
+/-- When harmonic coordinates are unique up to constants, those normalized at a site `z` of the
+infinite cluster are `x ↦ Φ(x) - Φ(z)` on the cluster, for any harmonic coordinates `Φ`. -/
 theorem eq_sub_of_mem_normalizedLiftsAt {ω : Config d} (hU : CoordinateLiftsUnique ω)
     {z : Site d} (hz : z ∈ infiniteCluster ω) {Φ Ψ : Site d → Space d}
     (hΦ : IsCoordinateLift ω 0 Φ) (hΨ : (ω, Ψ) ∈ normalizedLiftsAt z) :
@@ -91,10 +79,10 @@ theorem eq_sub_of_mem_normalizedLiftsAt {ω : Config d} (hU : CoordinateLiftsUni
   intro x hx
   rw [hc x hx, hcz, sub_eq_add_neg]
 
-/-- **The lift differences are a random variable on the infinite cluster.** If almost surely
-coordinate lifts exist and are unique up to constants, then for every site `z` some measurable
-function of the configuration almost surely equals `x ↦ Φ(x) - Φ(z)` on the infinite cluster,
-for the chosen coordinate lift `Φ`, whenever `z` lies in the infinite cluster. -/
+/-- **The differences of harmonic coordinates are random variables.** If almost surely harmonic
+coordinates exist and are unique up to constants, then for every site `z` some measurable function
+of the configuration almost surely equals `x ↦ Φ(x) - Φ(z)` on the infinite cluster, for the
+chosen harmonic coordinates `Φ`, whenever `z` lies in the infinite cluster. -/
 theorem exists_measurable_ae_chosenLift_sub {p : unitInterval}
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ) (z : Site d) :

@@ -4,15 +4,10 @@ import SandpilePercolationBall.LocalDensity.ListCatchCount
 /-!
 # Geometry of the lists
 
-The centres `o + p_t e₁` of a list are distinct, at the distances of their positions, and lie in
-`Q_{D²/4}` to the right of the start `o`. Sites of the ball `B_{R ρ}(R X₀)` lie in the cube
-`Q_{⌈(|X₀| + ρ) R⌉}(0)`. By the pigeonhole principle, some translate of the list hits at least
-`α N / (2 τ)` sites of a set of at least `α R^d / 2` sites of that ball (`exists_listHits`).
-
-## Main statements
-
-* `listCentre_injOn`: distinct indices give distinct centres.
-* `exists_listHits`: the pigeonhole principle for the lists.
+The centers `o + p_t e₁` of a list are distinct and lie in `Q_{D²/4}` about the start `o`. By the
+pigeonhole principle, some translate of the list contains at least `α N / (2 τ)` points of a set
+of at least `α R^d / 2` sites of the ball `B_{R ρ}(R X₀)` (`exists_listHits`). This is a form of
+Step 2 in the proof of Lemma 5.6.
 -/
 
 open Finset
@@ -48,7 +43,7 @@ private theorem norm_toEuclidean_axisPoint (hd : 0 < d) (q : ℤ) :
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-/-- The distance between two centres of a list is the distance between their positions. -/
+/-- The distance between two centers of a list is the distance between their positions. -/
 theorem dist_listCentre (hd : 0 < d) (Γ : ListEnv d) (Θ : ListData d) (n : ℕ) (o : Site d)
     (t t' : ℕ) :
     dist (toEuclidean (listCentre Γ Θ n o t)) (toEuclidean (listCentre Γ Θ n o t')) =
@@ -57,7 +52,7 @@ theorem dist_listCentre (hd : 0 < d) (Γ : ListEnv d) (Θ : ListData d) (n : ℕ
   simp only [listCentre, add_sub_add_left_eq_sub, axisPoint_sub_axisPoint_eq]
   exact norm_toEuclidean_axisPoint hd _
 
-/-- Distinct indices `t < N` give distinct centres. -/
+/-- Distinct indices `t < N` give distinct centers. -/
 theorem listCentre_injOn (hd : 0 < d) {Γ : ListEnv d} {Θ : ListData d} (hK : 1 ≤ Γ.K)
     (hΘ : Θ.IsValid Γ) (n : ℕ) (o : Site d) :
     Set.InjOn (listCentre Γ Θ n o) (Set.Iio (listN Θ n)) := by
@@ -112,7 +107,7 @@ theorem mem_siteCubeAt_of_dist_le {X₀ : Space d} {R ρ : ℝ} (hR : 0 ≤ R) {
 
 /-- **Pigeonhole for the lists.** At a large scale, if `F` has at least `α R^d / 2` sites, all in
 the ball `B_{R ρ}(R X₀)`, then some translation `o` of the lists has a set `S` of indices
-`t < N`, of size at least `α N / (2 τ)`, whose centres `o + p_t e₁` lie in `F`. -/
+`t < N`, of size at least `α N / (2 τ)`, whose centers `o + p_t e₁` lie in `F`. -/
 theorem exists_listHits (hd : 0 < d) {Γ : ListEnv d} {Θ : ListData d} (hK : 1 ≤ Γ.K)
     (hΘ : Θ.IsValid Γ) {α : ℝ} {n : ℕ} (hs : ListScaleGood Θ n)
     {F : Finset (Site d)} (hF : α / 2 * scale d n ^ d ≤ F.card)

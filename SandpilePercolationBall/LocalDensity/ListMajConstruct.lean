@@ -5,25 +5,13 @@ import SandpilePercolationBall.LocalDensity.Recurrent
 /-!
 # The majorants of a list
 
-Section 7 of the source (S2 of the blueprint). On a configuration `ω₀`, the majorant of the centre
-`z` is the trigonometric polynomial `p_z` of `Majorant.lean` with `N = N(m, d)`: its frequencies
-are `0` and the extensions by zero of the frequencies `𝒢_z` of `MajorantFourier.lean`, its constant
-coefficient is `2 μ_z(B_z(η / 2))`, and the fixed part of its phase is `θ_z = t τ_z`, with `τ_z` the
-local torsion function of `z`.
+On a configuration `ω₀`, the majorant at the center `z` is the function `p_z` of `Majorant.lean`
+with `N = N(m, d)`, as in Lemma 5.1. Its frequencies are `0` and the extensions by zero of the
+frequencies `𝒢_z` of `MajorantFourier.lean`, its constant coefficient is `2 μ_z(B_z(η / 2))`, and
+it is evaluated with the torsion term `θ_z = t τ_z`.
 
-## Main definitions
-
-* `listMajorant`: the majorants of a list on `ω₀`.
-
-## Main statements
-
-* `listMajorant_coeff_zero`, `listMajorant_sum_norm_le`: the constant coefficients lie in
-  `[0, 2 q]`, and the coefficients sum to at most `J` in modulus.
-* `listMajorant_freq_support`, `listMajorant_freq_sum`, `listMajorant_freq_abs_le`,
-  `listMajorant_freq_notMem`: the frequencies are neutral poles on `S_z` with entries at most
-  `N(m, d)`, outside the local lattice when nonzero.
-* `listMajorant_sum_eq_majorant`: on the local group, the majorant is the trigonometric
-  polynomial.
+This file bounds the coefficients and shows that the nonzero frequencies are neutral integer
+charges on `S_z` which do not belong to `L_z`.
 -/
 
 open MeasureTheory Complex Finset UnitAddTorus
@@ -34,9 +22,9 @@ namespace SandpileBall
 variable {d : ℕ}
 
 open Classical in
-/-- **The majorants of a list** on `ω₀`. At the centre `z`, the frequencies are `0` and the
+/-- **The majorants of a list** on `ω₀`. At the center `z`, the frequencies are `0` and the
 extensions by zero of the frequencies `𝒢_z` of `p_z`, with `N = N(m, d)`; the constant coefficient
-is `2 μ_z(B_z(η / 2))`, the others are those of `p_z`; the fixed part of the phase is `t τ_z`. -/
+is `2 μ_z(B_z(η / 2))`, the others are those of `p_z`; and `θ_z = t τ_z`. -/
 noncomputable def listMajorant (Γ : ListEnv d) (Θ : ListData d) (ω₀ : Config d) :
     ListMajorant d where
   freq z := insert 0 ((majorantFreq ω₀ z Θ.m Γ.A (majorantDegree d Θ.m)).image
@@ -155,7 +143,7 @@ theorem listMajorant_freq_abs_le (hg : g ∈ (listMajorant Γ Θ ω₀).freq z) 
     · rw [extendByZero_of_notMem g' hx]
       simp
 
-/-- The restriction to `S_z` of a nonzero frequency lies outside the local lattice. -/
+/-- The restriction to `S_z` of a nonzero frequency lies outside `L_z`. -/
 theorem listMajorant_freq_notMem (hg : g ∈ (listMajorant Γ Θ ω₀).freq z) (hne : g ≠ 0) :
     (fun x : cubeSites ω₀ z (Θ.m + 1) => g x) ∉ localLattice ω₀ z Θ.m Γ.A := by
   rcases mem_listMajorant_freq.1 hg with rfl | ⟨g', hg', rfl⟩
@@ -163,8 +151,8 @@ theorem listMajorant_freq_notMem (hg : g ∈ (listMajorant Γ Θ ω₀).freq z) 
   · rw [extendByZero_restrict]
     exact (mem_majorantFreq.1 hg').2.2
 
-/-- **The majorant as a trigonometric polynomial.** If the phase `r` lies in the local group and
-`χ g = e(⟨g, r⟩)` for every frequency `g` at `z`, then `∑_g c_g χ g = p_z(r)`. -/
+/-- **The majorant as a trigonometric polynomial.** If `r ∈ L_z^⊥` and `χ g = e(⟨g, r⟩)` for every
+frequency `g` at `z`, then `∑_g c_g χ g = p_z(r)`. -/
 theorem listMajorant_sum_eq_majorant {r : cubeSites ω₀ z (Θ.m + 1) → UnitAddCircle}
     (hr : r ∈ torusAnnihilator (localLattice ω₀ z Θ.m Γ.A)) {χ : (Site d → ℤ) → ℂ}
     (hχ : ∀ g ∈ (listMajorant Γ Θ ω₀).freq z,

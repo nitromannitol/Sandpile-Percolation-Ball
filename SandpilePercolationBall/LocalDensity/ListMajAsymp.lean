@@ -4,13 +4,9 @@ import SandpilePercolationBall.LocalDensity.PropTestLower
 /-!
 # Asymptotics for the numerical conditions of the majorants of the lists
 
-At the scale `L = log R`, the logarithm `x = log D` of the scale of a list satisfies
-`0.75 L^{0.612} ≤ x ≤ 1.5 L^{0.612} + 1`. This file collects the elementary asymptotic
-inequalities, in terms of `L` and `D`, behind `ListMajNumeric`.
-
-## Main definitions
-
-* `LogScale`: the bounds `0.75 L^{0.612} ≤ log D ≤ 1.5 L^{0.612} + 1` with `1 ≤ L`.
+The scale `D` of a list satisfies `0.75 L^{0.612} ≤ log D ≤ 1.5 L^{0.612} + 1`, where
+`L = log R`. This file collects the elementary inequalities in `L` and `D` behind
+`ListMajNumeric`.
 -/
 
 open Filter Topology
@@ -180,7 +176,7 @@ theorem eventually_band_le :
     linarith
   exact_mod_cast h3
 
-/-- The signals fit in the step of the annuli. -/
+/-- The cube about the large drop fits in the width of the annuli. -/
 theorem eventually_signal_le (B : ℕ) :
     ∀ᶠ L : ℝ in atTop, ∀ D : ℕ, LogScale L D →
       ⌈(D : ℝ) ^ (0.84 : ℝ)⌉₊ + (B + 5) + 1 ≤ ⌈4 * (D : ℝ) ^ (0.85 : ℝ)⌉₊ := by
@@ -260,7 +256,7 @@ theorem eventually_rank_le {A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 3 �
     Real.rpow_le_rpow_of_exponent_le hx1 hC
   linarith
 
-/-- The tangent estimate `C_tan R^{1-γ} + G d D² B (C_reg (log D)^k) ≤ C R^{1-γ}`. -/
+/-- The estimate for the drops of `H`: `C_tan R^{1-γ} + G d D² B (C_reg (log D)^k) ≤ C R^{1-γ}`. -/
 theorem eventually_tangent {Ctan C G Creg γ : ℝ} (B d k : ℕ) (hγ : γ < 1) (hC : Ctan + 1 ≤ C) :
     ∀ᶠ L : ℝ in atTop, ∀ (D : ℕ) (R : ℝ), LogScale L D → Real.exp L = R →
       Ctan * R ^ (1 - γ) + G * (d * (D : ℝ) ^ 2) * (B * (Creg * Real.log D ^ k)) ≤

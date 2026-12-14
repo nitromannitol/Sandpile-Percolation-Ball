@@ -4,23 +4,10 @@ import SandpilePercolationBall.LocalDensity.Interface
 /-!
 # Measurability of the test events
 
-For a fixed bond configuration `ω` and a finite set `D`, the phase potential `v_D(r)` is a Borel
-function of the phase `r`. Indeed `v_D(r) = fracRep ∘ r + k` for an integer function `k` vanishing
-off `D`, and by the characterization of the phase potential, `k` is the integer function for which
-`fracRep ∘ r + k` has an integer, stable and burnable Laplacian on `D` (or `k = 0` when `L r ≠ 0`
-somewhere on `D`). For each of the countably many candidates `k`, this is a Borel condition on
-`r`: the stability and burnability of an integer function on `D` only depend on its values on
-`D`, which range over a countable set. Hence the test events `B_z(η)` are Borel sets of phases.
-
-## Main statements
-
-* `measurable_fracRep`: the representative in `[0, 1)` is a Borel function on `𝕋`.
-* `measurable_laplacian`: the Laplacian of a measurable family of functions is measurable.
-* `phasePotential_eq_fracRep_add_iff`: the integer part of the phase potential, characterized
-  through the Laplacian of the candidates.
-* `measurable_phasePotential`: the phase potential of a measurable family of phases is
-  measurable.
-* `measurableSet_testEvent`: the test events are Borel sets of phases.
+For a fixed bond configuration `ω` and a finite set `D`, the potential `v_D(r)` is a Borel
+function of `r`: it equals `fracRep ∘ r + k` for an integer function `k` vanishing off `D`, there
+are countably many choices of `k`, and each is selected by a Borel condition on `r`. Hence the
+test events `B_z(η)` are Borel sets (`measurableSet_testEvent`).
 -/
 
 open MeasureTheory
@@ -51,21 +38,22 @@ theorem measurable_laplacian {X G : Type*} [MeasurableSpace X] [AddCommGroup G] 
     · simp only [h, Bool.false_eq_true, ↓reduceIte]
       exact measurable_const
 
-/-- Stability on `D` only depends on the values on `D`. -/
+/-- Stability on `D` depends only on the values on `D`. -/
 theorem isStableOn_congr {s s' : Site d → ℤ} {D : Set (Site d)} (h : Set.EqOn s s' D) :
     IsStableOn ω s D ↔ IsStableOn ω s' D :=
   forall₂_congr fun x hx => by rw [h hx]
 
-/-- Burnability on `D` only depends on the values on `D`. -/
+/-- The absence of forbidden subconfigurations on `D` depends only on the values on `D`. -/
 private theorem isBurnable_iff_of_eqOn {s s' : Site d → ℤ} {D : Set (Site d)}
     (h : Set.EqOn s s' D) : IsBurnable ω s D ↔ IsBurnable ω s' D := by
   refine forall_congr' fun E => forall_congr' fun _ => forall_congr' fun hED => ?_
   exact exists_congr fun x => and_congr_right fun hx => by rw [h (hED hx)]
 
-/-- **The integer part of the phase potential.** Let `D` be a finite set of sites of the infinite
-cluster, `ρ` a phase and `k` an integer function on `D`. Then `v_D(ρ) = fracRep ∘ ρ + k` on `D`
-exactly when either `L ρ = 0` on `D` and the Laplacian of `fracRep ∘ ρ + k` is, on `D`, an
-integer, stable and burnable function, or `L ρ ≠ 0` somewhere on `D` and `k = 0`. -/
+/-- **The integer part of the potential.** Let `D` be a finite set of sites of the infinite
+cluster, `ρ` a function with values in `𝕋` and `k` an integer function on `D`. Then
+`v_D(ρ) = fracRep ∘ ρ + k` on `D` exactly when either `Δρ = 0` on `D` and `-Δ(fracRep ∘ ρ + k)`
+is, on `D`, an integer, stable function with no forbidden subconfiguration, or `Δρ ≠ 0` somewhere
+on `D` and `k = 0`. -/
 theorem phasePotential_eq_fracRep_add_iff {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (ρ : Site d → UnitAddCircle) (k : D → ℤ) :
     (∀ y ∈ D, phasePotential ω D ρ y = fracRep (ρ y) + extendByZero D k y) ↔
@@ -108,8 +96,8 @@ theorem phasePotential_eq_fracRep_add_iff {D : Finset (Site d)}
     · rintro rfl y _
       rw [extendByZero_zero, Pi.zero_apply, Int.cast_zero, add_zero]
 
-/-- **Measurability of the phase potential.** For a measurable family of phases `ρ`, the phase
-potential `v_D(ρ a)` at a site `x` is a measurable function of `a`. -/
+/-- **Measurability of the potential.** For a measurable family of functions `ρ a` with values in
+`𝕋`, the potential `v_D(ρ a)` at a site `x` is a measurable function of `a`. -/
 theorem measurable_phasePotential {X : Type*} [MeasurableSpace X] {ρ : X → Site d → UnitAddCircle}
     (hρ : ∀ y, Measurable fun a => ρ a y) (D : Finset (Site d)) (x : Site d) :
     Measurable fun a => phasePotential ω D (ρ a) x := by
@@ -133,7 +121,7 @@ theorem measurable_phasePotential {X : Type*} [MeasurableSpace X] {ρ : X → Si
     refine (MeasurableSet.const _).inter ((MeasurableSet.const _).inter (hforall _ fun y => ?_))
     exact measurable_laplacian (fun y' => (hfr y').add measurable_const) y
       (measurableSet_singleton _)
-  -- On the fiber of `k`, the phase potential is `fracRep ∘ ρ + k` everywhere.
+  -- On the fiber of `k`, the potential is `fracRep ∘ ρ + k` everywhere.
   have heq : ∀ (k : D → ℤ) (a : X),
       (∀ y ∈ D, phasePotential ω D (ρ a) y = fracRep (ρ a y) + extendByZero D k y) →
         phasePotential ω D (ρ a) x = fracRep (ρ a x) + extendByZero D k x := fun k a h => by
@@ -157,21 +145,20 @@ theorem measurable_phasePotential {X : Type*} [MeasurableSpace X] {ρ : X → Si
   rw [hpre]
   exact MeasurableSet.iUnion fun k => (hfib k).inter (((hfr x).add measurable_const) hU)
 
-/-- The extension by zero of a phase on `S` is a measurable function of the phase. -/
+/-- The extension by zero of a function on `S` is a measurable function of it. -/
 theorem measurable_extendPhase_apply {S : Finset (Site d)} (y : Site d) :
     Measurable fun r : S → UnitAddCircle => extendPhase r y := by
   by_cases hy : y ∈ S
   · simpa only [extendPhase_of_mem _ hy] using measurable_pi_apply (⟨y, hy⟩ : S)
   · simpa only [extendPhase_of_notMem _ hy] using measurable_const
 
-/-- The phase potential of the extension by zero of a phase on `S` is a measurable function of
-the phase. -/
+/-- The potential of the extension by zero of a function on `S` is a measurable function of it. -/
 theorem measurable_phasePotential_extendPhase {S : Finset (Site d)} (D : Finset (Site d))
     (x : Site d) :
     Measurable fun r : S → UnitAddCircle => phasePotential ω D (extendPhase r) x :=
   measurable_phasePotential measurable_extendPhase_apply D x
 
-/-- **The test events are Borel sets of phases.** -/
+/-- **The test events are Borel sets.** -/
 theorem measurableSet_testEvent (ω : Config d) (z : Site d) (m : ℕ) (lam η : ℝ) :
     MeasurableSet (testEvent ω z m lam η) := by
   unfold testEvent

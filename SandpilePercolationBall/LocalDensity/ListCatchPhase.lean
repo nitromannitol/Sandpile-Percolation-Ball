@@ -1,17 +1,13 @@
 import SandpilePercolationBall.LocalDensity.ListCatchScale
 
 /-!
-# Phases under a change of lift, and the index of `(simul)` for the lists
+# The functions `r_z` under a change of coordinates, and the annulus index of a list
 
-Two coordinate lifts differing by a constant vector `c` on the infinite cluster give phases
-`r_z` differing by the constant `⟨b, c⟩` (`testPhase_add_const`). For the poles supported on the
-sets `S_z`, `z ∈ Z`, with `#Z ≤ N`, some index `i < I = ⌊D^{0.02}⌋` satisfies the comparison
-`N_i ≤ 32 (r + 1) N_{i+1}` of `(simul)` at a large scale (`exists_simul_index_poleSpace`).
-
-## Main statements
-
-* `testPhase_add_const`: the phase under a constant change of lift.
-* `exists_simul_index_poleSpace`: the index of `(simul)` for the poles of a list.
+Two choices of harmonic coordinates which differ by a constant vector `c` on the infinite cluster
+give functions `r_z` which differ by the constant `⟨b, c⟩` (`testPhase_add_const`). For the
+charges supported on the sets `S_z`, `z ∈ Z`, with `#Z ≤ N`, some annulus index `i < ⌊D^{0.02}⌋`
+satisfies a comparison of norms, a form of Lemma 6.10, at a large scale
+(`exists_simul_index_poleSpace`).
 -/
 
 open Finset
@@ -21,8 +17,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The phase under a constant change of lift.** If `Ψ = Φ + c` on the infinite cluster, then
-the phase `r_z` computed with `Ψ`, shifted by `⟨b, c⟩`, is the phase computed with `Φ`. -/
+/-- **The function `r_z` under a constant change of coordinates.** If `Ψ = Φ + c` on the infinite
+cluster, then the function `r_z` computed with `Ψ`, shifted by `⟨b, c⟩`, is the one computed with
+`Φ`. -/
 theorem testPhase_add_const {ω : Config d} {Φ Ψ : Site d → Space d} {c : Space d}
     (h : ∀ x ∈ infiniteCluster ω, Ψ x = Φ x + c) (H : Site d → ℝ) (t : ℝ) (A m : ℕ)
     (z : Site d) (b : Space d) :
@@ -40,7 +37,7 @@ theorem listFloor_pos {n : ℕ} (hR : 0 < scale d n) : 0 < listFloor d n := by
   unfold listFloor
   exact Real.toNNReal_pos.2 (inv_pos.2 (pow_pos hR 2))
 
-/-- The poles of a list with at most `N` centres are carried by at most `r = N (2m + 3)^d`
+/-- The charges of a list with at most `N` centers are carried by at most `r = N (2m + 3)^d`
 sites. -/
 theorem card_poleSites_le (ω : Config d) {Θ : ListData d} {n : ℕ} {Z : Finset (Site d)}
     (hZ : Z.card ≤ listN Θ n) : (poleSites ω Z Θ.m).card ≤ listRank Θ n := by
@@ -54,12 +51,12 @@ theorem card_poleSites_le (ω : Config d) {Θ : ListData d} {n : ℕ} {Z : Finse
     _ = Z.card * (2 * Θ.m + 3) ^ d := by rw [sum_const, smul_eq_mul]
     _ ≤ listRank Θ n := Nat.mul_le_mul_right _ hZ
 
-/-- **The index of `(simul)` for the poles of a list.** Let `d ≥ 2`, `a > 0` and `g` the
-normalized Green function. At a large scale, for at most `N` centres `Z` and every start `o`,
-some index `i < I = ⌊D^{0.02}⌋` satisfies `N_i f ≤ 32 (r + 1) N_{i+1} f` for all poles `f`
-supported on the sets `S_z`, neutral on each, where `N_i` is the norm with floor `R^{-2}` on the
-open bonds of the infinite cluster within sup distance `B + 5` of the annuli `A_i` about the
-starts of the copies of the list. -/
+/-- **The annulus index for the charges of a list**, a form of Lemma 6.10. Let `d ≥ 2`, `a > 0`
+and `g` the normalized Green function. At a large scale, for at most `N` centers `Z` and every
+start `o`, some index `i < I = ⌊D^{0.02}⌋` satisfies `N_i f ≤ 32 (r + 1) N_{i+1} f` for all
+charges `f` supported on the sets `S_z`, neutral on each, where `N_i` is the norm with floor
+`R^{-2}` on the open bonds of the infinite cluster within sup distance `B + 5` of the annuli `A_i`
+about the left endpoints of the groups of the list. -/
 theorem exists_simul_index_poleSpace (hd : 2 ≤ d) {a : ℝ} (ha : 0 < a) {ω : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {Θ : ListData d}
     {n : ℕ} (hs : ListScaleGood Θ n) {Z : Finset (Site d)} (hZ : Z.card ≤ listN Θ n)

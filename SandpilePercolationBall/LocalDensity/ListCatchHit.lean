@@ -4,27 +4,13 @@ import SandpilePercolationBall.LocalDensity.ListCatchPhase
 /-!
 # Catching a violation at one scale
 
-Section 7 of the source (S2(a), (c), S3). At a large scale `n`, a violation of Proposition `test`
-for a coordinate lift `Φ` lies in the list event of an admissible label, provided the
-configuration satisfies the conditions `ListCatchConditions` at the scale `n`: uniqueness of
-coordinate lifts (also on all finite modifications), a normalized Green function, regularity at
-scale `D` about every translation of the lists, the tangent estimate at interior margin `δ / 2`,
-at most `α R^d / 4` bad or marked sites and at most `α R^d / 4` sites in the shell of width `2δ`
-in the cube `Q_{⌈(|X₀| + ρ) R⌉}(0)`, and the numeric conditions `ListScaleGood`.
+At a large scale `n`, a violation of the tests of `PropTest` for harmonic coordinates `Φ` lies in
+the list event of an admissible label, provided the conditions `ListCatchConditions` hold at that
+scale (`exists_mem_listLabels_of_testViolation`).
 
-The proof: discarding the bad and marked centres and those in the shell leaves at least
-`α R^d / 2` good centres; by the pigeonhole principle some translate `o` of the list hits at least
-`c₁ N` of them, `c₁ = α / (2 τ)` with `τ R^d` the number of translations; the hits, with the slope
-labels `b_z / (ζ m)`, form a labelled list, and the index `i` comes from `(simul)`.
-
-## Main definitions
-
-* `ListCatchConditions`: the conditions at one scale.
-
-## Main statements
-
-* `exists_mem_listLabels_of_testViolation`: a violation lies in the list event of an admissible
-  label.
+After discarding the centers that are bad, marked or near the boundary of the ball, at least
+`α R^d / 2` remain. Some translate of the list contains at least `c₁ N` of them, and the annulus
+index comes from the comparison of norms, as in Lemma 6.10.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -36,11 +22,11 @@ variable {d : ℕ}
 
 open Classical in
 /-- **The conditions at one scale** on the configuration `ω`, for the density `α` of the
-violations: uniqueness of coordinate lifts, also on all finite modifications; a normalized Green
-function; regularity at scale `D` about every translation; the tangent estimate at interior
-margin `δ / 2` for the chosen lift; at most `α R^d / 4` sites of `Q_{⌈(|X₀| + ρ) R⌉}(0)` failing
-`E_m` or marked, and at most `α R^d / 4` of them in the shell `R (ρ - 2δ) < |z - R X₀| ≤ R ρ`;
-and the numeric conditions. -/
+violations: uniqueness of harmonic coordinates, also after changing finitely many bonds; a
+normalized Green function; regularity at scale `D` about every translation; the estimate for the
+drops of `H` at interior margin `δ / 2`; at most `α R^d / 4` sites of `Q_{⌈(|X₀| + ρ) R⌉}(0)`
+failing `E_m` or marked, and at most `α R^d / 4` of them in the shell
+`R (ρ - 2δ) < |z - R X₀| ≤ R ρ`; and the numeric conditions. -/
 structure ListCatchConditions (Γ : ListEnv d) (Θ : ListData d) (α : ℝ) (n : ℕ) (ω : Config d) :
     Prop where
   unique : CoordinateLiftsUnique ω
@@ -63,7 +49,7 @@ structure ListCatchConditions (Γ : ListEnv d) (Θ : ListData d) (α : ℝ) (n :
     α / 4 * scale d n ^ d
   scale : ListScaleGood Θ n
 
-/-- At a large scale, the centres of a list lie in `Q_{D²}` about its start. -/
+/-- At a large scale, the centers of a list lie in `Q_{D²}` about its start. -/
 theorem listCentre_mem_siteCubeAt {Γ : ListEnv d} {Θ : ListData d} (hK : 1 ≤ Γ.K)
     (hΘ : Θ.IsValid Γ) {n : ℕ} (hs : ListScaleGood Θ n) (o : Site d) {t : ℕ}
     (ht : t < listN Θ n) : listCentre Γ Θ n o t ∈ siteCubeAt o (listD Θ n ^ 2) := by
@@ -90,8 +76,8 @@ theorem norm_sub_le_of_mem_siteCubeAt_sq {Θ : ListData d} {n : ℕ} (hs : ListS
 
 /-- **A violation lies in the list event of an admissible label.** Let `d ≥ 2`, `a > 0`, `K ≥ 1`,
 valid data and `α > 0`. If the conditions `ListCatchConditions` hold at the scale `n` and the
-family `Z` violates Proposition `test` for the coordinate lift `Φ`, then some admissible label
-with at least `α N / (2 τ)` centres has `ω` in its list event. -/
+family `Z` violates the tests for the harmonic coordinates `Φ`, then some admissible label with at
+least `α N / (2 τ)` centers has `ω` in its list event. -/
 theorem exists_mem_listLabels_of_testViolation (hd : 2 ≤ d) {Γ : ListEnv d} {Θ : ListData d}
     (ha : 0 < Γ.a) (hK : 1 ≤ Γ.K) (hΘ : Θ.IsValid Γ) {α cstar : ℝ} (hα : 0 < α) {n : ℕ}
     {ω : Config d} {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω 0 Φ)
@@ -113,7 +99,7 @@ theorem exists_mem_listLabels_of_testViolation (hd : 2 ≤ d) {Γ : ListEnv d} {
     have h := (hZ z hz).2.1
     have : (0 : ℝ) ≤ (torsionRadius d Γ.A : ℝ) * Θ.m := by positivity
     linarith
-  /- The good centres: `E_m` holds, unmarked, at interior margin `2δ`. -/
+  /- The good centers: `E_m` holds, unmarked, at interior margin `2δ`. -/
   set F := Z.filter fun z => (shiftConfig z ω ∈ Γ.E Θ.m ∧
     ¬ IsMarkedSite (listProtectSetup Γ Θ.m) (liftMoment Γ.coord) Θ.s₀ ω z) ∧
     dist (toEuclidean z) (scale d n • Θ.X₀) ≤ scale d n * (Θ.ρ - 2 * Θ.δ) with hF
@@ -140,7 +126,7 @@ theorem exists_mem_listLabels_of_testViolation (hd : 2 ≤ d) {Γ : ListEnv d} {
       ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _))
     have h1' : (Z.card : ℝ) ≤ F.card + Bad.card + Sh.card := by exact_mod_cast h1
     linarith
-  /- The pigeonhole principle gives a start `o` and the hits `S`. -/
+  /- The pigeonhole principle gives a start `o` and a set `S` of indices. -/
   obtain ⟨o, ho, S, hSF, hScard⟩ := exists_listHits hd0 hK hΘ hs hFcard
     (fun z hz => hZball z (mem_filter.1 hz).1)
   let cen : Fin (listN Θ n) → Site d := fun t => listCentre Γ Θ n o t

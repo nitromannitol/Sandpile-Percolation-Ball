@@ -5,23 +5,13 @@ import SandpilePercolationBall.LocalDensity.ListMajAsympLower
 /-!
 # The numerical conditions of the majorants of the lists
 
-Section 7 of the source. At the scale `n`, with `R = n^{1/d}`, `D = listD Θ n`, `N = listN Θ n`
-and `s = 2^j s₀` the size of the copies, `log D` is of order `(log R)^{0.612}`, `N ≤ 2 log R` and
-`s^{1.3} ≤ (log R)^{0.884}`. Hence, for every choice of the constants, the finitely many
-inequalities used by the majorants of the lists hold for all large `n` (`ListMajNumeric`).
+At the scale `n`, with `R = n^{1/d}`, `D = listD Θ n`, `N = listN Θ n` and `s = 2^j s₀` the size
+of the groups, `log D` is of order `(log R)^{0.612}`, `N ≤ 2 log R` and
+`s^{1.3} ≤ (log R)^{0.884}`. Hence all the inequalities used by the majorants of the lists hold
+for all large `n` (`eventually_listMajNumeric`).
 
-The regularity events at scale `D` about `o` give the bounds on the drops of the coordinate lifts
-and the connectivity of the bands used in Section 7 (`RegularAt`).
-
-## Main definitions
-
-* `RegularAt`: the two properties of regularity at scale `D` about `o` used in Section 7.
-* `ListMajNumeric`: the numerical conditions at the scale `n`.
-
-## Main statements
-
-* `RegularityInput.exists_regularAt`: regular configurations have these properties for large `D`.
-* `eventually_listMajNumeric`: the numerical conditions hold for all large `n`.
+`RegularAt` collects the two properties of regularity at scale `D` which are used: bounds on the
+drops of the harmonic coordinates and connectivity inside annuli.
 -/
 
 open MeasureTheory Filter Topology
@@ -31,10 +21,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The properties of regularity at scale `D` about `o` used in Section 7: the drops of every
-coordinate lift across the open bonds of `V` starting in the bands `r ± D / 8` about the sites
-`z ∈ Q_{D²}(o)`, `D ≤ r ≤ 2 D`, are at most `C (log D)^k`, and the initial sites of the cut edges
-of `V ∩ Q_r(z)` are joined to a common site of `V` by open paths inside the band. -/
+/-- The properties of regularity at scale `D` about `o`: the drops of all harmonic coordinates
+across the open bonds of `V` starting in the annuli `r ± D / 8` about the sites `z ∈ Q_{D²}(o)`,
+`D ≤ r ≤ 2 D`, are at most `C (log D)^k`, and the initial sites of the bonds leaving
+`V ∩ Q_r(z)` are joined to a common site of `V` by open paths inside the annulus. -/
 structure RegularAt (D : ℕ) (o : Site d) (ω : Config d) (C : ℝ) (k : ℕ) : Prop where
   lift_drop : ∀ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ →
     ∀ z ∈ latticeCube o (D ^ 2), ∀ r : ℕ, D ≤ r → r ≤ 2 * D → ∀ x y : Site d,
@@ -54,18 +44,19 @@ theorem RegularityInput.exists_regularAt {p : unitInterval} {Reg : ℕ → Site 
   filter_upwards [hdrop, h.band] with D hD hB o ω hω
   exact ⟨hD o ω hω, hB o ω hω⟩
 
-/-- The lower bound `exp(-P₀ - s^{1.3}) / (2 D)^{2d+1}` of the norms of the poles of a list at the
-scale `n`. -/
+/-- The lower bound `exp(-P₀ - s^{1.3}) / (2 D)^{2d+1}` of the norms of the charges of a list at
+the scale `n`. -/
 noncomputable def listLowerLevel (Θ : ListData d) (n : ℕ) : ℝ :=
   protectBound d Θ.s₀ (listExp (scale d n) Θ.s₀) / (2 * listD Θ n : ℝ) ^ (2 * d + 1)
 
-/-- The upper bound `(1 + r) N(m, d)` of the norms of the poles of a list at the scale `n`. -/
+/-- The upper bound `(1 + r) N(m, d)` of the norms of the charges of a list at the scale `n`. -/
 noncomputable def listUpperLevel (Θ : ListData d) (n : ℕ) : ℝ :=
   (1 + listRank Θ n) * majorantDegree d Θ.m
 
 /-- **The numerical conditions** of the majorants of the lists at the scale `n`, for the constant
-`C` of (finiteF), the bound `G` on the gradient of the paraboloid and its Lipschitz constant, the
-constants `C_reg, k` of the drops of the lifts and the lower bound `c_*` of the test slopes. -/
+`C` of `FiniteFData`, the bound `G` on the gradient of `P_t` and its Lipschitz constant, the
+constants `C_reg, k` of the drops of the harmonic coordinates and the lower bound `c_*` on
+`|R ∇P_t(z / R) + b_z|`. -/
 structure ListMajNumeric (Γ : ListEnv d) (Θ : ListData d) (C G Creg cstar : ℝ) (k n : ℕ) :
     Prop where
   scaleGood : ListScaleGood Θ n

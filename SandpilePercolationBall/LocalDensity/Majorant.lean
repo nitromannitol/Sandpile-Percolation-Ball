@@ -6,42 +6,18 @@ import SandpilePercolationBall.LocalDensity.PhaseShift
 import SandpilePercolationBall.Probability.CosKernel
 
 /-!
-# The trigonometric majorant of a test event
+# The majorant of a test event
 
-Fix a centre `z`, let `S_z = cubeSites ω z (m + 1)`, let `𝒯_z` be the local group, the
-annihilator of `localLattice ω z m A` in `𝕋^{S_z}`, and `μ_z = localHaar ω z m A` its Haar
-probability measure. The indicator of the test event `B_z(η) = testEvent ω z m lam η` is bounded
-by the nonnegative function (display `(poly)`)
+Fix a center `z`, let `S_z = cubeSites ω z (m + 1)`, let `L_z = localLattice ω z m A`, let
+`L_z^⊥` be its annihilator in `𝕋^{S_z}`, and let `μ_z = localHaar ω z m A` be the Haar
+probability measure of `L_z^⊥`. This file defines the function
 ```
-  1_{B_z(η)}(r) ≤ p_z(r) = (2 / Z) ∫_0^1 ∫ 1_{B_z(η/2)}(r + c 𝟙 + h) K_N(h) dμ_z(h) dc,
+  p_z(r) = (2 / Z) ∫_0^1 ∫ 1_{B_z(η/2)}(r + c 𝟙 + h) K_N(h) dμ_z(h) dc,
 ```
-where `K_N(h) = ∏_x cos^{2N}(π h_x)` and `Z = ∫ K_N dμ_z`. On `𝒯_z`, `p_z` is a trigonometric
-polynomial with mean `2 μ_z(B_z(η / 2))` (see `MajorantFourier.lean`).
-
-* **Neutrality.** Every representable charge has total sum zero: if `f = L w` with `w` finitely
-  supported, then `∑ f = ∑ w · L 𝟙 = 0`. Hence every constant phase `c 𝟙` lies in `𝒯_z`.
-* **Stability under small translations.** If `r ∈ B_z(η)`, `c ∈ [0, 1]` and `h ∈ 𝒯_z` has all
-  its coordinates within `1 / (8 d)` of `0`, then `r + c 𝟙 + h ∈ B_z(η / 2)` as soon as
-  `η m² ≥ 6`. The translation by `c` moves the phase potential by `c` up to one. The translation
-  by `h` moves it by `h̃` up to one, where `|h̃| < 1 / (8 d)` are signed representatives of `h`:
-  their Laplacian is an integer of absolute value less than one on `D_m(z)`, hence zero. In
-  total the phase potential moves by at most `3 ≤ η m² / 2`.
-* **The bound.** At least half of the mass of `K_N` lies on such `h` once
-  `cos^{2N}(π / (8 d)) ≤ (2N + 1)^{-(2m+3)^d} / 2`, since `Z ≥ (2N + 1)^{-|S_z|}` and
-  `|S_z| ≤ (2m + 3)^d`; hence `1 ≤ p_z(r)` on `B_z(η)`.
-
-## Main definitions
-
-* `majorant ω z m A N lam η`: the majorant `p_z`.
-
-## Main statements
-
-* `sum_eq_zero_of_mem_representableLattice`, `const_mem_torusAnnihilator_localLattice`:
-  neutrality, and constant phases in `𝒯_z`.
-* `add_const_add_mem_testEvent`: stability of the test events under small translations.
-* `eventually_six_le_mul_sq`, `eventually_cos_pow_le_majorant`: the conditions on `m` and `N`.
-* `two_div_integral_cosKernel_localHaar_le`: `2 / Z ≤ 2 (2N + 1)^{(2m+3)^d}`.
-* `indicator_le_majorant`: the bound `(poly)`.
+where `K_N(h) = ∏_x cos^{2N}(π h_x)` and `Z = ∫ K_N dμ_z`, and proves that it is at least the
+indicator of the test event `B_z(η) = testEvent ω z m lam η` when `η m² ≥ 6` and `N` is large
+(`indicator_le_majorant`). This is the construction of Lemma 5.1; its Fourier coefficients are
+treated in `MajorantFourier.lean`.
 -/
 
 open MeasureTheory UnitAddTorus Filter
@@ -51,14 +27,14 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Neutrality of representable charges -/
+/-! ### Neutrality of charges with compact potentials -/
 
 section Neutral
 
 variable {S : Finset (Site d)} {P : Set (Site d)}
 
-/-- **Representable charges are neutral.** If the charge `f` on `S`, extended by zero, is `L w`
-for a finitely supported `w`, then `∑_x f x = ∑_y w(y) (L 𝟙)(y) = 0`. -/
+/-- **Charges with a compact potential are neutral.** If the charge `f` on `S`, extended by zero,
+is `-Δ w` for a finitely supported `w`, then `∑_x f x = 0`. -/
 theorem sum_eq_zero_of_mem_representableLattice {f : S → ℤ}
     (hf : f ∈ representableLattice ω S P) : ∑ s, f s = 0 := by
   classical
@@ -81,17 +57,17 @@ theorem sum_eq_zero_of_mem_representableLattice {f : S → ℤ}
       _ = 0 := Finset.sum_eq_zero fun y _ => by rw [laplacian_const, smul_zero]
   exact_mod_cast hsum
 
-/-- The charges of the local lattice are neutral. -/
+/-- The charges in `L_z` are neutral. -/
 theorem sum_eq_zero_of_mem_localLattice {z : Site d} {m A : ℕ} {f : cubeSites ω z (m + 1) → ℤ}
     (hf : f ∈ localLattice ω z m A) : ∑ s, f s = 0 :=
   sum_eq_zero_of_mem_representableLattice hf
 
-/-- Constant phases lie in the annihilator of the representable charges. -/
+/-- Constant functions lie in the annihilator of the charges with compact potentials. -/
 theorem const_mem_torusAnnihilator_representableLattice (a : UnitAddCircle) :
     (fun _ : S => a) ∈ torusAnnihilator (representableLattice ω S P) := fun f hf => by
   rw [← Finset.sum_smul, sum_eq_zero_of_mem_representableLattice hf, zero_smul]
 
-/-- **Constant phases lie in the local group `𝒯_z`.** -/
+/-- **Constants lie in `L_z^⊥`.** -/
 theorem const_mem_torusAnnihilator_localLattice (z : Site d) (m A : ℕ) (a : UnitAddCircle) :
     (fun _ : cubeSites ω z (m + 1) => a) ∈ torusAnnihilator (localLattice ω z m A) :=
   const_mem_torusAnnihilator_representableLattice a
@@ -102,9 +78,9 @@ end Neutral
 
 section Translation
 
-/-- **Stability of the test events under small translations.** Let `A ≥ 1` and
-`η m² ≥ 6`. If `r ∈ B_z(η)`, `c ∈ [0, 1]`, and `h` lies in the local group `𝒯_z` with all its
-coordinates at distance less than `1 / (8 d)` from `0`, then `r + c 𝟙 + h ∈ B_z(η / 2)`. -/
+/-- **Stability of the test events under small translations.** Let `A ≥ 1` and `η m² ≥ 6`. If
+`r ∈ B_z(η)`, `c ∈ [0, 1]`, and `h ∈ L_z^⊥` has all its coordinates at distance less than
+`1 / (8 d)` from `0`, then `r + c 𝟙 + h ∈ B_z(η / 2)`. -/
 theorem add_const_add_mem_testEvent {z : Site d} {m A : ℕ} {lam η c : ℝ} (hA : 1 ≤ A)
     (hη : 6 ≤ η * m ^ 2) (hc₀ : 0 ≤ c) (hc₁ : c ≤ 1)
     {r h : cubeSites ω z (m + 1) → UnitAddCircle} (hr : r ∈ testEvent ω z m lam η)
@@ -182,7 +158,7 @@ theorem eventually_six_le_mul_sq {η : ℝ} (hη : 0 < η) : ∀ᶠ m : ℕ in a
 
 end Translation
 
-/-! ### The cosine-power kernel on the local group -/
+/-! ### The cosine-power kernel on `L_z^⊥` -/
 
 section Kernel
 
@@ -193,7 +169,7 @@ theorem card_cubeSites_le (ω : Config d) (z : Site d) (n : ℕ) :
   rw [← card_siteCubeAt z n]
   exact Finset.card_filter_le _ _
 
-/-- The mass `Z = ∫ K_N dμ_z` of the cosine-power kernel on the local group is positive. -/
+/-- The mass `Z = ∫ K_N dμ_z` of the cosine-power kernel is positive. -/
 theorem integral_cosKernel_localHaar_pos (ω : Config d) (z : Site d) (m A N : ℕ) :
     0 < ∫ h, cosKernel N h ∂localHaar ω z m A :=
   lt_of_lt_of_le (by positivity)
@@ -274,9 +250,9 @@ theorem integrable_indicator_add_mul_cosKernel {B : Set (S → UnitAddCircle)}
 end Majorant
 
 variable (ω) in
-/-- **The majorant** `p_z` (display `(poly)`): for a phase `r` on `S_z`,
+/-- **The majorant** `p_z`, as in Lemma 5.1: for a function `r` on `S_z` with values in `𝕋`,
 `p_z(r) = (2 / Z) ∫_0^1 ∫ 1_{B_z(η/2)}(r + c 𝟙 + h) K_N(h) dμ_z(h) dc`, where `μ_z` is the Haar
-probability measure of the local group, `K_N = cosKernel N` and `Z = ∫ K_N dμ_z`. -/
+probability measure of `L_z^⊥`, `K_N = cosKernel N` and `Z = ∫ K_N dμ_z`. -/
 noncomputable def majorant (z : Site d) (m A N : ℕ) (lam η : ℝ)
     (r : cubeSites ω z (m + 1) → UnitAddCircle) : ℝ :=
   2 / (∫ h, cosKernel N h ∂localHaar ω z m A) *
@@ -290,9 +266,9 @@ theorem majorant_nonneg (z : Site d) (m A N : ℕ) (lam η : ℝ)
     (integral_nonneg fun _ => integral_nonneg fun h =>
       mul_nonneg (indicator_one_mem_Icc _ _).1 (cosKernel_nonneg N h))
 
-/-- **The majorant bounds the indicator of the test event** (display `(poly)`). Let
-`A ≥ 1`, `η m² ≥ 6`, and let `N` satisfy `cos^{2N}(π / (8 d)) ≤ (2N + 1)^{-(2m+3)^d} / 2`. Then
-`1_{B_z(η)} ≤ p_z` on all phases on `S_z`. -/
+/-- **The majorant bounds the indicator of the test event**, as in Lemma 5.1(a). Let `A ≥ 1`,
+`η m² ≥ 6`, and let `N` satisfy `cos^{2N}(π / (8 d)) ≤ (2N + 1)^{-(2m+3)^d} / 2`. Then
+`1_{B_z(η)} ≤ p_z`. -/
 theorem indicator_le_majorant {z : Site d} {m A N : ℕ} {lam η : ℝ} (hA : 1 ≤ A)
     (hη : 6 ≤ η * m ^ 2)
     (hN : Real.cos (π / (8 * d)) ^ (2 * N) ≤ ((2 * N + 1 : ℝ) ^ (2 * m + 3) ^ d)⁻¹ / 2)
@@ -310,7 +286,7 @@ theorem indicator_le_majorant {z : Site d} {m A N : ℕ} {lam η : ℝ} (hA : 1 
   set F : ℝ → (cubeSites ω z (m + 1) → UnitAddCircle) → ℝ := fun c h =>
     (testEvent ω z m lam (η / 2)).indicator 1 (r + (fun _ => (c : UnitAddCircle)) + h) *
       cosKernel N h with hF
-  -- The degree condition, for the actual number of sites of `S_z`.
+  -- The degree condition, for the number of sites of `S_z`.
   have hcard : Fintype.card (cubeSites ω z (m + 1)) ≤ (2 * m + 3) ^ d := by
     rw [Fintype.card_coe]
     exact card_cubeSites_le ω z (m + 1)

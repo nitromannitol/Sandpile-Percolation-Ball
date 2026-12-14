@@ -4,20 +4,10 @@ import SandpilePercolationBall.LocalDensity.LawsTight
 # Interpolation error and the support of limit laws
 
 Assume `d ≥ 2`, `θ, κ > 0`, and that the Green function input with the conductivity `θ κ` and the
-density input with the density `θ` hold almost surely.
-
-**Theorem** (`tendsto_interp_error`). For every `ε > 0`, the annealed probability that
-`max_{x ∈ D_m} |Ṽ_m(x / m) - v_m(x) / m²| > ε` tends to `0`. This follows from the uniform
-interpolation error for each good configuration by dominated convergence.
-
-**Theorem** (`ae_mem_limitProfiles_of_tendsto`). Every weak limit `Q` of the laws of the
-interpolations `Ṽ_{m_k}`, `m_k → ∞`, is concentrated on the limit profiles: continuous functions
-`W` on the closed unit ball, vanishing on the unit sphere, with `θ κ ΔW = -f` weakly in the unit
-ball for a measurable `0 ≤ f ≤ (2d - 1) θ`. Indeed, under the phase law `L r = 0` in `𝕋` on `D_m`
-almost surely, so for every `δ > 0` the annealed probability that `Ṽ_m` lies in the open
-`δ`-thickening of the (closed) set of limit profiles tends to `1`; by the portmanteau theorem
-`Q` gives full mass to the closed `δ`-thickening, and the intersection of these thickenings is
-the set of limit profiles.
+density input with the density `θ` hold almost surely. The annealed probability that
+`|Ṽ_m(x / m) - v_m(x) / m²|` exceeds `ε` at some site of `D_m` tends to `0`
+(`tendsto_interp_error`), and every weak limit of the laws of the interpolations `Ṽ_{m_k}`,
+`m_k → ∞`, is concentrated on the limit profiles (`ae_mem_limitProfiles_of_tendsto`).
 -/
 
 open MeasureTheory Filter Topology Metric
