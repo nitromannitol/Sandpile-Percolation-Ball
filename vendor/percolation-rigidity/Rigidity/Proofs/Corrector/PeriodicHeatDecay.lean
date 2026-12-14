@@ -90,7 +90,7 @@ theorem hasSum_poissonWeight_mul_pow (D : ℕ) (t : ℝ) (μ c : ℂ) :
   simp only [poissonWeight]
   push_cast
   rw [mul_pow, mul_pow]
-  ring
+  ring_nf
 
 theorem summable_poissonWeight_mul_lazyPow (hD : 0 < D) (hdeg : ∀ x, G.degree x ≤ D) {t : ℝ}
     (ht : 0 ≤ t) (x : V) :

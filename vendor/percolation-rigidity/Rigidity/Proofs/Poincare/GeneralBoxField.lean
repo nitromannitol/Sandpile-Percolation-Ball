@@ -94,7 +94,7 @@ theorem tsum_legWeight_mul_fd (u : Vertex d → ℝ) (x : Vertex d) (j : Fin d) 
       rw [show x - ((l : ℤ) • unit j + unit j) + unit j = x - (l : ℤ) • unit j by abel]
       ring
     rw [e, h, neg_smul, sub_eq_add_neg]
-    ring
+    ring_nf
 
 theorem legWeight_eq_zero {x : Vertex d} {j : Fin d} {n : ℤ} {z : Vertex d}
     (hz : ∀ l : ℤ, (0 ≤ l ∧ l < n) ∨ (n ≤ l ∧ l < 0) → z ≠ x + l • unit j) :

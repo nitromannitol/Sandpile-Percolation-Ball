@@ -173,7 +173,7 @@ theorem core_exponent_bound (hd : 2 ≤ d) {X R L δ Cc A₁ B : ℝ} (hδ : 0 <
       _ ≤ A₁ * (R ^ e₂ + Cc * R ^ e₂) := by rw [h2]; gcongr
       _ = A₁ * (1 + Cc) * R ^ e₂ := by ring
   have hRL : R ^ e₂ ≤ (2 * d) ^ d * L ^ (-1 / 2 + δ + (1 - (d : ℝ))) := by
-    refine (rpow_le_pow_mul_rpow_of_le_mul hL0 (by linarith) hLR (by rw [he₂]; linarith)
+    refine (rpow_le_pow_mul_rpow_of_le_mul (n := d) hL0 (by linarith) hLR (by rw [he₂]; linarith)
       (by rw [he₂]; linarith)).trans ?_
     have : L ^ e₂ ≤ L ^ (-1 / 2 + δ + (1 - (d : ℝ))) :=
       Real.rpow_le_rpow_of_exponent_le hL1 (by rw [he₂]; linarith)

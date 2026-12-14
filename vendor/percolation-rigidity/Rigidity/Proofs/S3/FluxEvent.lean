@@ -817,7 +817,7 @@ theorem tendsto_measure_faceAverage [NeZero d] (p : unitInterval) {Z : Configura
       rw [iterate_configurationTranslation, configurationTranslation_add]
       congr 2
       rw [smul_neg]
-      abel
+      abel_nf
     rw [faceAverage, sum_eq_sum_slice (F N) k (a N) (b N) (hab N) (hF N),
       card_eq_card_slice_mul (F N) k (a N) (b N) (hab N) (hF N)]
     simp_rw [hinner]

@@ -38,9 +38,10 @@ theorem componentSlopeAsymptotics_zero_of_sublinear {ω : Configuration 2} (C : 
   obtain ⟨R₁, hR₁⟩ := hv ε hε
   set M := ∑ y ∈ componentEuclideanBall C 0 R₁, |v y|
   refine ⟨max R₁ (M / ε) + 1, by positivity, fun R hR x hx => ?_⟩
-  have hR₁R : R₁ ≤ R := (le_max_left _ _).trans (by linarith)
+  have hmax : max R₁ (M / ε) ≤ R := (le_add_of_nonneg_right zero_le_one).trans hR
+  have hR₁R : R₁ ≤ R := (le_max_left _ _).trans hmax
   have hMR : M ≤ ε * R := by
-    have : M / ε ≤ R := (le_max_right _ _).trans (by linarith)
+    have : M / ε ≤ R := (le_max_right _ _).trans hmax
     rwa [div_le_iff₀ hε, mul_comm] at this
   have hxR : eucl x.val < R := by
     rw [← dist_latticeEuclideanEmbedding_zero]

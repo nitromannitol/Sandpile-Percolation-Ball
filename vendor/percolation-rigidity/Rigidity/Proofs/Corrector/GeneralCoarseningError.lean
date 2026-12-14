@@ -555,7 +555,7 @@ theorem stepSix_data [NeZero d] (hd : 2 ≤ d) {p : unitInterval}
             ← Real.rpow_natCast (2 * D * r ^ (1 / s)) d, ← Real.rpow_mul (by positivity)]
           have e : (4 : ℝ) * r = (d : ℝ) * (q' * ((2 : ℕ) : ℝ)) := by rw [hr]; push_cast; ring
           rw [e]
-          ring
+          ring_nf
   -- the random ball sum
   have hball := lintegral_randomBallSum_le (p := p) v (θ := 3 * d * θ') (by positivity)
     (fun t _ => measure_le_stoppingSize_le hθ' v (hexp v).1 (hexp v).2 t)
