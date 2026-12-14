@@ -61,3 +61,5 @@ import SandpilePercolationBall.Probability.Switching
 import SandpilePercolationBall.Combinatorics.IntCount
 import SandpilePercolationBall.Continuum.CellAverages
 import SandpilePercolationBall.LinearAlgebra.DropSystem
+import SandpilePercolationBall.LocalDensity.PhaseShift
+import SandpilePercolationBall.LocalDensity.Heights
