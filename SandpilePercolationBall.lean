@@ -93,3 +93,6 @@ import SandpilePercolationBall.Green.FlipLift
 import SandpilePercolationBall.Percolation.SparseFailures
 import SandpilePercolationBall.Combinatorics.Components
 import SandpilePercolationBall.Sandpile.MonotonePath
+import SandpilePercolationBall.LocalDensity.MassMoment
+import SandpilePercolationBall.LocalDensity.MassMomentCut
+import SandpilePercolationBall.Percolation.LaplacianMap
