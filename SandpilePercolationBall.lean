@@ -180,3 +180,5 @@ import SandpilePercolationBall.LocalDensity.Final
 import SandpilePercolationBall.LocalDensity.ProtectStep
 import SandpilePercolationBall.LocalDensity.ListGoodMeasFinal
 import SandpilePercolationBall.Percolation.CancelFinite
+import SandpilePercolationBall.Percolation.GoodCubeGeometry
+import SandpilePercolationBall.Percolation.GoodCubeTail
