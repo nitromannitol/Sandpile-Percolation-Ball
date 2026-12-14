@@ -81,7 +81,7 @@ theorem planar_density_influence_moments_summable (p : unitInterval)
       rw [Real.sqrt_mul hB.le, ← Real.exp_half]
       congr 1
       dsimp [c]
-      ring
+      ring_nf
     rw [hsqrt] at hm
     have hfactor : Real.sqrt T * Real.sqrt B ≤ K := by
       have h1 : Real.sqrt T ≤ M := le_max_right _ _

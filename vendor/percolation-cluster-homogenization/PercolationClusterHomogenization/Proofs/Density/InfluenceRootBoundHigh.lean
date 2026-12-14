@@ -197,7 +197,7 @@ theorem densityInfluenceRootBound_of_three_le [NeZero d] (hd : 3 ≤ d) {p : uni
       rw [Real.sqrt_mul hB.le, ← Real.exp_half]
       congr 1
       dsimp [c]
-      ring
+      ring_nf
     rw [hsqrt] at h
     have hTK : Real.sqrt T * Real.sqrt B ≤ K := by dsimp [K]; linarith
     exact h.trans (by
