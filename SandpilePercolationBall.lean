@@ -52,3 +52,4 @@ import SandpilePercolationBall.Combinatorics.MinimalCut
 import SandpilePercolationBall.Probability.CosKernel
 import SandpilePercolationBall.Combinatorics.FlowDecomposition
 import SandpilePercolationBall.Percolation.FiniteEnergyMixing
+import SandpilePercolationBall.Probability.NormDoubling
