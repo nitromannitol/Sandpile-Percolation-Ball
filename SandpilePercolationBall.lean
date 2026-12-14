@@ -182,6 +182,7 @@ import SandpilePercolationBall.LocalDensity.ListGoodMeasFinal
 import SandpilePercolationBall.Percolation.CancelFinite
 import SandpilePercolationBall.Percolation.GoodCubeGeometry
 import SandpilePercolationBall.Percolation.GoodCubeTail
+import SandpilePercolationBall.Percolation.CriticalBound
 import SandpilePercolationBall.Walk.LocalLimit
 import SandpilePercolationBall.Walk.DiffusivityUnique
 import SandpilePercolationBall.Walk.DiffusivityOfHeatKernel
