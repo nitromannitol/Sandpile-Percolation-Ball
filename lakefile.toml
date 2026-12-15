@@ -45,6 +45,15 @@ srcDir = "vendor/percolation-rigidity"
 weak.linter.mathlibStandardSet = false
 maxSynthPendingDepth = 1
 
+[[lean_lib]]
+name = "RandomSandpile"
+srcDir = "vendor/random-abelian-sandpile"
+globs = ["RandomSandpile.Periodic.+"]
+
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 1
+
 # The comparator pair of Theorem 1.1 and the axiom report, built on demand with
 # `lake build SandpileBallAudit`. The challenge elaborates with its one intentional `sorry`.
 

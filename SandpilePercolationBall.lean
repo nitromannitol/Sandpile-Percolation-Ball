@@ -197,3 +197,6 @@ import SandpilePercolationBall.Zd.Slope
 import SandpilePercolationBall.Zd.Quad
 import SandpilePercolationBall.Zd.Pole
 import SandpilePercolationBall.Zd.Theorem
+import SandpilePercolationBall.Zd.Periodic
+import SandpilePercolationBall.Zd.WholeStatement
+import SandpilePercolationBall.Zd.WholeSequence
