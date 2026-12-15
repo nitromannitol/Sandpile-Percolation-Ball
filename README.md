@@ -1,7 +1,7 @@
 # The sandpile on the supercritical percolation cluster
 
 [![CI](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml)
-[![Comparator audit](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/comparator.yml)
+[![Comparator audit](https://img.shields.io/badge/Comparator_audit-running-yellow)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/runs/49438220862)
 
 A Lean 4 formalization of Theorem 1.1 of the paper
 
