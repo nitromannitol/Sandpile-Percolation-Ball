@@ -2,7 +2,8 @@
   "challenge_module": "SandpileBallAudit.Zd.Challenge",
   "solution_module": "SandpileBallAudit.Zd.Solution",
   "theorem_names": [
-    "SandpileBallAudit.Zd.sandpile_zd"
+    "SandpileBallAudit.Zd.sandpile_zd",
+    "SandpileBallAudit.Zd.sandpile_zd_whole"
   ],
   "definition_names": [],
   "permitted_axioms": [

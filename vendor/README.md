@@ -11,6 +11,16 @@ substance. Each copied file starts with a comment naming its source repository, 
 | `percolation-cluster-homogenization/` | [nitromannitol/Percolation-Cluster-Homogenization](https://github.com/nitromannitol/Percolation-Cluster-Homogenization) | `51e38b875e2fdebe3a4ec08b84595ff060be59ea` | Apache License 2.0 (`LICENSE`) |
 | `percolation-rigidity/` | [nitromannitol/Percolation-Rigidity](https://github.com/nitromannitol/Percolation-Rigidity) | `bd2cb8821ce8e6b94c7efba1405c3bbc90e1822b` | Apache License 2.0 (`LICENSE`) |
 
+Theorem 1.2 uses the theorem of Pegden and Smart on periodic digraphs, formalized in
+Random-Abelian-Sandpile. That repository uses the same versions of Lean and Mathlib, so its modules
+`RandomSandpile.Periodic.*` are copied without a port. The only changes are those of the module
+system, which this repository does not use: the `module` header, `public` on imports and the public
+section are removed. Each copied file starts with a comment naming its source commit and path.
+
+| Directory | Source repository | Commit | Licence |
+| --- | --- | --- | --- |
+| `random-abelian-sandpile/` | [nitromannitol/Random-Abelian-Sandpile](https://github.com/nitromannitol/Random-Abelian-Sandpile) | `0ebcccc085791f708fb2f575132d75fe68f1f28d` | Apache License 2.0 (`LICENSE`) |
+
 ## Code by other authors
 
 Percolation-Cluster-Homogenization contains code copied from other repositories, under

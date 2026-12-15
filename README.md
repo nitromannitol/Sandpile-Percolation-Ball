@@ -27,12 +27,12 @@ noise on growing sandpiles, and [Bou-Rabee, Cooperman and Dario](https://arxiv.o
 stated it explicitly as a conjecture. The right half of the animation shows a cluster with
 `p = 0.7`; the orange circles have the same area as the sandpiles.
 
-**This repository proves Theorem 1.1 in Lean 4**, with no `sorry` and only the standard axioms. The
-results of other papers that its proof uses are proved here too. It also proves Theorem 1.2 along
-subsequences: every subsequential limit of the rescaled sandpile on `ℤ^d` has flat pieces of
-boundary at the `2d` points where it meets the coordinate axes, so it is not a ball, and no
-subsequence of the rescaled toppled sets converges to a ball. The convergence of the whole
-sequence, which the paper takes from Pegden and Smart, is not formalized.
+**This repository proves Theorems 1.1 and 1.2 in Lean 4**, with no `sorry` and only the standard
+axioms. The results of other papers that the proofs use are proved too. For Theorem 1.2, the
+rescaled sandpile on `ℤ^d` converges, and its limit shape has flat pieces of boundary at the `2d`
+points where it meets the coordinate axes, so it is not a ball. The paper takes the convergence
+from Pegden and Smart. Here it comes from the formalization of their theorem in
+[Random-Abelian-Sandpile](https://github.com/nitromannitol/Random-Abelian-Sandpile), where it is stated for periodic digraphs and applied to `ℤ^d`.
 
 > Ahmed Bou-Rabee, [*The sandpile on the supercritical percolation cluster*](paper/main.pdf).
 
@@ -84,7 +84,22 @@ library proves that each exists and is unique. `IsHomogenizedDiffusivity d p κ`
 says that `κ > 0` and that the random walk on `V` satisfies the central limit theorem with
 generator `κΔ`.
 
-Theorem 1.2 along subsequences is `SandpileBall.sandpileZdStatement` in
+Theorem 1.2 is `SandpileBall.sandpileZdWholeStatement` in
+[`Zd/WholeSequence.lean`](SandpilePercolationBall/Zd/WholeSequence.lean), and its statement is
+`SandpileZdWholeStatement` in [`Zd/WholeStatement.lean`](SandpilePercolationBall/Zd/WholeStatement.lean).
+Its only hypothesis is `2 ≤ d`. Start with `n` grains at the origin of `ℤ^d` and rescale by
+`n^{1/d}`. The rescaled odometer functions converge, uniformly on `{|X| ≥ ε}` for every `ε > 0`, to
+a function `U` continuous off the origin. With `K` the closure of `{U > 0}`, the rescaled set of
+toppled sites and the rescaled set of sites with grains converge to `K` in the Hausdorff distance,
+and `U` equals `(2d − 1) t₊² / 2` near each of the `2d` points where `K` meets the coordinate axes,
+where `t` is the depth below the supporting hyperplane. So `K` is not a Euclidean ball. The
+convergence is the theorem of Pegden and Smart on `ℤ^d`,
+`RandomSandpile.PeriodicGraph.lattice_periodicSandpileStatement` of Random-Abelian-Sandpile;
+[`Zd/Periodic.lean`](SandpilePercolationBall/Zd/Periodic.lean) shows that the sandpile on `ℤ^d`
+here is the sandpile on the lattice there.
+
+Theorem 1.2 along subsequences, which does not use the theorem of Pegden and Smart, is
+`SandpileBall.sandpileZdStatement` in
 [`Zd/Theorem.lean`](SandpilePercolationBall/Zd/Theorem.lean), and its statement is
 `SandpileZdStatement` in [`Zd/Statement.lean`](SandpilePercolationBall/Zd/Statement.lean). Its
 only hypothesis is `2 ≤ d`. Start with `n` grains at the origin of `ℤ^d` and rescale by
@@ -127,7 +142,7 @@ modules described [below](#copied-code).
 - **No `sorry`.** The library has none. Each comparator challenge has one, in place of the proof of
   its theorem, and the matching solution supplies the proof.
 - **Standard axioms only.** [`SandpileBallAudit/Axioms.lean`](SandpileBallAudit/Axioms.lean) prints
-  the axioms of Theorem 1.1 and of Theorem 1.2 along subsequences, and fails on any axiom other
+  the axioms of Theorem 1.1, Theorem 1.2 and Theorem 1.2 along subsequences, and fails on any axiom other
   than `propext`, `Classical.choice` and `Quot.sound`.
 - **Independent check of the statement.**
   [`SandpileBallAudit/Ball/Challenge.lean`](SandpileBallAudit/Ball/Challenge.lean) imports only
@@ -136,7 +151,7 @@ modules described [below](#copied-code).
   [leanprover/comparator](https://github.com/leanprover/comparator) checks that the two statements
   agree and that only the standard axioms are used, and it checks the proof again with an
   independent implementation of the Lean kernel. [`SandpileBallAudit/Zd/`](SandpileBallAudit/Zd/)
-  is the same pair for Theorem 1.2 along subsequences.
+  is the same pair for Theorem 1.2 and Theorem 1.2 along subsequences.
 
 On every push to `main`, the CI workflow builds the library, fails on any warning and checks the
 axioms. The comparator then runs on the commit that CI built.
@@ -173,11 +188,11 @@ SandpilePercolationBall/
   Lifts/                      harmonic functions on the cluster close to harmonic polynomials
   LocalDensity/               the local density theorem
   Shape/                      the estimates on the cluster and the shape theorem
-  Zd/                         Theorem 1.2 along subsequences: the sandpile on ℤ^d
+  Zd/                         Theorem 1.2: the sandpile on ℤ^d
   Combinatorics/, LinearAlgebra/, Probability/
                               lemmas on counting, linear algebra and probability
 SandpileBallAudit/            the axiom report and the comparator pairs
-vendor/                       modules copied from three other formalizations
+vendor/                       modules copied from four other formalizations
 paper/                        the paper and the code of its figure
 ```
 
@@ -192,6 +207,12 @@ are ported to the versions used here, and no statement is changed in substance. 
 starts with a header naming its source repository, commit and path.
 [`vendor/README.md`](vendor/README.md) lists the sources, including code by other authors that
 these repositories contain, with their licences.
+
+The theorem of Pegden and Smart on periodic digraphs is copied from
+[Random-Abelian-Sandpile](https://github.com/nitromannitol/Random-Abelian-Sandpile), which formalizes it following the note
+[*The Pegden–Smart scaling limit of the sandpile on periodic digraphs*](https://github.com/nitromannitol/Random-Abelian-Sandpile/blob/main/paper/periodic-note/periodic.pdf).
+That repository uses the same versions of Lean and Mathlib, so its modules are copied unchanged
+apart from the module system, which this repository does not use.
 
 ## Authors and citation
 

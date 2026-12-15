@@ -5,8 +5,8 @@ import Mathlib
 
 The definitions of `Challenge.lean`, with the same text between the markers `VOCABULARY-BEGIN`
 and `VOCABULARY-END`, for `Solution.lean`. They copy the definitions of the library that the
-statement of Theorem 1.2 along subsequences uses, with the same bodies, so each is definitionally
-equal to the library's.
+statements of Theorem 1.2 and of Theorem 1.2 along subsequences use, with the same bodies, so each
+is definitionally equal to the library's.
 -/
 
 open Filter Topology

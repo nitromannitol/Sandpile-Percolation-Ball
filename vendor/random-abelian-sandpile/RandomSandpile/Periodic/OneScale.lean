@@ -1,4 +1,4 @@
-/- Copied from https://github.com/nitromannitol/Random-Abelian-Sandpile at commit f8be61495e27117bdda028b1f61c65e758a3a310,
+/- Copied from https://github.com/nitromannitol/Random-Abelian-Sandpile at commit 0ebcccc085791f708fb2f575132d75fe68f1f28d,
    file `RandomSandpile/Periodic/OneScale.lean`. Changes are limited to the module system: the `module` header,
    `public` on imports and the public section are removed. -/
 import RandomSandpile.Periodic.ChangeOfVariables

@@ -4,11 +4,12 @@ title: "The sandpile on the supercritical percolation cluster: Lean formalizatio
 type: software
 repository-code: "https://github.com/nitromannitol/Sandpile-Percolation-Ball"
 abstract: >-
-  A Lean 4 formalization of Theorem 1.1 of the paper "The sandpile on the supercritical
+  A Lean 4 formalization of Theorems 1.1 and 1.2 of the paper "The sandpile on the supercritical
   percolation cluster" by Ahmed Bou-Rabee. On the infinite cluster of supercritical bond
   percolation on Z^d, the sandpile started from n grains at one vertex has, almost surely, a
-  Euclidean ball as its limit shape. Lean proves the theorem, and the results of other papers
-  that its proof uses, with no hypothesis beyond the setting of the paper.
+  Euclidean ball as its limit shape (Theorem 1.1). On Z^d itself the limit shape has flat pieces
+  of boundary, so it is not a ball (Theorem 1.2). Lean proves the theorems, and the results of other
+  papers that their proofs use, with no hypothesis beyond the setting of the paper.
 authors:
   - family-names: Bou-Rabee
     given-names: Ahmed

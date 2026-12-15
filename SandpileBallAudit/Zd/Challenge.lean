@@ -4,10 +4,11 @@ import Mathlib
 # The sandpile on `ℤ^d`: comparator challenge
 
 Theorem 1.2 of the paper along subsequences, `SandpileBall.sandpileZdStatement` in
-`SandpilePercolationBall/Zd/Theorem.lean`, restated in a file that imports only Mathlib. The
-definitions that the statement uses are copied from the library, with the same bodies, between the
-markers `VOCABULARY-BEGIN` and `VOCABULARY-END`; `SolutionBasic.lean` holds the same text. The
-proof of the theorem is the one intentional `sorry`.
+`SandpilePercolationBall/Zd/Theorem.lean`, and Theorem 1.2, `SandpileBall.sandpileZdWholeStatement`
+in `SandpilePercolationBall/Zd/WholeSequence.lean`, restated in a file that imports only Mathlib.
+The definitions that the statements use are copied from the library, with the same bodies, between
+the markers `VOCABULARY-BEGIN` and `VOCABULARY-END`; `SolutionBasic.lean` holds the same text. The
+proofs of the two theorems are the two intentional `sorry`s.
 -/
 
 open Filter Topology
@@ -212,6 +213,34 @@ theorem sandpile_zd (d : ℕ) (hd : 2 ≤ d) :
         ¬ Tendsto (fun k => Metric.hausdorffEDist
             (scaledPosition d 0 (N k) '' {x | 0 < u (N k) x}) (Metric.closedBall c b))
           atTop (𝓝 0) := by
+  sorry
+
+/-- **Theorem 1.2.** The rescaled odometer functions of the sandpile on `ℤ^d` converge, uniformly on
+`{|X| ≥ ε}` for every `ε > 0`, to a function continuous off the origin, whose limit shape has flat
+boundary at the `2d` poles and is therefore not a Euclidean ball. -/
+theorem sandpile_zd_whole (d : ℕ) (hd : 2 ≤ d) :
+    -- the sandpile started from `n` grains at the origin stabilizes
+    (∀ n : ℕ, ∃ u : Site d → ℕ, IsOdometer (allOpen d) 0 n u) ∧
+    ∀ u : ℕ → Site d → ℕ, (∀ n, IsOdometer (allOpen d) 0 n (u n)) →
+      ∃ U : Space d → ℝ, ContinuousOn U {0}ᶜ ∧
+        -- the rescaled odometers converge to `U`, uniformly on `{|X| ≥ ε}`
+        (∀ ε : ℝ, 0 < ε → ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ x : Site d,
+          ε ≤ ‖scaledPosition d 0 n x‖ →
+            |(u n x : ℝ) / scale d n ^ 2 - U (scaledPosition d 0 n x)| < δ) ∧
+        ∃ r : ℝ, 0 < r ∧ IsGreatest ((fun X : Space d => X ⟨0, by omega⟩) ''
+            closure {X | 0 < U X}) r ∧
+          -- the rescaled toppled vertices and vertices with grains converge to `K`
+          Tendsto (fun n => Metric.hausdorffEDist
+              (scaledPosition d 0 n '' {x | 0 < u n x}) (closure {X | 0 < U X}))
+            atTop (𝓝 0) ∧
+          Tendsto (fun n => Metric.hausdorffEDist
+              (scaledPosition d 0 n '' {x | 0 < heights (allOpen d) 0 n (u n) x})
+              (closure {X | 0 < U X}))
+            atTop (𝓝 0) ∧
+          -- flat boundary at the `2d` poles
+          (∃ ε : ℝ, 0 < ε ∧ ∀ i : Fin d, HasFlatPole d U r ε i 1 ∧ HasFlatPole d U r ε i (-1)) ∧
+          -- so the limit shape is not a Euclidean ball
+          ∀ (c : Space d) (b : ℝ), closure {X | 0 < U X} ≠ Metric.closedBall c b := by
   sorry
 
 end Zd
