@@ -6,35 +6,26 @@ import SandpilePercolationBall.Percolation.CancelRegularNumeric
 /-!
 # The supply condition fails rarely
 
-Section 5 of the proof, "A supply of bonds": "The finite tests are independent on the mesh and
-there are `≥ c D^{.12d}` in each cube. A union bound (use slightly shrunken lattice cubes) gives
-the claimed regularity probability."
+A form of Lemma 6.9(a). Fix a neighborhood `B(ζ, r)` whose supply event has positive
+probability, and choose `η > 0` such that the supply event with the ball `B(ζ, r - η)` has positive
+probability `m`. At scale `D`, with `d₀ = ⌈D^{0.04}⌉`, the local tests have radius
+`n = ⌊D^{0.02}⌋` and the ball `B(ζ, r - η / 2)`.
 
-Fix a neighbourhood `B(ζ, r)` whose supply event has positive probability, and choose `η > 0`
-such that the supply event with the ball `B(ζ, r - η)` has positive probability `m`. At scale
-`D`, with `d₀ = ⌈D^{0.04}⌉`, the local tests have radius `n = ⌊D^{0.02}⌋` and the ball
-`B(ζ, r - η / 2)`.
-
-* *Cells.* For every site `q ∈ Q_{2D²}(o')`, the cell of `q` consists of the
-  `m_D^d` mesh sites `cellSite d₀ q t`, `m_D = ⌊D^{0.16} / (2 d₀)⌋`, within sup-distance
-  `D^{0.16} / 2` of `q`. Every point of `Q_{2D²}(o')` is within sup-distance `1 / 2` of such a
-  `q` (rounding).
-* *Deterministic step.* On a configuration band-regular about the `3^d` centres, every site `x`
-  of `Q_{2D² + 3D}(o')` has good scales beyond `(log D)^K` and connectivity threshold at most
-  `(log D)^K`; for `D` large the comparison error `d K (log D)^K n^{-1/8}` is at most `η / 2`, so a
-  passing local test at `x` gives the supply at `x` with the ball `B(ζ, r)`. Hence if the supply
-  condition fails, all the local tests of some cell fail.
-* *Independence.* The local tests at distinct sites of a cell depend on disjoint sets of bonds,
-  since `2 (n + 2) < d₀`; each passes with probability at least `m / 2` for `D` large. So all of
-  them fail with probability at most `(1 - m / 2)^{m_D^d} ≤ (1 - m / 2)^{m_D}`.
+* *Cells.* For every vertex `q ∈ Q_{2D²}(o')`, the cell of `q` consists of the `m_D^d` mesh vertices
+  `cellSite d₀ q t`, `m_D = ⌊D^{0.16} / (2 d₀)⌋`, within sup-distance `D^{0.16} / 2` of `q`. Every
+  point of `Q_{2D²}(o')` is within sup-distance `1 / 2` of such a `q`.
+* *Deterministic step.* On a configuration that satisfies `IsBandRegular` about the `3^d` centers,
+  every vertex `x` of `Q_{2D² + 3D}(o')` has good scales beyond `(log D)^K` and connectivity
+  threshold at most `(log D)^K`. For large `D` the comparison error `d K (log D)^K n^{-1/8}` is at
+  most `η / 2`, so a passing local test at `x` gives the supply at `x` with the ball `B(ζ, r)`.
+  Hence if the supply condition fails, all the local tests of some cell fail. This is
+  `supplyHolds_of_forall_cell`.
+* *Independence.* The local tests at distinct vertices of a cell depend on disjoint sets of bonds,
+  since `2 (n + 2) < d₀`, and each passes with probability at least `m / 2` for large `D`. So all
+  of them fail with probability at most `(1 - m / 2)^{m_D^d} ≤ (1 - m / 2)^{m_D}`.
 * *Union bound.* Over the `(4 D² + 1)^d` cells, the failure probability is at most
-  `(4 D² + 1)^d (1 - m / 2)^{m_D}`, which is `o(exp(-(log D)^8))` since `m_D ≥ c D^{0.12}`.
-
-## Main statements
-
-* `supplyHolds_of_forall_cell`: the deterministic step.
-* `eventually_mul_measureReal_not_supplyHolds_le`: the failure probability of the supply
-  condition on band-regular configurations.
+  `(4 D² + 1)^d (1 - m / 2)^{m_D}`, which is at most `exp(-(log D)^8)` for large `D`, since
+  `m_D ≥ c D^{0.12}`.
 -/
 
 open MeasureTheory Filter Metric
@@ -43,8 +34,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Passing cells give the supply.** Let `D ≥ 1`, assume that a passing local test at a site
-`x` of `Q_{2D² + 3D}(o')` gives the supply at `x` with the set `U`, and that every cell of a site
+/-- **Passing cells give the supply.** Let `D ≥ 1`, assume that a passing local test at a vertex
+`x` of `Q_{2D² + 3D}(o')` gives the supply at `x` with the set `U`, and that every cell of a vertex
 `q ∈ Q_{2D²}(o')` contains a passing local test. Then the supply condition holds for `U`. -/
 theorem supplyHolds_of_forall_cell {ω : Config d} {i : Fin d} {B D n : ℕ} {o' : Site d}
     {V U : Set (Space d)} (hD : 1 ≤ D)
@@ -99,13 +90,10 @@ theorem supplyHolds_of_forall_cell {ω : Config d} {i : Fin d} {B D n : ℕ} {o'
     _ ≤ (D : ℝ) ^ (0.16 : ℝ) / 2 + 1 / 2 := add_le_add (hxq k) (hqq k)
     _ ≤ (D : ℝ) ^ (0.16 : ℝ) := by linarith
 
-/-- **The supply condition fails rarely.** In dimension `d ≥ 2`, with `θ(p) > 0` and `a > 0`,
-assume the good-cube estimate and the density tail, and random Green scales `M(y)` with
-`ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green function exists and
-every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Let the supply event with the
-ball `B(ζ, r)` have positive probability, and let `K ≥ 1` and `A > 0`. For all large `D` and
-every centre `o'`, `A` times the outer probability that a configuration is band-regular about
-the `3^d` centres `bandCentre D o' ε` and fails the supply condition for `B(ζ, r)` is at most
+/-- **The supply condition fails rarely.** Let the supply event with the ball `B(ζ, r)` have
+positive probability, and let `K ≥ 1` and `A > 0`. For all large `D` and every center `o'`, `A`
+times the outer probability that a configuration satisfies `IsBandRegular` about the `3^d` centers
+`bandCentre D o' ε` and fails the supply condition for `B(ζ, r)` is at most
 `exp(-(log D)^8)`. -/
 theorem eventually_mul_measureReal_not_supplyHolds_le (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)

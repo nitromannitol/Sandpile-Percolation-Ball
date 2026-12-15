@@ -5,30 +5,14 @@ import SandpilePercolationBall.Green.SlotsRegime
 /-!
 # The scale regime of the cancellation step
 
-Section 5 of the proof. For a large integer `D` let `d₀ = ⌈D^{0.04}⌉` be the mesh spacing,
-`Diam = 2 √d D²` the diameter of the cube `Q_{D²}`, `P_D = (log D)^{C_P}` the polylogarithmic
-threshold and `ρ = meshBound d d₀ Diam = 2^{d+1} 6^d (2 + 2 log (Diam / d₀)) d₀^{-d}` the bound on
-the row sums of the mesh kernel. Since `d₀ ≥ D^{0.04}`, `d₀ ≤ Diam ≤ D⁴` and `d ≥ 2`,
-`0 ≤ ρ ≤ 2^{d+1} 6^d 10 log D / D^{0.08}` (`meshBound_le_div`). Every polylogarithmic multiple
-of `ρ` is therefore below any fixed power `D^{-ε}` with `ε < 0.08`, and `exists_mesh_regime`
-collects the resulting comparisons used in the cancellation step, uniformly over
-`0 ≤ P ≤ C_k P_D²`. All the exponents involved are multiples of `1/200`; the proof writes the
-powers of `D` as natural powers of `v = D^{1/200}`, so that `ρ ≤ 2^{d+1} 6^d 10 log D / v^{16}`,
-`d₀^{-d} ≤ v^{-16}`, `Diam^{1/128} ≤ v^7` and `D^{-3/40} = v^{-15}`.
-
-The second statement, `exists_band_regime`, transfers the band
-`D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})` to `T G` when `W / (C₅ P_D²) ≤ G ≤ C₅ P_D^d W`. Taking
-logarithms, `log (T G) = log (T W) + log (G / W)` with
-`-log C₅ - 2 C_P log log D ≤ log (G / W) ≤ log C₅ + d C_P log log D`, and `|log C₅| ≤ log log D`
-for large `D`. For `d ≥ 1` also `T G ≥ D^{100 d} / (C₅ P_D²) ≥ 1` for large `D`; this fails for
-`d = 0`.
-
-## Main statements
-
-* `SandpileBall.meshBound_le_div`: `0 ≤ meshBound n d₀ Diam ≤ 2^{n+1} 6^n 10 log x / V` when
-  `1 ≤ d₀ ≤ Diam ≤ x⁴` and `V ≤ d₀^n`.
-* `SandpileBall.exists_mesh_regime`: the comparisons of the mesh regime.
-* `SandpileBall.exists_band_regime`: the band for `T G`.
+For a large integer `D` let `d₀ = ⌈D^{0.04}⌉` be the mesh spacing, `Diam = 2 √d D²` the diameter
+of the cube `Q_{D²}`, `P_D = (log D)^{C_P}` the polylogarithmic threshold and
+`ρ = meshBound d d₀ Diam = 2^{d+1} 6^d (2 + 2 log (Diam / d₀)) d₀^{-d}` the bound on the row sums
+of the mesh kernel. Then `0 ≤ ρ ≤ 2^{d+1} 6^d 10 log D / D^{0.08}` (`meshBound_le_div`), so every
+polylogarithmic multiple of `ρ` is below any fixed power `D^{-ε}` with `ε < 0.08`.
+`exists_mesh_regime` collects the resulting comparisons for `0 ≤ P ≤ C_k P_D²`, and
+`exists_band_regime` shows that the band `D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})` carries over to
+`T G` when `W / (C₅ P_D²) ≤ G ≤ C₅ P_D^d W`.
 -/
 
 open Real Filter
@@ -74,13 +58,12 @@ theorem meshBound_le_div {n : ℕ} {d₀ Diam x V : ℝ} (hd₀ : 1 ≤ d₀) (h
         · exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     _ = 2 ^ (n + 1) * 6 ^ n * 10 * log x / V := by ring
 
-/-- **The mesh regime.** Let `d ≥ 2`, `B ∈ ℕ`, `C_P > 0`, `C_k, C_l, C₅ ≥ 0`, `c > 0` and `T₁`
-real. With `d₀ = ⌈D^{0.04}⌉`, `Diam = 2 √d D²`, `P_D = (log D)^{C_P}` and
-`ρ = meshBound d d₀ Diam`, for all large `D`: `1 ≤ D`, `0 < d₀ ≤ Diam`, `B + 1 < d₀`,
-`P_D² ≤ d₀`, `T₁ ≤ P_D`, `1 ≤ P_D`, `C₅ P_D^{d + 2} ≤ D^{3/40}`, and for `0 ≤ P ≤ C_k P_D²`:
-`2 P ρ ≤ 1 / (1 + B)`, `2 P² ρ (1 + B)² d₀^{-d} ≤ 1 / (2 (1 + B))`,
-`2 P² ρ (1 + B)² Diam^{1/128} ≤ 1`, `2 P ρ (1 + B)² P_D ≤ P_D^{d + 1} D^{-3/40}`,
-`2 P ρ (1 + B)² C_l P_D ≤ c / 2` and `2 (1 + B) (P + 1) ≤ (log D)^{2 C_P + 1}`. -/
+/-- **The mesh regime.** For all large `D`, with `d₀`, `Diam`, `P_D` and `ρ` as in the module
+docstring, and for `0 ≤ P ≤ C_k P_D²`: `2 P ρ ≤ 1 / (1 + B)`,
+`2 P² ρ (1 + B)² d₀^{-d} ≤ 1 / (2 (1 + B))`, `2 P² ρ (1 + B)² Diam^{1/128} ≤ 1`,
+`2 P ρ (1 + B)² P_D ≤ P_D^{d + 1} D^{-3/40}`, `2 P ρ (1 + B)² C_l P_D ≤ c / 2` and
+`2 (1 + B) (P + 1) ≤ (log D)^{2 C_P + 1}`, together with the size conditions on `d₀`, `P_D`
+and `C₅ P_D^{d + 2}` listed in the statement. -/
 theorem exists_mesh_regime {d : ℕ} (hd : 2 ≤ d) (B : ℕ) {CP Ck Cl C5 c T₁ : ℝ} (hCP : 0 < CP)
     (hCk : 0 ≤ Ck) (hCl : 0 ≤ Cl) (hC5 : 0 ≤ C5) (hc : 0 < c) :
     ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D →

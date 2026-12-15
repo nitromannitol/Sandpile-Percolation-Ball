@@ -10,22 +10,18 @@ Suppose that every triadic cube `□_m(3^m k)` with `|3^m k - z|_∞ ≤ (K + 5)
 `B(c, ρ)` with `|c| + ρ ≤ K`,
 `|s^{-d} ∑_{x ∈ V, (x - z)/s ∈ B(c, ρ)} φ((x - z)/s) - θ ∫_{B(c, ρ)} φ| ≤ C (L + B) s^{-1/8}`
 with `C = C(d, K)` (`abs_finsum_ball_sub_integral_le`). For `V = C∞` this is
-`HasDensityAt ω θ K C z s`. This is the deterministic half of input (ii) of Section 2 of the
-manuscript: partition into triadic cubes of side `3^m ≤ s^{1/2}`, compare the densities with `θ`,
-and bound the boundary layer of the ball.
+`HasDensityAt ω θ K C z s`. This is the deterministic half of Lemma 2.1(c): partition into
+triadic cubes of side `3^m ≤ s^{1/2}`, compare the densities with `θ`, and bound the boundary
+layer of the ball.
 
 * `abs_finsum_sub_integral_le_of_lipschitz`: for a Lipschitz test `ψ` supported in the ball of
   radius `R`, the rescaled sum around `z` is within
-  `(2R + 7)^d ((1 + |θ|) Λ d 3^m / s + M δ)` of `θ ∫ ψ`. The lattice is first translated by a
-  multiple of `3^m` close to `z`, so that the triadic cubes are permuted and the number of cubes
-  involved does not depend on `z`; then `abs_finsum_sub_integral_le` applies.
-* For the restriction to `B(c, ρ)`, the indicator of the ball is compared with the radial bumps
-  `χ_in`, equal to `1` on `B̄(c, ρ - τ)` and to `0` outside `B(c, ρ)`, and `χ_out`, equal to `1` on
-  `B̄(c, ρ)` and to `0` outside `B(c, ρ + τ)`, of width `τ = s^{-1/8}`:
-  `|1_{B(c, ρ)} φ - χ_in φ| ≤ B (χ_out - χ_in)` pointwise, both for the lattice sums and for the
-  integrals. The tests `χ_in φ`, `χ_in` and `χ_out` are `(L + B/τ)`-, respectively
-  `1/τ`-Lipschitz; with `d 3^m / s ≤ d τ^4` all the errors are `O((L + B) τ)`, and the volume of
-  the annulus `B̄(c, ρ + τ) \ B̄(c, ρ - τ)` is `O(τ)`.
+  `(2R + 7)^d ((1 + |θ|) Λ d 3^m / s + M δ)` of `θ ∫ ψ`.
+* For the restriction to `B(c, ρ)`, the indicator of the ball is compared with two radial bumps of
+  width `τ = s^{-1/8}`: `χ_in`, equal to `1` on `B̄(c, ρ - τ)` and to `0` outside `B(c, ρ)`, and
+  `χ_out`, equal to `1` on `B̄(c, ρ)` and to `0` outside `B(c, ρ + τ)`. Then
+  `|1_{B(c, ρ)} φ - χ_in φ| ≤ B (χ_out - χ_in)` pointwise. Since `d 3^m / s ≤ d τ^4`, all the
+  errors are `O((L + B) τ)`, and the annulus `B̄(c, ρ + τ) \ B̄(c, ρ - τ)` has volume `O(τ)`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -76,7 +72,7 @@ lemma abs_sub_three_pow_mul_triadicIndex_le_real (m : ℕ) (z : Site d) (i : Fin
     exact_mod_cast h''
   linarith
 
-/-- Translating a set of sites permutes the triadic cubes. -/
+/-- Translating a set of vertices permutes the triadic cubes. -/
 lemma ncard_preimage_add_inter_triadicCube (V : Set (Site d)) (m : ℕ) (w z : Site d) :
     (((· + w) ⁻¹' V) ∩ triadicCube m z).ncard = (V ∩ triadicCube m (z + w)).ncard := by
   have h : ((· + w) ⁻¹' V) ∩ triadicCube m z = (· + w) ⁻¹' (V ∩ triadicCube m (z + w)) := by
@@ -323,8 +319,9 @@ lemma add_mul_inv_mul_le {Λ₀ Λ₁ τ : ℝ} (n : ℕ) (hΛ₀ : 0 ≤ Λ₀)
   linarith
 
 /-- The combination of the estimates in the proof of `abs_finsum_ball_sub_integral_le`: the
-lattice sum `S₀` and the integral `I₀` over the ball are compared with `S₁` and `I₁` (inner bump
-times the test), and the errors are controlled by the bumps (`S₂, I₂` inner, `S₃, I₃` outer). -/
+lattice sum `S₀` and the integral `I₀` over the ball are compared with `S₁` and `I₁` for the inner
+bump times the test, and the errors are controlled by the inner bump `S₂, I₂` and the outer bump
+`S₃, I₃`. -/
 lemma abs_sub_le_of_sandwich {S₀ S₁ S₂ S₃ I₀ I₁ I₂ I₃ θ B F₁ F₂ F₃ Δ : ℝ} (hθ₀ : 0 ≤ θ)
     (hθ₁ : θ ≤ 1) (hB : 0 ≤ B) (E₁ : |S₁ - θ * I₁| ≤ F₁) (E₂ : |S₂ - θ * I₂| ≤ F₂)
     (E₃ : |S₃ - θ * I₃| ≤ F₃) (hS : |S₀ - S₁| ≤ B * (S₃ - S₂)) (hI : |I₀ - I₁| ≤ B * (I₃ - I₂))
@@ -347,7 +344,7 @@ lemma abs_sub_le_of_sandwich {S₀ S₁ S₂ S₃ I₀ I₁ I₂ I₃ θ B F₁ 
 /-- **The density estimate at one scale.** Let `θ ∈ [0, 1]`, `K ≥ 0` and `9^m ≤ s`. If every
 triadic cube `□_m(3^m k)` with `|3^m k - z|_∞ ≤ (K + 5) s` has density of `V` within `s^{-1/8}` of
 `θ`, then for every `L`-Lipschitz `φ` bounded by `B` and every ball `B(c, ρ)` with
-`|c| + ρ ≤ K`, the rescaled sum of `φ` over the sites of `V` in the ball is within
+`|c| + ρ ≤ K`, the rescaled sum of `φ` over the vertices of `V` in the ball is within
 `C(d, K) (L + B) s^{-1/8}` of `θ ∫_{B(c, ρ)} φ`. -/
 theorem abs_finsum_ball_sub_integral_le (V : Set (Site d)) (hd : 1 ≤ d) {θ K s : ℝ} {m : ℕ}
     {z : Site d} (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hK : 0 ≤ K) (hs : (9 : ℝ) ^ m ≤ s)
@@ -446,7 +443,7 @@ theorem abs_finsum_ball_sub_integral_le (V : Set (Site d)) (hd : 1 ≤ d) {θ K 
     (abs_radialBump_le_one _ _ _) hsi hK1 hs hV'
   have E₃ := abs_finsum_sub_integral_le_of_lipschitz V θ z (inv_nonneg.2 hτ0.le) hLo
     (abs_radialBump_le_one _ _ _) hso hK1 hs hV'
-  -- The lattice sums as sums over a finite set of sites.
+  -- The lattice sums as sums over a finite set of vertices.
   set T := (finite_setOf_norm_toEuclidean_sub_le (toEuclidean z) (s * (K + 1))).toFinset
     with hTdef
   have hT : ∀ x, ‖e x‖ ≤ K + 1 → x ∈ T := by

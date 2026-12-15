@@ -3,16 +3,16 @@ import SandpilePercolationBall.Percolation.BondSupplyDrop
 import SandpilePercolationBall.Green.SlotsPlacement
 
 /-!
-# The selection of the slots
+# The selection of bonds near target points
 
-Section 5 of the proof, step F4 and the paragraph "Slots". Let `sp i`, `i ∈ Fin J × Fin k`, be
-target points (the slots) in `Q_{2 D²}(o')`. The supply condition of the regularity gives, near
-every slot and for a fixed neighbourhood `U_a` of lift increments, a mesh site `x_i` within
-sup-distance `D^{0.16}` such that the bond `(x_i, dir)` is open, `x_i ∈ V`, the bond has a bypass
-of length at most `B`, and its lift increment lies in `U_a`. If these sites lie in `A'` and
-`B + 1 < d₀`, the bonds are unrevealed (`RevealData.mem_unrevealed_of_hasBypass`). If moved slots
-are always distinct, the selection is injective, and it extends to a splitting
-`τ : Π ≃ (Fin J × Fin k) ⊕ κ` of the unrevealed bonds whose selected bonds are the `(x_i, dir)`.
+Let `sp i`, `i ∈ Fin J × Fin k`, be target points in `Q_{2 D²}(o')`. The supply condition gives,
+near every target point and for a fixed neighborhood `U_a` of drops of the harmonic coordinates, a
+mesh vertex `x_i` within sup-distance `D^{0.16}` such that the bond `(x_i, dir)` is open, `x_i ∈ V`,
+the bond has a bypass of length at most `B`, and its drop lies in `U_a`. If these vertices lie in
+`A'` and `B + 1 < d₀`, the bonds are unrevealed (`RevealData.mem_unrevealed_of_hasBypass`). If the
+target points stay distinct when moved by at most `√d D^{0.16}`, the selection is injective, and it
+extends to a splitting `τ : Π ≃ (Fin J × Fin k) ⊕ κ` of the unrevealed bonds whose selected bonds
+are the `(x_i, dir)`.
 -/
 
 open Finset Function Metric
@@ -25,7 +25,7 @@ namespace RevealData
 
 variable (rd : RevealData d)
 
-/-- **The selection of the slots.** -/
+/-- **The selection of bonds near the target points.** -/
 theorem exists_selection (sd : SupplyData d)
     (hsupply : ∀ (b : Fin sd.N) (p : Space d), (∀ i, |p i - rd.o' i| ≤ 2 * (rd.D : ℝ) ^ 2) →
       ∃ x : Site d, (∀ i, |(x i : ℝ) - p i| ≤ (rd.D : ℝ) ^ (0.16 : ℝ)) ∧

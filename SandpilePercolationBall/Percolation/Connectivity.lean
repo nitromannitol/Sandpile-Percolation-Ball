@@ -3,37 +3,23 @@ import SandpilePercolationBall.Percolation.Uniqueness
 /-!
 # Connectivity of the infinite cluster from pre-good cubes
 
-Deterministic consequences of the pre-good property of lattice cubes (Dario–Gu, Definition 2.1)
-for the infinite cluster `C∞`. A *crossing witness* of the cube `Q_N(z)` of center `z` and size
-`N` is a site `c` whose cluster of open edges of `Q_N(z)` meets all faces, every other cluster
-having Euclidean diameter less than `N / 10`; the cube is pre-good exactly when it has one.
+Deterministic consequences of the pre-good property of cubes (Dario and Gu, Definition 2.1) for
+the infinite cluster `C∞`. The cube `Q_N(z)` of center `z` and size `N` is pre-good when some
+cluster of open bonds of the cube, the crossing cluster, meets all faces, and every other cluster
+has Euclidean diameter less than `N / 10`. The results are the steps behind forms of
+Lemma 2.1(a) and (b), once a minimal scale makes the cubes pre-good (see `ConnectivityThreshold`).
 
-* Linking. If `Q ⊆ Q'` are cubes of sizes `N` and `N' ≤ 10 N`, the cluster of a crossing witness
-  of `Q` meets two opposite faces of `Q`, so it has diameter at least `2N ≥ N' / 5`. Its cluster
-  in `Q'` is therefore not small, and it contains the crossing witness of `Q'`.
-* Crossings link to infinity. If the cubes `Q_{M k}(z)` are pre-good for an unbounded sequence
-  of sizes with `M k ≤ M (k + 1) ≤ 10 M k` (all sizes `N + k`, or the dyadic sizes `2^k N`), the
-  crossing witnesses of all of them are joined, and the crossing clusters reach the faces of
-  arbitrarily large cubes. Hence every crossing cluster lies in `C∞`.
-* Path criterion. A cluster of open edges of a pre-good cube with diameter at least `N / 10`
-  contains the crossing witness. In particular a site `x` with `10 |x - z|_∞ ≤ 9N` joined by an
-  open path to a site outside `Q_N(z)` belongs to `C∞`, and if `x ∉ C∞` its open cluster lies in
-  `Q_N(z)`. For `x = z ∉ C∞` the cluster is then a cluster of open edges of `Q_N(z)` not
-  containing the crossing witness, so its Euclidean radius about `z` is less than `N / 10`.
-* Connectivity. Two sites of `C∞` with `10 |x - z|_∞ ≤ 9N` are joined by an open path in
-  `Q_N(z)` as soon as this one cube is pre-good. Two sites of `C∞ ∩ Q_N(z)` are joined in
-  `Q_{2N}(z)`.
-
-## Main statements
-
-* `IsCrossingWitness.reachable_of_subset`: linking of nested pre-good cubes.
-* `IsCrossingWitness.mem_infiniteCluster_of_seq`, `IsCrossingWitness.mem_infiniteCluster`,
-  `IsCrossingWitness.mem_infiniteCluster_of_dyadic`: crossing witnesses lie in `C∞`.
-* `mem_infiniteCluster_of_le_dist`, `mem_infiniteCluster_of_reachable_notMem`: path criterion.
-* `cluster_subset_latticeCube`, `dist_lt_of_mem_cluster`: the radius of a finite cluster.
-* `reachable_of_mem_infiniteCluster_of_isPreGoodCube`,
-  `reachable_two_mul_of_mem_infiniteCluster`: connectivity of `C∞` inside cubes.
-* `dist_toEuclidean_le_of_mem_latticeCube`: `Q_N(z)` lies in the Euclidean ball of radius `√d N`.
+* Linking. If `Q ⊆ Q'` are pre-good cubes of sizes `N` and `N' ≤ 10 N`, the crossing cluster of `Q`
+  has diameter at least `2N ≥ N' / 5`, so it lies in the crossing cluster of `Q'`.
+* Crossings link to infinity. If the cubes `Q_{M k}(z)` are pre-good for an unbounded sequence of
+  sizes with `M k ≤ M (k + 1) ≤ 10 M k`, the crossing clusters of all of them are joined and lie
+  in `C∞`.
+* Path criterion. In a pre-good cube, a cluster of diameter at least `N / 10` is the crossing
+  cluster. Hence a vertex `x` with `10 |x - z|_∞ ≤ 9N` that is joined by an open path to a vertex
+  outside `Q_N(z)` belongs to `C∞`. If `z ∉ C∞`, its open cluster lies in `Q_N(z)` and has
+  Euclidean radius less than `N / 10` about `z`.
+* Connectivity. Two vertices of `C∞` with `10 |x - z|_∞ ≤ 9N` are joined by an open path in
+  `Q_N(z)` once this cube is pre-good. Two vertices of `C∞ ∩ Q_N(z)` are joined in `Q_{2N}(z)`.
 -/
 
 open Filter
@@ -42,11 +28,11 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Crossing witnesses -/
+/-! ### The crossing cluster -/
 
-/-- A *crossing witness* of the cube of center `z` and size `N`: a site `c` of the cube whose
-cluster of open edges of the cube meets all `2d` faces of the cube, such that every cluster of
-open edges of the cube not containing `c` has Euclidean diameter less than `N / 10`. -/
+/-- The vertex `c` lies in the crossing cluster of the cube of center `z` and size `N`: its cluster
+of open bonds of the cube meets all `2d` faces, and every other such cluster has Euclidean
+diameter less than `N / 10`. -/
 def IsCrossingWitness (ω : Config d) (z : Site d) (N : ℕ) (c : Site d) : Prop :=
   c ∈ latticeCube z N ∧
     (∀ (i : Fin d) (s : ℤ), (s = 1 ∨ s = -1) →
@@ -56,19 +42,19 @@ def IsCrossingWitness (ω : Config d) (z : Site d) (N : ℕ) (c : Site d) : Prop
       ∀ y, (openGraphIn ω (latticeCube z N)).Reachable x y →
         dist (toEuclidean x) (toEuclidean y) < (N : ℝ) / 10
 
-/-- A cube is pre-good exactly when it has a crossing witness. -/
+/-- A cube is pre-good exactly when it has a crossing cluster. -/
 lemma isPreGoodCube_iff_exists_isCrossingWitness {z : Site d} {N : ℕ} :
     IsPreGoodCube ω z N ↔ ∃ c, IsCrossingWitness ω z N c :=
   Iff.rfl
 
-/-- The open clusters are the classes of the reachability relation: a site joined by an open
-path to a site of the infinite cluster is in the infinite cluster. -/
+/-- A vertex joined by an open path to a vertex of the infinite cluster is in the infinite
+cluster. -/
 lemma mem_infiniteCluster_of_reachable {x y : Site d} (h : (openGraph ω).Reachable x y)
     (hy : y ∈ infiniteCluster ω) : x ∈ infiniteCluster ω :=
   Set.Infinite.mono (fun _ hw => h.trans hw) hy
 
-/-- A cluster of open edges of a pre-good cube with Euclidean diameter at least `N / 10`
-contains the crossing witness. -/
+/-- In a pre-good cube, a cluster of open bonds of Euclidean diameter at least `N / 10` is the
+crossing cluster. -/
 lemma IsCrossingWitness.reachable_of_le_dist {z c x w : Site d} {N : ℕ}
     (hc : IsCrossingWitness ω z N c) (hx : x ∈ latticeCube z N)
     (hxw : (openGraphIn ω (latticeCube z N)).Reachable x w)
@@ -77,10 +63,9 @@ lemma IsCrossingWitness.reachable_of_le_dist {z c x w : Site d} {N : ℕ}
   by_contra h
   exact lt_irrefl _ (hdist.trans_lt (hc.2.2 x hx h w hxw))
 
-/-- **Linking.** In dimension `d ≥ 1`, let `Q ⊆ Q'` be lattice cubes of sizes `N` and
-`N' ≤ 10 N` with crossing witnesses `c` and `c'`. Then `c` and `c'` are joined by an open path in
-`Q'`: the cluster of `c` in `Q` meets two opposite faces of `Q`, so its diameter is at least
-`2N ≥ N' / 5`, too large for a cluster of `Q'` not containing `c'`. -/
+/-- **Linking.** Let `Q ⊆ Q'` be cubes of sizes `N` and `N' ≤ 10 N` with crossing clusters
+containing `c` and `c'`. Then `c` and `c'` are joined by an open path in `Q'`. The cluster of `c`
+in `Q` meets two opposite faces of `Q`, so its diameter is at least `2N ≥ N' / 5`. -/
 lemma IsCrossingWitness.reachable_of_subset (hd : 1 ≤ d) {z z' c c' : Site d} {N N' : ℕ}
     (hc : IsCrossingWitness ω z N c) (hc' : IsCrossingWitness ω z' N' c')
     (hsub : latticeCube z N ⊆ latticeCube z' N') (hN : N' ≤ 10 * N) :
@@ -103,10 +88,9 @@ lemma IsCrossingWitness.reachable_of_subset (hd : 1 ≤ d) {z z' c c' : Site d} 
   have hN' : (N' : ℝ) ≤ 10 * N := by exact_mod_cast hN
   linarith
 
-/-- **The crossings link to infinity.** In dimension `d ≥ 1`, let `M` be an unbounded sequence
-of sizes with `M k ≤ M (k + 1) ≤ 10 M k` such that all the cubes of center `z` and sizes `M k`
-are pre-good. Then every crossing witness of the cube of size `M 0` is in the infinite
-cluster. -/
+/-- **The crossing clusters link to infinity.** Let `M` be an unbounded sequence of sizes with
+`M k ≤ M (k + 1) ≤ 10 M k` such that the cubes of center `z` and sizes `M k` are pre-good. Then
+the crossing cluster of the cube of size `M 0` lies in the infinite cluster. -/
 theorem IsCrossingWitness.mem_infiniteCluster_of_seq (hd : 1 ≤ d) {z c : Site d} {M : ℕ → ℕ}
     (hM : ∀ k, IsPreGoodCube ω z (M k)) (hmono : ∀ k, M k ≤ M (k + 1))
     (hratio : ∀ k, M (k + 1) ≤ 10 * M k) (hunb : ∀ B : ℕ, ∃ k, B ≤ M k)
@@ -136,18 +120,18 @@ theorem IsCrossingWitness.mem_infiniteCluster_of_seq (hd : 1 ≤ d) {z c : Site 
   push_cast at h₂
   omega
 
-/-- **The crossings link to infinity.** In dimension `d ≥ 1`, if the cubes of center `z` and all
-sizes `N' ≥ N ≥ 1` are pre-good, then every crossing witness of the cube of size `N` is in the
-infinite cluster. -/
+/-- **The crossing clusters link to infinity.** If the cubes of center `z` and all sizes
+`N' ≥ N ≥ 1` are pre-good, the crossing cluster of the cube of size `N` lies in the infinite
+cluster. -/
 theorem IsCrossingWitness.mem_infiniteCluster (hd : 1 ≤ d) {z c : Site d} {N : ℕ} (hN : 1 ≤ N)
     (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N') (hc : IsCrossingWitness ω z N c) :
     c ∈ infiniteCluster ω :=
   hc.mem_infiniteCluster_of_seq (M := fun k => N + k) hd (fun k => hgood _ (by omega))
     (fun k => by omega) (fun k => by omega) (fun B => ⟨B, by omega⟩)
 
-/-- **The crossings link to infinity**, for concentric cubes of successively doubled sizes. In
-dimension `d ≥ 1`, if the cubes of center `z` and sizes `2^k N` are pre-good for all `k`, with
-`N ≥ 1`, then every crossing witness of the cube of size `N` is in the infinite cluster. -/
+/-- **The crossing clusters link to infinity**, for concentric cubes of doubled sizes. If the
+cubes of center `z` and sizes `2^k N` are pre-good for all `k`, with `N ≥ 1`, the crossing cluster
+of the cube of size `N` lies in the infinite cluster. -/
 theorem IsCrossingWitness.mem_infiniteCluster_of_dyadic (hd : 1 ≤ d) {z c : Site d} {N : ℕ}
     (hN : 1 ≤ N) (hgood : ∀ k : ℕ, IsPreGoodCube ω z (2 ^ k * N))
     (hc : IsCrossingWitness ω z N c) : c ∈ infiniteCluster ω := by
@@ -161,9 +145,8 @@ theorem IsCrossingWitness.mem_infiniteCluster_of_dyadic (hd : 1 ≤ d) {z c : Si
     linarith
   · exact (Nat.lt_two_pow_self).le.trans (Nat.le_mul_of_pos_right _ hN)
 
-/-- The crossing cluster of a cube is contained in the infinite cluster: in dimension `d ≥ 1`,
-if the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are pre-good, every site joined by an open
-path to a crossing witness of the cube of size `N` is in the infinite cluster. -/
+/-- If the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are pre-good, every vertex joined by an
+open path to the crossing cluster of the cube of size `N` is in the infinite cluster. -/
 theorem IsCrossingWitness.mem_infiniteCluster_of_reachable (hd : 1 ≤ d) {z c x : Site d}
     {N : ℕ} (hN : 1 ≤ N) (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N')
     (hc : IsCrossingWitness ω z N c) (hcx : (openGraph ω).Reachable c x) :
@@ -172,9 +155,9 @@ theorem IsCrossingWitness.mem_infiniteCluster_of_reachable (hd : 1 ≤ d) {z c x
 
 /-! ### The path criterion -/
 
-/-- **Path criterion.** In dimension `d ≥ 1`, if the cubes of center `z` and all sizes
-`N' ≥ N ≥ 1` are pre-good, a site `x` of the cube of size `N` joined by an open path in this cube
-to a site at Euclidean distance at least `N / 10` is in the infinite cluster. -/
+/-- **Path criterion.** If the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are pre-good, a
+vertex `x` of the cube of size `N` joined by an open path in this cube to a vertex at Euclidean
+distance at least `N / 10` from `x` is in the infinite cluster. -/
 theorem mem_infiniteCluster_of_le_dist (hd : 1 ≤ d) {z x w : Site d} {N : ℕ} (hN : 1 ≤ N)
     (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N') (hx : x ∈ latticeCube z N)
     (hxw : (openGraphIn ω (latticeCube z N)).Reachable x w)
@@ -184,8 +167,8 @@ theorem mem_infiniteCluster_of_le_dist (hd : 1 ≤ d) {z x w : Site d} {N : ℕ}
   exact hc.mem_infiniteCluster_of_reachable hd hN hgood
     ((hc.reachable_of_le_dist hx hxw hdist).mono (openGraphIn_le_openGraph ω _))
 
-/-- An open path from a site `x` with `10 |x - z|_∞ ≤ 9N` to a site outside the cube of center
-`z` and size `N` has an initial part in the cube reaching Euclidean distance `N / 10` from
+/-- An open path from a vertex `x` with `10 |x - z|_∞ ≤ 9N` to a vertex outside the cube of
+center `z` and size `N` has an initial part in the cube reaching Euclidean distance `N / 10` from
 `x`. -/
 lemma exists_reachable_le_dist_of_reachable_notMem {z x u : Site d} {N : ℕ}
     (hxz : ∀ k, 10 * |x k - z k| ≤ 9 * N) (hu : u ∉ latticeCube z N)
@@ -208,9 +191,9 @@ lemma exists_reachable_le_dist_of_reachable_notMem {z x u : Site d} {N : ℕ}
   have hN' : (N : ℝ) ≤ 10 * |(x k : ℝ) - w k| := by exact_mod_cast hN
   linarith [abs_sub_apply_le_dist x w k]
 
-/-- **Path criterion.** In dimension `d ≥ 1`, if the cubes of center `z` and all sizes
-`N' ≥ N ≥ 1` are pre-good, a site `x` with `10 |x - z|_∞ ≤ 9N` (for instance `x = z`) joined by
-an open path to a site outside the cube of size `N` is in the infinite cluster. -/
+/-- **Path criterion.** If the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are pre-good, a
+vertex `x` with `10 |x - z|_∞ ≤ 9N` joined by an open path to a vertex outside the cube of size
+`N` is in the infinite cluster. -/
 theorem mem_infiniteCluster_of_reachable_notMem (hd : 1 ≤ d) {z x u : Site d} {N : ℕ}
     (hN : 1 ≤ N) (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N') (hxz : ∀ k, 10 * |x k - z k| ≤ 9 * N)
     (hu : u ∉ latticeCube z N) (hxu : (openGraph ω).Reachable x u) :
@@ -218,17 +201,17 @@ theorem mem_infiniteCluster_of_reachable_notMem (hd : 1 ≤ d) {z x u : Site d} 
   obtain ⟨w, hxw, hdist⟩ := exists_reachable_le_dist_of_reachable_notMem hxz hu hxu
   exact mem_infiniteCluster_of_le_dist hd hN hgood (fun k => by have := hxz k; omega) hxw hdist
 
-/-- **Radius of a finite cluster.** In dimension `d ≥ 1`, if the cubes of center `z` and all
-sizes `N' ≥ N ≥ 1` are pre-good, the open cluster of a site `x ∉ C∞` with
-`10 |x - z|_∞ ≤ 9N` (for instance `x = z`) lies in the cube of size `N`. -/
+/-- **Radius of a finite cluster.** If the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are
+pre-good, the open cluster of a vertex `x ∉ C∞` with `10 |x - z|_∞ ≤ 9N` lies in the cube of
+size `N`. -/
 theorem cluster_subset_latticeCube (hd : 1 ≤ d) {z x : Site d} {N : ℕ} (hN : 1 ≤ N)
     (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N') (hxz : ∀ k, 10 * |x k - z k| ≤ 9 * N)
     (hx : x ∉ infiniteCluster ω) : cluster ω x ⊆ latticeCube z N := fun u hu => by
   by_contra h
   exact hx (mem_infiniteCluster_of_reachable_notMem hd hN hgood hxz h hu)
 
-/-- If the open cluster of `x` lies in `Q`, every site of the cluster is joined to `x` by an open
-path in `Q`. -/
+/-- If the open cluster of `x` lies in `Q`, every vertex of the cluster is joined to `x` by an
+open path in `Q`. -/
 lemma reachable_openGraphIn_of_cluster_subset {Q : Set (Site d)} {x u : Site d}
     (hQ : cluster ω x ⊆ Q) (hu : u ∈ cluster ω x) : (openGraphIn ω Q).Reachable x u := by
   suffices h : ∀ a, (openGraph ω).Reachable x a → ∀ p : (openGraph ω).Walk a u,
@@ -243,10 +226,9 @@ lemma reachable_openGraphIn_of_cluster_subset {Q : Set (Site d)} {x u : Site d}
     have hb : (openGraph ω).Reachable x b := ha.trans hab.reachable
     exact (SimpleGraph.Adj.reachable (G := openGraphIn ω Q) ⟨hab, hQ ha, hQ hb⟩).trans (ih hb)
 
-/-- **Radius of a finite cluster.** In dimension `d ≥ 1`, if the cubes of center `z` and all
-sizes `N' ≥ N ≥ 1` are pre-good, every site of the open cluster of `z ∉ C∞` is at Euclidean
-distance less than `N / 10` from `z`: the cluster lies in the cube of size `N`, where it is a
-cluster of open edges not containing the crossing witness. -/
+/-- **Radius of a finite cluster.** If the cubes of center `z` and all sizes `N' ≥ N ≥ 1` are
+pre-good, every vertex of the open cluster of `z ∉ C∞` is at Euclidean distance less than
+`N / 10` from `z`. -/
 theorem dist_lt_of_mem_cluster (hd : 1 ≤ d) {z u : Site d} {N : ℕ} (hN : 1 ≤ N)
     (hgood : ∀ N' ≥ N, IsPreGoodCube ω z N') (hz : z ∉ infiniteCluster ω)
     (hu : u ∈ cluster ω z) : dist (toEuclidean u) (toEuclidean z) < (N : ℝ) / 10 := by
@@ -259,9 +241,9 @@ theorem dist_lt_of_mem_cluster (hd : 1 ≤ d) {z u : Site d} {N : ℕ} (hN : 1 �
 
 /-! ### Connectivity -/
 
-/-- **Connectivity.** If the cube of center `z` and size `N` is pre-good, two sites `x, y` of the
-infinite cluster with `10 |x - z|_∞ ≤ 9N` and `10 |y - z|_∞ ≤ 9N` are joined by an open path in
-the cube. -/
+/-- **Connectivity.** If the cube of center `z` and size `N` is pre-good, two vertices `x, y` of
+the infinite cluster with `10 |x - z|_∞ ≤ 9N` and `10 |y - z|_∞ ≤ 9N` are joined by an open path
+in the cube. -/
 theorem reachable_of_mem_infiniteCluster_of_isPreGoodCube {z x y : Site d} {N : ℕ}
     (hgood : IsPreGoodCube ω z N) (hx : x ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω)
     (hxz : ∀ k, 10 * |x k - z k| ≤ 9 * N) (hyz : ∀ k, 10 * |y k - z k| ≤ 9 * N) :
@@ -270,7 +252,7 @@ theorem reachable_of_mem_infiniteCluster_of_isPreGoodCube {z x y : Site d} {N : 
   exact (reachable_of_mem_infiniteCluster hsmall hx hxz).symm.trans
     (reachable_of_mem_infiniteCluster hsmall hy hyz)
 
-/-- **Connectivity.** If the cube of center `z` and size `2N` is pre-good, two sites of the
+/-- **Connectivity.** If the cube of center `z` and size `2N` is pre-good, two vertices of the
 infinite cluster in the cube of size `N` are joined by an open path in the cube of size `2N`. -/
 theorem reachable_two_mul_of_mem_infiniteCluster {z x y : Site d} {N : ℕ}
     (hgood : IsPreGoodCube ω z (2 * N)) (hx : x ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω)
@@ -296,8 +278,8 @@ lemma dist_toEuclidean_le_of_mem_latticeCube {z w : Site d} {N : ℕ}
       _ = d * (N : ℝ) ^ 2 := by simp
   exact (Real.sqrt_le_sqrt h).trans_eq (Real.sqrt_sq (by positivity))
 
-/-- A site at Euclidean distance more than `√d N` from `z` is outside the cube of center `z` and
-size `N`. -/
+/-- A vertex at Euclidean distance more than `√d N` from `z` is outside the cube of center `z`
+and size `N`. -/
 lemma notMem_latticeCube_of_lt_dist {z u : Site d} {N : ℕ}
     (hu : Real.sqrt d * N < dist (toEuclidean u) (toEuclidean z)) : u ∉ latticeCube z N :=
   fun h => (dist_toEuclidean_le_of_mem_latticeCube h).not_gt hu

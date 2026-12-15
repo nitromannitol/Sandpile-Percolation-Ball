@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Function.FactorsThrough
 For every integrable function `F` of the configuration, almost surely
 `|Q_N|⁻¹ ∑_{x ∈ Q_N} F (shiftConfig x ω) → 𝔼_p[F]` as `N → ∞`, where `Q_N = ℤ^d ∩ [-N, N]^d`.
 This is the pointwise ergodic theorem for the action of `ℤ^d` by translations on bond percolation,
-along cubes centred at the origin.
+along cubes centered at the origin.
 
 ## Proof
 
@@ -27,7 +27,7 @@ Outside this event and a null set, `|cubeAverage F N - 𝔼[F]| < 2δ` for all l
 
 * `ae_tendsto_cubeAverage`: the ergodic theorem.
 * `ae_tendsto_card_filter_shiftConfig_mem`: for a measurable event `A`, almost surely the
-  proportion of sites `x ∈ Q_N` with `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`.
+  proportion of vertices `x ∈ Q_N` with `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Finset
@@ -157,7 +157,7 @@ theorem ae_tendsto_cubeAverage_of_stronglyMeasurable (p : unitInterval) {F : Con
   linarith
 
 /-- **Ergodic theorem for bond percolation.** For every integrable `F`, almost surely the
-averages of `F (shiftConfig x ω)` over the sites `x` of the cube `ℤ^d ∩ [-N, N]^d` converge to
+averages of `F (shiftConfig x ω)` over the vertices `x` of the cube `ℤ^d ∩ [-N, N]^d` converge to
 `𝔼_p[F]` as `N → ∞`. -/
 theorem ae_tendsto_cubeAverage (p : unitInterval) {F : Config d → ℝ}
     (hF : Integrable F (percolation d p)) :
@@ -177,7 +177,7 @@ theorem ae_tendsto_cubeAverage (p : unitInterval) {F : Config d → ℝ}
   simp only [cubeAverage, h₁]
 
 /-- **Frequency of a local pattern.** For a measurable event `A`, almost surely the proportion of
-sites `x ∈ ℤ^d ∩ [-N, N]^d` such that `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`. -/
+vertices `x ∈ ℤ^d ∩ [-N, N]^d` such that `shiftConfig x ω ∈ A` tends to `ℙ_p(A)`. -/
 theorem ae_tendsto_card_filter_shiftConfig_mem (p : unitInterval) {A : Set (Config d)}
     [DecidablePred (· ∈ A)] (hA : MeasurableSet A) :
     ∀ᵐ ω ∂(percolation d p), Tendsto

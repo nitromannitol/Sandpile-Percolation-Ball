@@ -7,9 +7,8 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 
 The proof of the main theorem uses two results of P. Dario and C. Gu, *Quantitative
 homogenization of the parabolic and elliptic Green's functions on percolation clusters*,
-Ann. Probab. 49 (2021), arXiv:1909.10439v4. This file states them, as faithfully as possible, for
-Bernoulli bond percolation (conductances in `{0, 1}`, so `λ = 1` in their notation). Both are
-proved for `d ≥ 2` and `p_c(d) < p`:
+Ann. Probab. 49 (2021), arXiv:1909.10439v4. This file states them for Bernoulli bond percolation
+(conductances in `{0, 1}`, so `λ = 1` in their notation). Both hold for `d ≥ 2` and `p_c(d) < p`:
 
 * `GoodCubeEstimate d p`: Definitions 2.1–2.2 and Proposition 2.4, estimate (2.1) (due to
   Penrose and Pisztora), proved in `Percolation/GoodCube.lean` (`goodCubeEstimate`).
@@ -18,9 +17,8 @@ proved for `d ≥ 2` and `p_c(d) < p`:
   diffusivity `κ` in `Green/GreenFunction.lean` (`greenFunctionEstimate`).
 
 The density of the infinite cluster in triadic cubes (`clusterDensity`), whose concentration is
-Proposition A.1 of Dario and Gu, is defined here as well. The proof needs only a stretched
-exponential tail for it, which is proved from `GoodCubeEstimate`
-(`Percolation/DensityTailProof.lean`).
+Proposition A.1 of Dario and Gu, is defined here as well. A stretched exponential tail for it
+is proved from `GoodCubeEstimate` in `Percolation/DensityTailProof.lean`.
 
 Cubes follow Dario and Gu: the cube of center `z` and size `N` is `ℤ^d ∩ (z + [-N, N]^d)`,
 and the triadic cube `□_m(z)` is `ℤ^d ∩ (z + (-3^m/2, 3^m/2)^d)` for `z ∈ 3^m ℤ^d`.
@@ -86,9 +84,9 @@ noncomputable def homogenizedGreen (d : ℕ) (p : unitInterval) (κ : ℝ) (x : 
       (2 * Real.pi ^ ((d : ℝ) / 2) * (2 * κ) * percolationProbability d p) *
     ‖x‖ ^ ((2 : ℝ) - d)
 
-/-- The elliptic Green function of Dario and Gu with pole `y` on the infinite cluster:
-`L g = δ_y` on the infinite cluster, with `g → 0` at infinity when `d ≥ 3`, and with `g(y) = 0`
-and `g(x) / |x| → 0` at infinity when `d = 2`. -/
+/-- The elliptic Green function of Dario and Gu for `y` in the infinite cluster:
+`-Δ g(·, y) = δ_y` on the infinite cluster, with `g → 0` at infinity when `d ≥ 3`, and with
+`g(y) = 0` and `g(x) / |x| → 0` at infinity when `d = 2`. -/
 def IsDarioGuGreenFunction (ω : Config d) (y : Site d) (g : Site d → ℝ) : Prop :=
   (∀ x ∈ infiniteCluster ω, laplacian ω g x = if x = y then 1 else 0) ∧
     if d = 2 then
@@ -99,8 +97,7 @@ def IsDarioGuGreenFunction (ω : Config d) (y : Site d) (g : Site d → ℝ) : P
 /-- Dario–Gu, Theorem 2, estimates (1.10)–(1.11). For every `δ > 0` there are `C < ∞` and
 `s > 0` such that for every `y` there is a random scale `M(y) ≥ 0` with
 `ℙ(M(y) ≥ R) ≤ C exp(-R^s / C)`, and on `{y ∈ C∞}` the Green function `g(·, y)` exists and
-satisfies, for every `x ∈ C∞` with `x ≠ y` and `|x - y| ≥ M(y)` (at `x = y` the right-hand side
-is infinite and the estimate says nothing):
+satisfies, for every `x ∈ C∞` with `x ≠ y` and `|x - y| ≥ M(y)`:
 * `d ≥ 3`: `|g(x, y) - ḡ(x - y)| ≤ C |x - y|^{-(1-δ)} |x - y|^{2-d}`;
 * `d = 2`: `|g(x, y) - ḡ(x - y) - K(y)| ≤ C |x - y|^{-(1-δ)}`, where
   `K(y) = lim_{x → ∞} (g(x, y) - ḡ(x - y))` exists and `ℙ(|K(y)| ≥ R) ≤ C exp(-R^s / C)`. -/

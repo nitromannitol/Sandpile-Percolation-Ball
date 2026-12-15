@@ -4,35 +4,23 @@ import SandpilePercolationBall.Green.Threshold
 /-!
 # The connectivity threshold
 
-This is input (i) of Section 2 of the manuscript. The *connectivity threshold* `T(z)` at a center
-`z` is one more than the largest size `N` such that the cube `Q_N(z)` of center `z` and size `N`
-is not pre-good (`connThreshold`). If only finitely many cubes of center `z` fail to be
-pre-good, which holds almost surely for all `z` at once (`ae_forall_eventually_isPreGoodCube`),
-then all cubes `Q_N(z)` with `N ≥ T(z)` are pre-good, and the deterministic statements of
-`Percolation/Connectivity.lean` give, for every scale `s ≥ T(z)`:
+The *connectivity threshold* `T(z)` at a center `z` is one more than the largest size `N` such that
+the cube `Q_N(z)` is not pre-good (`connThreshold`). It is a minimal scale in the sense of
+Section 2.2: its tail is exponential, and it is covariant under translations. Almost surely, for
+all `z` at once, only finitely many cubes of center `z` fail to be pre-good
+(`ae_forall_eventually_isPreGoodCube`). Then all cubes `Q_N(z)` with `N ≥ T(z)` are pre-good, and
+the statements of `Percolation/Connectivity.lean` give, for every scale `s ≥ T(z)`:
 
-* (a) two sites of `C∞` at Euclidean distance at most `s` from `z` are joined by an open path in
-  the closed Euclidean ball of radius `3 √d s` about `z` (in the cube `Q_{⌈2s⌉}(z)`);
-* (b) if an open path from `z` reaches a site `u` with `|u - z|_∞ > s`, then `z ∈ C∞`;
-* (c) if `z ∉ C∞`, its open cluster lies in the cube `Q_{T(z)}(z)`, and even in the Euclidean
-  ball of radius `T(z) / 10` about `z`.
+* two vertices of `C∞` at Euclidean distance at most `s` from `z` are joined by an open path in
+  the closed Euclidean ball of radius `3 √d s` about `z`, a form of Lemma 2.1(a);
+* if an open path from `z` reaches a vertex `u` with `|u - z|_∞ > s`, then `z ∈ C∞`, a form of
+  Lemma 2.1(b);
+* if `z ∉ C∞`, its open cluster lies in the cube `Q_{T(z)}(z)` and in the Euclidean ball of
+  radius `T(z) / 10` about `z`.
 
-The threshold has an exponential tail, uniformly in `z`: if `T(z) ≥ t > 1` then some cube
-`Q_N(z)` with `N ≥ t - 1` is not pre-good, and the union bound with the estimate of Dario and
-Gu gives `ℙ(T(z) ≥ t) ≤ A exp(-t / A)`, with `A` depending on `d, p` only. Hence the thresholds
-are at most `(log l)^2` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, almost surely. The
-threshold is covariant under the shifts: `T_{shiftConfig v ω}(z) = T_ω(z + v)`.
-
-## Main statements
-
-* `isPreGoodCube_of_connThreshold_le`: cubes above the threshold are pre-good.
-* `reachable_of_dist_le_of_connThreshold_le`, `mem_infiniteCluster_of_reachable_of_lt_abs`,
-  `cluster_subset_latticeCube_connThreshold`, `dist_lt_of_mem_cluster_of_connThreshold`:
-  (a), (b), (c) above.
-* `exists_measureReal_le_connThreshold_le`: the exponential tail.
-* `connThreshold_shiftConfig`: translation covariance.
-* `ae_connThreshold_le_log_sq`: polylogarithmic thresholds in polynomial boxes.
-* `ae_connectivity`: all of the above at once, almost surely.
+If `T(z) ≥ t > 1`, then some cube `Q_N(z)` with `N ≥ t - 1` is not pre-good, and the estimate of
+Dario and Gu with a union bound gives `ℙ(T(z) ≥ t) ≤ A exp(-t / A)`, with `A` depending on `d`
+and `p` only. Hence `T(z) ≤ (log l)^2` for `|z|_∞ ≤ l^{C₀}` and all large `l`, almost surely.
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -44,8 +32,8 @@ variable {d : ℕ} {ω : Config d} {z : Site d}
 /-! ### The threshold -/
 
 /-- The connectivity threshold at `z`: one more than the largest size `N` such that the cube of
-center `z` and size `N` is not pre-good. It is `1` if every cube of center `z` is pre-good, and,
-by convention, also if infinitely many of them are not (an event of probability zero). -/
+center `z` and size `N` is not pre-good. It is `1` if every cube of center `z` is pre-good, and
+also if infinitely many of them are not, an event of probability zero. -/
 noncomputable def connThreshold (ω : Config d) (z : Site d) : ℕ :=
   sSup {N | ¬ IsPreGoodCube ω z N} + 1
 
@@ -101,8 +89,8 @@ variable (hfin : ∀ᶠ N in atTop, IsPreGoodCube ω z N)
 include hfin
 
 /-- **Connectivity above the threshold**, in cubes. If only finitely many cubes of center `z`
-are not pre-good and `T(z) ≤ 2N`, two sites of the infinite cluster in the cube of center `z` and
-size `N` are joined by an open path in the cube of size `2N`. -/
+are not pre-good and `T(z) ≤ 2N`, two vertices of the infinite cluster in the cube of center `z`
+and size `N` are joined by an open path in the cube of size `2N`. -/
 theorem reachable_two_mul_of_connThreshold_le {N : ℕ} (hN : connThreshold ω z ≤ 2 * N)
     {x y : Site d} (hx : x ∈ infiniteCluster ω) (hy : y ∈ infiniteCluster ω)
     (hxQ : x ∈ latticeCube z N) (hyQ : y ∈ latticeCube z N) :
@@ -111,7 +99,7 @@ theorem reachable_two_mul_of_connThreshold_le {N : ℕ} (hN : connThreshold ω z
     hxQ hyQ
 
 /-- **Connectivity above the threshold**, in Euclidean balls. If only finitely many cubes of
-center `z` are not pre-good and `T(z) ≤ s`, two sites of the infinite cluster at Euclidean
+center `z` are not pre-good and `T(z) ≤ s`, two vertices of the infinite cluster at Euclidean
 distance at most `s` from `z` are joined by an open path in the closed Euclidean ball of radius
 `3 √d s` about `z`. -/
 theorem reachable_of_dist_le_of_connThreshold_le {s : ℝ} (hs : (connThreshold ω z : ℝ) ≤ s)
@@ -144,18 +132,18 @@ theorem reachable_of_dist_le_of_connThreshold_le {s : ℝ} (hs : (connThreshold 
   change dist (toEuclidean w) (toEuclidean z) ≤ 3 * Real.sqrt d * s
   linarith
 
-/-- **Path criterion above the threshold.** In dimension `d ≥ 1`, if only finitely many cubes of
-center `z` are not pre-good and `T(z) ≤ N`, a site `x` with `10 |x - z|_∞ ≤ 9N` joined by an
-open path to a site outside the cube of center `z` and size `N` is in the infinite cluster. -/
+/-- **Path criterion above the threshold.** If only finitely many cubes of center `z` are not
+pre-good and `T(z) ≤ N`, a vertex `x` with `10 |x - z|_∞ ≤ 9N` joined by an open path to a
+vertex outside the cube of center `z` and size `N` is in the infinite cluster. -/
 theorem mem_infiniteCluster_of_reachable_notMem_of_connThreshold_le (hd : 1 ≤ d) {N : ℕ}
     (hN : connThreshold ω z ≤ N) {x u : Site d} (hxz : ∀ k, 10 * |x k - z k| ≤ 9 * N)
     (hu : u ∉ latticeCube z N) (hxu : (openGraph ω).Reachable x u) : x ∈ infiniteCluster ω :=
   mem_infiniteCluster_of_reachable_notMem hd ((one_le_connThreshold ω z).trans hN)
     (forall_isPreGoodCube_of_connThreshold_le hfin hN) hxz hu hxu
 
-/-- **Path criterion above the threshold.** In dimension `d ≥ 1`, if only finitely many cubes of
-center `z` are not pre-good and `T(z) ≤ s`, an open path from `z` to a site `u` with
-`|u - z|_∞ > s` implies `z ∈ C∞`. -/
+/-- **Path criterion above the threshold.** If only finitely many cubes of center `z` are not
+pre-good and `T(z) ≤ s`, an open path from `z` to a vertex `u` with `|u - z|_∞ > s` implies
+`z ∈ C∞`. -/
 theorem mem_infiniteCluster_of_reachable_of_lt_abs (hd : 1 ≤ d) {s : ℝ}
     (hs : (connThreshold ω z : ℝ) ≤ s) {u : Site d} (hzu : (openGraph ω).Reachable z u)
     (hu : ∃ k, s < |(u k : ℝ) - z k|) : z ∈ infiniteCluster ω := by
@@ -169,9 +157,9 @@ theorem mem_infiniteCluster_of_reachable_of_lt_abs (hd : 1 ≤ d) {s : ℝ}
   push_cast at h₁
   linarith
 
-/-- **Path criterion above the threshold**, Euclidean form. In dimension `d ≥ 1`, if only
-finitely many cubes of center `z` are not pre-good, an open path from `z` to a site at Euclidean
-distance more than `√d T(z)` from `z` implies `z ∈ C∞`. -/
+/-- **Path criterion above the threshold**, Euclidean form. If only finitely many cubes of
+center `z` are not pre-good, an open path from `z` to a vertex at Euclidean distance more than
+`√d T(z)` from `z` implies `z ∈ C∞`. -/
 theorem mem_infiniteCluster_of_reachable_of_lt_dist (hd : 1 ≤ d) {u : Site d}
     (hzu : (openGraph ω).Reachable z u)
     (hu : Real.sqrt d * connThreshold ω z < dist (toEuclidean u) (toEuclidean z)) :
@@ -180,18 +168,17 @@ theorem mem_infiniteCluster_of_reachable_of_lt_dist (hd : 1 ≤ d) {u : Site d}
     (fun k => by rw [sub_self, abs_zero, mul_zero]; positivity)
     (notMem_latticeCube_of_lt_dist hu) hzu
 
-/-- **Radius of a finite cluster.** In dimension `d ≥ 1`, if only finitely many cubes of center
-`z` are not pre-good and `z ∉ C∞`, the open cluster of `z` lies in the cube of center `z` and
-size `T(z)`. -/
+/-- **Radius of a finite cluster.** If only finitely many cubes of center `z` are not pre-good
+and `z ∉ C∞`, the open cluster of `z` lies in the cube of center `z` and size `T(z)`. -/
 theorem cluster_subset_latticeCube_connThreshold (hd : 1 ≤ d) (hz : z ∉ infiniteCluster ω) :
     cluster ω z ⊆ latticeCube z (connThreshold ω z) :=
   cluster_subset_latticeCube hd (one_le_connThreshold ω z)
     (forall_isPreGoodCube_of_connThreshold_le hfin le_rfl)
     (fun k => by rw [sub_self, abs_zero, mul_zero]; positivity) hz
 
-/-- **Radius of a finite cluster**, Euclidean form. In dimension `d ≥ 1`, if only finitely many
-cubes of center `z` are not pre-good and `z ∉ C∞`, every site of the open cluster of `z` is at
-Euclidean distance less than `T(z) / 10` from `z`. -/
+/-- **Radius of a finite cluster**, Euclidean form. If only finitely many cubes of center `z` are
+not pre-good and `z ∉ C∞`, every vertex of the open cluster of `z` is at Euclidean distance less
+than `T(z) / 10` from `z`. -/
 theorem dist_lt_of_mem_cluster_of_connThreshold (hd : 1 ≤ d) (hz : z ∉ infiniteCluster ω)
     {u : Site d} (hu : u ∈ cluster ω z) :
     dist (toEuclidean u) (toEuclidean z) < (connThreshold ω z : ℝ) / 10 :=
@@ -363,7 +350,7 @@ theorem ae_forall_eventually_isPreGoodCube (hp : GoodCubeEstimate d p) :
   exact hω.mono fun _ hN => hN.1
 
 /-- **Polylogarithmic connectivity thresholds.** Under the good-cube estimate, almost surely, for
-every `C₀` and all large `l`, every site `z` with `|z|_∞ ≤ l^{C₀}` has `T(z) ≤ (log l)^2`. -/
+every `C₀` and all large `l`, every vertex `z` with `|z|_∞ ≤ l^{C₀}` has `T(z) ≤ (log l)^2`. -/
 theorem ae_connThreshold_le_log_sq (hp : GoodCubeEstimate d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ z : Site d,
       (∀ i, (|z i| : ℝ) ≤ (l : ℝ) ^ C₀) → (connThreshold ω z : ℝ) ≤ Real.log l ^ 2 := by
@@ -377,16 +364,17 @@ theorem ae_connThreshold_le_log_sq (hp : GoodCubeEstimate d p) :
   have h := hl z hz
   rwa [div_one, Real.rpow_two] at h
 
-/-- **Connectivity above polylogarithmic thresholds.** Under the good-cube estimate, in
-dimension `d ≥ 1`, almost surely:
-* for every `C₀` and all large `l`, every site `z` with `|z|_∞ ≤ l^{C₀}` has `T(z) ≤ (log l)^2`;
-* for every center `z` and every scale `s ≥ T(z)`, two sites of `C∞` at Euclidean distance at
+/-- **Connectivity above polylogarithmic thresholds.** Under the good-cube estimate, almost
+surely:
+* for every `C₀` and all large `l`, every vertex `z` with `|z|_∞ ≤ l^{C₀}` has
+  `T(z) ≤ (log l)^2`;
+* for every center `z` and every scale `s ≥ T(z)`, two vertices of `C∞` at Euclidean distance at
   most `s` from `z` are joined by an open path in the closed Euclidean ball of radius `3 √d s`
   about `z`;
-* for every center `z` and every scale `s ≥ T(z)`, an open path from `z` to a site `u` with
+* for every center `z` and every scale `s ≥ T(z)`, an open path from `z` to a vertex `u` with
   `|u - z|_∞ > s` implies `z ∈ C∞`;
-* for every center `z ∉ C∞`, every site of the open cluster of `z` is at Euclidean distance less
-  than `T(z) / 10` from `z`. -/
+* for every center `z ∉ C∞`, every vertex of the open cluster of `z` is at Euclidean distance
+  less than `T(z) / 10` from `z`. -/
 theorem ae_connectivity (hd : 1 ≤ d) (hp : GoodCubeEstimate d p) :
     ∀ᵐ ω ∂(percolation d p),
       (∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ z : Site d,

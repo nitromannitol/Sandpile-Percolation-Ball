@@ -6,22 +6,22 @@ import SandpilePercolationBall.Percolation.GoodCubeTail
 /-!
 # The good cube estimate
 
-For `d ≥ 2` and `p_c(d) < p`, every cube of size `N` is good in the sense of Dario and Gu
-(Definitions 2.1–2.2 of arXiv:1909.10439) with probability at least `1 - C exp(-N / C)`
-(`goodCubeEstimate`). This is Proposition 2.4 of Dario and Gu, which they attribute to Penrose and
-Pisztora.
+For `d ≥ 2` and `p_c(d) < p`, a cube of size `N` is good in the sense of Dario and Gu
+(Definitions 2.1 and 2.2 of arXiv:1909.10439) with probability at least `1 - C exp(-N / C)`
+(`goodCubeEstimate`). This is Proposition 2.4 of Dario and Gu, due to Penrose and Pisztora.
 
-The proof combines results of the vendored formalizations, in their encoding of bond percolation:
+The proof uses two crossing estimates for bond percolation, from `LatticeProb` and
+`Rigidity.Percolation`:
 
-* for `d ≥ 3`, the crossing estimate of Pisztora from the slab percolation theorem of Grimmett and
-  Marstrand (`exists_rootedCubeLP_bound_of_three_le`);
-* for `d = 2`, crossings of strips of width proportional to `N`, from the rectangle crossing
-  estimate of Kesten (`exists_rootedCubeLP_bound_two`).
+* for `d ≥ 3`, Pisztora's estimate, from the slab percolation theorem of Grimmett and Marstrand
+  (`exists_rootedCubeLP_bound_of_three_le`);
+* for `d = 2`, crossings of strips of width proportional to `N`, from Kesten's rectangle crossing
+  estimate (`exists_rootedCubeLP_bound_two`).
 
 Both give a root of the cube joined to its faces and to every long open path inside it, outside
-an event of probability exponentially small in `N`. The identification of the encodings
-(`measure_not_isPreGoodCube_le_rootedCubeLP`, `lpCriticalProbability_lt`) turns this into the
-same bound for pre-good cubes, and a union bound over subcubes gives good cubes
+an event of probability exponentially small in `N`. Hence a cube fails to be pre-good with
+probability exponentially small in `N` (`measure_not_isPreGoodCube_le_rootedCubeLP`,
+`lpCriticalProbability_lt`), and a union bound over subcubes gives good cubes
 (`goodCubeEstimate_of_le_pow_mul_exp`).
 -/
 
@@ -29,8 +29,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Dario–Gu, Proposition 2.4** (Penrose–Pisztora): for `d ≥ 2` and `p_c(d) < p`, every cube of
-size `N` is good with probability at least `1 - C exp(-N / C)`. -/
+/-- **Proposition 2.4 of Dario and Gu.** For `d ≥ 2` and `p_c(d) < p`, a cube of size `N` is good
+with probability at least `1 - C exp(-N / C)`. -/
 theorem goodCubeEstimate (hd : 2 ≤ d) {p : unitInterval} (hpc : criticalProbability d < p) :
     GoodCubeEstimate d p := by
   have : NeZero d := ⟨by omega⟩

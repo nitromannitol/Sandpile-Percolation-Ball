@@ -1,19 +1,19 @@
 import SandpilePercolationBall.Percolation.CancelDrop
 
 /-!
-# The second reference seen from the first
+# A second configuration seen from the first
 
-Section 5 of the proof, step F7. Fix a reveal, a splitting `τ` of its unrevealed bits into
-selected bits and remaining bits, and a value `y` of the remaining bits. The second reference
-`ω₂` has the selected bits of `ω₀` and the remaining bits `y`, so the changes `s₂` from `ω₀` to
-`ω₂` vanish at the selected positions. Under the hypotheses of `RevealData.isDropSystemBound`,
-with `a = 1 / (1 + B)`, `ρ = meshBound d d₀ Diam` and the mesh kernel `C`:
+Fix the unchanged bonds, a splitting `τ` of the bonds that may change into selected bonds and the
+rest, and a value `y` on the rest. The configuration `ω₂` agrees with `ω₀` at the selected bonds
+and equals `y` on the rest, so the changes `s₂` from `ω₀` to `ω₂` vanish at the selected bonds.
+Under the hypotheses of `RevealData.isDropSystemBound`, with `ρ = meshBound d d₀ Diam` and the
+mesh kernel `C`:
 
-* the kernel `K₂ = (I + K diag s₂)⁻¹ K` of the second reference is close to `K` between selected
-  positions: `|K₂ i j - K i j| ≤ 2 P² ρ (1 + B)² C i j`;
-* every solution `z` of the drop system `z + K diag s₂ z = w` is close to `w` at the selected
-  positions: `|z i - w i| ≤ 2 P ρ (1 + B)² M` when `|w| ≤ M`;
-* at an open selected position, `1 - K₂ i i` lies between `1 / (1 + B) - δ` and `1 + δ`, with
+* the kernel `K₂ = (I + K diag s₂)⁻¹ K` of `ω₂` is close to `K` between selected bonds:
+  `|K₂ i j - K i j| ≤ 2 P² ρ (1 + B)² C i j`;
+* every solution `z` of `z + K diag s₂ z = w` with `|w| ≤ M` satisfies
+  `|z i - w i| ≤ 2 P ρ (1 + B)² M` at the selected bonds;
+* at an open selected bond, `1 - K₂ i i` lies between `1 / (1 + B) - δ` and `1 + δ`, with
   `δ = 2 P² ρ (1 + B)² d₀^{-d}`.
 -/
 
@@ -28,7 +28,7 @@ namespace RevealData
 variable (rd : RevealData d) {J k : ℕ} {κ : Type*} (τ : rd.unrevealed ≃ (Fin J × Fin k) ⊕ κ)
   (y : κ → Bool) {a : ℝ} {g : Site d → Site d → ℝ}
 
-/-- The second reference does not change the selected bits. -/
+/-- The second configuration agrees with `ω₀` at the selected bonds. -/
 lemma flipSign_flipCompletion_zero_selected (i : Fin J × Fin k) :
     flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) (rd.selected τ i) = 0 := by
   simp only [flipSign, rd.flipCompletion_selected, Bool.xor_false, sub_self]
@@ -46,13 +46,13 @@ variable {P : ℝ} (hd : 2 ≤ d) (hg : IsNormalizedGreenFunction d a rd.ω₀ g
     1 / (1 + (rd.B : ℝ)))
 include hd hg hd₀ hd₀D hP hoff hsmall
 
-/-- The drop system of the second reference is invertible. -/
+/-- The drop system of the second configuration is invertible. -/
 theorem isUnit_det_second :
     IsUnit (dropMatrix (fun q q' : rd.unrevealed => mixedKernel g q q')
       (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)).det :=
   (rd.isDropSystemBound hd hg hd₀ hd₀D hP hoff hsmall _).isUnit_det
 
-/-- **The kernel of the second reference between selected positions.** -/
+/-- **The kernel of the second configuration between selected bonds.** -/
 theorem abs_kernel_second_sub_le (i j : Fin J × Fin k) :
     |dropSolve (fun q q' : rd.unrevealed => mixedKernel g q q')
         (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)
@@ -72,7 +72,7 @@ theorem abs_kernel_second_sub_le (i j : Fin J × Fin k) :
     (rd.flipSign_flipCompletion_zero_selected τ y j)
   rwa [div_one_div_add_sq] at key
 
-/-- **Drops of the second reference at the selected positions.** -/
+/-- **Drops of the second configuration at the selected bonds.** -/
 theorem abs_drop_second_sub_le {z w : rd.unrevealed → ℝ}
     (hzw : ∀ q' : rd.unrevealed, z q' + ∑ q : rd.unrevealed, mixedKernel g q' q *
       flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q * z q = w q')
@@ -88,8 +88,8 @@ theorem abs_drop_second_sub_le {z w : rd.unrevealed → ℝ}
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **The diagonal of the second kernel at an open selected position.** With
-`δ = 2 P² ρ (1 + B)² d₀^{-d}`: `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ`. -/
+/-- **The diagonal of the second kernel at an open selected bond.**
+With `δ = 2 P² ρ (1 + B)² d₀^{-d}`: `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ`. -/
 theorem one_sub_kernel_second_bounds (i : Fin J × Fin k)
     (hopen : rd.ω₀ (rd.selected τ i) = true) :
     1 / (1 + (rd.B : ℝ)) -

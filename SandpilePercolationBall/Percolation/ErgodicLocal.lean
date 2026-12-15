@@ -12,7 +12,7 @@ averages when `F` is integrable and *local*, that is, depends only on the bonds 
 endpoint in a fixed cube `[-k, k]^d`.
 
 The proof reduces to the strong law of large numbers. Put `m = 2k + 1` and split `ℤ^d` into the
-`m^d` cosets of `m ℤ^d`. Two distinct sites `x, y` of the same coset differ by at least `m` in
+`m^d` cosets of `m ℤ^d`. Two distinct vertices `x, y` of the same coset differ by at least `m` in
 some coordinate, so the translated cubes `x + [-k, k]^d` and `y + [-k, k]^d` are disjoint, and
 `F ∘ shiftConfig x`, `F ∘ shiftConfig y` are independent under the product measure. They also
 have the law of `F`, by translation invariance. The strong law along the increasing sets
@@ -37,7 +37,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Cubes centred at the origin and cube averages -/
+/-! ### Cubes centered at the origin and cube averages -/
 
 /-- The cube `ℤ^d ∩ [-N, N]^d`, as a finite set. -/
 def siteCube (N : ℕ) : Finset (Site d) := Fintype.piFinset fun _ => Finset.Icc (-(N : ℤ)) N
@@ -57,7 +57,7 @@ lemma card_siteCube_pos (N : ℕ) : 0 < ((siteCube (d := d) N).card : ℝ) := by
 lemma siteCube_mono : Monotone (siteCube (d := d)) := fun _ _ h _ hx =>
   mem_siteCube.2 fun i => (mem_siteCube.1 hx i).trans (by exact_mod_cast h)
 
-/-- The average of `F (shiftConfig x ω)` over the sites `x` of the cube `siteCube N`. -/
+/-- The average of `F (shiftConfig x ω)` over the vertices `x` of the cube `siteCube N`. -/
 noncomputable def cubeAverage (F : Config d → ℝ) (N : ℕ) (ω : Config d) : ℝ :=
   ((siteCube (d := d) N).card : ℝ)⁻¹ * ∑ x ∈ siteCube N, F (shiftConfig x ω)
 
@@ -128,10 +128,10 @@ lemma identDistrib_comp_shiftConfig (p : unitInterval) {F : Config d → ℝ} (h
 
 /-! ### Cosets of `m ℤ^d` -/
 
-/-- The residues modulo `m` of the coordinates of a site. -/
+/-- The residues modulo `m` of the coordinates of a vertex. -/
 def siteResidue (m : ℕ) (x : Site d) : Site d := fun i => x i % m
 
-/-- Translates of `cubeBonds k` by two distinct sites of the same coset of `(2k + 1) ℤ^d` are
+/-- Translates of `cubeBonds k` by two distinct vertices of the same coset of `(2k + 1) ℤ^d` are
 disjoint. -/
 lemma disjoint_image_cubeBonds {k : ℕ} {x y : Site d}
     (hxy : siteResidue (2 * k + 1) x = siteResidue (2 * k + 1) y) (hne : x ≠ y) :
@@ -164,14 +164,14 @@ lemma siteResidue_mem_residueClasses {m : ℕ} (hm : 0 < m) (x : Site d) :
   · exact Int.emod_nonneg _ (by exact_mod_cast hm.ne')
   · exact Int.emod_lt_of_pos _ (by exact_mod_cast hm)
 
-/-- The sites of `siteCube N` in the residue class `r`. -/
+/-- The vertices of `siteCube N` in the residue class `r`. -/
 def cubeCoset (m : ℕ) (r : Site d) (N : ℕ) : Finset (Site d) :=
   {x ∈ siteCube N | siteResidue m x = r}
 
 lemma cubeCoset_mono (m : ℕ) (r : Site d) : Monotone (cubeCoset m r) := fun _ _ h =>
   filter_subset_filter _ (siteCube_mono h)
 
-/-- In positive dimension each residue class meets the cube `siteCube N` in a number of sites
+/-- In positive dimension each residue class meets the cube `siteCube N` in a number of vertices
 tending to infinity. -/
 lemma tendsto_card_cubeCoset (hd : 0 < d) {m : ℕ} (hm : 0 < m) {r : Site d}
     (hr : r ∈ residueClasses m) :

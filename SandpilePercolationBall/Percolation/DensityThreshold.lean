@@ -5,16 +5,16 @@ import SandpilePercolationBall.Green.Threshold
 /-!
 # Density at a center above a polylogarithmic threshold
 
-This is input (ii) of Section 2 of the manuscript: almost surely, for every `K`, there are
-thresholds `T(z) ≥ 1`, polylogarithmic in every polynomial box, such that
-`HasDensityAt ω θ K C z s` holds for all centers `z` and all scales `s ≥ T(z)`.
+This proves Lemma 2.1(c): almost surely, for every `K`, there is a minimal scale `T(z) ≥ 1`,
+polylogarithmic in every polynomial box, such that `HasDensityAt ω θ K C z s` holds for all
+centers `z` and all scales `s ≥ T(z)`.
 
 One partition is used per range of scales `9^m ≤ s ≤ 9^{m+1}`: the triadic cubes of level `m`,
 of side `3^m ≤ s^{1/2}`. The *bad event* at level `m` around `z` is that one of the
 `O(3^{dm})` cubes `□_m(3^m k)` with `|3^m k - z|_∞ ≤ (K + 5) 9^{m+1}` has density further than
 `(3^{m+1})^{-1/4} ≤ s^{-1/8}` from `θ` (`densityBadEvent`). Off this event the deterministic
-estimate of `Percolation/DensityThresholdRiemann.lean` gives `HasDensityAt` for every `s` in the
-range (`hasDensityAt_of_notMem_densityBadEvent`).
+estimate of `DensityThresholdRiemann` gives `HasDensityAt` for every `s` in the range
+(`hasDensityAt_of_notMem_densityBadEvent`).
 
 By the density tail (`DensityTail`), one cube deviates with probability at most
 `A exp(-x_m / A)` with `x_m = 3^{cm}`. The number of cubes is absorbed by the stretched
@@ -22,11 +22,10 @@ exponential: the bad event has probability at most `A' exp(-x_m / A')`
 (`exists_measure_densityBadEvent_le`). If `R ≤ 9^{m+1}` then `R^{c/2} ≤ 3^c x_m`, and summing
 over the levels gives `ℙ(∃ s ≥ R, ¬ HasDensityAt ω θ K C z s) ≤ A'' exp(-R^{c/2} / A'')`.
 
-The threshold is `T(z) = 9^{J + 1}`, where `J` is the last level of a bad event around `z`
-(`densityThreshold`). It has the same stretched exponential tail, so the thresholds are at most
-`(log l)^{4/c}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, almost surely
-(`ae_forall_eventually_le_log_rpow`). By the Borel–Cantelli lemma, almost surely there are
-finitely many bad levels around every site.
+The minimal scale is `T(z) = 9^{J + 1}`, where `J` is the last level of a bad event around `z`
+(`densityThreshold`). It has the same stretched exponential tail, so almost surely it is at most
+`(log l)^{4/c}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large (`ae_forall_eventually_le_log_rpow`).
+By the Borel–Cantelli lemma, almost surely there are finitely many bad levels around every vertex.
 
 ## Main statements
 
@@ -34,8 +33,8 @@ finitely many bad levels around every site.
 * `exists_measure_densityBadEvent_le`: the probability of a bad event.
 * `measureReal_exists_not_hasDensityAt_le`: `ℙ(∃ s ≥ S, ¬ HasDensityAt ω θ K C z s)` has a
   stretched exponential tail in `S`, uniformly in `z`.
-* `ae_forall_hasDensityAt_of_threshold`: almost surely, for every `K ∈ ℕ`, there are thresholds,
-  polylogarithmic in polynomial boxes, above which `HasDensityAt` holds.
+* `ae_forall_hasDensityAt_of_threshold`: almost surely, for every `K ∈ ℕ`, there are minimal
+  scales, polylogarithmic in polynomial boxes, above which `HasDensityAt` holds.
 * `ae_hasDensityAt_of_threshold`: the same for one real `K`.
 -/
 
@@ -139,7 +138,7 @@ section Probability
 variable {p : unitInterval}
 
 /-- **The probability of a bad event.** Under the density tail, there is `c > 0` such that for
-every `K` there is `A > 0` such that the bad event at level `m` around any site has probability
+every `K` there is `A > 0` such that the bad event at level `m` around any vertex has probability
 at most `A exp(-3^{cm} / A)`. -/
 theorem exists_measure_densityBadEvent_le (hdens : DensityTail d p) :
     ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ A : ℝ, 0 < A ∧ ∀ (m : ℕ) (z : Site d),
@@ -234,7 +233,7 @@ many). -/
 noncomputable def densityLastBadLevel (θ : ℝ) (K : ℕ) (z : Site d) (ω : Config d) : ℕ :=
   sSup {m | ω ∈ densityBadEvent θ K m z}
 
-/-- The threshold `9^{J+1}` above the last bad level `J` around `z`. -/
+/-- The minimal scale `9^{J+1}`, where `J` is the last bad level around `z`. -/
 noncomputable def densityThreshold (θ : ℝ) (K : ℕ) (z : Site d) (ω : Config d) : ℝ :=
   9 ^ (densityLastBadLevel θ K z ω + 1)
 
@@ -242,8 +241,8 @@ lemma one_le_densityThreshold (θ : ℝ) (K : ℕ) (z : Site d) (ω : Config d) 
     1 ≤ densityThreshold θ K z ω :=
   one_le_pow₀ (by norm_num)
 
-/-- **Density above the threshold.** If there are finitely many bad levels around `z`, then
-`HasDensityAt ω θ K C z s` holds at every scale `s` above the threshold. -/
+/-- **Density above the minimal scale.** If there are finitely many bad levels around `z`, then
+`HasDensityAt ω θ K C z s` holds at every scale `s` above `densityThreshold`. -/
 theorem hasDensityAt_of_densityThreshold_le (hd : 1 ≤ d) {θ : ℝ} (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
     {K : ℕ} {z : Site d} {ω : Config d} (hfin : ∀ᶠ m in atTop, ω ∉ densityBadEvent θ K m z)
     {s : ℝ} (hs : densityThreshold θ K z ω ≤ s) :
@@ -284,7 +283,7 @@ section Probability
 
 variable {p : unitInterval}
 
-/-- **The tail of the threshold.** -/
+/-- **The tail of the minimal scale.** -/
 theorem exists_measureReal_le_densityThreshold_le {θ c A : ℝ} (hc : 0 < c) (hA : 0 < A)
     {K : ℕ} (hbad : ∀ (m : ℕ) (z : Site d), percolation d p (densityBadEvent θ K m z) ≤
       ENNReal.ofReal (A * Real.exp (-((3 : ℝ) ^ (c * m)) / A))) :
@@ -335,15 +334,15 @@ theorem measureReal_exists_not_hasDensityAt_le (hd : 1 ≤ d) (hdens : DensityTa
 
 /-! ### Main statements -/
 
-/-- **Density at every center above polylogarithmic thresholds.** Given the density tail in
-dimension `d ≥ 1`, there is `C₁ > 0` such that almost surely, for every `K ∈ ℕ`, there are
-thresholds `T ≥ 1` with the following properties.
-* For every `C₀` and all large `l`, `T(z) ≤ (log l)^{C₁}` for all sites `z` with
+/-- **Density at every center above a polylogarithmic minimal scale.** Given the density tail in
+dimension `d ≥ 1`, there is `C₁ > 0` such that almost surely, for every `K ∈ ℕ`, there is a
+minimal scale `T ≥ 1` with the following properties.
+* For every `C₀` and all large `l`, `T(z) ≤ (log l)^{C₁}` for all vertices `z` with
   `|z|_∞ ≤ l^{C₀}`.
 * `HasDensityAt ω θ K C z s` holds for every center `z` and every scale `s ≥ T(z)`, with
   `C = densityConstant d K`.
 
-Here `C₁ = 4 / c` for the exponent `c` of the density tail; it does not depend on `K`. -/
+Here `C₁ = 4 / c` for the exponent `c` of the density tail, independent of `K`. -/
 theorem ae_forall_hasDensityAt_of_threshold (hd : 1 ≤ d) (hdens : DensityTail d p) :
     ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ᵐ ω ∂(percolation d p), ∀ K : ℕ, ∃ T : Site d → ℝ,
       (∀ z, 1 ≤ T z) ∧
@@ -380,9 +379,9 @@ theorem ae_forall_hasDensityAt_of_threshold (hd : 1 ≤ d) (hdens : DensityTail 
   exact ⟨fun z => densityThreshold θ K z ω, fun z => one_le_densityThreshold θ K z ω, h₂,
     fun z s hs => hasDensityAt_of_densityThreshold_le hd hθ₀ hθ₁ (h₁ z) hs⟩
 
-/-- **Density at a center above polylogarithmic thresholds**, for one radius `K`. Given the
-density tail in dimension `d ≥ 1`, there are `C, C₁ > 0` such that almost surely there are
-thresholds `T ≥ 1`, at most `(log l)^{C₁}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, such
+/-- **Density at a center above a polylogarithmic minimal scale**, for one radius `K`. Given the
+density tail in dimension `d ≥ 1`, there are `C, C₁ > 0` such that almost surely there is a
+minimal scale `T ≥ 1`, at most `(log l)^{C₁}` in the boxes `|z|_∞ ≤ l^{C₀}` for `l` large, such
 that `HasDensityAt ω θ K C z s` holds for every center `z` and every scale `s ≥ T(z)`. -/
 theorem ae_hasDensityAt_of_threshold (hd : 1 ≤ d) (hdens : DensityTail d p) (K : ℝ) :
     ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧ ∀ᵐ ω ∂(percolation d p), ∃ T : Site d → ℝ,

@@ -13,8 +13,8 @@ of `ℤ^d` (`comap_norm_atTop_eq_cofinite`).
   depends on the bonds of `T` translated by `v`. When this translate is disjoint from `S`, the two
   events are independent and `ℙ_p(A ∩ shiftConfig v ⁻¹' B) = ℙ_p(A) ℙ_p(B)`, since the shift
   preserves `ℙ_p`. For finite `S` and `T` this holds for all but finitely many `v`.
-* Measurable events are approximated in measure by local events (cylinder events), which form a
-  ring of sets generating the product σ-algebra. The general case follows.
+* Measurable events are approximated in measure by local events, which form a ring of
+  sets generating the product σ-algebra. The general case follows.
 
 ## Main statements
 

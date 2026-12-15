@@ -3,26 +3,12 @@ import SandpilePercolationBall.Percolation.SparseFailuresIndep
 /-!
 # Independent trials in a cell
 
-Fix a mesh width `d₀ > 0` and a side length `m`. The cell of a site `q` is the block of
-`m^d` mesh sites `d₀ (⌊q / d₀⌋ + t)`, indexed by `t ∈ {0, …, m - 1}^d`. Every mesh site of the
-cell is a multiple of `d₀` in each coordinate and lies within sup-distance `d₀ m` of `q`, and two
-distinct mesh sites of the cell differ by at least `d₀` in some coordinate.
-
-Consequently, if `E x` is a family of events, each depending only on the bonds within
-sup-distance `R` of the site `x`, with `2 R < d₀`, then the events attached to the mesh sites of
-a cell are independent under bond percolation. If moreover each `E x` has probability at least
-`c`, the probability that none of the `m^d` events of a cell occurs is at most `(1 - c)^{m^d}`.
-
-## Main definitions
-
-* `cellSite d₀ q t`: the mesh site of index `t` in the cell of `q`.
-
-## Main statements
-
-* `dvd_cellSite`, `abs_cellSite_sub_le`, `le_abs_cellSite_sub`: the geometry of the mesh sites
-  of a cell.
-* `measureReal_iInter_compl_cellSite_le`: the probability that all `m^d` independent trials of
-  a cell fail is at most `(1 - c)^{m^d}`.
+Fix a mesh width `d₀ > 0` and a side length `m`. The cell of a vertex `q` consists of the `m^d` mesh
+vertices `d₀ (⌊q / d₀⌋ + t)` with `t ∈ {0, …, m - 1}^d`. They lie within sup-distance `d₀ m` of `q`,
+and two distinct ones differ by at least `d₀` in some coordinate. Hence if each event `E x`
+depends only on the bonds within sup-distance `R` of `x`, with `2 R < d₀`, the events attached to
+the mesh vertices of a cell are independent. If each has probability at least `c`, the probability
+that none of them occurs is at most `(1 - c)^{m^d}`.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -31,16 +17,16 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The mesh site of index `t` in the cell of `q`: its coordinates are `d₀ (⌊q_k / d₀⌋ + t_k)`. -/
+/-- The mesh vertex of index `t` in the cell of `q`: its coordinates are `d₀ (⌊q_k / d₀⌋ + t_k)`. -/
 def cellSite {m : ℕ} (d₀ : ℕ) (q : Site d) (t : Fin d → Fin m) : Site d :=
   fun k => (d₀ : ℤ) * (q k / (d₀ : ℤ) + ((t k : ℕ) : ℤ))
 
-/-- Every coordinate of a mesh site of a cell is a multiple of the mesh width. -/
+/-- Every coordinate of a mesh vertex of a cell is a multiple of the mesh width. -/
 theorem dvd_cellSite {m : ℕ} (d₀ : ℕ) (q : Site d) (t : Fin d → Fin m) (k : Fin d) :
     (d₀ : ℤ) ∣ cellSite d₀ q t k :=
   Dvd.intro _ rfl
 
-/-- Every mesh site of the cell of `q` lies within sup-distance `d₀ m` of `q`. -/
+/-- Every mesh vertex of the cell of `q` lies within sup-distance `d₀ m` of `q`. -/
 theorem abs_cellSite_sub_le {m d₀ : ℕ} (hd₀ : 0 < d₀) (q : Site d) (t : Fin d → Fin m)
     (k : Fin d) : |cellSite d₀ q t k - q k| ≤ (d₀ : ℤ) * m := by
   have hd : (0 : ℤ) < d₀ := by exact_mod_cast hd₀
@@ -56,7 +42,7 @@ theorem abs_cellSite_sub_le {m d₀ : ℕ} (hd₀ : 0 < d₀) (q : Site d) (t : 
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- Two mesh sites of a cell whose indices differ in the coordinate `k` are at distance at least
+/-- Two mesh vertices of a cell whose indices differ in the coordinate `k` are at distance at least
 the mesh width in that coordinate. -/
 theorem le_abs_cellSite_sub {m d₀ : ℕ} (q : Site d) {t t' : Fin d → Fin m} {k : Fin d}
     (h : t k ≠ t' k) : (d₀ : ℤ) ≤ |cellSite d₀ q t k - cellSite d₀ q t' k| := by
@@ -72,7 +58,7 @@ theorem le_abs_cellSite_sub {m d₀ : ℕ} (q : Site d) {t t' : Fin d → Fin m}
   rw [heq, abs_mul, Nat.abs_cast]
   nlinarith [Int.natCast_nonneg d₀]
 
-/-- The bonds near two distinct mesh sites of a cell are disjoint, as soon as the radius is
+/-- The bonds near two distinct mesh vertices of a cell are disjoint, as soon as the radius is
 less than half the mesh width. -/
 private theorem disjoint_bondsNear_cellSite_of_ne {m d₀ : ℕ} {R : ℝ} (hd₀ : 2 * R < d₀)
     (q : Site d) {t t' : Fin d → Fin m} (h : t ≠ t') :
@@ -86,7 +72,7 @@ private theorem disjoint_bondsNear_cellSite_of_ne {m d₀ : ℕ} {R : ℝ} (hd�
 
 /-- **Independent trials in a cell.** If each event `E x` depends only on the bonds within
 sup-distance `R` of `x`, has probability at least `c`, and `2 R < d₀`, then the probability that
-none of the `m^d` events attached to the mesh sites of a cell occurs is at most
+none of the `m^d` events attached to the mesh vertices of a cell occurs is at most
 `(1 - c)^{m^d}`. -/
 theorem measureReal_iInter_compl_cellSite_le (p : unitInterval) {E : Site d → Set (Config d)}
     {R : ℝ} (hE : ∀ x, MeasurableSet (E x)) (hdep : ∀ x, DependsOn (· ∈ E x) (bondsNear x R))

@@ -10,25 +10,22 @@ import SandpilePercolationBall.Percolation.DensityTail
 This file proves the density tail `DensityTail d p` from the good-cube estimate
 `GoodCubeEstimate d p` in dimension `d ≥ 2` (`densityTail_of_goodCube`).
 
-Fix a triadic cube `□ = □_m(z)` with `3^{dm}` sites, put `k = ⌊m/2⌋`, `L = 3^k = 2ℓ + 1` and
-`M = 3^{m-k}`, so that `L M = 3^m`. Replace the membership `x ∈ C∞` by the local label `Y_x` of
-`x` at the cube of center `x` and size `ℓ` (`selfLabelIndicator`):
-* every site of `C∞` is labelled, and a site is labelled without being in `C∞` with probability
-  at most `ε = A exp(-ℓ / A)` (`exists_measure_localLabel_notMem_le`); hence `|C∞ ∩ □| = ∑ Y_x`
-  outside an event of probability at most `3^{dm} ε`, and `|𝔼 Y_x - θ(p)| ≤ ε`;
+Fix a triadic cube `□ = □_m(z)` with `3^{dm}` vertices, put `k = ⌊m/2⌋`, `L = 3^k = 2ℓ + 1` and
+`M = 3^{m-k}`, so that `L M = 3^m`. Replace the membership `x ∈ C∞` by the label `Y_x` of `x` at
+the cube of center `x` and size `ℓ` (`selfLabelIndicator`):
+* every vertex of `C∞` is labeled, and a vertex is labeled without being in `C∞` with
+  probability at most `ε = A exp(-ℓ / A)` (`exists_measure_localLabel_notMem_le`). Hence
+  `|C∞ ∩ □| = ∑ Y_x` outside an event of probability at most `3^{dm} ε`, and
+  `|𝔼 Y_x - θ(p)| ≤ ε`;
 * `Y_x` only depends on the bonds near `x` at distance `ℓ`. Split `□` into the `L^d` classes of
-  `M^d` sites `blockSite z n L a b`, `a` fixed; two sites of one class are at sup-distance at
-  least `L > 2ℓ`, so the labels of one class are independent, and Hoeffding's inequality bounds
+  `M^d` vertices `blockSite z n L a b`, `a` fixed. Two vertices of one class are at sup-distance
+  at least `L > 2ℓ`, so the labels of one class are independent, and Hoeffding's inequality bounds
   the deviation of their sum by `δ M^d / 2` outside an event of probability
   `2 exp(-2 (δ M^d / 2)² / M^d)`.
+
 If `2ε ≤ δ`, the density of `C∞` in `□` is then within `δ/2 + ε ≤ δ` of `θ(p)`. Otherwise the
 probability is at most `1 ≤ 2ε / δ`. With `δ = 3^{-(m+1)/4}` the three error terms are at most
 `K exp(-3^k / K)`, and `3^{m/2} ≤ 2 · 3^k`.
-
-## Main statements
-
-* `measureReal_lt_abs_clusterDensity_sub_le`: the bound for one triadic cube.
-* `densityTail_of_goodCube`: the density tail.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -37,13 +34,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Labels of sites at their own cube -/
+/-! ### Labels of vertices at their own cube -/
 
-/-- The indicator that the site `x` is labelled at the cube of center `x` and size `ℓ`. -/
+/-- The indicator that the vertex `x` is labeled at the cube of center `x` and size `ℓ`. -/
 noncomputable def selfLabelIndicator (ℓ : ℕ) (x : Site d) : Config d → ℝ :=
   {ω | localLabel ω x ℓ x}.indicator 1
 
-/-- The event that `x` is labelled at the cube of center `x` and size `ℓ` is measurable. -/
+/-- The event that `x` is labeled at the cube of center `x` and size `ℓ` is measurable. -/
 lemma measurableSet_localLabel_self (ℓ : ℕ) (x : Site d) :
     MeasurableSet {ω : Config d | localLabel ω x ℓ x} :=
   measurableSet_of_local (finite_bondsNear_natCast x ℓ) fun _ _ h => localLabel_congr h x
@@ -67,7 +64,7 @@ lemma selfLabelIndicator_mem_Icc (ℓ : ℕ) (x : Site d) (ω : Config d) :
   rw [selfLabelIndicator, Set.indicator_apply]
   split_ifs <;> simp
 
-/-- Outside the event that `x` is labelled without being in `C∞`, the label of `x` is the
+/-- Outside the event that `x` is labeled without being in `C∞`, the label of `x` is the
 membership of `x` in `C∞`. -/
 lemma selfLabelIndicator_eq_indicator {ℓ : ℕ} {x : Site d} {ω : Config d}
     (h : ¬ (localLabel ω x ℓ x ∧ x ∉ infiniteCluster ω)) :
@@ -80,7 +77,7 @@ lemma selfLabelIndicator_eq_indicator {ℓ : ℕ} {x : Site d} {ω : Config d}
   · rw [selfLabelIndicator, Set.indicator_of_notMem hx,
       Set.indicator_of_notMem (show ω ∉ {ω | localLabel ω x ℓ x} from fun hl => h ⟨hl, hx⟩)]
 
-/-- The expectation of the label of `x` is within `ε` of `θ(p)` when `x` is labelled without
+/-- The expectation of the label of `x` is within `ε` of `θ(p)` when `x` is labeled without
 being in `C∞` with probability at most `ε`. -/
 lemma abs_integral_selfLabelIndicator_sub_le (p : unitInterval) {ℓ : ℕ} {x : Site d} {ε : ℝ}
     (hε : 0 ≤ ε)
@@ -107,7 +104,7 @@ lemma abs_integral_selfLabelIndicator_sub_le (p : unitInterval) {ℓ : ℕ} {x :
 /-! ### One triadic cube -/
 
 /-- **Density deviation in one triadic cube.** Let `2n + 1 = L M = 3^m` and `2ℓ < L`, and suppose
-that every site `x` is labelled at the cube of center `x` and size `ℓ` without being in `C∞` with
+that every vertex `x` is labeled at the cube of center `x` and size `ℓ` without being in `C∞` with
 probability at most `ε`. Then for `δ > 0` the density of `C∞` in `□_m(z)` is further than `δ`
 from `θ(p)` with probability at most
 `3^{dm} ε + L^d · 2 exp(-2 (δ M^d / 2)² / M^d) + 2 ε / δ`. -/

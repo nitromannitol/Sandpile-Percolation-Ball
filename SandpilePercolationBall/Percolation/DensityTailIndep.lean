@@ -7,15 +7,10 @@ import Mathlib.Probability.Moments.SubGaussian
 
 Under bond percolation the states of the bonds are independent. Hence real functions of the
 states of pairwise disjoint finite sets of bonds are mutually independent
-(`iIndepFun_of_dependsOn`); this extends the pairwise statement `indepFun_of_dependsOn`. For such
-functions with values in `[0, 1]`, Hoeffding's lemma and the Chernoff bound give Hoeffding's
-inequality: the sum of `n` of the centred functions is at least `ε ≥ 0` in absolute value with
-probability at most `2 exp(-2 ε² / n)`.
-
-## Main statements
-
-* `iIndepFun_of_dependsOn`: mutual independence of functions of disjoint finite sets of bonds.
-* `measureReal_le_abs_sum_sub_integral_le`: Hoeffding's inequality for such functions.
+(`iIndepFun_of_dependsOn`). For such functions with values in `[0, 1]`, Hoeffding's lemma and the
+Chernoff bound give Hoeffding's inequality: the sum of `n` of the centered functions is at least
+`ε ≥ 0` in absolute value with probability at most `2 exp(-2 ε² / n)`
+(`measureReal_le_abs_sum_sub_integral_le`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -44,7 +39,7 @@ theorem iIndepFun_of_dependsOn (p : unitInterval) {ι : Type*} {F : ι → Confi
 
 /-- **Hoeffding's inequality** for local functions of bond percolation. Let `F i` take values in
 `[0, 1]` and depend only on the states of the bonds of a finite set `S i`, the sets `S i` being
-pairwise disjoint. Then for `ε ≥ 0` the sum over a finite set `s` of the centred functions
+pairwise disjoint. Then for `ε ≥ 0` the sum over a finite set `s` of the centered functions
 `F i - 𝔼[F i]` is at least `ε` in absolute value with probability at most
 `2 exp(-2 ε² / |s|)`. -/
 theorem measureReal_le_abs_sum_sub_integral_le (p : unitInterval) {ι : Type*}

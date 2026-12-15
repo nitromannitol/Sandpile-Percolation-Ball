@@ -4,37 +4,30 @@ import SandpilePercolationBall.Probability.MixedCancellation
 /-!
 # Algebraic estimates for the cancellation step
 
-This file collects the purely algebraic inequalities behind the numerical conditions of the
-cancellation step (`SandpileBall.cancel_numeric`). A block has `k = n + 1` slots spaced `l` apart,
-the kernel between slots of a block lies between `c₀ = c_K / (k l)^d` and `C₀ = K₁ / l^d`, the
-off-diagonal row sums are at most `q`, of which at most `ε` comes from other blocks, and `M` is the
-frequency scale. All the large parameters are measured against one scale `T ≥ 1` (in the
-application `T = D^{1/100}`), and all the factors which grow with `k` (such as `k^k`, `A^k`,
-`τ₀^{-k}`) are bounded by one quantity `W ≥ 1` (in the application `W = (A k)^k`, and `W` is a
-small power of `T`). The statements are:
+The inequalities behind `SandpileBall.cancel_numeric`. A block has `k = n + 1` selected bonds
+spaced `l` apart. The kernel between them lies between `c₀ = c_K / (k l)^d` and
+`C₀ = K₁ / l^d`, the off-diagonal row sums are at most `q`, of which at most `ε` comes from other
+blocks, and `M` is the frequency scale. All large parameters are measured against one scale
+`T ≥ 1`, and all factors growing with `k` (`k^k`, `A^k`, `τ₀^{-k}`) against one quantity `W ≥ 1`.
+The results are:
 
-* `factorial_mul_pow_le_pi`: `k! C_U M C_V C₀^n ≤ π` when `C_*^{dn} k^{10 dn} M ≤ l^{dn}` and
-  `C_* ≥ 1 + K₁ (1 + C_U C_V)`;
-* `cancel_q_bounds`: `ε ≤ C₀` and `k C₀ ≤ 1/4`, so that `q = n C₀ + ε ≤ k C₀ ≤ 1/4`;
+* `factorial_mul_pow_le_pi`: `k! C_U M C_V C₀^n ≤ π`;
+* `cancel_q_bounds`: `ε ≤ C₀` and `k C₀ ≤ 1/4`, hence `q ≤ 1/4`;
 * `cancel_tail_le`: the tail `k C_U M C_V q^k / (1 - q)` is at most half of the lower bound
   `k! c_U M c_V τ₀^k c₀^n` on the full mixed differences;
 * `cancel_delta_ge`: that lower bound is at least `c_U c_V / T`;
-* `cancel_interaction_le`: the interaction exponent `8 k (2q)^{n-1} ε C_V J k C_U M` is at most
-  half of `J (2 u)^n m`, where `u = p (1 - p)` and `m ≥ c₂ / T²`;
-* `cancel_exponent_ge`: `J (2u)^n m / (2 ⋅ 2^n) ≥ T^{10}` when `J ≥ T^{44} / 256`;
-* `le_one_sub_bernoulliCharBound`: `1 - bernoulliCharBound p (δ / 2) ≥ c₂ / T²` when
-  `δ T ≥ c_U c_V`;
-* `rpow_pow_mul_exp_le`: `((1 - b m)^J e^E)^{1 / 2^n} ≤ e^{-X}` when the interaction exponent
-  `E` is at most `J b m / 2` and `X ≤ J b m / (2 ⋅ 2^n)`.
+* `cancel_interaction_le` and `cancel_exponent_ge`: the interaction exponent is at most half of
+  `J (2u)^n m`, which is at least `2^{n+1} T^{10}`;
+* `le_one_sub_bernoulliCharBound` and `rpow_pow_mul_exp_le`: the resulting bound
+  `((1 - b m)^J e^E)^{1 / 2^n} ≤ e^{-X}`.
 -/
 
 open Real
 
 namespace SandpileBall
 
-/-- **The size condition.** Let `d, n ≥ 1`, `k = n + 1`, `K₁, C_U, C_V, M ≥ 0`, `l > 0` and
-`C_* ≥ 1 + K₁ (1 + C_U C_V)`. If `C_*^{dn} k^{10 dn} M ≤ l^{dn}`, then
-`k! C_U M C_V (K₁ / l^d)^n ≤ π`. -/
+/-- **The size condition.** If `C_* ≥ 1 + K₁ (1 + C_U C_V)` and `C_*^{dn} k^{10 dn} M ≤ l^{dn}`,
+then `k! C_U M C_V (K₁ / l^d)^n ≤ π`. -/
 lemma factorial_mul_pow_le_pi {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) {K₁ CU CV M l Cs : ℝ}
     (hK₁ : 0 ≤ K₁) (hCU : 0 ≤ CU) (hCV : 0 ≤ CV) (hM : 0 ≤ M) (hl : 0 < l)
     (hCs : 1 + K₁ * (1 + CU * CV) ≤ Cs)
@@ -73,9 +66,8 @@ lemma factorial_mul_pow_le_pi {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) {K₁ CU
         gcongr
         linarith [two_le_pi]
 
-/-- **The row sums.** Let `d ≥ 2`, `T ≥ 1`, `k = n + 1 ≤ W ≤ T`, `T^{20} < l < T^{24}`,
-`K₁ > 0`, `G ≥ 0`, `4 K₁ ≤ T` and `12^d G ≤ K₁ T`. If `ε ≤ 12^d k G / T^{52 d}`, then
-`T^{40} ≤ l^d`, `ε ≤ K₁ / l^d` and `k K₁ / l^d ≤ 1/4`. -/
+/-- **The row sums.** If `k ≤ W ≤ T`, `T^{20} < l < T^{24}` and `ε ≤ 12^d k G / T^{52 d}`, then
+`ε ≤ K₁ / l^d` and `k K₁ / l^d ≤ 1/4`. -/
 lemma cancel_q_bounds {d n : ℕ} (hd : 2 ≤ d) {T W K₁ G l ε : ℝ} (hT : 1 ≤ T)
     (hkW : (n : ℝ) + 1 ≤ W) (hWT : W ≤ T) (hl₁ : T ^ 20 < l) (hl₂ : l < T ^ 24)
     (hK₁ : 0 < K₁) (hG : 0 ≤ G) (hK₁T : 4 * K₁ ≤ T) (hGT : 12 ^ d * G ≤ K₁ * T)
@@ -121,8 +113,7 @@ lemma one_le_pow_mul_pow_of_one_le_mul {y z : ℝ} {i j : ℕ} (hy : 0 ≤ y) (h
     _ = y ^ i * z ^ i := mul_pow y z i
     _ ≤ y ^ i * z ^ j := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hz hij) (pow_nonneg hy i)
 
-/-- **The tail of the walk expansion.** Let `k = n + 1`, all constants be nonnegative, `M, l > 0`
-and `0 ≤ q ≤ min (1/4) (k K₁ / l^d)`. If
+/-- **The tail of the expansion over walks.** If `0 ≤ q ≤ min (1/4) (k K₁ / l^d)` and
 `(8/3) C_U C_V (k^k)^{d+1} K₁^k ≤ c_U c_V τ₀^k c_K^n l^d`, then
 `k C_U M C_V q^k / (1 - q) ≤ k! c_U M c_V τ₀^k (c_K / (k l)^d)^n / 2`. -/
 lemma cancel_tail_le {d n : ℕ} {K₁ cK CU CV cU cV τ₀ M l q : ℝ} (hK₁ : 0 ≤ K₁)
@@ -171,8 +162,7 @@ lemma cancel_tail_le {d n : ℕ} {K₁ cK CU CV cU cV τ₀ M l q : ℝ} (hK₁ 
     _ ≤ ((n + 1).factorial : ℝ) * (cU * M * cV) * τ₀ ^ (n + 1) * (cK / (k * l) ^ d) ^ n / 2 := by
         gcongr
 
-/-- **The full mixed differences are not small.** Let `k = n + 1`, `c_K, c_U, c_V, τ₀ ≥ 0`,
-`M, l > 0` and `l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`. If `W ≥ 1` dominates `k^k`, `(2 C_*)^{dn}`,
+/-- **The full mixed differences are not small.** If `W ≥ 1` dominates `k^k`, `(2 C_*)^{dn}`,
 `τ₀^{-k}` and `c_K^{-n}`, and `W^{11 d + 3} ≤ T`, then
 `c_U c_V ≤ k! c_U M c_V τ₀^k (c_K / (k l)^d)^n T`. -/
 lemma cancel_delta_ge {d n : ℕ} {Cs cK cU cV τ₀ M l W T : ℝ} (hcK : 0 ≤ cK) (hcU : 0 ≤ cU)
@@ -215,10 +205,8 @@ lemma cancel_delta_ge {d n : ℕ} {Cs cK cU cV τ₀ M l W T : ℝ} (hcK : 0 ≤
     _ ≤ ((n + 1).factorial : ℝ) * (cU * M * cV) * τ₀ ^ (n + 1) * (cK / (k * l) ^ d) ^ n * T := by
         gcongr
 
-/-- **The interactions.** Let `d ≥ 2`, `n ≥ 1`, `k = n + 1`, all constants be nonnegative,
-`l > 0`, `0 ≤ q ≤ k K₁ / l^d`, `ε l^d ≤ 12^d k G / T^{28 d}`, `M ≤ l^{dn}`, `T, W ≥ 1`,
-`k ≤ W`, `(2 k K₁)^{n-1} ≤ W`, `W^5 ≤ T`, `u^n W ≥ 1`, `m ≥ c₂ / T²` and
-`8 ⋅ 12^d C_U C_V G ≤ c₂ T`. Then `8 k (2q)^{n-1} ε C_V J k C_U M ≤ J (2u)^n m / 2`. -/
+/-- **The interactions.** Under the size bounds on `q`, `ε`, `M`, `W` and `m ≥ c₂ / T²`, the
+interaction exponent satisfies `8 k (2q)^{n-1} ε C_V J k C_U M ≤ J (2u)^n m / 2`. -/
 lemma cancel_interaction_le {d n : ℕ} (hd : 2 ≤ d) (hn : 1 ≤ n)
     {J u K₁ CU CV M l q ε G T W c₂ m : ℝ} (hJ : 0 ≤ J) (hu : 0 ≤ u) (hK₁ : 0 ≤ K₁)
     (hCU : 0 ≤ CU) (hCV : 0 ≤ CV) (hM : 0 ≤ M) (hl : 0 < l) (hq0 : 0 ≤ q)
@@ -279,8 +267,8 @@ lemma cancel_interaction_le {d n : ℕ} (hd : 2 ≤ d) (hn : 1 ≤ n)
     _ ≤ J * (2 ^ n * u ^ n * m) / 2 := by gcongr
     _ = J * (2 * u) ^ n * m / 2 := by rw [mul_pow]; ring
 
-/-- **The cancellation exponent.** Let `T ≥ 1`, `J ≥ T^{44} / 256`, `u ≥ 0`, `u^n W ≥ 1` with
-`W ≤ T`, `m ≥ c₂ / T²` and `c₂ T ≥ 512`. Then `J (2u)^n m / (2 ⋅ 2^n) ≥ T^{10}`. -/
+/-- **The cancellation exponent.** If `J ≥ T^{44} / 256`, `u^n W ≥ 1` with `W ≤ T` and
+`m ≥ c₂ / T²`, then `J (2u)^n m / (2 ⋅ 2^n) ≥ T^{10}`. -/
 lemma cancel_exponent_ge {n : ℕ} {J u m T W c₂ : ℝ} (hT : 1 ≤ T) (hJ : T ^ 44 / 256 ≤ J)
     (hu : 0 ≤ u) (huW : 1 ≤ u ^ n * W) (hWT : W ≤ T) (hm : c₂ / T ^ 2 ≤ m) (hc₂0 : 0 < c₂)
     (hc₂ : 512 ≤ c₂ * T) :

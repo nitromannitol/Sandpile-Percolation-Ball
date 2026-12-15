@@ -3,25 +3,15 @@ import SandpilePercolationBall.Percolation.Basic
 /-!
 # Algebra of the graph Laplacian
 
-The graph Laplacian of the open bonds, `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`, is linear in
-`h`, and its value at `x` only involves `h` at `x` and at the open neighbours of `x`.
+The function `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`, with the sum over the open bonds, is
+`-Δ h x`. It is linear in `h`, and its value at `x` only involves `h` at `x` and at the open
+neighbors of `x`.
 
-Summing the Laplacian over a finite set `A`, the contribution of every open bond with both
-endpoints in `A` cancels, since it enters once with each sign. What remains is the *flux*
-through the boundary of `A`: the sum over the open bonds joining a site `w ∈ A` to a site
-`w' ∉ A` of `h w - h w'`. In particular, a finitely supported function has a *neutral*
-Laplacian: its Laplacian sums to zero over every finite set outside of which it vanishes.
-
-## Main results
-
-* `laplacian_congr`: the Laplacian at `x` only depends on the values at `x` and at its open
-  neighbours.
-* `laplacian_add_apply`, `laplacian_sub_apply`, `laplacian_neg_apply`, `laplacian_smul_apply`,
-  `laplacian_mul_const_apply`, `laplacian_const_mul_apply`, `laplacian_finset_sum_apply`,
-  `laplacian_const`: linearity.
-* `sum_laplacian_eq_sum_boundary`: the flux identity.
-* `sum_laplacian_eq_zero_of_subset`, `sum_laplacian_eq_zero`: neutrality of the Laplacian of a
-  finitely supported function.
+Summing `-Δ h` over a finite set `A`, the contribution of every open bond with both endpoints in
+`A` cancels, since it enters once with each sign. What remains is the flux through the boundary of
+`A`: the sum over the open bonds joining a vertex `w ∈ A` to a vertex `w' ∉ A` of `h w - h w'`. In
+particular, if `u` is finitely supported, then `Δ u` sums to zero over every finite set that
+contains the support of `u` and its neighbors.
 -/
 
 namespace SandpileBall
@@ -44,7 +34,7 @@ lemma openAdj_sub_unitVec {ω : Config d} {x : Site d} {i : Fin d}
     (h : ω (x - unitVec i, i) = true) : OpenAdj ω x (x - unitVec i) :=
   ⟨i, Or.inr ⟨(sub_add_cancel x (unitVec i)).symm, h⟩⟩
 
-/-- The Laplacian at `x` only depends on the values at `x` and at the open neighbours of `x`. -/
+/-- `laplacian ω h x` only depends on the values of `h` at `x` and at the open neighbors of `x`. -/
 lemma laplacian_congr {ω : Config d} {f g : Site d → G} {x : Site d} (hx : f x = g x)
     (h : ∀ y, OpenAdj ω x y → f y = g y) : laplacian ω f x = laplacian ω g x := by
   unfold laplacian
@@ -59,7 +49,7 @@ lemma laplacian_congr {ω : Config d} {f g : Site d → G} {x : Site d} (hx : f 
 
 /-! ### Linearity -/
 
-/-- The Laplacian is additive. -/
+/-- `laplacian` is additive. -/
 lemma laplacian_add_apply (ω : Config d) (f g : Site d → G) (x : Site d) :
     laplacian ω (fun z => f z + g z) x = laplacian ω f x + laplacian ω g x := by
   unfold laplacian
@@ -68,7 +58,7 @@ lemma laplacian_add_apply (ω : Config d) (f g : Site d → G) (x : Site d) :
   dsimp only
   split_ifs <;> abel
 
-/-- The Laplacian is additive. -/
+/-- `laplacian` of a difference is the difference of the `laplacian`s. -/
 lemma laplacian_sub_apply (ω : Config d) (f g : Site d → G) (x : Site d) :
     laplacian ω (fun z => f z - g z) x = laplacian ω f x - laplacian ω g x := by
   unfold laplacian
@@ -77,7 +67,7 @@ lemma laplacian_sub_apply (ω : Config d) (f g : Site d → G) (x : Site d) :
   dsimp only
   split_ifs <;> abel
 
-/-- The Laplacian commutes with negation. -/
+/-- `laplacian` commutes with negation. -/
 lemma laplacian_neg_apply (ω : Config d) (f : Site d → G) (x : Site d) :
     laplacian ω (fun z => -f z) x = -laplacian ω f x := by
   unfold laplacian
@@ -86,13 +76,13 @@ lemma laplacian_neg_apply (ω : Config d) (f : Site d → G) (x : Site d) :
   dsimp only
   split_ifs <;> abel
 
-/-- The Laplacian of a constant function vanishes. -/
+/-- `laplacian` of a constant function vanishes. -/
 lemma laplacian_const (ω : Config d) (c : G) (x : Site d) :
     laplacian ω (fun _ => c) x = 0 := by
   unfold laplacian
   exact Finset.sum_eq_zero fun i _ => by simp
 
-/-- The Laplacian commutes with scalar multiplication. -/
+/-- `laplacian` commutes with scalar multiplication. -/
 lemma laplacian_smul_apply {M : Type*} [DistribSMul M G] (ω : Config d) (c : M)
     (f : Site d → G) (x : Site d) :
     laplacian ω (fun z => c • f z) x = c • laplacian ω f x := by
@@ -102,7 +92,7 @@ lemma laplacian_smul_apply {M : Type*} [DistribSMul M G] (ω : Config d) (c : M)
   dsimp only
   split_ifs <;> simp only [smul_add, smul_sub, smul_zero]
 
-/-- The Laplacian commutes with multiplication by a constant on the right. -/
+/-- `laplacian` commutes with multiplication by a constant on the right. -/
 lemma laplacian_mul_const_apply {R : Type*} [NonUnitalNonAssocRing R] (ω : Config d)
     (f : Site d → R) (c : R) (x : Site d) :
     laplacian ω (fun z => f z * c) x = laplacian ω f x * c := by
@@ -112,13 +102,13 @@ lemma laplacian_mul_const_apply {R : Type*} [NonUnitalNonAssocRing R] (ω : Conf
   dsimp only
   split_ifs <;> simp only [add_mul, sub_mul, zero_mul]
 
-/-- The Laplacian commutes with multiplication by a constant on the left. -/
+/-- `laplacian` commutes with multiplication by a constant on the left. -/
 lemma laplacian_const_mul_apply {R : Type*} [NonUnitalNonAssocRing R] (ω : Config d) (c : R)
     (f : Site d → R) (x : Site d) :
     laplacian ω (fun z => c * f z) x = c * laplacian ω f x :=
   laplacian_smul_apply ω c f x
 
-/-- The Laplacian of a finite sum is the sum of the Laplacians. -/
+/-- `laplacian` of a finite sum is the sum of the `laplacian`s. -/
 lemma laplacian_finset_sum_apply {ι : Type*} (ω : Config d) (s : Finset ι)
     (f : ι → Site d → G) (x : Site d) :
     laplacian ω (fun z => ∑ j ∈ s, f j z) x = ∑ j ∈ s, laplacian ω (f j) x := by
@@ -131,10 +121,9 @@ lemma laplacian_finset_sum_apply {ι : Type*} (ω : Config d) (s : Finset ι)
 
 /-! ### The flux identity -/
 
-/-- **Flux identity.** The sum of the Laplacian over a finite set `A` is the flux of `h` through
-the boundary of `A`: the sum, over the open bonds joining a site `w ∈ A` to a site `w' ∉ A`, of
-`h w - h w'`. Each such bond is either `(w, i)` with `w' = w + eᵢ` or `(w - eᵢ, i)` with
-`w' = w - eᵢ`. -/
+/-- **Flux identity.** The sum of `laplacian ω h` over a finite set `A` is the flux of `h` through
+the boundary of `A`: the sum, over the open bonds joining a vertex `w ∈ A` to a vertex `w' ∉ A`, of
+`h w - h w'`. -/
 theorem sum_laplacian_eq_sum_boundary (ω : Config d) (A : Finset (Site d)) (h : Site d → G) :
     ∑ w ∈ A, laplacian ω h w =
       ∑ w ∈ A, ∑ i : Fin d,
@@ -178,8 +167,8 @@ theorem sum_laplacian_eq_sum_boundary (ω : Config d) (A : Finset (Site d)) (h :
   rw [hint]
   abel
 
-/-- **Neutrality.** If `u` vanishes outside a finite set `A`, its Laplacian sums to zero over
-every finite set `B` containing `A` and all open neighbours of `A`. -/
+/-- If `u` vanishes outside a finite set `A`, then `laplacian ω u` sums to zero over every finite
+set `B` containing `A` and all open neighbors of `A`. -/
 theorem sum_laplacian_eq_zero_of_subset {ω : Config d} {A B : Finset (Site d)}
     {u : Site d → G} (hu : ∀ z ∉ A, u z = 0) (hAB : A ⊆ B)
     (hB : ∀ w ∈ A, ∀ z, OpenAdj ω w z → z ∈ B) : ∑ w ∈ B, laplacian ω u w = 0 := by
@@ -198,12 +187,12 @@ theorem sum_laplacian_eq_zero_of_subset {ω : Config d} {A B : Finset (Site d)}
   · rw [key _ (openAdj_sub_unitVec h₂.1) h₂.2, neg_zero]
   · rw [neg_zero]
 
-/-- **Neutrality.** If `u` vanishes outside a finite set and its Laplacian vanishes outside a
-finite set `S`, then the Laplacian of `u` sums to zero over `S`. -/
+/-- If `u` vanishes outside a finite set and `laplacian ω u` vanishes outside a finite set `S`,
+then `laplacian ω u` sums to zero over `S`. -/
 theorem sum_laplacian_eq_zero {ω : Config d} {A S : Finset (Site d)} {u : Site d → G}
     (hu : ∀ z ∉ A, u z = 0) (hS : ∀ z ∉ S, laplacian ω u z = 0) :
     ∑ w ∈ S, laplacian ω u w = 0 := by
-  -- `B` contains `S`, `A` and every lattice neighbour of `A`.
+  -- `B` contains `S`, `A` and every lattice neighbor of `A`.
   set B : Finset (Site d) := S ∪ (A ∪ A.biUnion fun w =>
     Finset.univ.image (fun i => w + unitVec i) ∪ Finset.univ.image (fun i => w - unitVec i))
   have hAB : A ⊆ B := fun w hw => Finset.mem_union_right _ (Finset.mem_union_left _ hw)

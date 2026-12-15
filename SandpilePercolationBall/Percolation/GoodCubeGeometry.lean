@@ -3,26 +3,17 @@ import SandpilePercolationBall.Percolation.DarioGu
 /-!
 # A deterministic criterion for pre-good cubes
 
-A cube `Q` of center `z` and size `N` is pre-good (`IsPreGoodCube`, Dario–Gu Definition 2.1)
+A cube `Q` of center `z` and size `N` is pre-good (`IsPreGoodCube`, Definition 2.1 of Dario and Gu)
 when some cluster of the open bonds of `Q` meets the `2d` faces of `Q` and every other cluster
 has Euclidean diameter less than `N / 10`. This file gives sufficient conditions in terms of a
-*root* `c ∈ Q`: the root is joined inside `Q` to all `2d` faces, and every site of `Q` whose open
+root `c ∈ Q`: the root is joined inside `Q` to all `2d` faces, and every vertex of `Q` whose open
 cluster in `Q` is large is joined to the root.
 
-"Large" has two forms. In `isPreGoodCube_of_root` it means Euclidean diameter at least `N / 10`,
-which is the contrapositive of the second clause of the definition. In
+"Large" has two forms. In `isPreGoodCube_of_root` it means Euclidean diameter at least `N / 10`. In
 `isPreGoodCube_of_root_of_lt_abs` it means a displacement larger than `a` in some coordinate, where
 `10 d a < N`. A Euclidean diameter of at least `N / 10` forces such a displacement
 (`exists_lt_abs_sub_of_le_dist`), and the crossing estimates for percolation in a cube are stated
 for paths with a large coordinate displacement.
-
-## Main statements
-
-* `isPreGoodCube_of_root`: the criterion with Euclidean diameters.
-* `isPreGoodCube_of_root_of_lt_abs`: the criterion with coordinate displacements.
-* `dist_toEuclidean_le_of_forall_abs_le`, `exists_lt_abs_sub_of_le_dist`: Euclidean distance
-  against coordinate displacements.
-* `mem_of_reachable_openGraphIn`: an open path inside `Q` that starts in `Q` stays in `Q`.
 -/
 
 namespace SandpileBall
@@ -50,7 +41,7 @@ theorem dist_toEuclidean_le_of_forall_abs_le {x y : Site d} {a : ℤ} (ha : 0 �
         Real.sqrt_le_sqrt hsum
     _ = d * a := Real.sqrt_sq (mul_nonneg (Nat.cast_nonneg d) ha')
 
-/-- Two sites at Euclidean distance at least `r > d a` differ by more than `a` in some
+/-- Two vertices at Euclidean distance at least `r > d a` differ by more than `a` in some
 coordinate. -/
 theorem exists_lt_abs_sub_of_le_dist {x y : Site d} {a : ℤ} {r : ℝ} (ha : 0 ≤ a)
     (har : (d : ℝ) * a < r) (h : r ≤ dist (toEuclidean x) (toEuclidean y)) :
@@ -68,8 +59,8 @@ lemma mem_of_reachable_openGraphIn {ω : Config d} {Q : Set (Site d)} {x y : Sit
   | cons hadj _ => exact hadj.2.1
 
 /-- **Criterion for pre-good cubes.** The cube of center `z` and size `N` is pre-good if some
-root `c` in the cube is joined inside the cube to all `2d` faces, and every site `x` of the cube
-that is joined inside the cube to a site at Euclidean distance at least `N / 10` is joined to the
+root `c` in the cube is joined inside the cube to all `2d` faces, and every vertex `x` of the cube
+that is joined inside the cube to a vertex at Euclidean distance at least `N / 10` is joined to the
 root. -/
 theorem isPreGoodCube_of_root {ω : Config d} {z c : Site d} {N : ℕ} (hc : c ∈ latticeCube z N)
     (hlow : ∀ i, ∃ y ∈ latticeCube z N,
@@ -91,7 +82,7 @@ theorem isPreGoodCube_of_root {ω : Config d} {z c : Site d} {N : ℕ} (hc : c �
 
 /-- **Criterion for pre-good cubes, coordinate form.** Let `a ≥ 0` with `10 d a < N`. The cube
 of center `z` and size `N` is pre-good if some root `c` in the cube is joined inside the cube to
-all `2d` faces, and every site `x` of the cube that is joined inside the cube to a site `y` with
+all `2d` faces, and every vertex `x` of the cube that is joined inside the cube to a vertex `y` with
 `|x k - y k| > a` for some coordinate `k` is joined to the root. -/
 theorem isPreGoodCube_of_root_of_lt_abs {ω : Config d} {z c : Site d} {N : ℕ} {a : ℤ}
     (ha : 0 ≤ a) (haN : 10 * (d : ℤ) * a < N) (hc : c ∈ latticeCube z N)

@@ -5,10 +5,9 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 /-!
 # Kernel bounds at the unrevealed bonds
 
-At the unrevealed bonds of a reveal, which are `d₀`-separated, the mixed kernel of the normalized
-Green function decays like the mesh kernel, has the mixed asymptotics `(mixed)` (step F2), and
-the lift increments are bounded, as soon as the sites of the unrevealed bonds have good scales
-from `T₀` on and `T₀² ≤ d₀`.
+At the unrevealed bonds of a reveal, which are `d₀`-separated, the kernel `D_p G b_q` decays like
+the mesh kernel, satisfies a form of (5.2), and the drops of the harmonic coordinates are bounded,
+as soon as the vertices of the unrevealed bonds have good scales from `T₀` on and `T₀² ≤ d₀`.
 -/
 
 open Finset
@@ -19,13 +18,13 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **Kernel bounds at the unrevealed bonds.** There are `C ≥ 0` and `T₁ ≥ 2` such that, for a
-reveal whose reference `ω₀` has a symmetric normalized Green function `g` with the asymptotics
-`(dg)`, for `T₀ ≥ T₁` with `T₀² ≤ d₀`, good scales from `T₀` on at the sites of the unrevealed
-bonds, and a coordinate lift `Φ` of `ω₀`: for distinct unrevealed bonds `p, q`,
-`|K_pq| ≤ C T₀² (d₀ ∨ |y_p - y_q|)^{-d}`, the mixed asymptotics
+reveal whose reference `ω₀` has a symmetric Green function `g` satisfying (2.4), `T₀ ≥ T₁` with
+`T₀² ≤ d₀`, good scales from `T₀` on at the vertices of the unrevealed bonds, and harmonic
+coordinates `Φ` of `ω₀`: for distinct unrevealed bonds `p, q`,
+`|K_pq| ≤ C T₀² (d₀ ∨ |y_p - y_q|)^{-d}`,
 `|K_pq - (⟪ξ_p, ξ_q⟫ - d ⟪ξ_p, e⟫ ⟪ξ_q, e⟫) / (d |B_1| a |y_p - y_q|^d)| ≤
-C T₀² |y_p - y_q|^{-d - 1/128}` hold with `ξ = Φ`-increments and `e = (y_p - y_q) / |y_p - y_q|`,
-and the increments satisfy `|ξ_q| ≤ C T₀`. -/
+C T₀² |y_p - y_q|^{-d - 1/128}` with `ξ` the drops of `Φ` and `e = (y_p - y_q) / |y_p - y_q|`,
+and `|ξ_q| ≤ C T₀`. -/
 theorem RevealData.exists_unrevealed_bounds (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 ≤ C ∧ 2 ≤ T₁ ∧ ∀ (rd : RevealData d) (g : Site d → Site d → ℝ)

@@ -3,25 +3,16 @@ import SandpilePercolationBall.Percolation.Local
 /-!
 # Good cubes from pre-good cubes
 
-A cube is good (`IsGoodCube`, Dario–Gu Definition 2.2) when it is pre-good and so is every cube
-of size `N' ∈ [N / 10, N]` that meets it. This file reduces the estimate `GoodCubeEstimate d p`
-(Dario–Gu Proposition 2.4) to an exponential tail for pre-good cubes, uniform in the center.
+A cube is good (`IsGoodCube`, Definition 2.2 of Dario and Gu) when it is pre-good and so is every
+cube of size `N' ∈ [N / 10, N]` that meets it. This file reduces the estimate
+`GoodCubeEstimate d p` (Proposition 2.4 of Dario and Gu) to the statement `PreGoodTail d p`, an
+exponential tail for pre-good cubes, uniform in the center.
 
-* **Union bound.** A cube of size `N' ≤ N` meeting the cube of center `z` and size `N` has its
-  center within `2N` of `z` in every coordinate. Hence there are at most `(4N + 1)^d (N + 1)`
-  candidate cubes (`goodCubeCandidates`), and each of them fails to be pre-good with probability
-  at most `C₀ exp(-N' / C₀) ≤ C₀ exp(-N / (10 C₀))`.
-* **Numerics.** A bound `A (N + 1)^k exp(-κ N)` for `N ≥ N₀`, together with the trivial bound `1`
-  for `N < N₀`, gives a bound `C exp(-N / C)` for all `N` (`exists_le_exp_of_le_pow_mul_exp`).
-
-## Main statements
-
-* `PreGoodTail d p`: every cube of size `N` fails to be pre-good with probability at most
-  `C exp(-N / C)`, uniformly in the center.
-* `preGoodTail_of_le_pow_mul_exp`: a bound `A (N + 1)^k exp(-κ N)` for large `N` gives
-  `PreGoodTail d p`.
-* `goodCubeEstimate_of_preGoodTail`: `PreGoodTail d p` implies `GoodCubeEstimate d p`.
-* `goodCubeEstimate_of_le_pow_mul_exp`, `goodCubeEstimate_of_le_exp`: the two steps combined.
+A cube of size `N' ≤ N` meeting the cube of center `z` and size `N` has its center within `2N` of
+`z` in every coordinate. Hence there are at most `(4N + 1)^d (N + 1)` candidate cubes
+(`goodCubeCandidates`), and a union bound applies. A bound `A (N + 1)^k exp(-κ N)` for `N ≥ N₀`,
+together with the trivial bound `1` for `N < N₀`, gives a bound `C exp(-N / C)` for all `N`
+(`exists_le_exp_of_le_pow_mul_exp`).
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -215,7 +206,7 @@ lemma measure_not_isGoodCube_le_of_preGoodTail {p : unitInterval} {C₀ : ℝ} (
 /-! ### The good-cube estimate -/
 
 /-- **Good cubes from pre-good cubes.** An exponential tail for pre-good cubes, uniform in the
-center, gives the estimate of Dario–Gu Proposition 2.4 for good cubes. -/
+center, gives the estimate of Proposition 2.4 of Dario and Gu for good cubes. -/
 theorem goodCubeEstimate_of_preGoodTail {p : unitInterval} (h : PreGoodTail d p) :
     GoodCubeEstimate d p := by
   obtain ⟨C₀, hC₀, hpre⟩ := h

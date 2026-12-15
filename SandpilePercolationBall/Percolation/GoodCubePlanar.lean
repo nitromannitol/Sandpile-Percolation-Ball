@@ -6,19 +6,19 @@ import Rigidity.Proofs.Percolation.PlanarMeshProbability
 /-!
 # Rooted planar cubes with an exponential tail
 
-In supercritical bond percolation on `ℤ²`, in the encoding of Lattice-Probability, the cube
+In supercritical bond percolation on `ℤ²`, in the encoding of `LatticeProb`, the cube
 `z + [-N, N]²` is rooted at displacement `a = ⌊N/30⌋` (`IsRootedCubeLP`) outside an event of
 probability at most `A (N + 1)² exp(-κ N)` (`exists_rootedCubeLP_bound_two`).
 
-The root is a site of the crossing cluster of the cube. Two events fail with exponentially small
-probability, by Kesten's rectangle crossing estimate: the cube has a unique crossing cluster
+The root is a vertex of the crossing cluster of the cube. By Kesten's rectangle crossing estimate,
+two events fail with exponentially small probability: the cube has a unique crossing cluster
 (`Rigidity.Percolation.unique_crossing_cluster_failure_bound`), and every strip of width `⌊N/30⌋`
 of the cube has an open crossing in each direction
 (`Rigidity.Percolation.stripCrossings_failure_bound`). On both events, an open path of the cube
 whose endpoints differ by more than the strip width in some coordinate crosses a strip
 transversally, and so joins the crossing cluster
-(`Rigidity.Percolation.mem_crossingCluster_of_displacement`). The width of the strips is
-proportional to `N`, so the rate is exponential in `N`.
+(`Rigidity.Percolation.mem_crossingCluster_of_displacement`). The strips have width proportional
+to `N`, so the rate is exponential in `N`.
 -/
 
 namespace SandpileBall

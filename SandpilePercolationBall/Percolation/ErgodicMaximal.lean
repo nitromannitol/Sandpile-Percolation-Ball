@@ -9,15 +9,15 @@ type `(1, 1)` estimate
 
 The proof transfers a covering lemma on `ℤ^d` to the configuration space.
 
-* **Covering lemma.** Let `E` be a finite set of sites, and to each `x ∈ E` attach a cube
+* **Covering lemma.** Let `E` be a finite set of vertices, and to each `x ∈ E` attach a cube
   `x + [-r x, r x]^d` on which the average of a nonnegative `f` exceeds `t`. Select greedily a
   cube of largest size, discard the cubes meeting it, and repeat. The selected cubes are disjoint
   and every center `x ∈ E` lies in the cube of the same center as a selected one and twice its
   size. Hence `t |E| ≤ 2^d ∑ f` over the union of the cubes.
 * **Transference.** Fix `L` and a configuration `ω`. Applying the covering lemma to
-  `f y = F (shiftConfig y ω)`, with `E` the set of sites `x ∈ [-L, L]^d` at which some cube average
-  of size at most `L` exceeds `t`, and integrating in `ω` using the invariance of the measure,
-  gives `t |Q_L| ℙ_p(max_{N ≤ L} cubeAverage F N > t) ≤ 2^d |Q_{2L}| 𝔼_p[F]`. Since
+  `f y = F (shiftConfig y ω)`, with `E` the set of vertices `x ∈ [-L, L]^d` at which some cube
+  average of size at most `L` exceeds `t`, and integrating in `ω` using the invariance of the
+  measure, gives `t |Q_L| ℙ_p(max_{N ≤ L} cubeAverage F N > t) ≤ 2^d |Q_{2L}| 𝔼_p[F]`. Since
   `|Q_{2L}| ≤ 2^d |Q_L|`, letting `L → ∞` gives the estimate.
 
 ## Main statements
@@ -52,7 +52,7 @@ lemma card_siteCubeAt (x : Site d) (N : ℕ) : (siteCubeAt x N).card = (2 * N + 
     omega
   simp only [h, prod_const, card_univ, Fintype.card_fin]
 
-/-- Reindexing the sum over a cube centred at the origin by a translation. -/
+/-- Reindexing the sum over a cube centered at the origin by a translation. -/
 lemma sum_siteCube_add {M : Type*} [AddCommMonoid M] (f : Site d → M) (x : Site d) (N : ℕ) :
     ∑ z ∈ siteCube N, f (z + x) = ∑ y ∈ siteCubeAt x N, f y := by
   refine sum_nbij' (· + x) (· - x) (fun z hz => ?_) (fun y hy => ?_) (fun z _ => by simp)
@@ -62,7 +62,7 @@ lemma sum_siteCube_add {M : Type*} [AddCommMonoid M] (f : Site d → M) (x : Sit
 
 /-! ### The covering lemma on `ℤ^d` -/
 
-/-- **Covering lemma.** Let `f ≥ 0` on `ℤ^d` and `t ≥ 0`. If every site `x` of a finite set `E`
+/-- **Covering lemma.** Let `f ≥ 0` on `ℤ^d` and `t ≥ 0`. If every vertex `x` of a finite set `E`
 is the center of a cube `siteCubeAt x (r x)` on which `f` has average larger than `t`, then
 `t |E|` is at most `2^d` times the sum of `f` over the union of these cubes. -/
 theorem card_mul_le_two_pow_mul_sum {f : Site d → ℝ} (hf : ∀ y, 0 ≤ f y) {t : ℝ} (ht : 0 ≤ t)
@@ -151,7 +151,7 @@ lemma measurable_cubeAverage {F : Config d → ℝ} (hF : Measurable F) (N : ℕ
   measurable_const.mul (Finset.measurable_sum _ fun x _ => hF.comp (measurable_shiftConfig x))
 
 /-- A pointwise form of the maximal inequality: for every configuration `ω`, `t` times the number
-of sites `x ∈ [-L, L]^d` at which some cube average of size at most `L` of `F` at
+of vertices `x ∈ [-L, L]^d` at which some cube average of size at most `L` of `F` at
 `shiftConfig x ω` exceeds `t`, is at most `2^d ∑_{y ∈ [-2L, 2L]^d} F (shiftConfig y ω)`. -/
 lemma mul_sum_indicator_le {F : Config d → ℝ} (hF0 : ∀ ω, 0 ≤ F ω) {t : ℝ} (ht : 0 ≤ t)
     (L : ℕ) (ω : Config d) :

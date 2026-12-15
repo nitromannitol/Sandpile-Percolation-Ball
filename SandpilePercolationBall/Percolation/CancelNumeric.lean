@@ -4,40 +4,19 @@ import SandpilePercolationBall.Green.SlotsRegime
 /-!
 # The numerical conditions of the cancellation step
 
-Let `d ≥ 2`, `0 < p < 1` and fix positive constants `c_U ≤ C_U`, `c_V ≤ C_V`, `τ₀ ≤ 1`, `c_K`,
-`C_K` and `C_P ≥ 0`. A block consists of `k = n + 1 ≥ 2` slots spaced `l` apart with
-`D^{0.2} < l < D^{0.24}`, and the frequency scale `M ≥ 1` is tied to `l` by
-`C_*^{dn} k^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`. With
-`c₀ = c_K / (k l)^d`, `C₀ = C_K / (3 l / 4)^d`, the error
-`ε = P' k 2^d 6^d (2 + 2 log D) / D^{0.52 d}` for `0 ≤ P' ≤ (log D)^{C_P}`, the row-sum bound
-`q = (k - 1) C₀ + ε` and the lower bound `δ = k! c_U M c_V τ₀^k c₀^n` on the full mixed
-differences, the main statement `cancel_numeric` provides `C_* ≥ 1`, `ε₀ > 0` and `D₀` such that
-for `D ≥ D₀` and `k log k ≤ ε₀ log D`:
+The cancellation argument works with blocks of `k = n + 1 ≥ 2` selected bonds spaced `l` apart,
+`D^{0.2} < l < D^{0.24}`, and a frequency scale `M ≥ 1` with
+`C_*^{dn} k^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`. `cancel_numeric` shows that, for large
+`D` and `k log k ≤ ε₀ log D`, the row sums `q` of the kernel are at most `1/4`, the tail of the
+expansion over walks is at most half of the lower bound `δ` on the full mixed differences, and
+the bound for `J ≥ D^{0.44} / 256` blocks is at most `exp (-D^{0.1})`.
 
-* `q ≤ 1/4`;
-* `k! C_U M C_V C₀^n ≤ π`;
-* `k C_U M C_V q^k / (1 - q) ≤ δ / 2`;
-* for `J ≥ D^{0.44} / 256` blocks, with `q' = bernoulliCharBound p (δ / 2)` and the interaction
-  exponent `ε_int = 8 k (2q)^{n-1} ε C_V J k C_U M`,
-  `((1 - (2 p (1 - p))^n (1 - q'))^J e^{ε_int})^{1 / 2^n} ≤ exp (-D^{0.1})`.
-
-The proof measures everything against `T = D^{1/100}`. Since `k ≥ 2` and `k log k ≤ ε₀ log D`,
-`k ≤ 2 ε₀ log D`, so `W = (A k)^k` satisfies `W^{11 d + 5} ≤ T` once
-`ε₀ (11 d + 5) (1 + 2 log A) ≤ 1/100` (`pow_pow_le_rpow_of_mul_log_le`); choosing the constant
-`A` large, `W` dominates `k^k`, `τ₀^{-k}`, `c_K^{-n}`, `(p (1 - p))^{-n}` and `(2 C_*)^{dn}`. The
-polylogarithmic factors are at most `T` for large `D`, and the remaining comparisons are the
-algebraic estimates of `SandpilePercolationBall.Percolation.CancelNumericAux`:
-`δ ≥ c_U c_V / T`, hence `1 - q' ≥ c₂ / T²`, the interaction exponent is at most half of
-`J (2 p (1 - p))^n (1 - q')`, which is at least `2^{n+1} T^{10}`.
-
-We also record `slotSpacing_pow_bounds`: the spacing `l = ⌈C_* k^{10} M^{1 / (d (k - 1))}⌉` of
-`SandpileBall.slotSpacing` satisfies the two-sided bound above.
-
-## Main statements
-
-* `SandpileBall.cancel_numeric`: the numerical conditions of the cancellation step.
-* `SandpileBall.slotSpacing_pow_bounds`:
-  `C_*^{dn} k^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`.
+All sizes are measured against `T = D^{1/100}`. Since `k log k ≤ ε₀ log D`, the factor
+`W = (A k)^k` satisfies `W^{11 d + 5} ≤ T` for `ε₀` small, and `W` dominates `k^k`, `τ₀^{-k}`,
+`c_K^{-n}`, `(p (1 - p))^{-n}` and `(2 C_*)^{dn}`. The remaining comparisons are the algebraic
+estimates of `SandpilePercolationBall.Percolation.CancelNumericAux`. The lemma
+`slotSpacing_pow_bounds` shows that `SandpileBall.slotSpacing` satisfies the two-sided bound on
+`l^{dn}`.
 -/
 
 open Real Filter
@@ -77,17 +56,13 @@ lemma pow_pow_le_rpow_of_mul_log_le {A D ε₀ : ℝ} {k N : ℕ} (hA : 1 ≤ A)
   push_cast
   linarith
 
-/-- **The numerical conditions of the cancellation step.** Let `d ≥ 2`, `0 < p < 1`,
-`C_P ≥ 0`, `0 < c_U ≤ C_U`, `0 < c_V ≤ C_V`, `0 < τ₀ ≤ 1`, `c_K, C_K > 0`. There are
-`C_* ≥ 1`, `ε₀ > 0` and `D₀` such that the following holds for `D ≥ D₀`, `n ≥ 1` with
-`k = n + 1` and `k log k ≤ ε₀ log D`, `M ≥ 1`, `D^{0.2} < l < D^{0.24}` with
-`C_*^{dn} k^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`, `J ≥ D^{0.44} / 256` and
-`0 ≤ P' ≤ (log D)^{C_P}`. Let `c₀ = c_K / (k l)^d`, `C₀ = C_K / (3 l / 4)^d`,
-`ε = P' k 2^d 6^d (2 + 2 log D) / D^{0.52 d}`, `q = (k - 1) C₀ + ε` and
-`δ = k! c_U M c_V τ₀^k c₀^n`. Then `q ≤ 1/4`, `k! C_U M C_V C₀^n ≤ π`,
-`k C_U M C_V q^k / (1 - q) ≤ δ / 2` and, with `q' = bernoulliCharBound p (δ / 2)`,
-`((1 - (2 p (1 - p))^n (1 - q'))^J exp (8 k (2q)^{n-1} ε C_V J k C_U M))^{1 / 2^n} ≤
-exp (-D^{0.1})`. -/
+/-- **The numerical conditions of the cancellation step.** There are `C_* ≥ 1`, `ε₀ > 0` and `D₀`
+such that for `D ≥ D₀`, `k = n + 1` with `k log k ≤ ε₀ log D`, `D^{0.2} < l < D^{0.24}` and
+`C_*^{dn} k^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} k^{10 dn} M`, the following hold for `c₀`, `C₀`,
+`ε`, `q` and `δ` as in the statement: `q ≤ 1/4`, `k! C_U M C_V C₀^n ≤ π`,
+`k C_U M C_V q^k / (1 - q) ≤ δ / 2`, and for `J ≥ D^{0.44} / 256` the bound
+`((1 - (2 p (1 - p))^n (1 - q'))^J e^{ε_int})^{1 / 2^n} ≤ exp (-D^{0.1})`, where
+`q' = bernoulliCharBound p (δ / 2)` and `ε_int = 8 k (2q)^{n-1} ε C_V J k C_U M`. -/
 theorem cancel_numeric {d : ℕ} (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     {CP cU CU cV CV τ₀ cK CK : ℝ} (_hCP : 0 ≤ CP) (hcU : 0 < cU) (hcUCU : cU ≤ CU)
     (hcV : 0 < cV) (hcVCV : cV ≤ CV) (hτ₀ : 0 < τ₀) (_hτ₀1 : τ₀ ≤ 1) (hcK : 0 < cK)
@@ -327,8 +302,8 @@ theorem cancel_numeric {d : ℕ} (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁
         hq0 hqk hε0 hG0 hεl hMl hT1 hW1 hkW h2K₁W (hWle _ (by omega)) huW hm hc₂0.le hGT₂
     · exact cancel_exponent_ge hT1 hJ hu.le huW hWT hm hc₂0 hTc₂
 
-/-- **The slot spacing.** Let `d ≥ 1`, `C_* ≥ 1`, `M ≥ 1` and `slotCount d D M = n + 1` with
-`n ≥ 1`. Then the spacing `l = slotSpacing d C_* D M` satisfies
+/-- **The spacing of the selected bonds.** If `slotCount d D M = n + 1` with `n ≥ 1`, then
+`l = slotSpacing d C_* D M` satisfies
 `C_*^{dn} (n + 1)^{10 dn} M ≤ l^{dn} ≤ (2 C_*)^{dn} (n + 1)^{10 dn} M`. -/
 theorem slotSpacing_pow_bounds {d : ℕ} (hd : 1 ≤ d) {Cstar D M : ℝ} (hCstar : 1 ≤ Cstar)
     (hM : 1 ≤ M) {n : ℕ} (hn : slotCount d D M = n + 1) (hn1 : 1 ≤ n) :

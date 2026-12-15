@@ -5,27 +5,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # The local supply tests succeed with positive probability
 
-Section 5 of the proof, "A supply of bonds": "The error in membership or a fixed tolerance in the
-drop has stretched exponential probability ... Use nested smaller neighborhoods of positive
-probability."
-
-* *Smaller neighbourhoods.* If the supply event `{(0, i) open, 0 ∈ V, bypass of length ≤ B,
+* *Smaller neighborhoods.* If the supply event `{(0, i) open, 0 ∈ V, bypass of length ≤ B,
   drop in B(ζ, r)}` has positive probability, so does the supply event with the smaller ball
   `B(ζ, r - η)` for some `η > 0`: the ball `B(ζ, r)` is the increasing union of the balls
   `B(ζ, r - 1/(k + 1))`.
-* *Trials.* Fix a ball `B(ζ, ρ)` and a tolerance `ε > 0`. For all large radii `n` and every site
+* *Trials.* Fix a ball `B(ζ, ρ)` and a tolerance `ε > 0`. For all large radii `n` and every vertex
   `x`, the local test at `x` with the ball `B(ζ, ρ + ε)` passes with probability at least half
   the probability `m` of the supply event with the ball `B(ζ, ρ)`. Indeed the supply event at
   `x` has probability `m` by translation invariance; choose `T₀` so large that the connectivity
   threshold at `x` exceeds `T₀`, or some scale `s ≥ T₀` is bad at `x`, with probability at most
-  `m / 2` (exponential and stretched exponential tails); outside these events and a null set,
-  the local drop is within `d K T₀ n^{-1/8} ≤ ε` of the drop of the coordinate lift once `n` is
-  large, so the supply event at `x` implies the local test.
-
-## Main statements
-
-* `exists_pos_measure_supplyEvent_ball_sub`: smaller neighbourhoods.
-* `exists_measureReal_localSupplyTest_ge`: the trials succeed with probability at least `m / 2`.
+  `m / 2`, by the exponential and stretched exponential tails. Outside these events and a null
+  set, the local drop is within `d K T₀ n^{-1/8} ≤ ε` of the drop of the harmonic coordinates once
+  `n` is large, so the supply event at `x` implies the local test.
 -/
 
 open MeasureTheory Filter Metric Topology
@@ -34,7 +25,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Smaller neighbourhoods.** If the supply event with the ball `B(ζ, r)` has positive
+/-- **Smaller neighborhoods.** If the supply event with the ball `B(ζ, r)` has positive
 probability, so does the supply event with the ball `B(ζ, r - η)` for some `η > 0`. -/
 theorem exists_pos_measure_supplyEvent_ball_sub {p : unitInterval} {i : Fin d} {ζ : Space d}
     {r : ℝ} {B : ℕ} (h : 0 < percolation d p (supplyEvent i (ball ζ r) B)) :
@@ -56,13 +47,10 @@ private lemma eventually_le_of_tendsto_zero_trial {f : ℝ → ℝ} (hf : Tendst
     {m : ℝ} (hm : 0 < m) : ∀ᶠ T in atTop, f T ≤ m :=
   ((tendsto_order.1 hf).2 m hm).mono fun _ h => h.le
 
-/-- **The local trials succeed with positive probability.** In dimension `d ≥ 2`, with
-`θ(p) > 0` and `a > 0`, assume the good-cube estimate and the density tail, and random Green
-scales `M(y)` with `ℙ(M(y) ≥ R) ≤ C_g exp(-R^c / C_g)` such that almost surely a normalized Green
-function exists and every one satisfies `(dg)` beyond the thresholds `max (M(y), 1)`. Let `m` be the
-probability of the supply event with the ball `B(ζ, ρ)` and let `ε > 0`. Then for all large `n`
-and every site `x`, the local test of radius `n` at `x` with the ball `B(ζ, ρ + ε)` passes with
-probability at least `m / 2`. -/
+/-- **The local trials succeed with positive probability.** Let `m` be the probability of the
+supply event with the ball `B(ζ, ρ)` and let `ε > 0`. Then for all large `n` and every vertex `x`,
+the local test of radius `n` at `x` with the ball `B(ζ, ρ + ε)` passes with probability at least
+`m / 2`. -/
 theorem exists_measureReal_localSupplyTest_ge (hd : 2 ≤ d) {p : unitInterval}
     (hθ : 0 < percolationProbability d p) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) {a Cg c : ℝ} (ha : 0 < a) (hCg : 0 < Cg) (hc : 0 < c)

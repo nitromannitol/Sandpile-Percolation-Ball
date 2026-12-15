@@ -7,37 +7,16 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Density of the infinite cluster
 
-The occupied counting measure of the infinite cluster `C∞`, rescaled by `s^{-d}` at scale `s`,
-converges almost surely to `θ(p)` times Lebesgue measure, uniformly over the centers in a ball of
-radius `C s`. This is input (ii) of Section 2 of the manuscript.
+The counting measure of the infinite cluster `C∞`, rescaled by `s^{-d}` at scale `s`, converges
+almost surely to `θ(p)` times Lebesgue measure, uniformly over the centers in a ball of radius
+`C s`. This is the limit statement behind Lemma 2.1(c).
 
 The proof combines the tail bound on the density of `C∞` in triadic cubes (`DensityTail`) with
 the Borel–Cantelli lemma, and then applies the deterministic results of
-`Percolation/RiemannSum.lean`.
-
-* The event `{x ∈ C∞}` is measurable: the cluster of `x` is infinite if and only if, for every
-  `N`, an open path inside the cube of size `N + 1` joins `x` to a site outside the cube of size
-  `N`, and each of these events only depends on finitely many bonds. Hence the density of `C∞` in
-  a triadic cube is a random variable.
-* By the density tail, the density in a triadic cube of level `m` deviates from `θ` by more than
-  `3^{-(m+1)/4}` with probability at most `A exp(-3^{cm} / A)`. The cubes `□_m(3^m (k + z))` with
-  `|k|_∞ ≤ a 3^m + b` are `O(3^{dm})` in number, and this power of `3^m` is absorbed by the
-  stretched exponential (`exists_measure_biUnion_le`). For `a = K` and `b = 0` the probability
-  that one of them deviates is summable in `m`. By Borel–Cantelli, almost surely all of them are
-  within `3^{-(m+1)/4} → 0` of `θ` for `m` large; intersecting over `K ∈ ℕ`, the density of `C∞`
-  converges in the sense of `HasTriadicDensity`.
-
-## Main statements
-
-* `measurableSet_mem_infiniteCluster`: `{ω | x ∈ C∞(ω)}` is measurable.
-* `exists_measure_biUnion_le`: under the density tail, one of the triadic cubes of level `m` in a
-  box of side `O(3^m)` deviates with probability at most `A exp(-3^{cm} / A)`.
-* `ae_hasTriadicDensity`: almost surely the densities of `C∞` in triadic cubes converge to `θ`.
-* `ae_tendsto_sum_infiniteCluster`: almost surely, for every continuous compactly supported `φ`,
-  `s^{-d} ∑_{x ∈ C∞} φ((x - c)/s) → θ ∫ φ`, uniformly over `|c| ≤ C s`.
-* `ae_tendsto_ncard_ball`: the same for the number of sites of `C∞` in balls.
-* `ae_exists_mem_infiniteCluster_ball`: if `θ > 0`, almost surely every ball of radius `r s`
-  centered in the ball of radius `C s` meets `C∞`, for `s` large.
+`Percolation/RiemannSum.lean`. The density tail gives
+`ℙ(|density in □_m - θ| > 3^{-(m+1)/4}) ≤ A exp(-3^{cm} / A)`. Over the `O(3^{dm})` cubes
+`□_m(3^m (k + z))` with `|k|_∞ ≤ a 3^m + b` the union bound is summable in `m`, so almost surely
+all these densities are within `3^{-(m+1)/4}` of `θ` for large `m`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -48,7 +27,7 @@ variable {d : ℕ}
 
 /-! ### Measurability of the infinite cluster -/
 
-/-- A finite set of sites lies in a lattice cube of any given center. -/
+/-- A finite set of vertices lies in a lattice cube of any given center. -/
 lemma exists_subset_latticeCube {F : Set (Site d)} (hF : F.Finite) (x : Site d) :
     ∃ N : ℕ, F ⊆ latticeCube x N := by
   obtain ⟨u, hu⟩ := hF.bddAbove
@@ -67,7 +46,7 @@ lemma exists_subset_latticeCube {F : Set (Site d)} (hF : F.Finite) (x : Site d) 
   constructor <;> omega
 
 /-- The cluster of `x` is infinite if and only if, for every `N`, an open path with all its bonds
-in the cube of center `x` and size `N + 1` joins `x` to a site outside the cube of size `N`. -/
+in the cube of center `x` and size `N + 1` joins `x` to a vertex outside the cube of size `N`. -/
 lemma mem_infiniteCluster_iff {ω : Config d} {x : Site d} :
     x ∈ infiniteCluster ω ↔
       ∀ N : ℕ, ∃ y ∉ latticeCube x N, (openGraphIn ω (latticeCube x (N + 1))).Reachable x y := by
@@ -291,7 +270,7 @@ theorem ae_tendsto_sum_infiniteCluster {p : unitInterval} (hdens : DensityTail d
   filter_upwards [ae_hasTriadicDensity hdens] with ω hω φ hφ hφs C ε hε
   exact hω.eventually_abs_finsum_sub_integral_le hφ hφs C hε
 
-/-- **Number of sites of the infinite cluster in balls.** Almost surely, for every ball
+/-- **Number of vertices of the infinite cluster in balls.** Almost surely, for every ball
 `B(X, r)` and every `C`, uniformly over the centers `c` with `|c| ≤ C s`,
 `s^{-d} |{x ∈ C∞ : (x - c) / s ∈ B(X, r)}| → θ(p) |B(X, r)|` as `s → ∞`. -/
 theorem ae_tendsto_ncard_ball {p : unitInterval} (hdens : DensityTail d p) :
@@ -305,7 +284,7 @@ theorem ae_tendsto_ncard_ball {p : unitInterval} (hdens : DensityTail d p) :
 
 /-- **The infinite cluster meets every large ball.** If `θ(p) > 0`, almost surely, for every
 `r > 0` and `C`, for all large `s`, every ball of radius `r s` whose center `c` satisfies
-`|c| ≤ C s` contains a site of the infinite cluster. -/
+`|c| ≤ C s` contains a vertex of the infinite cluster. -/
 theorem ae_exists_mem_infiniteCluster_ball {p : unitInterval}
     (hdens : DensityTail d p) (hθ : 0 < percolationProbability d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ r > 0, ∀ C : ℝ, ∀ᶠ s : ℝ in atTop, ∀ c : Space d,

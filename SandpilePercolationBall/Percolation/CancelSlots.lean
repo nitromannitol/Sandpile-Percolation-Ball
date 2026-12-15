@@ -2,12 +2,10 @@ import SandpilePercolationBall.Green.SlotsEventually
 import SandpilePercolationBall.Percolation.CancelReveal
 
 /-!
-# The bounds `(slots)` in the form used for one block expectation
+# Kernel bounds among the selected bonds of one block
 
-The bounds `(slots)` of `exists_slots_bounds`, for `k = n + 1` slots per block and `N²` blocks,
-with the mixed asymptotics of the rescaled kernel `λ K` (constant `A₀ / λ`, error
-`λ (C_mix + 1) T₀² r^{-d - 1/128}`), the local gradient error `(C₅ + 1) P^{d+1} D^{-3/40} W`,
-the coupling between blocks `λ (P₀ + 1) (d₀ ∨ |y_i - y_j|)^{-d}`, and a unit vector `v`.
+The two-sided kernel bounds and signs of `exists_slots_bounds` for `k = n + 1` selected bonds per
+block and `N²` blocks, with the kernel rescaled by `λ`.
 -/
 
 open Finset Real
@@ -17,13 +15,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The bounds `(slots)` for one block expectation.** For `d ≥ 1` and fixed constants, for `D`
-large and `M ≥ 1` in the band, with `k = n + 1` slots per block, `l = slotSpacing d C_* D M` and
-`N = blockMeshSide D`: `N² ≥ D^{0.44} / 256`, and for slots `y` within `√d D^{0.16}` of
-`slotPoint`, increments `ξ` in a set `S` on which the pair form is at least `c` near `n₀` and
-`⟪·, v⟫`, `⟪·, g₁ / |g₁|⟫` have fixed signs, the matrices `K` with the mixed asymptotics within
-blocks and the coupling bound between blocks, `U` close to `⟪g₁, ξ⟫`, `V = ⟪v, ξ⟫` and `|t| ≤ 1`
-satisfy the sign, size, kernel and row-sum bounds of `(slots)`. -/
+/-- **Kernel bounds among the selected bonds of one block.** For `D` large and `M ≥ 1` in the
+range `100 d log D - C log log D ≤ log M ≤ (log D)^{1.9} + C log log D`, with `k = n + 1` selected
+bonds per block, `l = slotSpacing d C_* D M` and `N = blockMeshSide D`: `N² ≥ D^{0.44} / 256`, and
+for selected bonds near `slotPoint` with drops in a set `S` on which `⟪·, v⟫` and
+`⟪·, g₁ / |g₁|⟫` have fixed signs, the matrices `K` that satisfy a form of (5.2) within blocks and
+a decay bound between blocks have the sign, size, kernel and row-sum bounds stated below. -/
 theorem exists_slots_reveal (hd : 1 ≤ d) {C Cstar Cp A₀ Cmix C5 c Cξ lam : ℝ} (hC : 0 ≤ C)
     (hCstar : 1 ≤ Cstar) (hA₀ : 0 < A₀) (hCmix : 0 ≤ Cmix) (hC5 : 0 ≤ C5) (hc : 0 < c)
     (hlam : 0 < lam) :

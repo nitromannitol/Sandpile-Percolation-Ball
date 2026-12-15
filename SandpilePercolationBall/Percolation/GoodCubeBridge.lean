@@ -2,34 +2,20 @@ import SandpilePercolationBall.Percolation.GoodCubeGeometry
 import SandpilePercolationBall.Percolation.GoodCubeRooted
 
 /-!
-# Bond percolation in the encoding of Lattice-Probability
+# Bond percolation in the encoding of `LatticeProb`
 
-The vendored formalizations encode bond percolation on `ℤ^d` differently. Their sites
-(`LatticeProb.Percolation.Vertex d`) are ours, but their bonds
-(`LatticeProb.Percolation.Bond d`) are unordered pairs `s(x, y)` at ℓ¹ distance one, while ours
-are pairs `(x, i)` standing for `{x, x + eᵢ}`. This file identifies the two models.
+The library `LatticeProb` encodes bond percolation on `ℤ^d` differently. Its vertices
+(`LatticeProb.Percolation.Vertex d`) are ours, but its bonds (`LatticeProb.Percolation.Bond d`)
+are unordered pairs `s(x, y)` at ℓ¹ distance one, while ours are pairs `(x, i)` standing for
+`{x, x + eᵢ}`. This file identifies the two models.
 
-* **Bonds.** `(x, i) ↦ s(x, x + eᵢ)` is a bijection (`toLatticeBondEquiv`).
-* **Configurations and laws.** Composing with it is a measurable equivalence
-  `toLatticeConfig : Config d ≃ᵐ Configuration d`, which maps `percolation d p` to
-  `latticeBondLaw d p`. Since it is a measurable equivalence, it transfers bounds on the
-  measures of arbitrary, possibly non-measurable, events (`percolation_le_latticeBondLaw`).
-* **Graphs.** It maps the graph of open bonds to the graph of open bonds, in `ℤ^d` and inside
-  any set of sites.
-* **Pre-good cubes.** A cube that is rooted in the transported configuration is pre-good, so the
-  failure of pre-goodness is bounded by the failure of rootedness
-  (`measure_not_isPreGoodCube_le_rootedCubeLP`).
-* **Critical probabilities.** The percolation probabilities agree, and the critical probability
-  of Lattice-Probability (an infimum of the parameters with `θ > 0`) is at most ours (a supremum of
-  the parameters with `θ = 0`). Supercriticality therefore transfers (`lpCriticalProbability_lt`).
-
-## Main statements
-
-* `toLatticeConfig`, `map_toLatticeConfig_percolation`: the equivalence and its action on laws.
-* `percolation_le_latticeBondLaw`: transfer of bounds on events.
-* `latticeOpenGraph_toLatticeConfig`, `openIn_toLatticeConfig`: the open graphs correspond.
-* `measure_not_isPreGoodCube_le_rootedCubeLP`: pre-good failure against rooted failure.
-* `percolationProbability_eq_theta`, `lpCriticalProbability_le`, `lpCriticalProbability_lt`.
+The map `(x, i) ↦ s(x, x + eᵢ)` is a bijection of bonds (`toLatticeBondEquiv`). It induces a
+measurable equivalence `toLatticeConfig : Config d ≃ᵐ Configuration d` of configurations, which
+maps `percolation d p` to `latticeBondLaw d p` and the open graphs to the open graphs. A cube that
+is rooted in the transported configuration is pre-good, so the probability that a cube is not
+pre-good is at most that of not being rooted (`measure_not_isPreGoodCube_le_rootedCubeLP`). The
+critical probability of `LatticeProb` is at most ours, so supercriticality transfers
+(`lpCriticalProbability_lt`).
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -40,14 +26,13 @@ variable {d : ℕ}
 
 /-! ### Bonds -/
 
-/-- The endpoints `x` and `x + eᵢ` of the bond `(x, i)` are neighbours in the lattice of
-Lattice-Probability. -/
+/-- The endpoints `x` and `x + eᵢ` of the bond `(x, i)` are neighbors in the lattice of
+`LatticeProb`. -/
 lemma lattice_adj_add_unitVec (x : Site d) (i : Fin d) :
     (LatticeProb.lattice d).Adj x (x + unitVec i) :=
   ⟨i, Or.inl rfl⟩
 
-/-- The bond `(x, i)`, which joins `x` and `x + eᵢ`, as an unordered bond of
-Lattice-Probability. -/
+/-- The bond `(x, i)`, which joins `x` and `x + eᵢ`, as an unordered bond of `LatticeProb`. -/
 def toLatticeBond (b : Bond d) : LatticeProb.Percolation.Bond d :=
   LatticeProb.Percolation.bondOfAdjacent (lattice_adj_add_unitVec b.1 b.2)
 
@@ -83,7 +68,7 @@ lemma toLatticeBond_surjective : Function.Surjective (toLatticeBond (d := d)) :=
   · exact ⟨(x, i), (bondOfAdjacent_eq_toLatticeBond hadj hy).symm⟩
   · exact ⟨(y, i), (bondOfAdjacent_eq_toLatticeBond_swap hadj hx).symm⟩
 
-/-- The bijection `(x, i) ↦ s(x, x + eᵢ)` between our bonds and those of Lattice-Probability. -/
+/-- The bijection `(x, i) ↦ s(x, x + eᵢ)` between our bonds and those of `LatticeProb`. -/
 noncomputable def toLatticeBondEquiv : Bond d ≃ LatticeProb.Percolation.Bond d :=
   Equiv.ofBijective toLatticeBond ⟨toLatticeBond_injective, toLatticeBond_surjective⟩
 
@@ -92,7 +77,7 @@ lemma toLatticeBondEquiv_apply (b : Bond d) : toLatticeBondEquiv b = toLatticeBo
 
 /-! ### Configurations and laws -/
 
-/-- A configuration of our bonds as a configuration of the bonds of Lattice-Probability: the bond
+/-- A configuration of our bonds as a configuration of the bonds of `LatticeProb`: the bond
 `s(x, x + eᵢ)` has the state of `(x, i)`. -/
 noncomputable def toLatticeConfig : Config d ≃ᵐ LatticeProb.Percolation.Configuration d :=
   MeasurableEquiv.piCongrLeft (fun _ => Bool) toLatticeBondEquiv
@@ -102,13 +87,13 @@ lemma toLatticeConfig_apply_toLatticeBond (ω : Config d) (b : Bond d) :
     toLatticeConfig ω (toLatticeBond b) = ω b :=
   MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ => Bool) toLatticeBondEquiv ω b
 
-/-- `toLatticeConfig` maps bond percolation to the bond law of Lattice-Probability. -/
+/-- `toLatticeConfig` maps bond percolation to the bond law of `LatticeProb`. -/
 theorem map_toLatticeConfig_percolation (p : unitInterval) :
     (percolation d p).map toLatticeConfig = LatticeProb.Percolation.latticeBondLaw d p :=
   Measure.infinitePi_map_piCongrLeft (fun _ => bernoulliMeasure true false p) toLatticeBondEquiv
 
-/-- The law of Lattice-Probability of any event, measurable or not, is the percolation measure
-of its preimage. -/
+/-- The `LatticeProb` law of any event, measurable or not, is the percolation measure of its
+preimage. -/
 theorem percolation_preimage_toLatticeConfig (p : unitInterval)
     (T : Set (LatticeProb.Percolation.Configuration d)) :
     percolation d p (toLatticeConfig ⁻¹' T) = LatticeProb.Percolation.latticeBondLaw d p T := by
@@ -171,7 +156,7 @@ theorem isPreGoodCube_of_isRootedCubeLP {ω : Config d} {z : Site d} {N : ℕ} {
 
 /-- **Transfer of the pre-good failure event.** For `a ≥ 0` with `10 d a < N`, the probability
 that the cube of center `z` and size `N` is not pre-good is at most the probability, under the law
-of Lattice-Probability, that it is not rooted at displacement `a`. -/
+of `LatticeProb`, that it is not rooted at displacement `a`. -/
 theorem measure_not_isPreGoodCube_le_rootedCubeLP {p : unitInterval} (z : Site d) (N : ℕ)
     {a : ℤ} (ha : 0 ≤ a) (haN : 10 * (d : ℤ) * a < N) :
     percolation d p {ω | ¬ IsPreGoodCube ω z N} ≤
@@ -180,7 +165,7 @@ theorem measure_not_isPreGoodCube_le_rootedCubeLP {p : unitInterval} (z : Site d
 
 /-! ### Percolation and critical probabilities -/
 
-/-- Our percolation probability is that of Lattice-Probability. -/
+/-- Our percolation probability is that of `LatticeProb`. -/
 theorem percolationProbability_eq_theta (p : unitInterval) :
     percolationProbability d p = LatticeProb.Percolation.theta d p := by
   have hset : toLatticeConfig ⁻¹' LatticeProb.Percolation.infiniteComponentEvent 0 =
@@ -196,7 +181,7 @@ theorem percolationProbability_eq_theta (p : unitInterval) :
   rw [percolationProbability, LatticeProb.Percolation.theta, measureReal_def, measureReal_def,
     ← percolation_preimage_toLatticeConfig, hset]
 
-/-- The critical probability of Lattice-Probability is at most ours. -/
+/-- The critical probability of `LatticeProb` is at most ours. -/
 theorem lpCriticalProbability_le [NeZero d] :
     LatticeProb.Percolation.criticalProbability d ≤ criticalProbability d := by
   refine le_of_forall_gt_imp_ge_of_dense fun r hr => ?_
@@ -218,7 +203,7 @@ theorem lpCriticalProbability_le [NeZero d] :
   exact (LatticeProb.Percolation.criticalProbability_le q hpos).trans (by linarith)
 
 /-- **Supercriticality transfers.** Above our critical probability, the parameter is above the
-critical probability of Lattice-Probability. -/
+critical probability of `LatticeProb`. -/
 theorem lpCriticalProbability_lt [NeZero d] {p : unitInterval}
     (hpc : criticalProbability d < p) : LatticeProb.Percolation.criticalProbability d < (p : ℝ) :=
   lpCriticalProbability_le.trans_lt hpc

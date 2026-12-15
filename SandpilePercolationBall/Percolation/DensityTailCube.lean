@@ -4,20 +4,10 @@ import SandpilePercolationBall.Percolation.SparseFailuresIndep
 # Splitting a triadic cube into sparse classes
 
 Let `2n + 1 = L M = 3^m`. Every integer of `[0, 3^m)` is uniquely `α + L β` with `α ∈ [0, L)` and
-`β ∈ [0, M)`. Hence the sites `blockSite z n L a b = z - n + a + L b` (coordinatewise), for
+`β ∈ [0, M)`. Hence the vertices `blockSite z n L a b = z - n + a + L b` (coordinatewise), for
 `a ∈ [0, L)^d` and `b ∈ [0, M)^d`, enumerate the triadic cube `□_m(z)` without repetition. For a
-fixed `a`, two distinct sites of the class `{blockSite z n L a b | b}` are at sup-distance at
+fixed `a`, two distinct vertices of the class `{blockSite z n L a b | b}` are at sup-distance at
 least `L`, so when `2ℓ < L` the sets of bonds near them, at distance `ℓ`, are disjoint.
-
-## Main definitions
-
-* `blockSite z n L a b`: the site `z - n + a + L b`.
-
-## Main statements
-
-* `range_blockSite`, `blockSite_injective`: the enumeration of `□_m(z)`.
-* `ncard_inter_triadicCube_eq_sum_blockSite`: `|V ∩ □_m(z)|` as a sum over the enumeration.
-* `disjoint_bondsNear_blockSite`: the bond sets near the sites of one class are disjoint.
 -/
 
 open Finset
@@ -26,7 +16,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The site `z - n + a + L b`, coordinatewise, for `a ∈ [0, L)^d` and `b ∈ [0, M)^d`. -/
+/-- The vertex `z - n + a + L b`, coordinatewise, for `a ∈ [0, L)^d` and `b ∈ [0, M)^d`. -/
 def blockSite (z : Site d) (n L : ℕ) {M : ℕ} (a : Fin d → Fin L) (b : Fin d → Fin M) :
     Site d :=
   fun i => z i - n + ((a i : ℕ) : ℤ) + L * ((b i : ℕ) : ℤ)
@@ -54,7 +44,7 @@ lemma fin_eq_of_add_mul_eq {L M : ℕ} {α α' : Fin L} {β β' : Fin M}
     zero_add] at hdiv
   exact ⟨Fin.ext hmod, Fin.ext hdiv⟩
 
-/-- The sites `blockSite z n L a b` are distinct. -/
+/-- The vertices `blockSite z n L a b` are distinct. -/
 theorem blockSite_injective (z : Site d) (n L M : ℕ) :
     Function.Injective fun ab : (Fin d → Fin L) × (Fin d → Fin M) =>
       blockSite z n L ab.1 ab.2 := by
@@ -68,7 +58,7 @@ theorem blockSite_injective (z : Site d) (n L M : ℕ) :
   exact Prod.ext (funext fun i => (fin_eq_of_add_mul_eq (hi i)).1)
     (funext fun i => (fin_eq_of_add_mul_eq (hi i)).2)
 
-/-- If `2n + 1 = L M = 3^m`, the sites `blockSite z n L a b` are the sites of `□_m(z)`. -/
+/-- If `2n + 1 = L M = 3^m`, the vertices `blockSite z n L a b` are those of `□_m(z)`. -/
 theorem range_blockSite {m n L M : ℕ} (hn : 2 * n + 1 = 3 ^ m) (hLM : L * M = 3 ^ m)
     (z : Site d) :
     Set.range (fun ab : (Fin d → Fin L) × (Fin d → Fin M) => blockSite z n L ab.1 ab.2) =
@@ -106,8 +96,8 @@ theorem range_blockSite {m n L M : ℕ} (hn : 2 * n + 1 = 3 ^ m) (hLM : L * M = 
     simp only [blockSite]
     linarith [hab i]
 
-/-- **Counting in a triadic cube.** If `2n + 1 = L M = 3^m`, the number of sites of `V` in
-`□_m(z)` is the sum of the indicator of `V` over the sites `blockSite z n L a b`. -/
+/-- **Counting in a triadic cube.** If `2n + 1 = L M = 3^m`, the number of vertices of `V` in
+`□_m(z)` is the sum of the indicator of `V` over the vertices `blockSite z n L a b`. -/
 theorem ncard_inter_triadicCube_eq_sum_blockSite {m n L M : ℕ} (hn : 2 * n + 1 = 3 ^ m)
     (hLM : L * M = 3 ^ m) (V : Set (Site d)) (z : Site d) :
     ((V ∩ triadicCube m z).ncard : ℝ) =
@@ -126,7 +116,7 @@ theorem ncard_inter_triadicCube_eq_sum_blockSite {m n L M : ℕ} (hn : 2 * n + 1
   refine sum_congr rfl fun ab _ => ?_
   by_cases h : φ ab ∈ V <;> simp [φ, h] at h ⊢
 
-/-- For `2ℓ < L`, the sets of bonds at distance `ℓ` from two distinct sites of one class
+/-- For `2ℓ < L`, the sets of bonds at distance `ℓ` from two distinct vertices of one class
 `{blockSite z n L a b | b}` are disjoint. -/
 theorem disjoint_bondsNear_blockSite {n L M ℓ : ℕ} (hL : 2 * ℓ < L) (z : Site d)
     (a : Fin d → Fin L) {b b' : Fin d → Fin M} (hbb : b ≠ b') :

@@ -3,20 +3,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Numerics for the density tail
 
-The density tail of the infinite cluster in a triadic cube of size `3^m` is bounded by three
-error terms, all controlled by the scale `u = 3^{⌊m/2⌋}`: the probability `N ε` that one of the
-`N ≤ 3^d u^{2d}` sites of the cube is labelled at distance `ℓ = (u - 1)/2` without being in the
-infinite cluster, where `ε = A exp(-ℓ / A)`; the Hoeffding bound `u^d · 2 exp(-2 (δ P / 2)² / P)`
-over the `u^d` sparse classes of `P ≥ u²` sites, where `δ = X^{-1/4}` with `X = 3^{m+1} ≤ 9 u²`;
-and the term `2 ε / δ`, which accounts for the scales where `ε > δ / 2`. This file proves that
-their sum is at most `K exp(-u / K)` for a constant `K` (`exists_densityTail_numeric`).
-
-## Main statements
-
-* `pow_mul_exp_neg_div_le_two_mul`: `u^n exp(-u / B) ≤ (2B)^n n! exp(-u / (2B))`.
-* `rpow_neg_quarter_bounds`: `1 / (9u²) ≤ X^{-1/4}` and `1 / (3u) ≤ (X^{-1/4})²` for
-  `1 ≤ X ≤ 9u²`.
-* `exists_densityTail_numeric`: the sum of the three error terms is at most `K exp(-u / K)`.
+The deviation probability of the density of the infinite cluster in a triadic cube of size `3^m`
+is bounded by three error terms, all controlled by the scale `u = 3^{⌊m/2⌋}`. Put `ℓ = (u - 1)/2`,
+`ε = A exp(-ℓ / A)`, `X = 3^{m+1} ≤ 9 u²` and `δ = X^{-1/4}`. The terms are `N ε` with
+`N ≤ 3^d u^{2d}` the number of vertices of the cube, the Hoeffding bound
+`u^d · 2 exp(-2 (δ P / 2)² / P)` over the `u^d` sparse classes of `P ≥ u²` vertices, and
+`2 ε / δ`. This file proves that their sum is at most `K exp(-u / K)` for a constant `K`
+(`exists_densityTail_numeric`).
 -/
 
 open Real

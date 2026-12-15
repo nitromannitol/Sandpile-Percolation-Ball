@@ -7,16 +7,10 @@ import PercolationClusterHomogenization.Vendor.FormalMathPercolation.Literature.
 # The critical probability is below one
 
 The critical probability of bond percolation on `ℤ^d` is strictly below one for `d ≥ 2`, so the
-supercritical regime `p_c(d) < p < 1` is nonempty. This is deduced from the corresponding
-statement for the vendored encodings of the model. The percolation probability is nondecreasing in
-the parameter, so our critical probability, the supremum of the parameters with `θ = 0`, is the
-infimum of the parameters with `θ > 0`, which is the critical probability of Lattice-Probability.
-
-## Main statements
-
-* `monotone_percolationProbability`: `θ` is nondecreasing.
-* `criticalProbability_eq_lp`: our critical probability is that of Lattice-Probability.
-* `criticalProbability_lt_one`: `p_c(d) < 1` for `d ≥ 2`.
+supercritical regime `p_c(d) < p < 1` is nonempty. The percolation probability is nondecreasing
+in the parameter, so the supremum of the parameters with `θ = 0` is the infimum of the parameters
+with `θ > 0`, which is the critical probability of Lattice-Probability. The bound follows from the
+statement there.
 -/
 
 namespace SandpileBall

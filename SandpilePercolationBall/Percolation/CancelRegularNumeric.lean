@@ -5,31 +5,18 @@ import SandpilePercolationBall.Percolation.CancelReveal
 # Numerical parameters of the regular cells
 
 Let `d₀ = ⌈D^{0.04}⌉` be the mesh spacing. A cell of side `D^{0.16}` carries
-`m = ⌊D^{0.16} / (2 d₀)⌋` mesh trials per coordinate, and the local tests are run at the radius
-`n = ⌊D^{0.02}⌋`. This file records the elementary properties of these parameters.
-
-* `d₀ > 0` for `D ≥ 1`, and `d₀ m ≤ D^{0.16} / 2`.
-* For all large `D`: `T₁ ≤ (log D)^K`, `4 (log D)^K ≤ n`, `C (log D)^K n^{-1/8} ≤ ε`, `n₀ ≤ n`
-  and `2 (n + 2) < d₀`.
-* For all large `D`: `A (4 D² + 1)^d (1 - c)^m ≤ exp (-(log D)^8)`, since `m ≥ D^{0.12} / 4 - 1`
-  and `(1 - c)^m ≤ exp (-c m)`.
-
-All the exponents involved are integer multiples of `1/800`, and the estimates are expressed
-through `u = D^{1/800}`.
-
-## Main definitions and results
-
-* `SandpileBall.meshCellCount`, `SandpileBall.localTestRadius`: `m` and `n`.
-* `SandpileBall.meshSpacing_mul_meshCellCount_le`: `d₀ m ≤ D^{0.16} / 2`.
-* `SandpileBall.eventually_localTestRadius`: the conditions on the radius `n`.
-* `SandpileBall.eventually_cell_tail`: the tail bound over the cells.
+`m = ⌊D^{0.16} / (2 d₀)⌋` mesh vertices per coordinate, and the local tests have radius
+`n = ⌊D^{0.02}⌋`. This file records the elementary properties of these parameters. For all large
+`D`, `T₁ ≤ (log D)^K`, `4 (log D)^K ≤ n`, `C (log D)^K n^{-1/8} ≤ ε`, `n₀ ≤ n` and
+`2 (n + 2) < d₀`, and `A (4 D² + 1)^d (1 - c)^m ≤ exp (-(log D)^8)`.
 -/
 
 open Filter
 
 namespace SandpileBall
 
-/-- The number `⌊D^{0.16} / (2 d₀)⌋` of mesh trials per coordinate in a cell, `d₀ = ⌈D^{0.04}⌉`. -/
+/-- The number `⌊D^{0.16} / (2 d₀)⌋` of mesh vertices per coordinate in a cell, with
+`d₀ = ⌈D^{0.04}⌉`. -/
 noncomputable def meshCellCount (D : ℕ) : ℕ := ⌊(D : ℝ) ^ (0.16 : ℝ) / (2 * meshSpacing D)⌋₊
 
 /-- The radius `⌊D^{0.02}⌋` of the local tests. -/
@@ -170,7 +157,7 @@ theorem eventually_cell_tail (d : ℕ) {c A : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) 
     rpow_eq_pow_eightHundredth_meshAux hD0.le 96 (by norm_num)
   rw [h96] at h8 h0
   simp only [pow_zero, mul_one] at h0
-  -- the lower bound `u^96 < 4 (m + 1)` on the number of trials
+  -- the lower bound `u^96 < 4 (m + 1)` on the number of mesh vertices
   have hr16 : (D : ℝ) ^ (0.16 : ℝ) = u ^ 128 :=
     rpow_eq_pow_eightHundredth_meshAux hD0.le 128 (by norm_num)
   have hr04 : (D : ℝ) ^ (0.04 : ℝ) = u ^ 32 :=

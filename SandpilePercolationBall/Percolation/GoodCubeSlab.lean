@@ -10,12 +10,11 @@ In dimension `d ≥ 3` above the critical point, the cube `z + [-N, N]^d` is roo
 (`IsRootedCubeLP`) at a displacement `a` with `10 d a < N`, except with probability at most
 `A (N + 1)^k exp(-κ N)`, uniformly in the center `z` (`exists_rootedCubeLP_bound_of_three_le`).
 
-The proof is Pisztora's crossing estimate from uniform slab connectivity (the Grimmett–Marstrand
-theorem), in the vendored form `Rigidity.Percolation.crossing_fail_le`. It is applied once, to the
-integer cube `cubeIC z N` with corner `z - N` and side `2N + 1`, whose vertex set is `cubeAt z N`.
-The crossing root it provides meets all `2d` faces. With `t = N / (20 d)`, every open path of
-`ℓ¹`-radius more than `8t / 10` joins the root inside the cube; by `of_l1_radius_le`, so does every
-open path of coordinate diameter at least `2t`, which is the absorption clause with `a = 2t - 1`.
+The proof is Pisztora's crossing estimate from uniform slab connectivity, which is the theorem of
+Grimmett and Marstrand, in the form `Rigidity.Percolation.crossing_fail_le`. It is applied once,
+to the integer cube `cubeIC z N` with corner `z - N` and side `2N + 1`. The crossing root it
+provides meets all `2d` faces. With `t = N / (20 d)`, every open path of coordinate diameter at
+least `2t` joins the root inside the cube, which is rootedness with `a = 2t - 1`.
 -/
 
 namespace SandpileBall

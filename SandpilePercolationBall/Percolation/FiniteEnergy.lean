@@ -16,8 +16,8 @@ independent of the event `C = {ω | ω = η on F}`; and on `C`, `F.piecewise η 
 
 For a single bond `b`, opening it costs at most the factor `1 / p` and closing it at most the
 factor `1 / (1 - p)`; these factors are attained for `A = {ω | ω b = true}` and
-`A = {ω | ω b = false}`. Switching the state of `b` (a bijection of the configurations) changes
-probabilities at most by the factor `max(p, 1 - p) / min(p, 1 - p)`.
+`A = {ω | ω b = false}`. Switching the state of `b` changes probabilities at most by the factor
+`max(p, 1 - p) / min(p, 1 - p)`.
 
 As a consequence, null events stay null after finitely many bonds are modified, and every event of
 full probability contains a measurable event of full probability which is stable under all
