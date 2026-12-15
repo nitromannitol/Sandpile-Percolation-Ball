@@ -6,15 +6,15 @@ import SandpilePercolationBall.Sandpile.Torsion
 
 Tools for comparing Green functions of two configurations that agree near a lattice cube.
 
-* The Laplacian at a site `x` of the cube `Q_r(c)` only involves the bonds at `x`, whose base
-  points lie in `Q_{r+1}(c)`. So two configurations with the same bonds of `bondsNear c (r + 1)`
-  have the same Laplacian and the same open neighbours at the sites of `Q_r(c)`.
-* *Maximum principle on a cube.* A function harmonic at the sites of the infinite cluster in
-  `Q_r(c)` is bounded there by its bound at their open neighbours outside `Q_r(c)`; these lie in
-  the infinite cluster and in `Q_{r+1}(c)`.
-* *Telescoping.* If `D_k = D_{k+1} + E_k` with `|E_k| ≤ e_k`, `0 ≤ 2 e_{k+1} ≤ e_k`, and
-  `|D_n| ≤ e_n` for one large `n`, then `|D_j| ≤ 2 e_j`.
-* Scalar facts on the scales: `(2S)^μ ≤ S^B` for `S ≥ 2` and `2μ ≤ B`, and
+* The Laplacian at a site `x` of `Q_r(c)` involves only the bonds at `x`, whose base points lie in
+  `Q_{r+1}(c)`. So two configurations with the same bonds of `bondsNear c (r + 1)` have the same
+  Laplacian and the same open neighbors at the sites of `Q_r(c)`.
+* A function harmonic at the sites of the infinite cluster in `Q_r(c)` is bounded there by its
+  bound at their open neighbors outside `Q_r(c)`. These lie in the infinite cluster and in
+  `Q_{r+1}(c)`.
+* If `D_k = D_{k+1} + E_k` with `|E_k| ≤ e_k`, `0 ≤ 2 e_{k+1} ≤ e_k`, and `|D_n| ≤ e_n` for one
+  large `n`, then `|D_j| ≤ 2 e_j`.
+* Two scalar inequalities for the scales: `(2S)^μ ≤ S^B` for `S ≥ 2` and `2μ ≤ B`, and
   `(2^B R)^{3/2 - d} ≤ R^{3/2 - d} / 2` for `B, d ≥ 2`.
 -/
 
@@ -24,7 +24,7 @@ variable {d : ℕ}
 
 /-! ### Bonds at the sites of a cube -/
 
-/-- An open neighbour of a site of the cube of size `r` lies in the cube of size `r + 1`. -/
+/-- An open neighbor of a site of the cube of size `r` lies in the cube of size `r + 1`. -/
 lemma OpenAdj.mem_latticeCube_succ {ω : Config d} {c x z : Site d} {r : ℕ} (h : OpenAdj ω x z)
     (hx : x ∈ latticeCube c r) : z ∈ latticeCube c (r + 1) := by
   intro i
@@ -57,7 +57,7 @@ theorem laplacian_eq_of_forall_bondsNear {ω ω' : Config d} {c x : Site d} {r :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [h _ (mem_bondsNear_of_mem_latticeCube hx i).1, h _ (mem_bondsNear_of_mem_latticeCube hx i).2]
 
-/-- Two configurations with the same bonds of `bondsNear c (r + 1)` have the same open neighbours
+/-- Two configurations with the same bonds of `bondsNear c (r + 1)` have the same open neighbors
 at the sites of the cube of size `r`. -/
 theorem openAdj_of_forall_bondsNear {ω ω' : Config d} {c x z : Site d} {r : ℕ}
     (hx : x ∈ latticeCube c r) (h : ∀ b ∈ bondsNear c ((r + 1 : ℕ) : ℝ), ω' b = ω b)
@@ -71,7 +71,7 @@ theorem openAdj_of_forall_bondsNear {ω ω' : Config d} {c x z : Site d} {r : �
 /-! ### Maximum principle on a cube -/
 
 /-- **Maximum principle.** A function harmonic on a finite set `A` of sites of the infinite
-cluster is bounded in absolute value on `A` by its bound at the open neighbours of `A` outside
+cluster is bounded in absolute value on `A` by its bound at the open neighbors of `A` outside
 `A`. -/
 theorem abs_le_of_laplacian_eq_zero {ω : Config d} {A : Finset (Site d)}
     (hA : (A : Set (Site d)) ⊆ infiniteCluster ω) {h : Site d → ℝ} {K : ℝ}
@@ -86,7 +86,7 @@ theorem abs_le_of_laplacian_eq_zero {ω : Config d} {A : Finset (Site d)}
   exact abs_le.2 ⟨by linarith, h₁⟩
 
 /-- **Maximum principle on a cube.** Let `h` be harmonic at the sites of the infinite cluster in
-the cube of center `c` and size `r`. If `|h| ≤ K` at every open neighbour outside the cube of such
+the cube of center `c` and size `r`. If `|h| ≤ K` at every open neighbor outside the cube of such
 a site, then `|h| ≤ K` at the sites of the infinite cluster in the cube. -/
 theorem abs_le_of_laplacian_eq_zero_latticeCube {ω : Config d} {c : Site d} {r : ℕ}
     {h : Site d → ℝ} {K : ℝ}

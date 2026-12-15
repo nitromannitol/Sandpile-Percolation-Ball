@@ -3,11 +3,11 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
-# Enumerating labelled subsets
+# Enumerating labeled subsets
 
 For a finite set `cand` and `L, J : ℕ`, `labelledSubsets L cand J` is the family of sets of `J`
 pairs `(a, ℓ)` with `a ∈ cand`, `ℓ ∈ Fin L`, and pairwise distinct first components. Such a set
-is determined by its `J`-element set of first components and a labelling of that set, so there
+is determined by its `J`-element set of first components and a labeling of that set, so there
 are at most `2 ^ #cand * L ^ J` of them (`card_labelledSubsets_le`).
 
 We also record the elementary estimate `x ^ ⌊N / D⌋ ≤ x⁻¹ (x ^ (1 / D)) ^ N` for
@@ -18,14 +18,14 @@ open Finset
 
 namespace SandpileBall
 
-/-- The sets of `J` labelled points: `J` points of `cand`, each with a label in `Fin L`. -/
+/-- The sets of `J` labeled points: `J` points of `cand`, each with a label in `Fin L`. -/
 noncomputable def labelledSubsets {α : Type*} [DecidableEq α] (L : ℕ) (cand : Finset α) (J : ℕ) :
     Finset (Finset (α × Fin L)) :=
   (cand.powersetCard J).biUnion fun Pos =>
     (Pos.pi fun _ => (univ : Finset (Fin L))).image fun f =>
       Pos.attach.image fun o => (o.1, f o.1 o.2)
 
-/-- There are at most `2 ^ #cand * L ^ J` labelled subsets with `J` elements. -/
+/-- There are at most `2 ^ #cand * L ^ J` labeled subsets with `J` elements. -/
 theorem card_labelledSubsets_le {α : Type*} [DecidableEq α] (L : ℕ) (cand : Finset α) (J : ℕ) :
     #(labelledSubsets L cand J) ≤ 2 ^ #cand * L ^ J := by
   unfold labelledSubsets
@@ -40,7 +40,7 @@ theorem card_labelledSubsets_le {α : Type*} [DecidableEq α] (L : ℕ) (cand : 
   rw [sum_const, smul_eq_mul, card_powersetCard]
   exact Nat.mul_le_mul_right _ (Nat.choose_le_two_pow _ _)
 
-/-- A set of labelled points of `cand` with distinct points and `J` elements is a labelled
+/-- A set of labeled points of `cand` with distinct points and `J` elements is a labeled
 subset. -/
 theorem mem_labelledSubsets {α : Type*} [DecidableEq α] {L : ℕ} {cand : Finset α} {J : ℕ}
     {P : Finset (α × Fin L)} (hcand : ∀ π ∈ P, π.1 ∈ cand)
@@ -73,7 +73,7 @@ theorem mem_labelledSubsets {α : Type*} [DecidableEq α] {L : ℕ} {cand : Fins
       congrArg Prod.snd (hinj _ hc.1 π hπ hc.2)
     exact Prod.ext rfl he
 
-/-- Every labelled subset has `J` elements. -/
+/-- Every labeled subset has `J` elements. -/
 theorem card_of_mem_labelledSubsets {α : Type*} [DecidableEq α] {L : ℕ} {cand : Finset α}
     {J : ℕ} {P : Finset (α × Fin L)} (hP : P ∈ labelledSubsets L cand J) : #P = J := by
   unfold labelledSubsets at hP

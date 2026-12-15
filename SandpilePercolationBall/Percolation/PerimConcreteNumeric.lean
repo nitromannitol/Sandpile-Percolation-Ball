@@ -2,16 +2,15 @@ import Mathlib.Algebra.Order.Floor.Semifield
 import SandpilePercolationBall.Percolation.PerimConcreteSetup
 
 /-!
-# A concrete switching setup: the scales
+# The scales of the concrete setup
 
-With the base `k`, the tile side is `l = k^{expL d}`, the class modulus `m = k^{expM d}`, the
-cube of the local extensions has size `n = k^{16 d}`, the pieces of paths have displacement
-`t = k^2`, and the drop threshold is `thr = t / (2 (2t + 3)^d)`. With `μ = 1 / expL d` and
-`α = expM d / expL d` we have `l^μ = k`, `l^α = m`, `l^{-α/4} = k^{-(4d+1)}` and
-`n^{-1/8} = k^{-2d}`. As `k → ∞`:
+With the base `k`, the tile side is `l = k^{expL d}`, the class modulus is `m = k^{expM d}`, the
+local cubes have size `n = k^{16 d}`, the pieces of paths have displacement `t = k^2`, and the
+drop bound is `thr = t / (2 (2t + 3)^d)`. With `μ = 1 / expL d` and `α = expM d / expL d` we have
+`l^μ = k`, `l^α = m`, `l^{-α/4} = k^{-(4d+1)}` and `n^{-1/8} = k^{-2d}`. As `k → ∞`:
 
-* `thr ≥ d (l^{-α/4} + 2 K (10 k) n^{-1/8})` for every constant `K`, since `thr ≥ k^{2-2d} /
-  (2 · 5^d)` while the right side is `O(k^{1-2d})`;
+* `thr ≥ d (l^{-α/4} + 2 K (10 k) n^{-1/8})` for every constant `K`, since
+  `thr ≥ k^{2-2d} / (2 · 5^d)` while the right side is `O(k^{1-2d})`;
 * the number `⌊l / (t + 1)⌋ - 2` of steps of large drop, divided by the number `d m^d` of
   classes, exceeds `C d m^d` for every constant `C`, since `l / t ≈ k^{8 d expM d - 2}` and
   `(d m^d)^2 ≈ k^{2 d expM d}`.
@@ -28,7 +27,7 @@ variable {d : ℕ}
 /-- The drop threshold `t / (2 (2t + 3)^d)` for `t = k^2`. -/
 noncomputable def thrOf (d k : ℕ) : ℝ := (k : ℝ) ^ 2 / (2 * (2 * (k : ℝ) ^ 2 + 3) ^ d)
 
-/-- The size `k^{16 d}` of the cubes of the local extensions. -/
+/-- The size `k^{16 d}` of the local cubes. -/
 def nOf (d k : ℕ) : ℕ := k ^ (16 * d)
 
 theorem card_classIdx (d m : ℕ) : Fintype.card (ClassIdx d m) = d * m ^ d := by
@@ -147,7 +146,7 @@ private lemma thrOf_ge (k : ℕ) (hk : 1 ≤ k) :
   apply div_le_div_of_nonneg_left (by positivity) (by positivity)
   nlinarith
 
-/-- The threshold dominates the local extension errors. -/
+/-- The drop bound `thr` dominates the errors from the local cubes. -/
 theorem eventually_thr_le (hd : 1 ≤ d) (K : ℝ) :
     ∀ᶠ k : ℕ in atTop, d * (((k : ℝ) ^ (4 * d + 1))⁻¹ +
       2 * (K * (10 * k) * ((k : ℝ) ^ (2 * d))⁻¹)) ≤ thrOf d k := by
@@ -213,7 +212,7 @@ private lemma hm_core (hd : 1 ≤ d) (c k : ℕ) (hk : 2 * (c * d ^ 2 + 2) ≤ k
   calc _ = (c * d ^ 2 * k ^ (2 * expM d * d) + 2) * (k ^ 2 + 1) := by ring
     _ ≤ _ := this
 
-/-- Many steps per class. -/
+/-- The number of steps of large drop per class eventually exceeds `C d m^d`. -/
 theorem eventually_hm (hd : 1 ≤ d) (C : ℝ) :
     ∀ᶠ k : ℕ in atTop, C * ((d * modulus d k ^ d : ℕ) : ℝ) <
       (((⌊(side d k : ℝ) / ((k : ℝ) ^ 2 + 1)⌋₊ - 2) / (d * modulus d k ^ d) : ℕ) : ℝ) := by

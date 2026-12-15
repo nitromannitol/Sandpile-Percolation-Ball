@@ -1,20 +1,20 @@
 import SandpilePercolationBall.Percolation.PerimInputsPoleCert
 
 /-!
-# The potential of a component near a boundary bond of its filled thickening
+# The potential of a component near a boundary bond
 
-Let `w` be supported in the infinite cluster with `L w ≠ 0` only on the allowed tiles `A`, let
-`C` be the component of the marked tiles containing `τ`, `F` its filled thickening and `u` the
-restriction of `w` to the tiles of `C`. Let `b` be a boundary bond of `F` whose inner endpoint is
-at sup distance more than `K ≥ 1` from every allowed tile of `C`, and `o` its outer endpoint.
+Let `w` be supported in the infinite cluster with `Δ w ≠ 0` only on the tiles of `A`. Let `C` be
+the component containing `τ` of the union of `A` and the tiles where `w` is nonzero, let `F` be
+the set `F(C)` of Section 6.5, and let `u` be the restriction of `w` to the tiles of `C`. Let `b`
+be a boundary bond of `F` whose inner endpoint is at sup distance more than `K ≥ 1` from every
+tile of `A` in `C`, and let `o` be its outer endpoint.
 
 * `u` vanishes on the tile `o`, which is not in `F ⊇ C`.
-* `L u` vanishes at the sites whose tile is at sup distance at most `K - 1` from `o`: `L u ≠ 0`
-  only on the allowed tiles of `C`, and the inner endpoint is adjacent to `o`.
+* `Δ u` vanishes at the sites whose tile is at sup distance at most `K - 1` from `o`, since
+  `Δ u ≠ 0` only on the tiles of `A` in `C`, and the inner endpoint is adjacent to `o`.
 * The inner endpoint lies within sup distance one of a tile of `C` (`innerEnd_mem_thicken`).
-  This tile is marked and not allowed, so it contains a site of the support of `w`, where
-  `u = w ≠ 0`; this site lies in the infinite cluster, in a tile at sup distance at most `2`
-  from `o`.
+  This tile is not in `A`, so it contains a site of the support of `w`, where `u = w ≠ 0`. This
+  site lies in the infinite cluster, in a tile at sup distance at most `2` from `o`.
 -/
 
 namespace SandpileBall
@@ -24,7 +24,7 @@ namespace PerimConcrete
 variable {d : ℕ} {ω : Config d} {l K : ℕ} {w : Site d →₀ ℚ} {A : Finset (Site d)}
   {τ : Site d} {b : Bond d}
 
-/-- The potential of the component vanishes on the tile of the outer endpoint. -/
+/-- The potential of `C` vanishes on the tile of the outer endpoint. -/
 theorem witnessPot_eq_zero_of_tileIndex_eq (hb : b ∈ edgeBoundary (witnessFill l w A τ))
     {x : Site d} (hx : tileIndex l x = outerEnd (witnessFill l w A τ) b) :
     witnessPot l w A τ x = 0 := by
@@ -32,7 +32,7 @@ theorem witnessPot_eq_zero_of_tileIndex_eq (hb : b ∈ edgeBoundary (witnessFill
   rw [← hx]
   exact subset_filledThickening _ h
 
-/-- The potential of the component is harmonic near the outer endpoint. -/
+/-- The potential of `C` is harmonic at the sites whose tile is near the outer endpoint. -/
 theorem laplacian_witnessPot_eq_zero (hw : IsAllowedRat ω l w A)
     (hsep : ∀ a ∈ witnessComp l w A τ, a ∈ A →
       SupSeparated K (innerEnd (witnessFill l w A τ) b) a)
@@ -49,7 +49,7 @@ theorem laplacian_witnessPot_eq_zero (hw : IsAllowedRat ω l w A)
   rw [abs_sub_comm (outerEnd _ _ i)] at h₃
   linarith
 
-/-- A nonzero value of the potential of the component in the infinite cluster near the outer
+/-- The potential of `C` has a nonzero value at a site of the infinite cluster near the outer
 endpoint. -/
 theorem exists_witnessPot_ne_zero (hw : IsAllowedRat ω l w A)
     (hb : b ∈ edgeBoundary (witnessFill l w A τ)) (hK : 1 ≤ K)

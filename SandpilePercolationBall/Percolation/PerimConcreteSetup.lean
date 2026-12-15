@@ -2,27 +2,28 @@ import SandpilePercolationBall.Percolation.PerimConcreteGeom
 import SandpilePercolationBall.Percolation.PerimConcreteGreen
 
 /-!
-# A concrete switching setup
+# A concrete setup for the perimeter bound
 
 Fix tile parameters `P`, the percolation parameter `p`, a base `k ≥ 1`, a spacing `K₀` and a
-threshold `thr`. The tile side is `l = k^{expL d}` and the class modulus `m = k^{expM d}`.
+bound `thr` on drops. The tile side is `l = k^{expL d}` and the class modulus is `m = k^{expM d}`.
+The structure `setup` is the `PerimSetup` with the following data.
 
-* Letters, zones and observed sites are those of `PerimConcreteGeom`; the separation of positions
-  is `K₀ + 16`.
-* A letter `b` at `o` must carry a drop `|liftDrop ω b| ≥ thr` (through its measurable
-  modification `dropMk p b`).
-* A position `o` is regular when the tile of side `l` and corner `l o` is regular
-  (`IsRegularTile P l (l • o)`): the tile tests at the scales `2^j l` pass.
-* The Green function is a chosen normalized Green function, on the good environments `envSet P p`.
-* The observation at `o` is the residual, off `A_{d+3}` at the center, of the restriction to the
-  sites of the infinite cluster at distance less than `l / 10` from the center, as a vector of
-  fixed size.
-* The position `o` sits at `((K₀ + 16) l)⁻¹ ctr l o`.
+* The candidate bonds, zones and observed sites are those of `PerimConcreteGeom`. Tiles are
+  separated by `K₀ + 16`.
+* A candidate bond `b` must have a drop of the harmonic coordinates with `|liftDrop ω b| ≥ thr`.
+  This is stated through a measurable version `dropMk p b` of `liftDrop`.
+* A tile `o` is regular when `IsRegularTile P l (l • o) ω` holds: the tile tests at the scales
+  `2^j l` pass.
+* The Green function is the chosen normalized Green function `normalizedGreen`, on the set
+  `envSet P p` of configurations where the required estimates hold.
+* The observation at `o` is the vector of the restriction to the sites of the infinite cluster at
+  distance less than `l / 10` from the center, taken orthogonally to `A_{d+3}`.
+* The tile `o` is placed at the point `((K₀ + 16) l)⁻¹ ctr l o`.
 
 With `θ = P.θ`, `C₀ = P.C₀`, `Cg = tileGreenConstant d P.Cg`, `R = 7d`, `κ₁ = 1/5`, `K₁ = 10`,
-`μ = P.μ`, initial scale `T₀ = 10 l^μ` and spacing `K = K₀ + 16`, this setup is compatible with
-the observations (`visibleSetup`), for `l` large and `thr ≥ l^{-α/4}`. It is adapted to the
-failures of the tile tests (`isAdapted`), and its letters of one class are separated as soon as
+`μ = P.μ`, initial scale `T₀ = 10 l^μ` and spacing `K = K₀ + 16`, this setup is compatible
+with the observations (`visibleSetup`) for `l` large and `thr ≥ l^{-α/4}`. It is adapted to the
+tile tests (`isAdapted`), and its candidate bonds of one class are separated as soon as
 `l^α ≤ m` (`lettersSeparated`).
 -/
 
@@ -49,7 +50,7 @@ theorem modulus_dvd_side (hd : 1 ≤ d) (k : ℕ) : modulus d k ∣ side d k := 
   unfold expL
   nlinarith [Nat.zero_le (expM d)]
 
-/-- **The concrete switching setup.** -/
+/-- **The concrete setup.** -/
 noncomputable def setup (P : TileParams d) (p : unitInterval) (k K₀ : ℕ) (hk : 0 < k)
     (thr : ℝ) : PerimSetup d where
   l := side d k
@@ -118,10 +119,10 @@ theorem mem_latticeCube_of_dist_ctr_le (hd : 1 ≤ d) {l : ℕ} {o x : Site d}
     constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (l / 2)]
   exact_mod_cast h₄
 
-/-- **Regular positions.** On a good environment, at a position whose tile of side `l ≥ 400` is
-regular, with `16 d l ≤ l^B`, the chosen Green function satisfies `(dg)` with the constant
-`tileGreenConstant d P.Cg` beyond some thresholds `T`, and all scales `s ≥ 10 l^μ` are good for
-`T` at the sites within distance `7 d l` of the center. -/
+/-- **Regular tiles.** If `ω ∈ envSet P p` and the tile `o` of side `l ≥ 400` is regular, with
+`16 d l ≤ l^B`, then the chosen Green function satisfies (2.4) with the constant
+`tileGreenConstant d P.Cg` beyond some minimal scale `T`, and all scales `s ≥ 10 l^μ` satisfy
+`IsGoodScale` for `T` at the sites within distance `7 d l` of the center. -/
 theorem exists_hasGreenAsymptotics_of_reg (hd : 2 ≤ d) (hl : 400 ≤ side d k) (hB : 2 ≤ P.B)
     (hμ : 0 ≤ P.μ) (hμB : 2 * P.μ ≤ P.B) (hCg : 0 ≤ P.Cg)
     (hN : 2 * (8 * d * side d k) ≤ side d k ^ P.B) {ω : Config d} (hω : ω ∈ envSet P p)
@@ -137,9 +138,8 @@ theorem exists_hasGreenAsymptotics_of_reg (hd : 2 ≤ d) (hl : 400 ≤ side d k)
       ≤ 7 * d * side d k}) fun x hx => mem_latticeCube_of_dist_ctr_le (by omega) hx
   exact ⟨_, h₁, fun x hx s hs => h₂ x hx s hs⟩
 
-/-- **The concrete setup is compatible with the observations**, with `θ = P.θ`, `C₀ = P.C₀`,
-`Cg = tileGreenConstant d P.Cg`, `R = 7d`, `κ₁ = 1/5`, `K₁ = 10`, `μ = P.μ`, `T₀ = 10 l^μ`,
-`K = K₀ + 16`, for `l ≥ 400` with `16 d l ≤ l^B`, `100 l^{2μ} ≤ l/5` and `thr ≥ l^{-α/4}`. -/
+/-- **The concrete setup is compatible with the observations**, with the constants listed in the
+module docstring, for `l ≥ 400` with `16 d l ≤ l^B`, `100 l^{2μ} ≤ l/5` and `thr ≥ l^{-α/4}`. -/
 noncomputable def visibleSetup (hd : 2 ≤ d) (P : TileParams d) (p : unitInterval) (k K₀ : ℕ)
     (hk : 0 < k) (thr α : ℝ) (hl : 400 ≤ side d k) (hB : 2 ≤ P.B) (hμ : 0 ≤ P.μ)
     (hμB : 2 * P.μ ≤ P.B) (hCg : 0 ≤ P.Cg) (hN : 2 * (8 * d * side d k) ≤ side d k ^ P.B)
@@ -192,7 +192,7 @@ theorem isAdapted (hd : 1 ≤ d) :
     exact h j hc
   abs_tileIndex_zone_le _ _ hb i := abs_tileIndex_sub_le_of_mem_zone (side_pos hk) hb i
 
-/-- **Letters of one class are separated** when `l^α ≤ m`. -/
+/-- **Candidate bonds of one class are separated** when `l^α ≤ m`. -/
 theorem lettersSeparated (hd : 1 ≤ d) {α : ℝ} (hα : (side d k : ℝ) ^ α ≤ modulus d k) :
     (setup P p k K₀ hk thr).LettersSeparated α := by
   intro o κ j j' hne

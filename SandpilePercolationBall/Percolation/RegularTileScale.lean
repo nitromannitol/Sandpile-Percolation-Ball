@@ -2,24 +2,18 @@ import SandpilePercolationBall.Percolation.RegularTileGreen
 import SandpilePercolationBall.Lifts.ApproximationScale
 
 /-!
-# Regular tiles: good scales for the actual configuration
+# Regular tiles: good scales
 
-The density estimate at a center `z` and scale `s`, for tests supported in the scaled ball of
-radius `K`, only involves the sites of the infinite cluster at distance less than `K s` from `z`
+The density estimate at a center `z` and scale `s` for tests supported in the scaled ball of
+radius `K` involves only the sites of the infinite cluster at distance less than `K s` from `z`
 (`HasDensityAt.congr_infiniteCluster`). On a regular tile of side `l` and center `c`, the good
-completion at scale `l` has the infinite cluster of `ω` on the cube `Q_{2 l^B}(c)` and satisfies
-the density estimate at the sites of this cube at all scales `t ≥ l^μ`. Hence `ω` satisfies the
+completion at scale `l` has the infinite cluster of `ω` on `Q_{2 l^B}(c)` and satisfies the
+density estimate at the sites of this cube at all scales `t ≥ l^μ`. Hence `ω` satisfies the
 density estimate at the centers `z ∈ Q_N(c)` and the scales `s ≥ l^μ` with `N + 10 s ≤ l^B`.
-With the thresholds `T'` of `IsRegularTile.hasGreenAsymptotics` (equal to `l^μ` on the cube
-`Q_{l^B}(c)`), the Green scale condition holds at these centers for `s ≥ 10 l^μ`, since the ball
-`B_{10 s}(z)` lies in `Q_{l^B}(c)`. So these scales are good scales for `ω` in the sense of
-Section 2.1 (`IsGoodScale`).
-
-## Main statements
-
-* `HasDensityAt.congr_infiniteCluster`: the density estimate only sees the infinite cluster in
-  the ball.
-* `IsRegularTile.isGoodScale`: good scales on a regular tile.
+Let `T'` be the thresholds of `IsRegularTile.hasGreenAsymptotics`, which equal `l^μ` on
+`Q_{l^B}(c)`. Since `B_{10 s}(z) ⊆ Q_{l^B}(c)`, the condition on the Green function holds at
+these centers for `s ≥ 10 l^μ`. So these scales are good for `ω` in the sense of `IsGoodScale`
+(`IsRegularTile.isGoodScale`).
 -/
 
 namespace SandpileBall

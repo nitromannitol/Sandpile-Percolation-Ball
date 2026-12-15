@@ -5,13 +5,14 @@ import SandpilePercolationBall.Percolation.PerimTail
 /-!
 # Covering the failures of the perimeter bound by frames
 
-The inputs of the perimeter bound (`PerimInputs`) and the finite families of frames
-(`PerimSetup.perimFrames`): labelled positions among the endpoints of a plaquette-connected set
-`E` of `N` bonds based in a box of radius linear in `N` (`plaquetteAnimals`), `N / D` of them,
-and poles from the pole family of `E`. There are at most
-`(2R + 1)^d Λ^N K_T Λ_T^N 4^N L^(N/D)` frames of size `N` (`card_perimFrames_le`), and outside
-the perimeter event, inside the good event and with a Green function, a configuration lies in the
-frame set of a frame of some size `N ≥ n` (`PerimInputs.exists_mem_perimFrameSet`).
+The inputs of the perimeter bound are collected in `PerimInputs`. A frame of size `N`
+(`PerimSetup.perimFrames`) consists of `N / D` labeled tiles among the endpoints of a
+plaquette-connected set `E` of `N` bonds based in a box of radius linear in `N`
+(`plaquetteAnimals`), and a pair `(T, R)` of sets of sites carrying the charge, taken from the
+family `poles E`. There are at most `(2R + 1)^d Λ^N K_T Λ_T^N 4^N L^(N/D)` frames of size `N`
+(`card_perimFrames_le`). Outside the perimeter event, inside the good event and with a Green
+function, a configuration lies in the frame set of a frame of some size `N ≥ n`
+(`PerimInputs.exists_mem_perimFrameSet`).
 -/
 
 namespace SandpileBall
@@ -46,24 +47,25 @@ noncomputable def perimRadius (ρ : Site d) (Cstar : ℝ) (N : ℕ) : ℕ :=
 parameter `p` and the events `Good C_* n`. -/
 structure PerimInputs (S : PerimSetup d) (p : unitInterval) (ρ : Site d)
     (Good : ℝ → ℕ → Set (Config d)) where
-  /-- The ratio of boundary bonds to labelled positions. -/
+  /-- The ratio of boundary bonds to labeled tiles. -/
   D : ℕ
   D_pos : 0 < D
-  /-- The number of good letters per labelled position. -/
+  /-- The number of good candidate bonds per labeled tile. -/
   m : ℕ
-  /-- The pole families, indexed by the boundary. -/
+  /-- The families of pairs `(T, R)` of sets of sites carrying the charge, indexed by the
+boundary. -/
   poles : Finset (Bond d) → Finset (Finset (Site d) × Finset (Site d))
-  /-- The prefactor of the number of pole choices. -/
+  /-- The prefactor of the number of choices of `(T, R)`. -/
   KT : ℕ
-  /-- The growth rate of the number of pole choices. -/
+  /-- The growth rate of the number of choices of `(T, R)`. -/
   ΛT : ℕ
   one_le_ΛT : 1 ≤ ΛT
   card_poles_le : ∀ E, #(poles E) ≤ KT * ΛT ^ #E
-  /-- The pole density factor. -/
+  /-- The factor in the bound on the size of `T`. -/
   lamT : ℝ
   /-- The threshold for the constants `C₁, C₂` from which selection works. -/
   Csel : ℝ
-  /-- (i) **Selection.** -/
+  /-- A failure of the perimeter bound has a certificate for a frame with `(T, R)` in `poles`. -/
   select : ∀ (C₁ C₂ Cstar : ℝ) (n : ℕ) (ω : Config d), Csel ≤ C₁ → Csel ≤ C₂ → 0 ≤ Cstar →
     ω ∈ Good Cstar n → ω ∈ S.greenSet → ∀ w A τ, IsPerimFailure ω S.l ρ n C₁ C₂ Cstar w A τ →
       ∃ P T R, (T, R) ∈ poles (edgeBoundary (witnessFill S.l w A τ)) ∧
@@ -77,9 +79,9 @@ structure PerimInputs (S : PerimSetup d) (p : unitInterval) (ρ : Site d)
   /-- The good events have probability tending to one. -/
   tendsto_good : ∀ Cstar : ℝ, 0 ≤ Cstar →
     Tendsto (fun n => percolation d p (Good Cstar n)) atTop (𝓝 1)
-  /-- (ii) **Visibility** of one letter. -/
+  /-- Detection of one candidate bond by the observations. -/
   visibleSingle : S.VisibleSingle (perimEps d) (2 * d + 3 / 2)
-  /-- (ii) **Visibility** of two letters. -/
+  /-- Detection of two candidate bonds by the observations. -/
   visiblePair : S.VisiblePair (perimEps d) (2 * d + 3 / 2)
 
 namespace PerimSetup
@@ -93,9 +95,9 @@ theorem isPerimCert_zero {ρ : Site d} {n m : ℕ} {C₁ C₂ Cstar : ℝ} {ω :
   ⟨⟨h.1.1, Nat.zero_le _, h.1.2.2⟩, h.2⟩
 
 open scoped Classical in
-/-- **The frames of size `N`**: labelled positions among the endpoints of a plaquette-connected
-set `E` of `N` bonds based near the root, `N / D` of them, and poles from the pole family of `E`
-with at most `δ (N / D)` poles. -/
+/-- **The frames of size `N`**: `N / D` labeled tiles among the endpoints of a plaquette-connected
+set `E` of `N` bonds based near the root, and a pair `(T, R)` from `poles E` with
+`#T ≤ δ (N / D)`. -/
 noncomputable def perimFrames (poles : Finset (Bond d) → Finset (Finset (Site d) × Finset (Site d)))
     (D : ℕ) (ρ : Site d) (Cstar δ : ℝ) (N : ℕ) :
     Finset (Finset (Site d × Fin S.L) × Finset (Site d) × Finset (Site d)) :=
@@ -136,7 +138,7 @@ theorem card_perimFrames_le
         ((KT * ΛT ^ N) * (2 ^ (2 * N) * S.L ^ (N / D))) := by rw [sum_const, smul_eq_mul]
     _ ≤ _ := Nat.mul_le_mul_right _ (card_plaquetteAnimals_le N _)
 
-/-- The numeric core of the pole count: from `#T min(C₁, C₂) ≤ λ N` with `min(C₁, C₂)` at least
+/-- The numeric core of the bound on `#T`: from `#T min(C₁, C₂) ≤ λ N` with `min(C₁, C₂)` at least
 `2 D |λ| / δ + 1` and `N ≥ 2D`, we get `#T ≤ δ (N / D)`. -/
 theorem le_delta_mul_div_of_mul_le {t M lam δ : ℝ} {N D : ℕ} (hD : 0 < D) (hN : 2 * D ≤ N)
     (hδ : 0 < δ) (hM : 2 * D * |lam| / δ + 1 ≤ M) (h : t * M ≤ lam * N) :

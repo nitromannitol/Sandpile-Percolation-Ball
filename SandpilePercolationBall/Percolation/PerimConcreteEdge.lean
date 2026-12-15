@@ -4,33 +4,34 @@ import SandpilePercolationBall.Percolation.PerimConcreteEdgeSource
 import SandpilePercolationBall.LocalDensity.PassRegularLift
 
 /-!
-# A concrete switching setup: good letters at far regular boundary bonds
+# Good candidate bonds at far regular boundary bonds
 
-Let `ω` be a good environment, `w` an allowed witness, `C` the component of `τ`, `u` its
-potential, `b` a boundary bond of the filled thickening of `C` whose inner endpoint has only
-regular tiles within sup distance one and lies at sup distance more than `10` from the allowed
-tiles of `C`, and `o` its outer endpoint, a regular position.
+Let `ω ∈ envSet P p`, let `w` and `A` satisfy `IsAllowedRat`, let `C` be the component of `τ` and
+`u` its potential. Let `b` be a boundary bond of `F(C)` whose inner endpoint has only regular
+tiles within sup distance one and lies at sup distance more than `10` from the tiles of `A` in
+`C`, and let `o` be its outer endpoint, a regular tile. The argument follows Step 4 in the proof
+of Lemma 6.17.
 
 1. `u` vanishes on the tile `o`, and some site `y₀` of the infinite cluster with `u(y₀) ≠ 0` lies
    in a tile within sup distance `2` of `o` (`exists_witnessPot_ne_zero`), hence in `Q_{3l}(l o)`.
-2. The tile `o` contains a site `x₀` of the infinite cluster, in the cube `Q_{l/4}` about its
-   center (regular tile, `l^μ ≤ l/4`).
+2. The tile `o` contains a site `x₀` of the infinite cluster in the cube `Q_{l/4}` about its
+   center, since the tile is regular and `l^μ ≤ l/4`.
 3. The cube `Q_{4l}(l o)` is pre-good, so `x₀` and `y₀` are joined inside it, and some open bond
-   `(a, a')` inside it carries different values of `u`; we order it so that `u(a') < u(a)`.
+   `(a, a')` inside it carries different values of `u`. We order it so that `u(a') < u(a)`.
 4. `u` is harmonic on `Q_{5l}(l o)` (`laplacian_witnessPot_eq_zero`), and the sites outside are at
-   distance at least `l` from `a`. On the regular tile, the coordinate lift `Φ` at the origin
-   satisfies `|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for the sites of the infinite
-   cluster within distance `7 d l` of the center (`exists_norm_lift_sub_le`), and `K T₀ ≤ t/8`.
-   This gives at least `⌊l / (t + 1)⌋` steps of a monotone path of `u`, in the open cluster of `a`
-   and in `Q_{5l+1}(l o)`, each moved by at least `t / (2 (2t + 3)^d) ≥ thr` by `Φ`
+   distance at least `l` from `a`. On the regular tile, the harmonic coordinates `Φ` satisfy
+   `|Φ(y) - Φ(x) - (y - x)| ≤ |y - x| / 4 + K T₀` for the sites of the infinite cluster within
+   distance `7 d l` of the center (`exists_norm_lift_sub_le`), and `K T₀ ≤ t/8`. This gives at
+   least `⌊l / (t + 1)⌋` steps of a monotone path of `u`, in the open cluster of `a` and in
+   `Q_{5l+1}(l o)`, along each of which `Φ` moves by at least `t / (2 (2t + 3)^d) ≥ thr`
    (`exists_steps_of_harmonic`).
-5. At most two of these steps touch the tile `o` (where `u = 0`); the others are carried by
+5. At most two of these steps touch the tile `o`, where `u = 0`. The others are carried by
    distinct open bonds based in tiles at sup distance between `1` and `6` from `o`, which are
-   letters at `o` (`exists_letter_eq`). Their drops are those of `Φ`, at least `thr`, so they are
-   good letters (`isGoodLetter_of_drop`).
+   candidate bonds at `o` (`exists_letter_eq`). Their drops are those of `Φ`, at least `thr`, so
+   they are good (`isGoodLetter_of_drop`).
 
-Hence at least `⌊l / (t + 1)⌋ - 2` letters at `o` are good: the condition `EdgeLetters` with
-proximity `10` holds.
+Hence at least `⌊l / (t + 1)⌋ - 2` candidate bonds at `o` are good, which is the condition
+`EdgeLetters` with proximity `10`.
 -/
 
 namespace SandpileBall
@@ -157,7 +158,7 @@ private lemma exists_openAdj_lt {P : TileParams d} (hd : 1 ≤ d) (hl : 4 ≤ l)
   · exact ⟨a', a, ha'Q, haa'.symm, h, ha'⟩
   · exact ⟨a, a', haQ, haa', h, ha⟩
 
-/-- Steps of large drop of a monotone path of the potential near the outer endpoint. -/
+/-- Steps of large drop along a monotone path of the potential near the outer endpoint. -/
 private lemma exists_steps (hl : 0 < l) (hw : IsAllowedRat ω l w A)
     (hsep : ∀ a ∈ witnessComp l w A τ, a ∈ A →
       SupSeparated 10 (innerEnd (witnessFill l w A τ) b) a)
@@ -221,7 +222,8 @@ private lemma bond_props {S : Site d → Prop} {u : Site d → ℝ} {Φ : Site d
   · exact ⟨h₁, h₂, sub_ne_zero.2 hlt.ne', rfl⟩
   · exact ⟨h₂, h₁, sub_ne_zero.2 hlt.ne, norm_sub_rev _ _⟩
 
-/-- Distinct open bonds carrying steps of large drop, off the tile of the outer endpoint. -/
+/-- Distinct open bonds that carry steps of large drop and lie off the tile of the outer
+endpoint. -/
 private lemma exists_bonds (hl : 0 < l) (hw : IsAllowedRat ω l w A)
     (hb : b ∈ edgeBoundary (witnessFill l w A τ))
     (hsep : ∀ a ∈ witnessComp l w A τ, a ∈ A →
@@ -255,9 +257,9 @@ private lemma exists_bonds (hl : 0 < l) (hw : IsAllowedRat ω l w A)
 
 end Aux
 
-/-- **Good letters at far regular boundary bonds** in the concrete setup, with proximity `10`
-and `⌊l / (t + 1)⌋ - 2` letters, for `T₀ = 10 l^μ` beyond the threshold of the lift estimate,
-`40 l^μ ≤ n ≤ l`, `K T₀ ≤ t / 8` and `0 < thr ≤ t / (2 (2t + 3)^d)`. -/
+/-- **Good candidate bonds at far regular boundary bonds** in the concrete setup, with proximity
+`10` and `⌊l / (t + 1)⌋ - 2` candidate bonds, for `40 l^μ ≤ n ≤ l`, `K T₀ ≤ t / 8` and
+`0 < thr ≤ t / (2 (2t + 3)^d)`. -/
 theorem exists_edgeLetters (hd : 2 ≤ d) (P : TileParams d) (ha : 0 < P.a) (hθ : 0 < P.θ) :
     ∃ KΦ TΦ : ℝ, 0 ≤ KΦ ∧ ∀ (p : unitInterval) (k K₀ : ℕ) (hk : 0 < k) (thr t : ℝ) (n : ℕ),
       400 ≤ side d k → 2 ≤ P.B → 0 ≤ P.μ → 2 * P.μ ≤ P.B → 0 ≤ P.Cg →

@@ -2,7 +2,7 @@ import SandpilePercolationBall.Percolation.LayerSwitching
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Iterating conditional bounds over layers
+# Iterating conditional bounds
 
 Let `S_0, …, S_{K-1}` be finite sets of bonds and `F_0, …, F_{K-1}` measurable events such that
 `F_j` does not depend on the states of the bonds of `S_k` whenever `j < k`. Write
@@ -13,23 +13,14 @@ If `q_k ≤ ε` on `A_k` for every `k`, then `P(A_K) ≤ ε^K`. Indeed `A_k` doe
 states of the bonds of `S_k`, so averaging over these states gives
 `P(A_{k+1}) = P(A_k ∩ F_k) = E[1_{A_k} q_k] ≤ ε P(A_k)`. The sets `S_k` need not be disjoint.
 
-The bound need only hold outside an exceptional event `G`: if `q_k ≤ ε` on `A_k \ G` for every
-`k`, then `P(A_K) ≤ ε^K + P(G)`, with no relation between `G` and the sets `S_k`. Indeed `q_k`
-depends neither on the states of the bonds of `S_k` nor, as `F_k` does not, on those of `S_l`,
-`l > k`. Hence the event `B_k = A_k ∩ {q_k > ε}`, which is contained in `G`, does not depend on
-the states of the bonds of `S_l`, `l ≥ k`. The events `F_k \ B_k` then satisfy the first
-statement, and `A_K \ G ⊆ (F_0 \ B_0) ∩ ⋯ ∩ (F_{K-1} \ B_{K-1})`.
+The bound need only hold outside an event `G`: if `q_k ≤ ε` on `A_k \ G` for every `k`, then
+`P(A_K) ≤ ε^K + P(G)`, with no relation between `G` and the sets `S_k`. Indeed `q_k` depends
+neither on the states of the bonds of `S_k` nor, as `F_k` does not, on those of `S_l`, `l > k`.
+Hence the event `B_k = A_k ∩ {q_k > ε}`, which is contained in `G`, does not depend on the
+states of the bonds of `S_l`, `l ≥ k`. The events `F_k \ B_k` then satisfy the first statement,
+and `A_K \ G ⊆ (F_0 \ B_0) ∩ ⋯ ∩ (F_{K-1} \ B_{K-1})`.
 
-With `ε ≤ D^{-a}`, `a ≥ 0`, `D ≥ 1` and `K ≥ c log D` layers, `ε^K ≤ exp(-a c (log D)^2)`.
-
-## Main statements
-
-* `measureReal_biInter_range_le_pow`: `P(A_K) ≤ ε^K` when `q_k ≤ ε` on `A_k`.
-* `measureReal_biInter_range_le_pow_of_forall`: the same when `q_k ≤ ε` everywhere.
-* `measureReal_biInter_range_le_pow_add`: `P(A_K) ≤ ε^K + P(G)` when `q_k ≤ ε` on `A_k \ G`.
-* `pow_le_exp_neg_mul_log_sq`, `rpow_neg_one_half_pow_le_exp`: `ε^K ≤ exp(-a c (log D)^2)`.
-* `measureReal_biInter_range_le_exp_add`: with `ε = D^{-1/2}` and `K ≥ c log D` layers,
-  `P(A_K) ≤ exp(-(c/2) (log D)^2) + P(G)`.
+With `ε ≤ D^{-a}`, `a ≥ 0`, `D ≥ 1` and `K ≥ c log D`, `ε^K ≤ exp(-a c (log D)^2)`.
 -/
 
 open MeasureTheory Finset
@@ -40,7 +31,7 @@ variable {d : ℕ}
 
 /-! ### Dependence on the states of a set of bonds -/
 
-/-- A fixed finite set of bonds is a set of unrevealed bonds. -/
+/-- A fixed finite set of bonds satisfies `IsUnrevealedSet`. -/
 theorem isUnrevealedSet_const (S : Finset (Bond d)) : IsUnrevealedSet fun _ : Config d => S :=
   ⟨⟨S, fun _ => subset_rfl⟩, fun _ => MeasurableSet.const _, fun _ _ => rfl⟩
 
@@ -102,10 +93,9 @@ section Iterate
 
 variable (p : unitInterval) {K : ℕ} {S : ℕ → Finset (Bond d)} {F : ℕ → Set (Config d)}
 
-/-- **Iterated conditional bounds.** Let `F_j` not depend on the states of the bonds of `S_k`
-for `j < k < K`. If, for every `k < K` and every `ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}`, the conditional
-probability of `F_k` given the states of `ω` outside `S_k` is at most `ε`, then
-`P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ ε ^ K`. -/
+/-- Let `F_j` not depend on the states of the bonds of `S_k` for `j < k < K`. If, for every
+`k < K` and every `ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}`, the conditional probability of `F_k` given the states
+of `ω` outside `S_k` is at most `ε`, then `P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ ε ^ K`. -/
 theorem measureReal_biInter_range_le_pow (hF : ∀ k < K, MeasurableSet (F k))
     (hFS : ∀ j k, j < k → k < K → DependsOn (· ∈ F j) (S k : Set (Bond d))ᶜ) {ε : ℝ}
     (hε₀ : 0 ≤ ε)
@@ -130,10 +120,7 @@ theorem measureReal_biInter_range_le_pow (hF : ∀ k < K, MeasurableSet (F k))
     rw [range_add_one, Finset.set_biInter_insert, Set.inter_comm, pow_succ']
     exact h.trans (mul_le_mul_of_nonneg_left (ih (Nat.le_of_succ_le hk)) hε₀)
 
-/-- **Iterated conditional bounds**, with the bound for every configuration. Let `F_j` not
-depend on the states of the bonds of `S_k` for `j < k < K`. If, for every `k < K` and every `ω`,
-the conditional probability of `F_k` given the states of `ω` outside `S_k` is at most `ε`, then
-`P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ ε ^ K`. -/
+/-- The same bound when the conditional probability of `F_k` is at most `ε` for every `ω`. -/
 theorem measureReal_biInter_range_le_pow_of_forall (hF : ∀ k < K, MeasurableSet (F k))
     (hFS : ∀ j k, j < k → k < K → DependsOn (· ∈ F j) (S k : Set (Bond d))ᶜ) {ε : ℝ}
     (hε : ∀ k < K, ∀ ω, revealAverage p (S k) ((F k).indicator 1) ω ≤ ε) :
@@ -144,10 +131,10 @@ theorem measureReal_biInter_range_le_pow_of_forall (hF : ∀ k < K, MeasurableSe
       ((revealAverage_indicator_nonneg p.2.1 p.2.2 _ _ _).trans (hε 0 hK default))
       fun k hk ω _ => hε k hk ω
 
-/-- **Iterated conditional bounds with an exceptional event.** Let `F_j` not depend on the
-states of the bonds of `S_k` for `j < k < K`. If, for every `k < K` and every
-`ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}` outside `G`, the conditional probability of `F_k` given the states of
-`ω` outside `S_k` is at most `ε`, then `P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ ε ^ K + P(G)`. -/
+/-- Let `F_j` not depend on the states of the bonds of `S_k` for `j < k < K`. If, for every
+`k < K` and every `ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}` outside `G`, the conditional probability of `F_k` given
+the states of `ω` outside `S_k` is at most `ε`, then
+`P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ ε ^ K + P(G)`. -/
 theorem measureReal_biInter_range_le_pow_add (hF : ∀ k < K, MeasurableSet (F k))
     (hFS : ∀ j k, j < k → k < K → DependsOn (· ∈ F j) (S k : Set (Bond d))ᶜ) {ε : ℝ}
     (hε₀ : 0 ≤ ε) (G : Set (Config d))
@@ -173,7 +160,7 @@ theorem measureReal_biInter_range_le_pow_add (hF : ∀ k < K, MeasurableSet (F k
   have hBdep : ∀ k l, k ≤ l → l < K → DependsOn (· ∈ B k) (S l : Set (Bond d))ᶜ :=
     fun k l hkl hl => dependsOn_mem_inter (hAdep k l hkl hl)
       fun ω ω' h => by simp only [Set.mem_ofPred_eq, hqdep k l hkl hl h]
-  -- the events `F_k \ B_k` satisfy the conditional bound on their previous intersections
+  -- the events `F_k \ B_k` satisfy the conditional bound
   have hF' : ∀ k < K, MeasurableSet (F k \ B k) := by
     intro k hk
     have hq : Measurable (revealAverage p (S k) ((F k).indicator (1 : Config d → ℝ))) :=
@@ -214,7 +201,7 @@ theorem measureReal_biInter_range_le_pow_add (hF : ∀ k < K, MeasurableSet (F k
 
 end Iterate
 
-/-! ### Many layers with polynomially small conditional probabilities -/
+/-! ### Many sets with polynomially small conditional probabilities -/
 
 /-- If `0 ≤ ε ≤ D ^ (-a)` with `a ≥ 0`, `D ≥ 1`, and `K ≥ c log D`, then
 `ε ^ K ≤ exp (-(a c) (log D) ^ 2)`. -/
@@ -236,11 +223,10 @@ theorem rpow_neg_one_half_pow_le_exp {D c : ℝ} (hD : 1 ≤ D) {K : ℕ} (hK : 
     (Real.rpow_nonneg (by linarith) _) le_rfl hK
   rwa [show 1 / 2 * c = c / 2 by ring] at h
 
-/-- **All layers fail.** Let `F_j` not depend on the states of the bonds of `S_k` for
-`j < k < K`, where `K ≥ c log D` and `D ≥ 1`. If, for every `k < K` and every
-`ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}` outside `G`, the conditional probability of `F_k` given the states of
-`ω` outside `S_k` is at most `D ^ (-1/2)`, then
-`P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ exp (-(c / 2) (log D) ^ 2) + P(G)`. -/
+/-- Let `F_j` not depend on the states of the bonds of `S_k` for `j < k < K`, where
+`K ≥ c log D` and `D ≥ 1`. If, for every `k < K` and every `ω ∈ F_0 ∩ ⋯ ∩ F_{k-1}` outside `G`,
+the conditional probability of `F_k` given the states of `ω` outside `S_k` is at most
+`D ^ (-1/2)`, then `P(F_0 ∩ ⋯ ∩ F_{K-1}) ≤ exp (-(c / 2) (log D) ^ 2) + P(G)`. -/
 theorem measureReal_biInter_range_le_exp_add (p : unitInterval) {K : ℕ}
     {S : ℕ → Finset (Bond d)} {F : ℕ → Set (Config d)} (hF : ∀ k < K, MeasurableSet (F k))
     (hFS : ∀ j k, j < k → k < K → DependsOn (· ∈ F j) (S k : Set (Bond d))ᶜ) {D c : ℝ}

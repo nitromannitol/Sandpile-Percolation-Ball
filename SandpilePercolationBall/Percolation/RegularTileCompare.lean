@@ -1,30 +1,26 @@
 import SandpilePercolationBall.Percolation.RegularTileHarmonic
 
 /-!
-# Regular tiles: comparison of Green functions with those of the completions
+# Regular tiles: comparison with the Green functions of completions
 
-Let `s_k ≥ 2` be scales with `s_{k+1} = 2 s_k`, and for every level `k` let `ω'_k` be a
-configuration with the bonds of `ω` in `bondsNear c (4 s_k^B)` and the infinite cluster of `ω` on
-the cube `Q_{2 s_k^B}(c)`, with a normalized Green function `g'_k` satisfying `(dg)` beyond
-thresholds at most `s_k^μ` on `Q_{2 s_k^B}(c)`. Let `g` be a normalized Green function of `ω` with
-`(dg)` beyond some thresholds `T`, and fix a pole `y` of the infinite cluster `V` of `ω` in a cube
-`Q_N(c)` with `N ≤ s_0^B`. Write `ex = 3/2 - d`.
+Let `s_k ≥ 2` be scales with `s_{k+1} = 2 s_k`. For every level `k` let `ω'_k` have the bonds of
+`ω` in `bondsNear c (4 s_k^B)` and the infinite cluster of `ω` on `Q_{2 s_k^B}(c)`, and let `g'_k`
+be a Green function of `ω'_k` satisfying (2.4) with constant `C_g` beyond thresholds at most
+`s_k^μ` on `Q_{2 s_k^B}(c)`. Let `g` be a Green function of `ω` satisfying (2.4) beyond some
+thresholds `T`, and fix a site `y` of the infinite cluster `V` of `ω` in a cube `Q_N(c)` with
+`N ≤ s_0^B`. Write `ex = 3/2 - d`. Then `|g(x, y) - g'_j(x, y)| ≤ 4 C_g (s_j^B)^{ex}` on
+`V ∩ Q_{2 s_j^B}(c)` for every `j` (`abs_sub_le_of_completions`). The proof has three parts.
 
 * On `V ∩ Q_{2 s_k^B}(c)` the Laplacians of `ω`, `ω'_k` and `ω'_{k+1}` agree, so `g(·, y)`,
-  `g'_k(·, y)` and `g'_{k+1}(·, y)` all have Laplacian `δ_y` there.
-* The open neighbours outside `Q_{2 s_k^B}(c)` of `V ∩ Q_{2 s_k^B}(c)` are at distance at least
-  `s_k^B` from `y`. There `g'_k` and `g'_{k+1}` are within `C_g (s_k^B)^{ex}` of `Γ`, since their
-  Green thresholds at `y` are at most `s_{k+1}^μ ≤ s_k^B`; so is `g` once `T(y) ≤ s_k^B`.
-* By the maximum principle `|g'_{k+1} - g'_k| ≤ e_k = 2 C_g (s_k^B)^{ex}` on `V ∩ Q_{2 s_k^B}(c)`,
-  and `|g - g'_k| ≤ e_k` there for `k` large. Since `e_{k+1} ≤ e_k / 2`, telescoping gives
-  `|g - g'_j| ≤ 2 e_j` on `V ∩ Q_{2 s_j^B}(c)` for every `j`.
+  `g'_k(·, y)` and `g'_{k+1}(·, y)` all satisfy `-Δ = δ_y` there.
+* The open neighbors of `V ∩ Q_{2 s_k^B}(c)` outside `Q_{2 s_k^B}(c)` are at distance at least
+  `s_k^B` from `y`. There `g'_k` and `g'_{k+1}` are within `C_g (s_k^B)^{ex}` of `Γ(· - y)`, since
+  their thresholds at `y` are at most `s_{k+1}^μ ≤ s_k^B`. So is `g` once `T(y) ≤ s_k^B`.
+* By the maximum principle `|g'_{k+1} - g'_k| ≤ e_k = 2 C_g (s_k^B)^{ex}` on
+  `V ∩ Q_{2 s_k^B}(c)`, and `|g - g'_k| ≤ e_k` there for large `k`. Since `e_{k+1} ≤ e_k / 2`,
+  telescoping gives `|g - g'_j| ≤ 2 e_j` on `V ∩ Q_{2 s_j^B}(c)` for every `j`.
 
-Only differences of normalized Green functions enter, so the argument also works for `d = 2`.
-
-## Main statements
-
-* `le_dist_of_notMem_latticeCube`, `dist_le_of_mem_latticeCube`: distances between cubes.
-* `abs_sub_le_of_completions`: the comparison with the completions.
+Only differences of Green functions enter, so this includes `d = 2`.
 -/
 
 namespace SandpileBall
@@ -87,14 +83,10 @@ lemma exists_mem_latticeCube_pow (x c : Site d) {s : ℕ → ℕ} (hs : ∀ k, k
 
 /-! ### Comparison with the completions -/
 
-/-- **Comparison with the completions.** Let `B ≥ 2`, `0 ≤ μ`, `2 μ ≤ B`, `C_g ≥ 0`, and let
-`s_k ≥ 2` be scales with `s_{k+1} = 2 s_k`. Let `g` be a normalized Green function of `ω` with
-`(dg)` (constant `C_g`) beyond some thresholds `T`. For every `k` let `ω'_k` have the bonds of `ω`
-in `bondsNear c (4 s_k^B)` and the infinite cluster of `ω` on the cube `Q_{2 s_k^B}(c)`, and let
-`g'_k` be a normalized Green function of `ω'_k` with `(dg)` (constant `C_g`) beyond the thresholds
-`max (M_k(y), 1)`, where `M_k ≤ s_k^μ` on `Q_{2 s_k^B}(c)`. Then for every pole `y` of the infinite
-cluster in the cube `Q_N(c)`, `N ≤ s_0^B`, every level `j` and every site `x` of the infinite
-cluster in `Q_{2 s_j^B}(c)`, `|g(x, y) - g'_j(x, y)| ≤ 4 C_g (s_j^B)^{3/2 - d}`. -/
+/-- **Comparison with the completions.** Let `g` and the Green functions `g'_k` of the
+configurations `ω'_k` be as in the module docstring. For every site `y` of the infinite cluster
+in the cube `Q_N(c)`, `N ≤ s_0^B`, every level `j` and every site `x` of the infinite cluster in
+`Q_{2 s_j^B}(c)`, `|g(x, y) - g'_j(x, y)| ≤ 4 C_g (s_j^B)^{3/2 - d}`. -/
 theorem abs_sub_le_of_completions (hd : 2 ≤ d) {a Cg μ : ℝ} {B N : ℕ} {s : ℕ → ℕ}
     (hs : ∀ k, 2 ≤ s k) (hsucc : ∀ k, s (k + 1) = 2 * s k) (hN : N ≤ s 0 ^ B) (hB : 2 ≤ B)
     (hμ : 0 ≤ μ) (hμB : 2 * μ ≤ B) (hCg : 0 ≤ Cg) {ω : Config d} {c : Site d}
@@ -140,7 +132,7 @@ theorem abs_sub_le_of_completions (hd : 2 ≤ d) {a Cg μ : ℝ} {B N : ℕ} {s 
     intro k m hkm z hz hzV
     rw [← laplacian_eq_of_forall_bondsNear hz (hbk k m hkm)]
     exact (hg' m y (hyV' m)).1 z ((hV m z (hcube k m hkm hz)).2 hzV)
-  -- `(dg)` at the exit sites of the cube of level `k`.
+  -- The sites outside the cube of level `k` are at distance at least `s_k^B` from `y`.
   have hexit : ∀ k, ∀ z ∈ latticeCube c (2 * s k ^ B), ∀ w, w ∉ latticeCube c (2 * s k ^ B) →
       (s k : ℝ) ^ B ≤ dist (toEuclidean w) (toEuclidean y) ∧ w ≠ y := by
     intro k z _ w hw

@@ -2,14 +2,14 @@ import SandpilePercolationBall.Percolation.PerimInputs
 import SandpilePercolationBall.Green.VisibleAssemblyPerim
 
 /-!
-# The perimeter bound for setups compatible with the observations
+# The outer boundary event for setups satisfying `VisibleSetup`
 
-Visibility of one and two letters holds for switching setups compatible with the observations of
-Section 4.3 (`PerimSetup.VisibleSetup`), with initial scale, spacing and tile side large, letters
-of one class separated (`PerimSetup.LettersSeparated`) and closed letters seen by the infinite
-cluster (`PerimSetup.ClosedLetterInCluster`): `PerimSetup.exists_visibleSingle` and
-`PerimSetup.exists_visiblePair`. With `perim_bound_of_visible` this gives the perimeter bound
-(`exists_perim_bound_of_visibleSetup`).
+`PerimSetup.exists_visibleSingle` and `PerimSetup.exists_visiblePair` show that `VisibleSingle`
+and `VisiblePair`, forms of Lemma 6.6(a), hold for a setup satisfying `PerimSetup.VisibleSetup`
+when the initial scale, the spacing and the tile side are large, the candidate bonds of one class
+are separated (`PerimSetup.LettersSeparated`), and the closed ones are seen by the infinite
+cluster (`PerimSetup.ClosedLetterInCluster`). Together with
+`perim_bound_of_visible` this gives `exists_perim_bound_of_visibleSetup`, a form of Lemma 6.17.
 -/
 
 namespace SandpileBall
@@ -18,19 +18,10 @@ open MeasureTheory Filter Topology
 
 variable {d : ℕ}
 
-/-- **The perimeter bound (perim) for setups compatible with the observations.** Let `d ≥ 2`,
-`a, θ > 0`, `C₀`, `Cg` and `R` be given. There is a spacing `K_s` such that for all `κ₁ ∈ (0, 1]`,
-`K₁`, `μ`, `η ∈ (0, 1/17]` and `α > 0` with `0 ≤ μ ≤ α/4` and `μ + η + α/4 < 1/32` there are an
-initial scale `T₁` and a tile side `l₀` with the following property. Let `S` be a switching setup
-with normalization `a`, compatible with the observations of Section 4.3 with initial scale
-`T₀ ≥ T₁`, spacing `K ≥ K_s` and tile side `l ≥ l₀`, with letters of one class at distance at
-least `l^α / 2` and closed letters seen by the infinite cluster. Let `0 < p < 1`, observation
-blocks of size at least two, `fail` a sparse failure family with `l` at least `perimSparseLength`,
-almost every configuration in the set of Green functions of `S`, `S` adapted to `fail` with zone
-range `Z`, at least `M₀` good letters at far regular boundary bonds with proximity `K ≥ Z + 1`,
-and `(4 Λ Λ_T)^D L (p/(1-p)) e < M₀ / L` with `Λ = plaquetteConst d`, `Λ_T = perimΛT d` and
-`D = perimD d K₀`. Then for `C₁, C₂` large and every `C_* ≥ 0`, both lines of (perim) hold at the
-root `ρ` with probability tending to one as `n → ∞`. -/
+/-- **The outer boundary event for a setup satisfying `VisibleSetup`.** For `C₁, C₂`
+large and every `C_* ≥ 0`, the event `perimEvent` at the root `ρ` has probability tending to one
+as `n → ∞`. The setup is adapted to a sparse failure family, has at least `M₀` good candidate
+bonds at far regular boundary bonds, and `p / (1 - p)` is small compared with `M₀ / L`. -/
 theorem exists_perim_bound_of_visibleSetup {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg R : ℝ) :
     ∃ Ks : ℝ, ∀ κ₁ K₁ μ η α : ℝ, 0 < κ₁ → κ₁ ≤ 1 → 0 < η → η ≤ 1 / 17 → 0 ≤ μ → μ ≤ α / 4 →

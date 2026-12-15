@@ -1,46 +1,25 @@
 import SandpilePercolationBall.Percolation.PatternTestLabel
 
 /-!
-# Pattern tests
+# The test `patternTest`
 
-Fix a set `G` of configurations, thought of as the good configurations, a center `c` and sizes
-`r ≤ R`. The *pattern test* asks that the pattern of `ω` in the cube `Q_R(c)`, made of the
-states of the bonds of `bondsNear c R` and the local labels at `Q_R(c)` of the sites of the inner
-cube `Q_r(c)`, admits a *good completion*: a configuration `ω' ∈ G` with the same bonds in
-`bondsNear c R` whose infinite cluster meets `Q_r(c)` exactly in the labelled sites. No
-measurability of `G` is assumed. The test is a property of finitely many bonds, hence it is an
-event.
+Fix a set `G` of configurations, a center `c` and sizes `r ≤ R`. The test `patternTest G c r R`
+asks for a configuration `ω' ∈ G` with the same bonds as `ω` in `bondsNear c R`, whose infinite
+cluster meets the inner cube `Q_r(c)` exactly in the sites with a local label at `Q_R(c)`.
+It is determined by the bonds of `bondsNear c R`, hence it is an event, with no measurability
+assumption on `G`.
 
 Closing one bond, `closeBond b ω`, preserves the agreement of configurations on every set of
-bonds, so the test after closing a bond is again determined by the bonds of `bondsNear c R`, and
-closing a bond outside this set does not change the test. The test with single deletions,
-`patternTestWithDeletions`, asks that the test passes for `ω` and after closing any one bond.
+bonds, so the test after closing a bond is again determined by `bondsNear c R`, and closing a
+bond outside this set does not change the test. The test `patternTestWithDeletions` asks that
+the test passes for `ω` and after closing any one bond.
 
-Tests are covariant under the shifts: `ω ↦ shiftConfig v ω` transports the test at the center
-`c` for the good set `G` to the test at the center `c + v` for the good set
-`shiftConfig v ⁻¹' G`. When `G` is invariant under the shifts, the tests at all centers are
-translates of the test at the origin and have the same probability.
+The test at the center `c` for `shiftConfig v ω` is the test at the center `c + v` for `ω` with
+the set `shiftConfig v ⁻¹' G`. When `G` is invariant under shifts, the tests at all centers
+have the same probability.
 
-If the pattern tests pass at a sequence of unbounded sizes whose labels agree from each size to
-the next on `Q_r(c)`, the good completion at the first size has the same infinite cluster as `ω`
-on `Q_r(c)`.
-
-## Main definitions
-
-* `patternTest G c r R ω`: the pattern of `ω` in `Q_R(c)` admits a good completion.
-* `closeBond b ω`: the configuration `ω` with the bond `b` closed.
-* `patternTestWithDeletions G c r R ω`: the pattern test passes for `ω` and for every
-  configuration obtained from `ω` by closing one bond.
-
-## Main statements
-
-* `dependsOn_patternTest`, `measurableSet_patternTest`: locality and measurability.
-* `dependsOn_patternTest_closeBond`, `measurableSet_patternTest_closeBond`,
-  `patternTest_closeBond_iff_of_notMem`, `dependsOn_patternTestWithDeletions`,
-  `measurableSet_patternTestWithDeletions`: tests after closing one bond.
-* `patternTest.exists_mem_infiniteCluster_iff`: consistency to infinity.
-* `patternTest_shiftConfig`, `patternTestWithDeletions_shiftConfig`, `patternTest_add_iff`,
-  `measure_not_patternTest_eq`: translation covariance.
+If the tests pass at unbounded sizes whose labels agree from each size to the next on `Q_r(c)`,
+then the configuration `ω'` at the first size has the same infinite cluster as `ω` on `Q_r(c)`.
 -/
 
 open MeasureTheory
@@ -51,16 +30,15 @@ variable {d : ℕ} {G : Set (Config d)} {c : Site d} {r R : ℕ} {ω : Config d}
 
 /-! ### The test -/
 
-/-- The *pattern test* at the cube of center `c` and size `R`, with inner size `r`: some good
-configuration `ω' ∈ G` agrees with `ω` on the bonds of `bondsNear c R`, and the sites of the
-cube of center `c` and size `r` in the infinite cluster of `ω'` are exactly those labelled by `ω`
-at the cube of size `R`. -/
+/-- The test at the cube of center `c` and size `R`, with inner size `r`: some `ω' ∈ G` agrees
+with `ω` on the bonds of `bondsNear c R`, and the sites of the cube of center `c` and size `r`
+in the infinite cluster of `ω'` are exactly those labeled by `ω` at the cube of size `R`. -/
 def patternTest (G : Set (Config d)) (c : Site d) (r R : ℕ) (ω : Config d) : Prop :=
   ∃ ω' ∈ G, (∀ b ∈ bondsNear c R, ω' b = ω b) ∧
     ∀ x ∈ latticeCube c r, (localLabel ω c R x ↔ x ∈ infiniteCluster ω')
 
-/-- **Locality.** The pattern test at the cube of center `c` and size `R` only depends on the
-bonds of `bondsNear c R`. -/
+/-- `patternTest` at the cube of center `c` and size `R` only depends on the bonds of
+`bondsNear c R`. -/
 theorem dependsOn_patternTest (G : Set (Config d)) (c : Site d) (r R : ℕ) :
     DependsOn (patternTest G c r R) (bondsNear c R) := by
   intro ω₁ ω₂ h
@@ -68,14 +46,14 @@ theorem dependsOn_patternTest (G : Set (Config d)) (c : Site d) (r R : ℕ) :
   · exact forall₂_congr fun b hb => by rw [h b hb]
   · exact forall₂_congr fun x _ => by rw [localLabel_congr h x]
 
-/-- The pattern test is an event. -/
+/-- `patternTest` is an event. -/
 theorem measurableSet_patternTest (G : Set (Config d)) (c : Site d) (r R : ℕ) :
     MeasurableSet {ω | patternTest G c r R ω} :=
   measurableSet_of_local (finite_bondsNear_natCast c R) fun _ _ h =>
     (dependsOn_patternTest G c r R h).to_iff
 
-/-- A good configuration passes the pattern test, with itself as completion, as soon as every
-labelled site of the inner cube is in its infinite cluster. -/
+/-- A configuration in `G` passes `patternTest`, with `ω' = ω`, as soon as every labeled site of
+the inner cube is in its infinite cluster. -/
 theorem patternTest_of_mem (hω : ω ∈ G)
     (h : ∀ x ∈ latticeCube c r, localLabel ω c R x → x ∈ infiniteCluster ω) :
     patternTest G c r R ω :=
@@ -100,7 +78,7 @@ lemma closeBond_apply_eq_of_forall {S : Set (Bond d)} {ω₁ ω₂ : Config d}
     simp only [closeBond, Function.update_self]
   · rw [closeBond_apply_of_ne hbb, closeBond_apply_of_ne hbb, h b' hb']
 
-/-- **Locality** of the pattern test after closing a bond. -/
+/-- `patternTest` after closing a bond only depends on the bonds of `bondsNear c R`. -/
 theorem dependsOn_patternTest_closeBond (G : Set (Config d)) (c : Site d) (r R : ℕ) (b : Bond d) :
     DependsOn (fun ω => patternTest G c r R (closeBond b ω)) (bondsNear c R) :=
   fun _ _ h => dependsOn_patternTest G c r R (closeBond_apply_eq_of_forall h b)
@@ -110,18 +88,18 @@ theorem measurableSet_patternTest_closeBond (G : Set (Config d)) (c : Site d) (r
   measurableSet_of_local (finite_bondsNear_natCast c R) fun _ _ h =>
     (dependsOn_patternTest_closeBond G c r R b h).to_iff
 
-/-- Closing a bond outside `bondsNear c R` does not change the pattern test. -/
+/-- Closing a bond outside `bondsNear c R` does not change `patternTest`. -/
 theorem patternTest_closeBond_iff_of_notMem {b : Bond d} (hb : b ∉ bondsNear c R) :
     patternTest G c r R (closeBond b ω) ↔ patternTest G c r R ω :=
   (dependsOn_patternTest G c r R fun b' hb' =>
     closeBond_apply_of_ne (by rintro rfl; exact hb hb') ω).to_iff
 
-/-- The pattern test passes for `ω` and for every configuration obtained from `ω` by closing
-one bond. -/
+/-- `patternTest` passes for `ω` and for every configuration obtained from `ω` by closing one
+bond. -/
 def patternTestWithDeletions (G : Set (Config d)) (c : Site d) (r R : ℕ) (ω : Config d) : Prop :=
   patternTest G c r R ω ∧ ∀ b, patternTest G c r R (closeBond b ω)
 
-/-- **Locality** of the pattern tests with single deletions. -/
+/-- `patternTestWithDeletions` only depends on the bonds of `bondsNear c R`. -/
 theorem dependsOn_patternTestWithDeletions (G : Set (Config d)) (c : Site d) (r R : ℕ) :
     DependsOn (patternTestWithDeletions G c r R) (bondsNear c R) := fun _ _ h =>
   propext (and_congr (dependsOn_patternTest G c r R h).to_iff
@@ -132,12 +110,11 @@ theorem measurableSet_patternTestWithDeletions (G : Set (Config d)) (c : Site d)
   measurableSet_of_local (finite_bondsNear_natCast c R) fun _ _ h =>
     (dependsOn_patternTestWithDeletions G c r R h).to_iff
 
-/-! ### Consistency to infinity -/
+/-! ### Agreement of labels at unbounded sizes -/
 
-/-- **Consistency to infinity.** Let `R_j` be unbounded sizes such that the labels at the sizes
-`R_j` and `R_{j+1}` agree on the cube of center `c` and size `r` for every `j`. If the pattern
-test at the size `R_0` passes, its good completion has the same infinite cluster as `ω` on the
-cube of size `r`. -/
+/-- Let `R_j` be unbounded sizes such that the labels at the sizes `R_j` and `R_{j+1}` agree on
+the cube of center `c` and size `r` for every `j`. If `patternTest` passes at the size `R_0`,
+then `ω'` has the same infinite cluster as `ω` on the cube of size `r`. -/
 theorem patternTest.exists_mem_infiniteCluster_iff {R : ℕ → ℕ} (htest : patternTest G c r (R 0) ω)
     (hR : ∀ N, ∃ j, N ≤ R j) (h : ∀ j, labelsAgree c r (R j) (R (j + 1)) ω) :
     ∃ ω' ∈ G, (∀ b ∈ bondsNear c (R 0), ω' b = ω b) ∧
@@ -148,9 +125,8 @@ theorem patternTest.exists_mem_infiniteCluster_iff {R : ℕ → ℕ} (htest : pa
 
 /-! ### Translation covariance -/
 
-/-- **Translation covariance.** The pattern test at the center `c` for the shifted configuration
-`shiftConfig v ω` is the pattern test of `ω` at the center `c + v` for the good set
-`shiftConfig v ⁻¹' G`. -/
+/-- `patternTest` at the center `c` for `shiftConfig v ω` is `patternTest` at the center `c + v`
+for `ω` with the set `shiftConfig v ⁻¹' G`. -/
 theorem patternTest_shiftConfig (G : Set (Config d)) (v c : Site d) (r R : ℕ) (ω : Config d) :
     patternTest G c r R (shiftConfig v ω) ↔ patternTest (shiftConfig v ⁻¹' G) (c + v) r R ω := by
   have hcube : ∀ y : Site d, ∀ N : ℕ, y + v ∈ latticeCube (c + v) N ↔ y ∈ latticeCube c N :=
@@ -190,7 +166,7 @@ lemma closeBond_shiftConfig (v : Site d) (b : Bond d) (ω : Config d) :
     change ω (b'.1 + v, b'.2) = closeBond (b.1 + v, b.2) ω (b'.1 + v, b'.2)
     rw [closeBond_apply_of_ne h']
 
-/-- **Translation covariance** of the pattern tests with single deletions. -/
+/-- The same for `patternTestWithDeletions`. -/
 theorem patternTestWithDeletions_shiftConfig (G : Set (Config d)) (v c : Site d) (r R : ℕ)
     (ω : Config d) :
     patternTestWithDeletions G c r R (shiftConfig v ω) ↔
@@ -200,14 +176,13 @@ theorem patternTestWithDeletions_shiftConfig (G : Set (Config d)) (v c : Site d)
   have := h (b.1 - v, b.2)
   rwa [sub_add_cancel] at this
 
-/-- **Translation covariance** for a good set invariant under the shift by `v`: the pattern test
-at the center `c + v` is the pattern test at the center `c` of the shifted configuration. -/
+/-- For `G` invariant under the shift by `v`, `patternTest` at the center `c + v` is
+`patternTest` at the center `c` for the shifted configuration. -/
 theorem patternTest_add_iff {v : Site d} (hG : shiftConfig v ⁻¹' G = G) :
     patternTest G (c + v) r R ω ↔ patternTest G c r R (shiftConfig v ω) := by
   rw [patternTest_shiftConfig, hG]
 
-/-- For a good set invariant under all shifts, the pattern tests at all centers have the same
-probability. -/
+/-- For `G` invariant under all shifts, `patternTest` at all centers has the same probability. -/
 theorem measure_not_patternTest_eq (p : unitInterval) (hG : ∀ v, shiftConfig v ⁻¹' G = G)
     (c : Site d) (r R : ℕ) :
     percolation d p {ω | ¬ patternTest G c r R ω} =

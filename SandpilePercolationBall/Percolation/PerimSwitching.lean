@@ -1,46 +1,23 @@
 import SandpilePercolationBall.Percolation.LayerSwitching
 
 /-!
-# Switching by closing the bonds of words
+# Switching by closing bonds
 
-Let `ι` be a finite set of *positions*, each carrying `q` *letters*: the letter `k` at the
-position `i` is the bond `β i k`, and the bonds `β i k` are pairwise distinct. A *word*
-`w : ι → Fin q` selects one letter at each position, hence the `|ι|` distinct bonds `β i (w i)`.
-We write `setWord β s ω w` for the configuration `ω` with the bonds of `w` set to the state `s`.
+Let `ι` be a finite set of positions, each with `q` candidate bonds: the `k`-th candidate at the
+position `i` is `β i k`, and these bonds are pairwise distinct. A choice `w : ι → Fin q` of one
+candidate at each position selects the `|ι|` distinct bonds `β i (w i)`. The configuration
+`setWord β s ω w` is `ω` with these bonds set to the state `s`.
 
-Let `X` be an event and assign to each configuration `ω` a finite set `fwd ω` of *forward
-words*, all of whose bonds are open in `ω` when `ω ∈ X`. Each `ω ∈ X` is switched to the
-configurations `setWord β false ω w`, `w ∈ fwd ω`, obtained by closing the bonds of a forward
-word. A configuration `ω'` arises from the pair `(ω, w)` exactly when the bonds of `w` are closed
-in `ω'`, `ω = setWord β true ω' w` lies in `X` and `w ∈ fwd ω`; these words form the finite set
-`wordOrigins β X fwd ω'`.
+Let `X` be an event, and assign to each configuration `ω` a finite set `fwd ω` of choices, all
+of whose bonds are open in `ω` when `ω ∈ X`. Suppose that every `ω ∈ X` has at least `N₁` choices
+in `fwd ω`, and that every configuration `ω'` arises from at most `N₂` pairs `(ω, w)` with
+`ω ∈ X` and `w ∈ fwd ω` by closing the bonds of `w`. Then `P(X) ≤ (p / (1 - p))^{|ι|} N₂ / N₁`
+(`measureReal_le_of_wordSwitching`). This is a form of Lemma 6.12.
 
-**Word switching.** If every `ω ∈ X` has at least `N₁` forward words and every `ω'` has at most
-`N₂` word origins, then `P(X) ≤ (p / (1 - p))^{|ι|} N₂ / N₁`.
-
-Indeed, let `S` be the finite set of all the bonds `β i k`, and fix the states outside `S`. On
-the states `x` of the bonds of `S`, the map `w ↦ setWord β false x w` is injective on the forward
-words and closes exactly `|ι|` open bonds, so it multiplies the Bernoulli weight by
-`((1 - p) / p)^{|ι|}`. Conversely, a state `x` with `y = setWord β false x w` is recovered as
-`x = setWord β true y w`, where `w` is a word origin of `y`. The switching inequality bounds the
-conditional probability of `X` given the states outside `S` by `(p / (1 - p))^{|ι|} N₂ / N₁`,
-and averaging over the states outside `S` gives the bound on `P(X)`.
-
-## Main definitions
-
-* `setWord β s ω w`: the configuration `ω` with the bonds `β i (w i)` set to the state `s`.
-* `letterBonds β`: the finite set of all the bonds `β i k`.
-* `wordOrigins β X fwd ω'`: the words closed in `ω'` whose opening gives an element of `X`
-  having them as forward words.
-
-## Main statements
-
-* `setWord_true_setWord_false`: reopening the closed bonds of a word open in `ω` gives back `ω`.
-* `setWord_false_apply_ne_iff`, `card_filter_setWord_false_ne`: closing the bonds of a word open
-  in `ω` changes `ω` exactly at the `|ι|` bonds of the word.
-* `revealAverage_indicator_le_of_wordSwitching`: the word switching bound on the conditional
-  probability of `X` given the states outside `letterBonds β`.
-* `measureReal_le_of_wordSwitching`: `P(X) ≤ (p / (1 - p))^{|ι|} N₂ / N₁`.
+The proof fixes the states of the bonds outside the candidate bonds. Closing the bonds of a choice
+multiplies the Bernoulli weight by `((1 - p) / p)^{|ι|}`, and by assumption each configuration
+obtained in this way is reached from at most `N₂` pairs. This bounds the conditional probability
+of `X` (`revealAverage_indicator_le_of_wordSwitching`), and averaging gives the bound on `P(X)`.
 -/
 
 open MeasureTheory Finset
@@ -49,14 +26,14 @@ namespace SandpileBall
 
 variable {d : ℕ} {ι : Type*}
 
-/-! ### Setting the bonds of a word -/
+/-! ### Setting the bonds of a choice -/
 
 section SetWord
 
 variable {q : ℕ}
 
 open scoped Classical in
-/-- The configuration `ω` with the bonds `β i (w i)` of the word `w` set to the state `s`. -/
+/-- The configuration `ω` with the bonds `β i (w i)` of the choice `w` set to the state `s`. -/
 noncomputable def setWord (β : ι → Fin q → Bond d) (s : Bool) (ω : Config d) (w : ι → Fin q) :
     Config d :=
   fun b => if ∃ i, β i (w i) = b then s else ω b
@@ -86,7 +63,7 @@ theorem setWord_setWord (β : ι → Fin q → Bond d) (s t : Bool) (ω : Config
   · rw [setWord_apply_of_mem hb, setWord_apply_of_mem hb]
   · rw [setWord_apply_of_notMem hb, setWord_apply_of_notMem hb, setWord_apply_of_notMem hb]
 
-/-- Setting the bonds of a word to the state they already have does not change `ω`. -/
+/-- Setting the bonds of a choice to the state they already have does not change `ω`. -/
 theorem setWord_eq_self (h : ∀ i, ω (β i (w i)) = s) : setWord β s ω w = ω := by
   funext b
   by_cases hb : b ∈ Set.range fun i => β i (w i)
@@ -94,20 +71,19 @@ theorem setWord_eq_self (h : ∀ i, ω (β i (w i)) = s) : setWord β s ω w = �
     rw [setWord_apply_self, h]
   · rw [setWord_apply_of_notMem hb]
 
-/-- Reopening the closed bonds of a word which is open in `ω` gives back `ω`. -/
+/-- Reopening the closed bonds of a choice that is open in `ω` gives back `ω`. -/
 theorem setWord_true_setWord_false (h : ∀ i, ω (β i (w i)) = true) :
     setWord β true (setWord β false ω w) w = ω := by
   rw [setWord_setWord, setWord_eq_self h]
 
-/-- Closing the bonds of a word opens no bond. -/
+/-- Closing the bonds of a choice opens no bond. -/
 theorem eq_true_of_setWord_false_eq_true (h : setWord β false ω w b = true) : ω b = true := by
   by_cases hb : b ∈ Set.range fun i => β i (w i)
   · rw [setWord_apply_of_mem hb] at h
     exact absurd h (by decide)
   · rwa [setWord_apply_of_notMem hb] at h
 
-/-- Closing the bonds of a word which is open in `ω` changes `ω` exactly at the bonds of the
-word. -/
+/-- Closing the bonds of a choice that is open in `ω` changes `ω` exactly at these bonds. -/
 theorem setWord_false_apply_ne_iff (h : ∀ i, ω (β i (w i)) = true) :
     setWord β false ω w b ≠ ω b ↔ b ∈ Set.range fun i => β i (w i) := by
   by_cases hb : b ∈ Set.range fun i => β i (w i)
@@ -115,13 +91,13 @@ theorem setWord_false_apply_ne_iff (h : ∀ i, ω (β i (w i)) = true) :
     simp [h]
   · simp [setWord_apply_of_notMem hb, hb]
 
-/-- With pairwise distinct letters, the bonds of a word are pairwise distinct. -/
+/-- With pairwise distinct candidates, the bonds of a choice are pairwise distinct. -/
 theorem injective_wordBond (hβ : Function.Injective fun x : ι × Fin q => β x.1 x.2)
     (w : ι → Fin q) : Function.Injective fun i => β i (w i) := fun i j h =>
   congrArg Prod.fst (@hβ (i, w i) (j, w j) h)
 
-/-- With pairwise distinct letters, if the bond `β i (w i)`, open in `ω`, is closed after closing
-the bonds of the word `w'`, then `w'` has the same letter as `w` at the position `i`. -/
+/-- With pairwise distinct candidates, suppose that the bond `β i (w i)`, open in `ω`, is closed
+after closing the bonds of the choice `w'`. Then `w' i = w i`. -/
 theorem apply_eq_of_setWord_false (hβ : Function.Injective fun x : ι × Fin q => β x.1 x.2)
     {i : ι} (hω : ω (β i (w i)) = true) (h : setWord β false ω w' (β i (w i)) = false) :
     w' i = w i := by
@@ -140,8 +116,8 @@ theorem overwrite_setWord {S : Finset (Bond d)} (hS : ∀ i, β i (w i) ∈ S) :
 
 variable [Fintype ι]
 
-/-- With pairwise distinct letters, closing the bonds of a word which is open in `ω` changes `ω`
-at exactly `|ι|` bonds. -/
+/-- With pairwise distinct candidates, closing the bonds of a choice that is open in `ω` changes
+`ω` at exactly `|ι|` bonds. -/
 theorem card_filter_setWord_false_ne (hβ : Function.Injective fun x : ι × Fin q => β x.1 x.2)
     (h : ∀ i, ω (β i (w i)) = true) {T : Finset (Bond d)} (hT : ∀ i, β i (w i) ∈ T) :
     #(T.filter fun b => setWord β false ω w b ≠ ω b) = Fintype.card ι := by
@@ -153,13 +129,13 @@ theorem card_filter_setWord_false_ne (hβ : Function.Injective fun x : ι × Fin
 
 end SetWord
 
-/-! ### Word switching -/
+/-! ### The switching bound -/
 
 section Letters
 
 variable [Fintype ι] {q : ℕ}
 
-/-- The finite set of the bonds `β i k` of all the letters. -/
+/-- The finite set of all candidate bonds `β i k`. -/
 def letterBonds (β : ι → Fin q → Bond d) : Finset (Bond d) :=
   univ.image fun x : ι × Fin q => β x.1 x.2
 
@@ -171,8 +147,8 @@ end Letters
 variable [Fintype ι] [DecidableEq ι] {q : ℕ}
 
 open scoped Classical in
-/-- The words closed in `ω'` whose opening gives an original in `X` having them as forward
-words. -/
+/-- The choices that are closed in `ω'` and whose opening gives a configuration in `X` of which
+they are forward choices. -/
 noncomputable def wordOrigins (β : ι → Fin q → Bond d) (X : Set (Config d))
     (fwd : Config d → Finset (ι → Fin q)) (ω' : Config d) : Finset (ι → Fin q) :=
   Finset.univ.filter fun w => (∀ i, ω' (β i (w i)) = false) ∧ setWord β true ω' w ∈ X ∧
@@ -189,10 +165,8 @@ section Switching
 variable {β : ι → Fin q → Bond d} {X : Set (Config d)} {fwd : Config d → Finset (ι → Fin q)}
   {N₁ N₂ : ℕ}
 
-/-- **Word switching with the states outside the letters fixed.** If every `ω ∈ X` has at least
-`N₁` forward words, all open in `ω`, and every configuration has at most `N₂` word origins, then
-the conditional probability of `X` given the states outside `letterBonds β` is at most
-`(p / (1 - p))^{|ι|} N₂ / N₁`. -/
+/-- The bound `(p / (1 - p))^{|ι|} N₂ / N₁` on the conditional probability of `X` given the
+states outside `letterBonds β`, under the assumptions of `measureReal_le_of_wordSwitching`. -/
 theorem revealAverage_indicator_le_of_wordSwitching {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p < 1)
     (hβ : Function.Injective fun x : ι × Fin q => β x.1 x.2) (hN₁ : 0 < N₁)
     (hfwd : ∀ ω ∈ X, N₁ ≤ #(fwd ω)) (hopen : ∀ ω ∈ X, ∀ w ∈ fwd ω, ∀ i, ω (β i (w i)) = true)
@@ -243,8 +217,8 @@ theorem revealAverage_indicator_le_of_wordSwitching {p : ℝ} (hp₀ : 0 ≤ p) 
     rw [hxw, card_image_of_injective _ fun i j hij =>
       injective_wordBond hβ w (congrArg Subtype.val hij), card_univ]
 
-/-- **Word switching.** Let the bonds `β i k` be pairwise distinct, and let every `ω ∈ X` have
-at least `N₁` forward words `w ∈ fwd ω`, all of whose bonds `β i (w i)` are open in `ω`. If every
+/-- **Switching by closing bonds.** Let the bonds `β i k` be pairwise distinct, and let every
+`ω ∈ X` have at least `N₁` choices `w ∈ fwd ω` whose bonds are open in `ω`. If every
 configuration `ω'` arises from at most `N₂` pairs `(ω, w)` by closing the bonds of `w`, then
 `P(X) ≤ (p / (1 - p))^{|ι|} N₂ / N₁`. -/
 theorem measureReal_le_of_wordSwitching (p : unitInterval) (hp₁ : (p : ℝ) < 1)

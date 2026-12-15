@@ -1,26 +1,18 @@
 import SandpilePercolationBall.Percolation.PerimInputsSelect
 
 /-!
-# The inputs of the perimeter bound, given visibility
+# Inputs of the bound on the outer boundary event
 
-We assemble the inputs `PerimInputs` of the perimeter bound (`perimInputs_of_visible`) for a
-setup `S` and the good events `perimGood fail S.l ρ` of a sparse failure family `fail`, under:
+`perimInputs_of_visible` collects the inputs `PerimInputs` used to prove Lemma 6.17 for a
+`PerimSetup` `S` and the good events `perimGood fail S.l ρ` of a sparse failure family `fail`.
+The setup is adapted to `fail` (`PerimSetup.IsAdapted`) and has at least `M₀` good candidate bonds
+at far regular boundary bonds (`PerimSetup.EdgeLetters`). It satisfies `PerimSetup.VisibleSingle`
+and `PerimSetup.VisiblePair`, forms of Lemma 6.6(a) for one and two charges. Almost every
+configuration lies in `S.greenSet`: under the Green function estimate of Dario and Gu this holds
+when `S.greenSet` contains `normalizedGreenSet` (`ae_mem_of_normalizedGreenSet_subset`).
 
-* the sparse failure family `fail` (`IsSparseFailureFamily`) with tile side `S.l` at least
-  `perimSparseLength`, so that the good events are measurable and typical
-  (`measurableSet_perimGood`, `tendsto_perimGood`);
-* almost every configuration in `S.greenSet`; under the Green function estimate of Dario and Gu
-  this holds when `S.greenSet` contains `normalizedGreenSet`
-  (`ae_mem_of_normalizedGreenSet_subset`);
-* `S` adapted to `fail` with zone range `Z` (`PerimSetup.IsAdapted`) and good letters at far
-  regular boundary bonds with proximity `K ≥ Z + 1` and count `M₀` (`PerimSetup.EdgeLetters`),
-  which give the selection (`PerimSetup.exists_isPerimCert`);
-* visibility of one and two letters (`PerimSetup.VisibleSingle`, `PerimSetup.VisiblePair`).
-
-The constants are `D = 4d (2(K₀ + 2) + 1)^d`, `m = M₀ / L`, the pole family `perimPoles` with
-`K_T = 3` and `Λ_T = 16 · 2^(11^d)`, `λ_T = 2d 3^d l^d` and the selection threshold
-`perimNearConst d K + 1`. The perimeter bound then follows (`perim_bound_of_visible`) when
-`(4 Λ Λ_T)^D L (p/(1-p)) e < M₀ / L`.
+Then `perim_bound_of_visible` shows that `perimEvent` has probability tending to one, a form of
+Lemma 6.17.
 -/
 
 namespace SandpileBall
@@ -29,7 +21,7 @@ open Finset MeasureTheory Filter Topology
 
 variable {d : ℕ}
 
-/-- **The inputs of the perimeter bound, given visibility.** -/
+/-- The inputs `PerimInputs` of the bound on the outer boundary event. -/
 noncomputable def perimInputs_of_visible (S : PerimSetup d) {p : unitInterval} (ρ : Site d)
     (hd : 2 ≤ d) {fail : ℕ → ℕ → Site d → Set (Config d)} {Cf cf : ℝ}
     (hfail : IsSparseFailureFamily p fail Cf cf) (hl : perimSparseLength hfail ≤ S.l)
@@ -56,10 +48,9 @@ noncomputable def perimInputs_of_visible (S : PerimSetup d) {p : unitInterval} (
   visibleSingle := hvis₁
   visiblePair := hvis₂
 
-/-- **The perimeter bound (perim), given visibility.** Under the hypotheses of
-`perimInputs_of_visible`, if `(4 Λ Λ_T)^D L (p/(1-p)) e < M₀ / L` with `Λ = plaquetteConst d`,
-`Λ_T = perimΛT d` and `D = perimD d K₀`, then for `C₁, C₂` large and every `C_* ≥ 0`, both lines
-of (perim) hold at the root `ρ` with probability tending to one as `n → ∞`. -/
+/-- **The outer boundary event is likely.** For `C₁, C₂` large and every `C_* ≥ 0`, the event
+`perimEvent` at the root `ρ` has probability tending to one as `n → ∞`, if `p / (1 - p)` is small
+compared with `M₀ / L` as in `hm`. -/
 theorem perim_bound_of_visible (S : PerimSetup d) {p : unitInterval} (ρ : Site d) (hd : 2 ≤ d)
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) (hb : 2 ≤ S.bsz)
     {fail : ℕ → ℕ → Site d → Set (Config d)} {Cf cf : ℝ}

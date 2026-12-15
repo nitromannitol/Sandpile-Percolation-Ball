@@ -7,11 +7,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 # Tails of polynomial times geometric bounds
 
 For `0 ≤ θ < 1` and `k : ℕ`, the series `∑ N, (N + 1)^k θ^N` converges and its tails
-`∑_{N ≥ n} (N + 1)^k θ^N` tend to zero (`tendsto_tsum_ge_pow_mul_geometric`).
-
-Consequently, if a sequence of (not necessarily measurable) sets `B N` satisfies
-`μ(B N) ≤ K (N + 1)^k θ^N` for a finite measure `μ`, then by countable subadditivity of the outer
-measure `μ(⋃_{N ≥ n} B N) → 0` as `n → ∞` (`tendsto_measureReal_iUnion_ge`).
+`∑_{N ≥ n} (N + 1)^k θ^N` tend to zero (`tendsto_tsum_ge_pow_mul_geometric`). Hence if
+`μ(B N) ≤ K (N + 1)^k θ^N` for a finite measure `μ`, then `μ(⋃_{N ≥ n} B N) → 0` as `n → ∞`
+(`tendsto_measureReal_iUnion_ge`).
 -/
 
 open MeasureTheory Filter Topology
@@ -47,9 +45,8 @@ theorem tendsto_tsum_ge_pow_mul_geometric (k : ℕ) {θ : ℝ} (hθ₀ : 0 ≤ �
     refine tsum_congr fun N => ?_
     simp
 
-/-- If the `N`-th set has measure at most `K (N + 1)^k θ^N` with `0 ≤ θ < 1`, then the measure of
-the union of the sets with index at least `n` tends to zero as `n → ∞`. The sets need not be
-measurable. -/
+/-- If `μ(B N) ≤ K (N + 1)^k θ^N` with `0 ≤ θ < 1`, then the measure of the union of the sets
+`B N` with `N ≥ n` tends to zero as `n → ∞`. -/
 theorem tendsto_measureReal_iUnion_ge {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] (B : ℕ → Set Ω) {K θ : ℝ} (k : ℕ) (hK : 0 ≤ K) (hθ₀ : 0 ≤ θ)
     (hθ : θ < 1) (hB : ∀ N, μ.real (B N) ≤ K * ((N : ℝ) + 1) ^ k * θ ^ N) :

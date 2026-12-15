@@ -5,43 +5,29 @@ import SandpilePercolationBall.Green.Asymptotics
 /-!
 # Regular tiles: the tile tests
 
-Fix exponents `B ∈ ℕ` and `μ > 0` (in the manuscript `B = 100 (d + 1)` and `μ` small), a
-conductivity `a`, a constant `C_g` and random scales `M(y)` for the Green function estimate `(dg)`,
-and a density `θ` with a constant `C₀` for the density estimate (ii). For a scale `s ∈ ℕ` and a
-center `c`, a *good completion* is a configuration `ω'` such that
+Fix `B ∈ ℕ` and `μ > 0`, a conductivity `a`, a constant `C_g`, random scales `M(y)` for the Green
+function estimate (2.4), and a density `θ` and a constant `C₀` for the density estimate, a form
+of Lemma 2.1(c) for tests supported in the scaled ball of radius `10`. For a scale `s ∈ ℕ` and a
+center `c`, a configuration `ω'` is a *good completion* (`GoodCompletion`) if
 
-* a Green function of the infinite cluster of `ω'` normalized at infinity exists, and every such
-  Green function satisfies `(dg)` with constant `C_g` beyond the thresholds `max (M(y), 1)`;
-* for every center, all large cubes are pre-good;
-* at every site `y` of the cube `Q_{2 s^B}(c)`, the Green scale `M(y)` and the connectivity
-  threshold `T(y)` are at most `s^μ`, and the density estimate holds at `y` at every scale
-  `t ≥ s^μ` (tests supported in the scaled ball of radius `10`).
+* `ω'` has a Green function, and every Green function of `ω'` satisfies (2.4) with constant
+  `C_g` beyond the thresholds `max (M(y), 1)`;
+* for every center, all large cubes are pre-good (`IsPreGoodCube`);
+* at every site `y` of the cube `Q_{2 s^B}(c)`, the scale `M(y)` and the connectivity threshold
+  `T(y)` are at most `s^μ`, and the density estimate holds at `y` at every scale `t ≥ s^μ`.
 
-The *tile test* at scale `s` asks that the pattern of the configuration in the cube `Q_{4 s^B}(c)`
-(bonds, and local labels on `Q_{2 s^B}(c)`) admits a good completion, also after closing any
-single bond, and that the labels at the sizes `4 s^B` and `4 (2s)^B` agree on `Q_{2 s^B}(c)`. It
-is determined by the bonds of `bondsNear c (4 (2s)^B)`, hence it is an event. A tile of side `l`
-and center `c` is *regular* when the tile tests pass at all the scales `s_j = 2^j l`, `j ≥ 0`.
+The *tile test* at scale `s` (`tileTest`) asks that the pattern of the configuration in the cube
+`Q_{4 s^B}(c)`, that is its bonds and its local labels on `Q_{2 s^B}(c)`, admits a good
+completion, also after closing any single bond, and that the labels at the sizes `4 s^B` and
+`4 (2s)^B` agree on `Q_{2 s^B}(c)`. It is determined by the bonds of `bondsNear c (4 (2s)^B)`,
+hence it is an event. A tile of side `l` and center `c` is *regular* when the tile tests pass at
+all the scales `s_j = 2^j l`, `j ≥ 0`. The tile test is analogous to the event `R_s(x)` of
+Definition 6.7, where an element of `Ω_{s,x}(ω)` plays the role of a good completion.
 
-On a regular tile the labels are consistent to infinity: at every level `j`, the local labels at
+On a regular tile the labels are correct at all scales: at every level `j`, the local labels at
 the size `4 s_j^B` are the memberships in the infinite cluster on `Q_{2 s_j^B}(c)`, and every
 good completion of the test at level `j` has the same infinite cluster as the configuration on
 `Q_{2 s_j^B}(c)`.
-
-## Main definitions
-
-* `TileParams d`: the parameters `a, C_g, M, θ, C₀, B, μ`.
-* `GoodCompletion P s c ω'`: `ω'` is a good completion at scale `s` about `c`.
-* `tileTest P s c ω`: the tile test at scale `s` about `c`.
-* `IsRegularTile P l c ω`: the tile tests pass at all scales `2^j l`.
-
-## Main statements
-
-* `dependsOn_tileTest`, `measurableSet_tileTest`: locality and measurability.
-* `IsRegularTile.localLabel_iff_mem_infiniteCluster_scale`,
-  `IsRegularTile.localLabel_iff_mem_infiniteCluster`: true labels on regular tiles.
-* `IsRegularTile.mem_infiniteCluster_iff_of_localLabel_iff`,
-  `IsRegularTile.exists_goodCompletion`: completions see the infinite cluster.
 -/
 
 open MeasureTheory Filter
@@ -51,14 +37,14 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The parameters of the tile tests: the conductivity `a`, the constant `C_g` and the random
-scales `M(y)` of the Green function estimate `(dg)`, the density `θ` and the constant `C₀` of the
+scales `M(y)` of the Green function estimate (2.4), the density `θ` and the constant `C₀` of the
 density estimate, and the exponents `B` (radii `s^B`) and `μ` (thresholds `s^μ`). -/
 structure TileParams (d : ℕ) where
   /-- The conductivity normalizing the Green functions. -/
   a : ℝ
-  /-- The constant of `(dg)`. -/
+  /-- The constant of (2.4). -/
   Cg : ℝ
-  /-- The random scales of `(dg)`. -/
+  /-- The random scales of (2.4). -/
   M : Site d → Config d → ℝ
   /-- The density of the infinite cluster. -/
   θ : ℝ
@@ -69,11 +55,8 @@ structure TileParams (d : ℕ) where
   /-- The exponent of the thresholds `s^μ`. -/
   μ : ℝ
 
-/-- A *good completion* at scale `s` about the center `c`: a normalized Green function exists and
-every normalized Green function satisfies `(dg)` with constant `C_g` beyond the thresholds
-`max (M(y), 1)`; for every center all large cubes are pre-good; and at every site `y` of the cube
-of center `c` and size `2 s^B`, `M(y) ≤ s^μ`, the connectivity threshold is at most `s^μ`, and the
-density estimate holds at every scale `t ≥ s^μ`. -/
+/-- A *good completion* at scale `s` about the center `c`; the conditions are listed in the
+module docstring. -/
 def GoodCompletion (P : TileParams d) (s : ℕ) (c : Site d) (ω : Config d) : Prop :=
   (∃ g, IsNormalizedGreenFunction d P.a ω g) ∧
     (∀ g, IsNormalizedGreenFunction d P.a ω g →
@@ -159,10 +142,10 @@ theorem localLabel_iff_mem_infiniteCluster (h : IsRegularTile P l c ω) (hl : 0 
   simp only [pow_zero, one_mul] at this
   exact this hx
 
-/-- **Completions on a regular tile.** On a regular tile with `l, B > 0`, a configuration whose
-infinite cluster meets the cube of size `2 s_j^B`, `s_j = 2^j l`, in the sites labelled at the
-size `4 s_j^B` (as every good completion of the tile test at level `j`) has the same infinite
-cluster as `ω` on this cube. -/
+/-- **Completions on a regular tile.** On a regular tile with `l, B > 0`, let `ω'` be a
+configuration whose infinite cluster on the cube of size `2 s_j^B`, `s_j = 2^j l`, is the set of
+sites labeled at the size `4 s_j^B`. Then `ω'` has the same infinite cluster as `ω` on this
+cube. Every good completion of the tile test at level `j` is of this kind. -/
 theorem mem_infiniteCluster_iff_of_localLabel_iff (h : IsRegularTile P l c ω) (hl : 0 < l)
     (hB : 0 < P.B) (j : ℕ) {ω' : Config d}
     (hlab : ∀ x ∈ latticeCube c (2 * (2 ^ j * l) ^ P.B),

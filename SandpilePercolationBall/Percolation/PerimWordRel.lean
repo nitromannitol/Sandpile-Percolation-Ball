@@ -3,34 +3,33 @@ import SandpilePercolationBall.Percolation.PerimRelation
 import SandpilePercolationBall.Sandpile.Torsion
 
 /-!
-# Deletion relations between the words of a frame
+# Relations between two choices of bonds on a frame
 
-Fix a frame `(P, T, R)` with letters `β i k` and a configuration `ω'`, and let `w₁, w₂` be two
-word origins of `ω'`: the letters `β i (wₖ i)` are closed in `ω'`, and `ωₖ`, the configuration
-`ω'` with the letters of `wₖ` opened, lies in the frame set, all letters of `wₖ` being good for
-the potential of a certificate of `ωₖ`. Write `D` for the set of positions where the words differ
-and `col e` for the observed Green potentials of `ω₁` of the dipole of the bond `e`.
+Fix a frame `(P, T, R)` with candidate bonds `β i k` and a configuration `ω'`. Let `w₁` and `w₂`
+be two choices of one candidate at each position, so that the chosen bonds are closed in `ω'`.
+Let `ωₖ` be `ω'` with the bonds of `wₖ` opened, and suppose that `ωₖ` lies in the frame set with
+every bond of `wₖ` good for the potential of a certificate of `ωₖ`. Let `D` be the set of
+positions where `w₁` and `w₂` differ, and `col e` the observed Green potentials of `ω₁` of the
+charge of the bond `e`.
 
-**Deletion relation** (`PerimSetup.frame_relation`). Some combination with nonzero coefficients
-of the vectors `col (β i (w₂ i))`, `i ∈ D`, lies in the span of the observed Green potentials of
-the poles in `T` and of the vectors `col (β i (w₁ i))`.
+`PerimSetup.frame_relation`: a linear combination with nonzero coefficients of the vectors
+`col (β i (w₂ i))`, `i ∈ D`, lies in the span of the observed Green potentials of the charges at
+the sites of `T` and of the vectors `col (β i (w₁ i))`.
 
 The proof has three steps.
 
-* *Same infinite cluster.* The configurations `ω₁` and `ω₂` agree off the letters of the two
-  words and contain `ω'`, and the endpoints of every letter of `wₖ` are joined by an open path of
-  `ω'`: goodness provides an open path of `ωₖ` inside the zone of the position avoiding the
-  letter, and `ωₖ` agrees with `ω'` there since separated positions have disjoint zones.
-* *Face reduction.* Let `u` be the potential of a certificate of `ω₂`, `V` the infinite cluster
-  and `R_V = R ∩ V`. Subtracting from `u` the solution `h` of the Dirichlet problem on `R_V` with
-  `L h = L u` there gives `ũ = u - h` with `L_{ω₂} ũ = 0` on `V \ T` (the reduction sites are
-  surrounded by `R ∪ T`), vanishing at the observed sites (the positions are outer endpoints of
-  boundary bonds of the filled component, and not tiles of reduction sites), and with
-  `D_b ũ = D_b u` at every letter `b` (the endpoints of letters are not reduction sites).
-* *Observed Green representation.* The configurations `ω₁` and `ω₂` differ exactly at the
-  letters `β i (w₁ i)`, open in `ω₁` only, and `β i (w₂ i)`, open in `ω₂` only, `i ∈ D`. The
-  representation of `ũ` by the Green function of `ω₁` (`sum_obs_green_flip_eq_zero`), observed at
-  the positions, gives the relation with the coefficients `-D_{β i (w₂ i)} ũ ≠ 0`.
+* The configurations `ω₁` and `ω₂` have the same infinite cluster. They agree off the chosen
+  bonds and contain `ω'`. The endpoints of every chosen bond are joined by an open path of `ω'`,
+  since goodness gives such a path in the zone of the position, and `ωₖ` agrees with `ω'` there
+  because separated positions have disjoint zones.
+* Let `u` be the potential of a certificate of `ω₂`, let `V` be the infinite cluster and
+  `R_V = R ∩ V`. Let `h` solve `Δ_{ω₂} h = Δ_{ω₂} u` on `R_V` with `h = 0` off `R_V`. Then
+  `ũ = u - h` satisfies `Δ_{ω₂} ũ = 0` on `V ∖ T`, vanishes at the observed sites, and has the
+  same drops as `u` across the chosen bonds.
+* The configurations `ω₁` and `ω₂` differ exactly at the bonds `β i (w₁ i)`, open only in `ω₁`,
+  and `β i (w₂ i)`, open only in `ω₂`, for `i ∈ D`. The representation of `ũ` by the Green
+  function of `ω₁` (`sum_obs_green_flip_eq_zero`), observed at the positions, gives the relation
+  with the coefficients `-D_{β i (w₂ i)} ũ ≠ 0`.
 -/
 
 namespace SandpileBall
@@ -43,9 +42,9 @@ namespace PerimSetup
 
 variable {S : PerimSetup d}
 
-/-! ### Same infinite cluster -/
+/-! ### The infinite cluster -/
 
-/-- The endpoints of a good letter lie in the infinite cluster. -/
+/-- The endpoints of a good bond lie in the infinite cluster. -/
 private theorem endpoints_mem_infiniteCluster {ω : Config d} {u : Site d → ℝ} {o : Site d}
     {b : Bond d} (h : S.IsGoodLetter ω u o b) :
     b.1 ∈ infiniteCluster ω ∧ b.1 + unitVec b.2 ∈ infiniteCluster ω := by
@@ -55,8 +54,8 @@ private theorem endpoints_mem_infiniteCluster {ω : Config d} {u : Site d → �
       exact hc.1)
   exact ⟨h.2.2.1, Set.Infinite.mono (fun _ hz => hr.symm.trans hz) h.2.2.1⟩
 
-/-- Off the letter `β i (w i)`, an open bond of `setWord β true ω' w` in the zone of the `i`-th
-position is open in `ω'`: no other letter of `w` lies in this zone. -/
+/-- Let a bond of `setWord β true ω' w` in the zone of the `i`-th position be open and differ
+from `β i (w i)`. Then it is open in `ω'`, since no other chosen bond lies in this zone. -/
 private theorem restrictConfig_setWord_le {P : Finset (Site d × Fin S.L)}
     (hsep : ∀ π ∈ P, ∀ π' ∈ P, π ≠ π' → SupSeparated S.K₀ π.1 π'.1) {ω' : Config d}
     {w : Fin #P → Fin S.q} (i : Fin #P) {c : Bond d}
@@ -73,8 +72,8 @@ private theorem restrictConfig_setWord_le {P : Finset (Site d × Fin S.L)}
       (S.letter_mem_zone (P.equivFin.symm j).1.1 (P.equivFin.symm j).1.2 (w j)))
   · rwa [setWord_apply_of_notMem hr] at hω
 
-/-- **Same infinite cluster.** Opening the letters of two words, all good for the resulting
-configurations, gives configurations with the same infinite cluster. -/
+/-- Opening the bonds of two choices in `ω'`, all good for the resulting configurations, gives
+two configurations with the same infinite cluster. -/
 private theorem infiniteCluster_setWord_eq {P : Finset (Site d × Fin S.L)}
     (hsep : ∀ π ∈ P, ∀ π' ∈ P, π ≠ π' → SupSeparated S.K₀ π.1 π'.1) {ω' : Config d}
     {w₁ w₂ : Fin #P → Fin S.q} {u₁ u₂ : Site d → ℝ}
@@ -106,11 +105,11 @@ private theorem infiniteCluster_setWord_eq {P : Finset (Site d × Fin S.L)}
   · rcases hb with hb | hb
     exacts [hbyp w₁ u₁ h₁ b hb, hbyp w₂ u₂ h₂ b hb]
 
-/-! ### Face reduction -/
+/-! ### The reduced potential -/
 
-/-- **Face reduction.** For a certificate of `ω` with potential `u`, there is a finitely
-supported `ũ` with `L ũ = 0` on the infinite cluster off `T`, vanishing at the observed sites of
-the positions, with the same increments as `u` across the letters of the positions. -/
+/-- For a certificate of `ω` with potential `u`, there is a finitely supported `ũ` with
+`Δ_ω ũ = 0` on the infinite cluster off `T`, vanishing at the observed sites of the positions,
+with the same drops as `u` across the candidate bonds of the positions. -/
 private theorem exists_reduced_potential {ρ : Site d} {n m : ℕ} {C₁ C₂ Cstar : ℝ}
     {P : Finset (Site d × Fin S.L)} {T R : Finset (Site d)} {ω : Config d} {w : Site d →₀ ℚ}
     {A : Finset (Site d)} {τ : Site d}
@@ -164,11 +163,10 @@ private theorem exists_reduced_potential {ρ : Site d} {n m : ℕ} {C₁ C₂ Cs
 
 /-! ### Splitting the changed bonds -/
 
-/-- **Splitting the changed bonds.** Let the bonds `β i k` be pairwise distinct and let the
-words `w₁, w₂` differ on `D`. If `a + ∑_e (σ_e c_e) F e = 0`, the sum running over the letters
-of `w₁` and `w₂` on `D`, with `σ = 1` on the letters of `w₁` and `σ = -1` on those of `w₂`, then
-`∑_{i ∈ D} (-c_{β i (w₂ i)}) F (β i (w₂ i))` lies in `M ⊔ N` whenever `a ∈ M` and the
-`F (β i (w₁ i))`, `i ∈ D`, lie in `N`. -/
+/-- Let the bonds `β i k` be pairwise distinct and let the choices `w₁, w₂` differ on `D`. Let
+`a + ∑_e (σ_e c_e) F e = 0`, the sum running over the chosen bonds of `w₁` and `w₂` on `D`, with
+`σ = 1` on those of `w₁` and `σ = -1` on those of `w₂`. If `a ∈ M` and `F (β i (w₁ i)) ∈ N` for
+`i ∈ D`, then `∑_{i ∈ D} (-c_{β i (w₂ i)}) F (β i (w₂ i))` lies in `M ⊔ N`. -/
 private theorem mem_sup_of_relation {E : Type*} [AddCommGroup E] [Module ℝ E] {ι : Type*}
     {q : ℕ} {β : ι → Fin q → Bond d}
     (hβ : Function.Injective fun x : ι × Fin q => β x.1 x.2) {w₁ w₂ : ι → Fin q}
@@ -205,13 +203,13 @@ private theorem mem_sup_of_relation {E : Type*} [AddCommGroup E] [Module ℝ E] 
 
 end PerimSetup
 
-/-! ### The deletion relation -/
+/-! ### The relation -/
 
-/-- **Deletion relation between two word origins.** Let `w₁, w₂` be word origins of `ω'` for a
-frame `(P, T, R)`, and `ω₁` the configuration `ω'` with the letters of `w₁` opened. Some
-combination with nonzero coefficients of the observed Green potentials of `ω₁` of the letters
-`β i (w₂ i)`, over the positions `i` where the words differ, lies in the span of the observed
-Green potentials of the poles in `T` and of the letters of `w₁`. -/
+/-- Let `w₁, w₂` be two choices closed in `ω'` whose opening gives a configuration of the frame
+set in which they are forward choices, and let `ω₁` be `ω'` with the bonds of `w₁` opened. A
+linear combination with nonzero coefficients of the observed Green potentials of `ω₁` of the
+bonds `β i (w₂ i)`, over the positions `i` where the choices differ, lies in the span of the
+observed Green potentials of the charges at the sites of `T` and of the bonds `β i (w₁ i)`. -/
 theorem PerimSetup.frame_relation (S : PerimSetup d) (hd : 2 ≤ d) {ρ : Site d} {n m : ℕ}
     {C₁ C₂ Cstar : ℝ} {P : Finset (Site d × Fin S.L)} {T R : Finset (Site d)} {ω' : Config d}
     {w₁ w₂ : Fin #P → Fin S.q}

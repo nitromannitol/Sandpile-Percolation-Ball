@@ -4,47 +4,32 @@ import SandpilePercolationBall.Percolation.LaplacianMap
 import Mathlib.Algebra.Module.Submodule.Union
 
 /-!
-# The perimeter event
+# The outer boundary event
 
-Tiles of side `l` are indexed by `ℤ^d` (`tileIndex`). Let `w` be a real function vanishing
-outside a finite set `S` of sites of the infinite cluster `V`, and let `A` be a finite set of
-*allowed* tiles containing every tile where `L w ≠ 0`. The marked tiles are the tiles of the
-nonzero values of `w` together with the allowed tiles, and `C` is a component of the marked tiles
-under sup-distance adjacency of range two. Write `F` for the filled thickening of `C` and
-`N = #(∂F)` for the number of its outgoing oriented edges.
+A form of the event of Definition 6.16, whose probability tends to one by Lemma 6.17. Tiles of
+side `l` are indexed by `ℤ^d` (`tileIndex`). Let `w` be a real function vanishing outside a finite
+set `S` of vertices of the infinite cluster `V`, and let `A` be a finite set of tiles such that
+`Δ w` is supported in the tiles of `A`. Let `C` be a component of `A` together with the tiles
+where `w` is nonzero, for adjacency `|t - t'|_∞ ≤ 2`. Let `F` be the filled set of `C` and `N` the
+number of bonds leaving `F`.
 
-The perimeter event `perimEvent l ρ n C₁ C₂ C_*` asks that simultaneously for all such `w`, `A`
-and components `C` with `N ≥ n` and some tile within sup distance `C_* N` of the root `ρ`:
+The event `perimEvent l ρ n C₁ C₂ C_*` asks that for all such `w`, `A` and `C` with `N ≥ n` and
+some tile of `C` within sup distance `C_* N` of the root `ρ`:
 
-* (first line) `N ≤ C₁ b₀`, when all `b₀` allowed tiles of `C` lie within sup distance five of
-  the base point of a bond of `∂F`;
-* (second line) `N ≤ C₂ j M^(d-1)`, when the allowed tiles are exactly the tiles of index cubes
-  of radius `M ≥ 1` about centres `Y` on a row with gaps at least three between the cubes, and
-  `j` of the centres lie in `C`.
+* `N ≤ C₁ b₀` if all `b₀` tiles of `A` in `C` lie within sup distance five of the base point of a
+  bond leaving `F`, as in Definition 6.16(a);
+* `N ≤ C₂ j M^(d-1)` if `A` is the union of the cubes of radius `M ≥ 1` about `j` centers on a row,
+  at mutual distance at least `2M + 3`, as in Definition 6.16(b).
 
 The constants do not depend on `C_*`.
 
 ## Measurability
 
-The hypotheses on `(w, S, A)` depend on `ω` only through the states of finitely many bonds and
-the memberships of finitely many sites in `V`, and the conclusion depends on `w` only through the
-set of its nonzero values. A real `w` may be replaced by a rational one with the same nonzero
-values and with `L w' = 0` wherever `L w = 0`: compose `w` with a `ℚ`-linear functional
-`φ : ℝ → ℚ` which does not vanish at the finitely many nonzero values of `w`
-(`Module.exists_dual_forall_apply_ne_zero`), so that `L (φ ∘ w) = φ ∘ L w`. Hence the event is a
-countable intersection over finitely supported rational functions, finite sets of tiles and tiles
-of measurable events (`measurableSet_perimEvent`).
-
-## Main definitions
-
-* `perimEvent l ρ n C₁ C₂ C_*`: the configurations satisfying both lines of (perim), that is
-  `PerimAt ω l ρ n C₁ C₂ C_*` (with `PerimLineOne`, `PerimLineTwo`).
-
-## Main statements
-
-* `exists_rat_nonzero_iff`: rational replacements with the same nonzero values.
-* `markedTiles_congr`: the marked tiles depend only on the nonzero values of `w`.
-* `measurableSet_perimEvent`: the perimeter event is measurable.
+Replacing `w` by a rational function with the same nonzero values and `Δ w' = 0` wherever
+`Δ w = 0` is done as in Step 1 in the proof of Lemma 6.17: compose `w` with a `ℚ`-linear functional
+`ℝ → ℚ` that is nonzero at the finitely many nonzero values of `w`
+(`Module.exists_dual_forall_apply_ne_zero`). Hence the event is a countable intersection of
+events over rational functions and finite sets of tiles (`measurableSet_perimEvent`).
 -/
 
 namespace SandpileBall
@@ -53,10 +38,10 @@ open Finset MeasureTheory
 
 variable {d : ℕ}
 
-/-! ### The perimeter event -/
+/-! ### The outer boundary event -/
 
-/-- **The perimeter event** at the root `ρ` with threshold `n`, constants `C₁, C₂` and range
-factor `C_*`: both lines of (perim) hold (`PerimAt`). -/
+/-- **The outer boundary event** at the root `ρ` with threshold `n`, constants `C₁, C₂` and range
+factor `C_*`: both properties of Definition 6.16 hold in the form of `PerimAt`. -/
 def perimEvent (l : ℕ) (ρ : Site d) (n : ℕ) (C₁ C₂ Cstar : ℝ) : Set (Config d) :=
   {ω | PerimAt ω l ρ n C₁ C₂ Cstar}
 
@@ -66,7 +51,8 @@ theorem mem_perimEvent {ω : Config d} {l : ℕ} {ρ : Site d} {n : ℕ} {C₁ C
 
 /-! ### Rational replacements -/
 
-/-- The marked tiles depend only on the nonzero values of `w`. -/
+/-- The tiles of `A` together with the tiles where `w` is nonzero depend only on the nonzero
+values of `w`. -/
 theorem markedTiles_congr {l : ℕ} {w w' : Site d → ℝ} {S S' A : Finset (Site d)}
     (hS : ∀ x ∉ S, w x = 0) (hS' : ∀ x ∉ S', w' x = 0) (hw : ∀ x, w x ≠ 0 ↔ w' x ≠ 0) :
     markedTiles l w S A = markedTiles l w' S' A := by
@@ -80,8 +66,8 @@ theorem markedTiles_congr {l : ℕ} {w w' : Site d → ℝ} {S S' A : Finset (Si
     exact (hw x).2 hx (hS x h)
 
 /-- **Rational replacement.** For a real function `w` vanishing outside a finite set `S`, there
-is a finitely supported rational function `w'` with the same nonzero values, whose Laplacian
-vanishes wherever that of `w` does, for every configuration. -/
+is a finitely supported rational function `w'` with the same nonzero values and `Δ w' = 0`
+wherever `Δ w = 0`, for every configuration. -/
 theorem exists_rat_nonzero_iff {w : Site d → ℝ} {S : Finset (Site d)} (hS : ∀ x ∉ S, w x = 0) :
     ∃ w' : Site d →₀ ℚ, (∀ x, (w' x : ℝ) ≠ 0 ↔ w x ≠ 0) ∧
       ∀ (ω : Config d) (x : Site d), laplacian ω w x = 0 →
@@ -114,8 +100,7 @@ theorem exists_rat_nonzero_iff {w : Site d → ℝ} {S : Finset (Site d)} (hS : 
 section Measurability
 
 open scoped Classical in
-/-- The hypotheses of the perimeter bound on a rational function `w` and allowed tiles `A`:
-`w` is supported in the infinite cluster and `L w ≠ 0` only on allowed tiles. -/
+/-- The function `w` is supported in the infinite cluster and `Δ w ≠ 0` only on the tiles of `A`. -/
 def IsAllowedRat (ω : Config d) (l : ℕ) (w : Site d →₀ ℚ) (A : Finset (Site d)) : Prop :=
   (∀ x ∈ w.support, x ∈ infiniteCluster ω) ∧
     ∀ x, laplacian ω (fun y => (w y : ℝ)) x ≠ 0 → tileIndex l x ∈ A
@@ -127,7 +112,7 @@ theorem measurable_isAllowedRat (l : ℕ) (w : Site d →₀ ℚ) (A : Finset (S
     measurable_const)
   exact (measurable_laplacian_eq _ x 0).not
 
-/-- A real instance of the hypotheses yields a rational instance with the same marked tiles. -/
+/-- A real function with these properties gives a rational one with the same nonzero values. -/
 theorem exists_isAllowedRat {ω : Config d} {l : ℕ} {w : Site d → ℝ} {S A : Finset (Site d)}
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) (hS : ∀ x ∉ S, w x = 0)
     (hA : ∀ x, laplacian ω w x ≠ 0 → tileIndex l x ∈ A) :
@@ -142,7 +127,7 @@ theorem exists_isAllowedRat {ω : Config d} {l : ℕ} {w : Site d → ℝ} {S A 
     exact (hw' x).1 h₁ (hS x h)
   · simp only [Finsupp.notMem_support_iff.1 hx, Rat.cast_zero]
 
-/-- A rational instance is a real instance. -/
+/-- A rational function with these properties is a real one. -/
 theorem IsAllowedRat.real {ω : Config d} {l : ℕ} {w : Site d →₀ ℚ} {A : Finset (Site d)}
     (h : IsAllowedRat ω l w A) :
     ((w.support : Set (Site d)) ⊆ infiniteCluster ω) ∧
@@ -150,7 +135,7 @@ theorem IsAllowedRat.real {ω : Config d} {l : ℕ} {w : Site d →₀ ℚ} {A :
       ∀ x, laplacian ω (fun y => (w y : ℝ)) x ≠ 0 → tileIndex l x ∈ A :=
   ⟨fun x hx => h.1 x hx, fun x hx => by simp [Finsupp.notMem_support_iff.1 hx], h.2⟩
 
-/-- **First line as a countable conjunction.** -/
+/-- Property (a) as a countable conjunction. -/
 theorem perimLineOne_iff {ω : Config d} {l : ℕ} {ρ : Site d} {n : ℕ} {C₁ Cstar : ℝ} :
     PerimLineOne ω l ρ n C₁ Cstar ↔ ∀ (w : Site d →₀ ℚ) (A : Finset (Site d)) (τ : Site d),
       IsAllowedRat ω l w A → (fun C : Finset (Site d) =>
@@ -169,7 +154,7 @@ theorem perimLineOne_iff {ω : Config d} {l : ℕ} {ρ : Site d} {n : ℕ} {C₁
     rw [hmark A]
     exact h w' A τ hw'
 
-/-- **Second line as a countable conjunction.** -/
+/-- Property (b) as a countable conjunction. -/
 theorem perimLineTwo_iff {ω : Config d} {l : ℕ} {ρ : Site d} {n : ℕ} {C₂ Cstar : ℝ} :
     PerimLineTwo ω l ρ n C₂ Cstar ↔ ∀ (w : Site d →₀ ℚ) (Y : Finset (Site d)) (M : ℕ)
       (τ : Site d), IsAllowedRat ω l w (Y.biUnion fun y => boxFinsetAt y M) →
@@ -192,7 +177,7 @@ theorem perimLineTwo_iff {ω : Config d} {l : ℕ} {ρ : Site d} {n : ℕ} {C₂
     rw [hmark]
     exact h w' Y M τ hw' hM hrow hgap
 
-/-- **Measurability of the perimeter event.** -/
+/-- **Measurability of the outer boundary event.** -/
 theorem measurableSet_perimEvent (l : ℕ) (ρ : Site d) (n : ℕ) (C₁ C₂ Cstar : ℝ) :
     MeasurableSet (perimEvent (d := d) l ρ n C₁ C₂ Cstar) := by
   have h : perimEvent (d := d) l ρ n C₁ C₂ Cstar =

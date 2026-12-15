@@ -3,19 +3,14 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdTail
 /-!
 # Stretched exponential bounds
 
-A function `f` has a *stretched exponential bound* when `f(s) ≤ C exp(-s^c / C)` for all `s ≥ 1`,
-for some constants `C, c > 0`. Such bounds are stable under the operations used to assemble the
-failure probabilities of the tile tests:
+A function `f` has a *stretched exponential bound* when `f(s) ≤ C exp(-s^c / C)` for all `s ≥ 1`
+and some constants `C, c > 0`, like the tail of a minimal scale. Such bounds are stable under the
+operations used to assemble the failure probabilities of the tile tests:
 
 * sums: the exponent becomes the smaller one and the constants add up;
 * multiplication by a nonnegative constant;
-* multiplication by a power `s^m`: `s^m exp(-s^c / C) ≤ B exp(-s^c / (2C))`, since a stretched
-  exponential beats every power;
+* multiplication by a power `s^m`, since `s^m exp(-s^c / C) ≤ B exp(-s^c / (2C))` for some `B`;
 * substitution `s ↦ s^μ` with `μ > 0`: the exponent becomes `μ c`.
-
-## Main definitions
-
-* `StretchedExpBound f`: `f(s) ≤ C exp(-s^c / C)` for `s ≥ 1`, for some `C, c > 0`.
 -/
 
 namespace SandpileBall

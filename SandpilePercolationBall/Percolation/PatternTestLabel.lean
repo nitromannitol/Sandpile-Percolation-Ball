@@ -4,38 +4,19 @@ import SandpilePercolationBall.Percolation.SparseFailuresIndep
 /-!
 # Local membership labels
 
-Membership in the infinite cluster `C∞` is not a local property of the configuration. Its local
-substitute at the cube `Q_R(c)` of center `c` and size `R` is the *local label*: a site `x` is
-labelled when it is joined, by an open path with both endpoints of every bond in `Q_R(c)`, to the
-boundary layer of `Q_R(c)`, that is to a site `w` with `|w_i - c_i| ≥ R` for some coordinate `i`.
-A site outside `Q_R(c)` is labelled. The label only depends on the bonds with base point in
-`Q_R(c)`, which are the bonds of `bondsNear c R`.
+Membership in the infinite cluster `C∞` is not determined by finitely many bonds. At the cube
+`Q_R(c)` of center `c` and size `R`, a site `x` is *labeled* if it is joined by an open path
+with both endpoints of every bond in `Q_R(c)` to a site `w` with `|w_i - c_i| ≥ R` for some `i`.
+A site outside `Q_R(c)` is labeled. The label depends only on the bonds of `bondsNear c R`.
 
-Every site of `C∞` is labelled at every scale: its open cluster leaves the finite cube, and the
-part of an open path before its first exit ends on the boundary layer. Labels decrease with the
-scale, and a site labelled at arbitrarily large scales has an unbounded, hence infinite, open
-cluster. Therefore `x ∈ C∞` if and only if `x` is labelled at every scale. In particular, if the
-labels at a sequence of unbounded scales `R_j` agree at `x` from each scale to the next, then the
-label of `x` at the scale `R_0` is its membership in `C∞` (consistency to infinity). Nothing
-beyond this agreement is needed: the agreement fails exactly for the sites with a finite open
-cluster reaching the boundary layer at one scale but not at the next.
+Every site of `C∞` is labeled at every size. Labels decrease as the size grows, and a site
+labeled at arbitrarily large sizes has an unbounded, hence infinite, open cluster. So `x ∈ C∞`
+if and only if `x` is labeled at every size. In particular, if the labels of `x` at unbounded
+sizes `R_j` agree from each size to the next, then the label of `x` at `R_0` is its membership
+in `C∞`. The agreement fails exactly for the sites with a finite open cluster that reaches the
+boundary at one size but not at the next.
 
-Labels are covariant under the shifts of configurations: the label of `x` at `Q_R(c)` for
-`shiftConfig v ω` is the label of `x + v` at `Q_R(c + v)` for `ω`.
-
-## Main definitions
-
-* `localLabel ω c R x`: the local label of `x` at the cube `Q_R(c)`.
-* `labelsAgree c r R R' ω`: the labels at the scales `R` and `R'` agree on `Q_r(c)`.
-
-## Main statements
-
-* `dependsOn_localLabel`, `dependsOn_labelsAgree`: locality.
-* `localLabel_of_mem_infiniteCluster`, `localLabel.mono`,
-  `mem_infiniteCluster_of_forall_exists_localLabel`, `mem_infiniteCluster_iff_forall_localLabel`.
-* `localLabel_iff_mem_infiniteCluster_of_iff_succ`,
-  `localLabel_iff_mem_infiniteCluster_of_labelsAgree`: consistency to infinity.
-* `localLabel_shiftConfig`: translation covariance.
+The label of `x` at `Q_R(c)` for `shiftConfig v ω` is the label of `x + v` at `Q_R(c + v)` for `ω`.
 -/
 
 open Filter
@@ -66,13 +47,13 @@ theorem add_mem_bondsNear_add_iff {z v x : Site d} {i : Fin d} {r : ℝ} :
 /-! ### Local labels -/
 
 /-- The *local label* of `x` at the cube of center `c` and size `R`: the site `x` is joined by an
-open path inside the cube to a site `w` of its boundary layer, `|w_i - c_i| ≥ R` for some `i`.
-Every site outside the cube is labelled. -/
+open path inside the cube to a site `w` with `|w_i - c_i| ≥ R` for some `i`. Every site
+outside the cube is labeled. -/
 def localLabel (ω : Config d) (c : Site d) (R : ℕ) (x : Site d) : Prop :=
   ∃ w, (openGraphIn ω (latticeCube c R)).Reachable x w ∧ ∃ i, (R : ℤ) ≤ |w i - c i|
 
-/-- **Locality.** The local label at the cube of center `c` and size `R` only depends on the
-bonds of `bondsNear c R`. -/
+/-- The local label at the cube of center `c` and size `R` only depends on the bonds of
+`bondsNear c R`. -/
 theorem dependsOn_localLabel (c : Site d) (R : ℕ) (x : Site d) :
     DependsOn (fun ω : Config d => localLabel ω c R x) (bondsNear c R) := by
   intro ω ω' h
@@ -85,7 +66,8 @@ lemma localLabel_congr {ω ω' : Config d} (h : ∀ b ∈ bondsNear c R, ω b = 
   (dependsOn_localLabel c R x h).to_iff
 
 /-- A site joined by an open path to a site outside the cube of center `c` and size `R` is
-labelled at this cube: the part of the path before its first exit ends on the boundary layer. -/
+labeled at this cube: the part of the path before its first exit ends at a site `w` with
+`|w_i - c_i| ≥ R` for some `i`. -/
 theorem localLabel_of_reachable_notMem {u : Site d} (hxu : (openGraph ω).Reachable x u)
     (hu : u ∉ latticeCube c R) : localLabel ω c R x := by
   by_cases hx : x ∈ latticeCube c R
@@ -100,19 +82,19 @@ theorem localLabel_of_reachable_notMem {u : Site d} (hxu : (openGraph ω).Reacha
     obtain ⟨i, hi⟩ := hx
     exact ⟨x, .refl x, i, hi.le⟩
 
-/-- A labelled site is joined by an open path to a site at sup-distance at least `R` from `c`. -/
+/-- A labeled site is joined by an open path to a site at sup-distance at least `R` from `c`. -/
 lemma localLabel.exists_mem_cluster (h : localLabel ω c R x) :
     ∃ w ∈ cluster ω x, ∃ i, (R : ℤ) ≤ |w i - c i| := by
   obtain ⟨w, hxw, hw⟩ := h
   exact ⟨w, hxw.mono (openGraphIn_le_openGraph ω _), hw⟩
 
-/-- Every site of the infinite cluster is labelled, at every cube. -/
+/-- Every site of the infinite cluster is labeled, at every cube. -/
 theorem localLabel_of_mem_infiniteCluster (hx : x ∈ infiniteCluster ω) :
     localLabel ω c R x := by
   obtain ⟨u, hu, huQ⟩ := (Set.Infinite.sdiff hx (finite_latticeCube c R)).nonempty
   exact localLabel_of_reachable_notMem hu huQ
 
-/-- **Monotonicity.** Local labels decrease with the size of the cube. -/
+/-- Local labels decrease with the size of the cube. -/
 theorem localLabel.mono {R' : ℕ} (h : localLabel ω c R' x) (hR : R ≤ R') :
     localLabel ω c R x := by
   obtain ⟨w, hxw, i, hi⟩ := h
@@ -124,7 +106,7 @@ theorem localLabel.mono {R' : ℕ} (h : localLabel ω c R' x) (hR : R ≤ R') :
     exact ⟨w, hxw, i, hi⟩
   · exact localLabel_of_reachable_notMem (hxw.mono (openGraphIn_le_openGraph ω _)) hw
 
-/-- A site labelled at cubes of center `c` and arbitrarily large sizes is in the infinite
+/-- A site labeled at cubes of center `c` and arbitrarily large sizes is in the infinite
 cluster: its open cluster is unbounded. -/
 theorem mem_infiniteCluster_of_forall_exists_localLabel
     (h : ∀ N : ℕ, ∃ R, N ≤ R ∧ localLabel ω c R x) : x ∈ infiniteCluster ω := by
@@ -141,18 +123,18 @@ theorem mem_infiniteCluster_of_forall_exists_localLabel
   push_cast at h₄
   omega
 
-/-- A site is in the infinite cluster exactly when it is labelled at every cube of center
+/-- A site is in the infinite cluster exactly when it is labeled at every cube of center
 `c`. -/
 theorem mem_infiniteCluster_iff_forall_localLabel :
     x ∈ infiniteCluster ω ↔ ∀ R, localLabel ω c R x :=
   ⟨fun hx _ => localLabel_of_mem_infiniteCluster hx,
     fun h => mem_infiniteCluster_of_forall_exists_localLabel fun N => ⟨N, le_rfl, h N⟩⟩
 
-/-! ### Consistency to infinity -/
+/-! ### Agreement of labels at unbounded sizes -/
 
-/-- **Consistency to infinity.** Let `R_j` be unbounded sizes. If the label of `x` at the cube of
-center `c` and size `R_j` equals its label at size `R_{j+1}` for every `j`, then its label at size
-`R_0` is its membership in the infinite cluster. -/
+/-- Let `R_j` be unbounded sizes. If the label of `x` at the cube of center `c` and size `R_j`
+equals its label at size `R_{j+1}` for every `j`, then its label at size `R_0` is its membership
+in the infinite cluster. -/
 theorem localLabel_iff_mem_infiniteCluster_of_iff_succ {R : ℕ → ℕ} (hR : ∀ N, ∃ j, N ≤ R j)
     (h : ∀ j, localLabel ω c (R j) x ↔ localLabel ω c (R (j + 1)) x) :
     localLabel ω c (R 0) x ↔ x ∈ infiniteCluster ω := by
@@ -170,16 +152,16 @@ theorem localLabel_iff_mem_infiniteCluster_of_iff_succ {R : ℕ → ℕ} (hR : �
 def labelsAgree (c : Site d) (r R R' : ℕ) (ω : Config d) : Prop :=
   ∀ x ∈ latticeCube c r, localLabel ω c R x ↔ localLabel ω c R' x
 
-/-- **Consistency to infinity.** Let `R_j` be unbounded sizes. If the labels at the sizes `R_j`
-and `R_{j+1}` agree on the cube of center `c` and size `r` for every `j`, then on this cube the
-labels at size `R_0` are the memberships in the infinite cluster. -/
+/-- Let `R_j` be unbounded sizes. If the labels at the sizes `R_j` and `R_{j+1}` agree on the
+cube of center `c` and size `r` for every `j`, then on this cube the labels at size `R_0` are the
+memberships in the infinite cluster. -/
 theorem localLabel_iff_mem_infiniteCluster_of_labelsAgree {r : ℕ} {R : ℕ → ℕ}
     (hR : ∀ N, ∃ j, N ≤ R j) (h : ∀ j, labelsAgree c r (R j) (R (j + 1)) ω)
     (hx : x ∈ latticeCube c r) : localLabel ω c (R 0) x ↔ x ∈ infiniteCluster ω :=
   localLabel_iff_mem_infiniteCluster_of_iff_succ hR fun j => h j x hx
 
-/-- **Locality** of the agreement of labels: for `R ≤ R'` it only depends on the bonds of
-`bondsNear c R'`. -/
+/-- For `R ≤ R'`, the agreement of the labels at the sizes `R` and `R'` only depends on the
+bonds of `bondsNear c R'`. -/
 theorem dependsOn_labelsAgree (c : Site d) (r : ℕ) {R R' : ℕ} (hR : R ≤ R') :
     DependsOn (labelsAgree c r R R') (bondsNear c R') := by
   intro ω ω' h
@@ -188,7 +170,7 @@ theorem dependsOn_labelsAgree (c : Site d) (r : ℕ) {R R' : ℕ} (hR : R ≤ R'
   exact propext (forall₂_congr fun x _ => by rw [localLabel_congr h' x, localLabel_congr h x])
 
 /-- The labels at the sizes `R ≤ R'` disagree only at sites outside the infinite cluster which are
-labelled at size `R`. -/
+labeled at size `R`. -/
 theorem labelsAgree_of_forall {r R R' : ℕ} (hR : R ≤ R')
     (h : ∀ x ∈ latticeCube c r, localLabel ω c R x → x ∈ infiniteCluster ω) :
     labelsAgree c r R R' ω := fun x hx =>
@@ -196,7 +178,7 @@ theorem labelsAgree_of_forall {r R R' : ℕ} (hR : R ≤ R')
 
 /-! ### Translation covariance -/
 
-/-- **Translation covariance** of the local labels. -/
+/-- Local labels commute with shifts of configurations. -/
 theorem localLabel_shiftConfig {v : Site d} :
     localLabel (shiftConfig v ω) c R x ↔ localLabel ω (c + v) R (x + v) := by
   have habs : ∀ w : Site d, ∀ i, |(w + v) i - (c + v) i| = |w i - c i| := fun w i => by

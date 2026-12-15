@@ -5,30 +5,29 @@ import SandpilePercolationBall.Combinatorics.ThinExtensionGeometry
 import SandpilePercolationBall.Green.Normalized
 
 /-!
-# The good event of the perimeter bound and Green functions
+# The good event and Green functions
 
 ## Green functions
 
-Almost surely a normalized Green function exists (`ae_exists_isNormalizedGreenFunction`). The
-configurations outside a measurable null hull of the exceptional set form a measurable set of full
-measure on which a normalized Green function exists (`normalizedGreenSet`), and a choice of it
-is `normalizedGreen`.
+Almost surely a Green function normalized at infinity exists
+(`ae_exists_isNormalizedGreenFunction`). Outside a measurable null set there is one, which gives
+the measurable set `normalizedGreenSet` of full measure, and `normalizedGreen` is a choice of it.
 
 ## The good event
 
-Let `fail l j τ` be a sparse failure family (`IsSparseFailureFamily`), a tile `τ` being irregular
-when `ω ∈ fail l j τ` for some `j`. The good event `perimGood fail l ρ C_* n` asks that every
-connected (sup-distance two) set of at least `n / (2d)` tile indices meeting the box of radius
-`R #A`, with `R = 1 + 2d(⌈C_*⌉ + 1) + |ρ|₁`, contains at most a fraction
-`ε = 1 / (8 (d + 1) 9^d)` of irregular tiles. It is measurable (`measurableSet_perimGood`) and
-for tile sides `l` beyond a threshold its probability tends to one as `n → ∞`
-(`tendsto_perimGood`), by the sparse failure bound.
+Let `fail l j τ` be a sparse failure family (`IsSparseFailureFamily`). A tile `τ` is irregular
+when `ω ∈ fail l j τ` for some `j`. The good event `perimGood fail l ρ C_* n` asks that every set
+of at least `n / (2d)` tile indices that is connected for adjacency `|t - t'|_∞ ≤ 2` and meets the
+box of radius `R #A`, with `R = 1 + 2d(⌈C_*⌉ + 1) + |ρ|₁`, has at most a fraction
+`ε = 1 / (8 (d + 1) 9^d)` of irregular tiles. It is measurable (`measurableSet_perimGood`), and
+for large tile sides `l` its probability tends to one as `n → ∞` (`tendsto_perimGood`). It plays
+the role of the complement of the events `ℐ(F)` of Step 2 in the proof of Lemma 6.17.
 
-On the good event, for a connected set `C` of tiles within `C_* N` of the root whose filled
-thickening has `N ≥ n` boundary bonds, the inner endpoints within sup distance one of an
-irregular tile number at most `N / (8d)` (`card_filter_irregular_le_of_mem_perimGood`): they lie
-within one of the irregular tiles of the thickening of the inner endpoints, a connected set of
-between `N / (2d)` and `3^d N` tiles.
+On the good event, let `C` be a connected set of tiles within `C_* N` of the root whose filled set
+has `N ≥ n` bonds leaving it. Then at most `N / (8d)` inner endpoints are within sup distance one
+of an irregular tile (`card_filter_irregular_le_of_mem_perimGood`). Indeed, they lie within one of
+an irregular tile of the sup-distance one neighborhood of the set of inner endpoints, which is
+connected and has between `N / (2d)` and `3^d N` tiles.
 -/
 
 namespace SandpileBall
@@ -39,8 +38,8 @@ variable {d : ℕ}
 
 /-! ### Green functions almost surely -/
 
-/-- A measurable set of configurations admitting a normalized Green function with conductivity
-`a`: the complement of a measurable hull of the configurations without one. -/
+/-- A measurable set of configurations admitting a normalized Green function for the
+conductivity `a`: the complement of a measurable null set containing those without one. -/
 def normalizedGreenSet (p : unitInterval) (a : ℝ) : Set (Config d) :=
   (toMeasurable (percolation d p) {ω | ¬∃ g, IsNormalizedGreenFunction d a ω g})ᶜ
 
@@ -54,8 +53,8 @@ theorem exists_isNormalizedGreenFunction_of_mem_normalizedGreenSet {p : unitInte
   by_contra hne
   exact h (subset_toMeasurable _ _ hne)
 
-/-- **Green functions almost surely.** Given the Green function estimate of Dario and Gu, the
-configurations of `normalizedGreenSet` with `a = θκ` have full measure. -/
+/-- Given the Green function estimate of Dario and Gu, the set `normalizedGreenSet` with
+`a = θκ` has full measure. -/
 theorem measure_normalizedGreenSet_compl (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hgreen : GreenFunctionEstimate d p κ) :
     percolation d p (normalizedGreenSet p (homogenizedConductivity d p κ))ᶜ = 0 := by
@@ -83,22 +82,21 @@ theorem isNormalizedGreenFunction_normalizedGreen {a : ℝ} {ω : Config d}
 
 /-! ### The good event -/
 
-/-- The proportion `1 / (8 (d + 1) 9^d)` of irregular tiles tolerated by the good event. -/
+/-- The fraction `1 / (8 (d + 1) 9^d)` of irregular tiles allowed by the good event. -/
 noncomputable def perimSparseFrac (d : ℕ) : ℝ := 1 / (8 * ((d : ℝ) + 1) * 9 ^ d)
 
 theorem perimSparseFrac_pos (d : ℕ) : 0 < perimSparseFrac d := by
   unfold perimSparseFrac
   positivity
 
-/-- The range factor `1 + 2d(⌈C_*⌉ + 1) + |ρ|₁` of the good event at the root `ρ`. -/
+/-- The factor `1 + 2d(⌈C_*⌉ + 1) + |ρ|₁` giving the range of the good event at the root `ρ`. -/
 noncomputable def perimSparseRadius (ρ : Site d) (Cstar : ℝ) : ℕ :=
   1 + 2 * d * (⌈Cstar⌉₊ + 1) + ∑ i, (ρ i).natAbs
 
 open scoped Classical in
-/-- **The good event** at the root `ρ` with range factor `C_*` and threshold `n`: every
-connected set `A` of at least `n / (2d)` tile indices meeting the box of radius `R #A` about the
-origin, `R = perimSparseRadius ρ C_*`, contains at most `ε #A` irregular tiles,
-`ε = perimSparseFrac d`. -/
+/-- The good event at the root `ρ` with range factor `C_*` and threshold `n`: every connected set
+`A` of at least `n / (2d)` tile indices meeting the box of radius `R #A` about the origin, with
+`R = perimSparseRadius ρ C_*`, has at most `ε #A` irregular tiles, `ε = perimSparseFrac d`. -/
 def perimGood (fail : ℕ → ℕ → Site d → Set (Config d)) (l : ℕ) (ρ : Site d) (Cstar : ℝ)
     (n : ℕ) : Set (Config d) :=
   {ω | ∀ A : Finset (Site d), IsConnectedFor (supAdj 2) A → n / (2 * d) ≤ #A →
@@ -107,7 +105,7 @@ def perimGood (fail : ℕ → ℕ → Site d → Set (Config d)) (l : ℕ) (ρ :
 
 variable {p : unitInterval} {fail : ℕ → ℕ → Site d → Set (Config d)} {C c : ℝ}
 
-/-- **Measurability of the good event.** -/
+/-- The good event is measurable. -/
 theorem measurableSet_perimGood (hfail : IsSparseFailureFamily p fail C c) {l : ℕ} (hl : 0 < l)
     (ρ : Site d) (Cstar : ℝ) (n : ℕ) : MeasurableSet (perimGood fail l ρ Cstar n) := by
   classical
@@ -131,7 +129,7 @@ theorem measurableSet_perimGood (hfail : IsSparseFailureFamily p fail C c) {l : 
     (measurable_const.imp (measurable_const.imp ?_)))
   exact measurableSet_setOfPred.1 (measurableSet_le (hcard A) measurable_const)
 
-/-- A tile side from which the good events have probability tending to one. -/
+/-- A tile side from which the good event has probability tending to one. -/
 noncomputable def perimSparseLength (hfail : IsSparseFailureFamily p fail C c) : ℕ :=
   max 1 (tendsto_measure_sparseFailures_good hfail 2 (perimSparseFrac_pos d)).choose
 
@@ -139,8 +137,8 @@ theorem one_le_perimSparseLength (hfail : IsSparseFailureFamily p fail C c) :
     1 ≤ perimSparseLength hfail :=
   le_max_left _ _
 
-/-- **The good event is typical.** For tile sides `l` from `perimSparseLength`, the good event
-has probability tending to one as `n → ∞`. -/
+/-- For tile sides `l` from `perimSparseLength`, the good event has probability tending to one as
+`n → ∞`. -/
 theorem tendsto_perimGood (hd : 2 ≤ d) (hfail : IsSparseFailureFamily p fail C c) {l : ℕ}
     (hl : perimSparseLength hfail ≤ l) (ρ : Site d) (Cstar : ℝ) :
     Tendsto (fun n => percolation d p (perimGood fail l ρ Cstar n)) atTop (𝓝 1) := by
@@ -150,7 +148,7 @@ theorem tendsto_perimGood (hd : 2 ≤ d) (hfail : IsSparseFailureFamily p fail C
 
 /-! ### Sparse irregular inner endpoints -/
 
-/-- The position of an inner endpoint: within `R #X` of the origin when `#E ≤ 2d #X`. -/
+/-- An inner endpoint lies within `R #X` of the origin when `#E ≤ 2d #X`. -/
 private theorem abs_innerEnd_le (hd : 2 ≤ d) {ρ : Site d} {Cstar : ℝ} {C : Finset (Site d)}
     (hC : IsConnectedFor (supAdj 2) C) {c : Site d} (hc : c ∈ C)
     (hcρ : ∀ i, ((|c i - ρ i| : ℤ) : ℝ) ≤ Cstar * #(edgeBoundary (filledThickening C)))
@@ -187,10 +185,9 @@ private theorem abs_innerEnd_le (hd : 2 ≤ d) {ρ : Site d} {Cstar : ℝ} {C : 
   constructor <;> linarith
 
 open scoped Classical in
-/-- **Sparse irregular inner endpoints.** On the good event, let `C` be a connected set of tiles
-with a tile within `C_* N` of the root, where `N ≥ n` is the number of boundary bonds of the filled
-thickening of `C`. Then the inner endpoints of the boundary bonds within sup distance one of an
-irregular tile number at most `N / (8d)`. -/
+/-- On the good event, let `C` be a connected set of tiles with a tile within `C_* N` of the root,
+where `N ≥ n` is the number of bonds leaving the filled set of `C`. Then at most `N / (8d)` of the
+inner endpoints of these bonds are within sup distance one of an irregular tile. -/
 theorem card_filter_irregular_le_of_mem_perimGood (hd : 2 ≤ d) {l : ℕ} {ρ : Site d}
     {Cstar : ℝ} {n : ℕ} {ω : Config d} (hω : ω ∈ perimGood fail l ρ Cstar n)
     {C : Finset (Site d)} (hC : IsConnectedFor (supAdj 2) C) {c : Site d} (hc : c ∈ C)
@@ -212,7 +209,7 @@ theorem card_filter_irregular_le_of_mem_perimGood (hd : 2 ≤ d) {l : ℕ} {ρ :
   have hIE : #I ≤ #E := card_image_le
   have hbI : innerEnd F b ∈ I := mem_image_of_mem _ hb
   have hX1 : 1 ≤ #X := card_pos.2 ⟨_, subset_thicken I hbI⟩
-  -- the thickening of the inner endpoints is connected
+  -- the neighborhood `X` of the inner endpoints is connected
   have hXc : IsConnectedFor (supAdj 2) X := by
     have hIc : IsConnectedFor (supAdj 2) I :=
       (isConnectedFor_supAdj_image_innerEnd_filledThickening hd hC).mono
@@ -223,7 +220,7 @@ theorem card_filter_irregular_le_of_mem_perimGood (hd : 2 ≤ d) {l : ℕ} {ρ :
     ⟨_, subset_thicken I hbI, mem_boxFinset.2 fun k =>
       abs_innerEnd_le hd hC hc hcρ hb hX1 (by nlinarith) k⟩
   have hsparse := hω X hXc hnX hpos
-  -- the irregular inner endpoints lie within one of the irregular tiles of `X`
+  -- the inner endpoints near an irregular tile lie within one of an irregular tile of `X`
   have hsub : {x ∈ I | ∃ y, (∀ i, |y i - x i| ≤ 1) ∧ ∃ j, ω ∈ fail l j y} ⊆
       thicken {y ∈ X | ∃ j, ω ∈ fail l j y} := by
     intro x hx

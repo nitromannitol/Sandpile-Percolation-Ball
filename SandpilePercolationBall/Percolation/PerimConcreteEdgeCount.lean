@@ -3,18 +3,18 @@ import SandpilePercolationBall.Percolation.PerimConcreteReg
 import SandpilePercolationBall.LocalDensity.FluxChoicesBand
 
 /-!
-# A concrete switching setup: good letters from steps of large drop
+# Good candidate bonds from steps of large drop
 
 * Every bond whose base point lies in a tile at sup distance between `1` and `6` from `o` is a
-  letter at `o` (`exists_letter_eq`), and a finite set of good letters at `o` bounds the number
-  of indices of good letters (`card_le_card_filter_isGoodLetter`).
-* At a position `o` whose tile is regular for a good environment `ω`, an open bond `e` of the
-  infinite cluster with base point in `Q_{7l}(l o)`, across which `u` changes and the drop of the
-  coordinate lift has norm at least `thr > 0`, is a good letter: the drop is nonzero, so `e` has a
-  bypass, and since the cube `Q_n(e.1)` is pre-good once `e` is closed, the bypass can be taken
-  inside `Q_n(e.1)`, within the zone of `o` (`isGoodLetter_of_drop`).
+  candidate bond at `o` (`exists_letter_eq`). A finite set of good candidate bonds at `o` bounds
+  the number of indices of good candidate bonds (`card_le_card_filter_isGoodLetter`).
+* Let `o` be a tile that is regular for `ω ∈ envSet P p`. An open bond `e` of the infinite
+  cluster with base point in `Q_{7l}(l o)`, across which `u` changes and the drop of the harmonic
+  coordinates has norm at least `thr > 0`, is a good candidate bond (`isGoodLetter_of_drop`). The
+  drop is nonzero, so `e` has a bypass. The cube `Q_n(e.1)` is pre-good once `e` is closed, so
+  the bypass can be taken inside `Q_n(e.1)`, within the zone of `o`.
 * Steps `(s.1, s.2)` of open bonds with `f s.2 < f s.1`, pairwise distinct and with `f ∘ fst`
-  and `f ∘ snd` injective, are carried by pairwise distinct bonds; at most two of them touch a
+  and `f ∘ snd` injective, are carried by pairwise distinct bonds. At most two of them touch a
   set where `f` vanishes (`exists_finset_bonds_of_steps`).
 -/
 
@@ -26,7 +26,7 @@ open Finset
 
 variable {d : ℕ} {P : TileParams d} {p : unitInterval} {k K₀ : ℕ} {hk : 0 < k} {thr : ℝ}
 
-/-- Bonds based in the tiles at sup distance between `1` and `6` from `o` are letters. -/
+/-- Bonds based in the tiles at sup distance between `1` and `6` from `o` are candidate bonds. -/
 theorem exists_letter_eq (hd : 1 ≤ d) {o y : Site d} (i : Fin d)
     (hy : ∀ c, |tileIndex (side d k) y c - o c| ≤ 6) (hne : tileIndex (side d k) y ≠ o) :
     ∃ x : Fin (setup P p k K₀ hk thr).L × Fin (setup P p k K₀ hk thr).q,
@@ -40,7 +40,7 @@ theorem exists_letter_eq (hd : 1 ≤ d) {o y : Site d} (i : Fin d)
   exact h
 
 open scoped Classical in
-/-- A finite set of good letters bounds the number of indices of good letters. -/
+/-- A finite set of good candidate bonds bounds the number of their indices. -/
 theorem card_le_card_filter_isGoodLetter {ω : Config d} {u : Site d → ℝ} {o : Site d}
     {B : Finset (Bond d)}
     (hB : ∀ e ∈ B, (setup P p k K₀ hk thr).IsGoodLetter ω u o e ∧
@@ -80,7 +80,7 @@ theorem dist_ctr_le_of_mem_latticeCube {l : ℕ} {o x : Site d}
     _ ≤ d * (7 * l) := mul_le_mul_of_nonneg_right h2 (by positivity)
     _ = 7 * d * l := by ring
 
-/-- **Steps of large drop at a regular position are good letters.** -/
+/-- A step of large drop at a regular tile is a good candidate bond. -/
 theorem isGoodLetter_of_drop {n : ℕ} (hn2 : 2 ≤ n) (hnμ : (side d k : ℝ) ^ P.μ ≤ n)
     (hnl : n ≤ side d k)
     (hN : 8 * side d k ≤ 2 * side d k ^ P.B) {ω : Config d} (hω : ω ∈ envSet P p) {o : Site d}
@@ -110,7 +110,7 @@ theorem isGoodLetter_of_drop {n : ℕ} (hn2 : 2 ≤ n) (hnμ : (side d k : ℝ) 
   rw [hE.2.2.2.2.2.2 e]
   exact hthr
 
-/-- **Bonds of the steps.** -/
+/-- Distinct steps are carried by distinct bonds, up to two steps that touch the zero set of `f`. -/
 theorem exists_finset_bonds_of_steps {ω : Config d} {f : Site d → ℝ} {Z : Set (Site d)}
     (hZ : ∀ z ∈ Z, f z = 0) {L : List (Site d × Site d)} (hnd : L.Nodup)
     (hinj₁ : ∀ s ∈ L, ∀ s' ∈ L, f s.1 = f s'.1 → s = s')

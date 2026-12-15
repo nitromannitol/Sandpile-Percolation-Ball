@@ -1,24 +1,23 @@
 import SandpilePercolationBall.Percolation.PerimInputsVisible
 
 /-!
-# A concrete switching setup: geometry
+# Candidate bonds around a tile
 
-The positions are the tiles of side `l`: the tile of index `o` is `l o + [0, l)^d`, with
-observation center `ctr l o = l o + ⌊l/2⌋ (1, …, 1)`. Let `m ∣ l`.
+The tile of index `o` is `l o + [0, l)^d`, with center `ctr l o = l o + ⌊l/2⌋ (1, …, 1)`. Let
+`m ∣ l`. Bonds are grouped into classes as at the end of Section 6.3, with modulus `m`: a class is a
+pair `(i, r)` of a direction `i` and a residue `r ∈ [0, m)^d` (`ClassIdx d m`, `d m^d` classes).
 
-* A class of letters is a pair `(i, r)` of a direction `i` and a residue `r ∈ [0, m)^d`
-  (`ClassIdx d m`, `d m^d` classes).
-* A letter of class `(i, r)` at `o` is the bond `(y, i)` whose base point `y` lies in one of the
-  tiles `o + δ`, `δ ∈ [-6, 6]^d \ {0}`, with `y ≡ l o + r` modulo `m` coordinatewise. It is
-  indexed by `δ` (encoded in `[0, 12]^d`, with `δ + 6`) and `j ∈ [0, l/m)^d`, its base point
-  being `l (o + δ) + r + m j` (`letterBase`).
+* The candidate bonds of class `(i, r)` at `o` (`letterOf`) are the bonds `(y, i)` whose base
+  point `y` lies in one of the tiles `o + δ`, `δ ∈ [-6, 6]^d \ {0}`, with `y ≡ l o + r` modulo
+  `m` coordinatewise. Such a bond is indexed by `δ` (encoded in `[0, 12]^d` as `δ + 6`) and
+  `j ∈ [0, l/m)^d`, its base point being `l (o + δ) + r + m j` (`letterBase`).
 * The zone of `o` is the set of bonds with base point in the cube `Q_{8l}(l o)`.
 * The observed sites of `o` are the sites at Euclidean distance less than `l / 10` from the
   center.
 
-Letters of one class at `o` have base points congruent modulo `m`, hence pairwise at sup
-distance at least `m`. Every letter lies in the zone, at Euclidean distance between `l / 2` and
-`7 d l` from the center. The zones of positions at sup distance more than `16` are disjoint.
+Candidate bonds of one class at `o` have base points congruent modulo `m`, hence at sup distance
+at least `m`. Every candidate bond lies in the zone, at Euclidean distance between `l / 2` and
+`7 d l` from the center. The zones of tiles at sup distance more than `16` are disjoint.
 -/
 
 namespace SandpileBall
@@ -35,13 +34,14 @@ def expM (d : ℕ) : ℕ := 4 * (4 * d + 1)
 /-- The exponent of the tile side `l = k^{expL d}`. -/
 def expL (d : ℕ) : ℕ := 8 * d * expM d
 
-/-- The classes of letters: a direction and a residue modulo `m`. -/
+/-- The classes of candidate bonds: a direction and a residue modulo `m`. -/
 abbrev ClassIdx (d m : ℕ) := Fin d × (Fin d → Fin m)
 
-/-- The letters of a class: a tile offset `δ - 6 ∈ [-6, 6]^d \ {0}` and a point `j ∈ [0, r)^d`. -/
+/-- The candidate bonds of a class: a tile offset `δ - 6 ∈ [-6, 6]^d \ {0}` and a point
+`j ∈ [0, r)^d`. -/
 abbrev LetterIdx (d r : ℕ) := {δ : Fin d → Fin 13 // δ ≠ fun _ => 6} × (Fin d → Fin r)
 
-/-- The base point `l (o + δ - 6) + r + m j` of a letter. -/
+/-- The base point `l (o + δ - 6) + r + m j` of a candidate bond. -/
 def letterBase (l m : ℕ) (o : Site d) (δ : Fin d → Fin 13) (r : Fin d → Fin m)
     (j : Fin d → Fin (l / m)) : Site d :=
   fun c => (l : ℤ) * (o c + (δ c : ℤ) - 6) + (r c : ℤ) + (m : ℤ) * (j c : ℤ)
@@ -49,15 +49,15 @@ def letterBase (l m : ℕ) (o : Site d) (δ : Fin d → Fin 13) (r : Fin d → F
 /-- The observation center `l o + ⌊l/2⌋ (1, …, 1)` of the tile `o`. -/
 def ctr (l : ℕ) (o : Site d) : Site d := fun c => (l : ℤ) * o c + ((l / 2 : ℕ) : ℤ)
 
-/-- The letter of class `κ` and index `k` at the position `o`. -/
+/-- The candidate bond of class `κ` and index `k` at the tile `o`. -/
 def letterOf (l m : ℕ) (o : Site d) (κ : ClassIdx d m) (k : LetterIdx d (l / m)) : Bond d :=
   (letterBase l m o k.1.1 κ.2 k.2, κ.1)
 
-/-- The zone of the position `o`: the bonds with base point in `Q_{8l}(l o)`. -/
+/-- The zone of the tile `o`: the bonds with base point in `Q_{8l}(l o)`. -/
 def zone (l : ℕ) (o : Site d) : Finset (Bond d) := siteCubeAt (l • o) (8 * l) ×ˢ univ
 
 open Classical in
-/-- The observed sites of the position `o`: the sites at distance less than `l / 10` from the
+/-- The observed sites of the tile `o`: the sites at distance less than `l / 10` from the
 center. -/
 noncomputable def obsSites (l : ℕ) (o : Site d) : Finset (Site d) :=
   (siteCubeAt (ctr l o) ⌈(l : ℝ) / 10⌉₊).filter
@@ -129,7 +129,7 @@ theorem letterOf_mem_zone (l m : ℕ) (o : Site d) (κ : ClassIdx d m) (k : Lett
   push_cast
   constructor <;> linarith
 
-/-- The base point of a letter lies in the tile `o + δ - 6`. -/
+/-- The base point of a candidate bond lies in the tile `o + δ - 6`. -/
 theorem tileIndex_letterBase {l m : ℕ} (hl : 0 < l) (o : Site d) (δ : Fin d → Fin 13)
     (r : Fin d → Fin m) (j : Fin d → Fin (l / m)) :
     tileIndex l (letterBase l m o δ r j) = fun c => o c + (δ c : ℤ) - 6 := by
@@ -139,7 +139,7 @@ theorem tileIndex_letterBase {l m : ℕ} (hl : 0 < l) (o : Site d) (δ : Fin d �
   simp only [letterBase]
   constructor <;> linarith
 
-/-- A letter determines its class and its index. -/
+/-- A candidate bond determines its class and its index. -/
 theorem letterOf_inj {l m : ℕ} (hl : 0 < l) {o : Site d} {κ κ' : ClassIdx d m}
     {k k' : LetterIdx d (l / m)} (h : letterOf l m o κ k = letterOf l m o κ' k') :
     κ = κ' ∧ k = k' := by
@@ -175,7 +175,7 @@ theorem letterOf_inj {l m : ℕ} (hl : 0 < l) {o : Site d} {κ κ' : ClassIdx d 
     Prod.ext (Subtype.ext hδ) (funext fun c => Fin.ext (key c).2)⟩
 
 /-- Every bond whose base point lies in a tile at sup distance between `1` and `6` from `o` is a
-letter at `o`. -/
+candidate bond at `o`. -/
 theorem exists_letterOf_eq {l m : ℕ} (hl : 0 < l) (hm : 0 < m) (hml : m ∣ l) (o y : Site d)
     (i : Fin d) (hy : ∀ c, |tileIndex l y c - o c| ≤ 6) (hne : tileIndex l y ≠ o) :
     ∃ κ k, letterOf l m o κ k = (y, i) := by
@@ -218,7 +218,7 @@ theorem exists_letterOf_eq {l m : ℕ} (hl : 0 < l) (hm : 0 < m) (hml : m ∣ l)
   rw [e4] at e3
   linarith
 
-/-- Distinct letters of one class have base points at sup distance at least `m`. -/
+/-- Distinct candidate bonds of one class have base points at sup distance at least `m`. -/
 theorem exists_le_abs_sub_letterBase {l m : ℕ} (hl : 0 < l) (hml : m ∣ l) (o : Site d)
     {δ δ' : Fin d → Fin 13} (r : Fin d → Fin m) {j j' : Fin d → Fin (l / m)}
     (hne : (δ, j) ≠ (δ', j')) :
@@ -254,7 +254,7 @@ theorem exists_le_abs_sub_letterBase {l m : ℕ} (hl : 0 < l) (hml : m ∣ l) (o
     exact ⟨Fin.ext (by omega), by omega⟩
   exact hne (Prod.ext (funext fun c => (key c).1) (funext fun c => Fin.ext (key c).2))
 
-/-- Letters lie at distance at least `l / 2` from the center. -/
+/-- Candidate bonds lie at distance at least `l / 2` from the center. -/
 theorem le_dist_letterBase_ctr {l m : ℕ} (hl : 0 < l) (o : Site d) {δ : Fin d → Fin 13}
     (hδ : δ ≠ fun _ => 6) (r : Fin d → Fin m) (j : Fin d → Fin (l / m)) :
     (l : ℝ) / 2 ≤ dist (toEuclidean (letterBase l m o δ r j)) (toEuclidean (ctr l o)) := by
@@ -282,7 +282,7 @@ theorem le_dist_letterBase_ctr {l m : ℕ} (hl : 0 < l) (o : Site d) {δ : Fin d
   push_cast at h2 h1
   linarith
 
-/-- Letters lie at distance at most `7 d l` from the center. -/
+/-- Candidate bonds lie at distance at most `7 d l` from the center. -/
 theorem dist_letterBase_ctr_le (l m : ℕ) (o : Site d) (δ : Fin d → Fin 13)
     (r : Fin d → Fin m) (j : Fin d → Fin (l / m)) :
     dist (toEuclidean (letterBase l m o δ r j)) (toEuclidean (ctr l o)) ≤ 7 * d * l := by

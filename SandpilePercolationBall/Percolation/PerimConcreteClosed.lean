@@ -4,26 +4,31 @@ import SandpilePercolationBall.LocalDensity.PassRegularLift
 import SandpilePercolationBall.LocalDensity.NoTwoOriginalsSetup
 
 /-!
-# A concrete switching setup: closed letters are seen by the infinite cluster
+# Closed candidate bonds lie in the infinite cluster
 
-Let `ω₁, ω₂` be good environments agreeing off the letters of a separated set `P` of positions
-and classes, both regular at the positions of `P`, let `b₂` be a good letter of `ω₂` at the
-position `o` of `π ∈ P`, closed in `ω₁`, and let `n + 1 < m` with `40 l^μ ≤ n`.
+A form of Lemma 6.9(c). Let `ω₁, ω₂ ∈ envSet P p` agree off the candidate bonds of a separated set
+`P` of tiles and classes, and be regular at the tiles of `P`. Let `b₂` be a candidate bond of
+`ω₂` of drop at least `thr` at the tile `o` of `π ∈ P`, closed in `ω₁`. Let `n + 1 < m` and
+`40 l^μ ≤ n`. Then both endpoints of `b₂` lie in the infinite cluster of `ω₁`, and the drop of
+every harmonic coordinate of `ω₁` across `b₂` is at least `l^{-α/4}` once
+`thr ≥ d (l^{-α/4} + 2E)`, where `E = K T₀ n^{-1/8}` and `T₀ = 10 l^μ`.
 
-* **Locality.** The configurations `ω₁` and `ω₂` with `b₂` closed agree on the bonds with base
-  point in `Q_{n+1}` about the base point `x` of `b₂`: the other letters of the class of `b₂` at
-  `o` are at sup distance at least `m > n + 1`, and the letters at the other positions of `P` lie
-  in their zones, disjoint from the zone of `o`, which contains these bonds.
-* **Memberships.** The good letter `b₂` has a bypass in its zone, so closing it does not change
-  the infinite cluster of `ω₂`; both endpoints of `b₂` therefore have a local label at their
-  cubes of size `n` for `ω₂` with `b₂` closed, hence for `ω₁`, hence lie in the infinite cluster
-  of `ω₁` (the tile of `o` is regular for `ω₁`).
-* **Drop.** The cube `Q_n(x)` is pre-good for `ω₂` with `b₂` closed, which gives a bypass of
-  `b₂` inside `Q_n(x)`. Closing `b₂` does not decrease the increments of the local extensions
-  (`abs_bondDiff_localExtension_le`), and on the regular tile the drops of the coordinate lifts
-  are within `E = K T₀ n^{-1/8}` of these increments, `T₀ = 10 l^μ`. With a coordinate `j` such
-  that `|η| ≤ d |η_j|`, `η` the drop of `ω₂`, the drop of every coordinate lift of `ω₁` across
-  `b₂` is at least `thr / d - 2E ≥ l^{-α/4}` once `thr ≥ d (l^{-α/4} + 2E)`.
+The proof has three parts.
+
+* The configurations `ω₁` and `ω₂` with `b₂` closed agree on the bonds with base point in
+  `Q_{n+1}` about the base point `x` of `b₂`. The other candidate bonds of the class of `b₂` at
+  `o` are at sup distance at least `m > n + 1`, and the candidate bonds at the other tiles of `P`
+  lie in zones disjoint from the zone of `o`.
+* Since an open path in the zone of `b₂` joins its endpoints and avoids `b₂`, closing `b₂` does
+  not change the infinite cluster of `ω₂`. Both endpoints therefore have a local label at their
+  cubes of size `n` for `ω₂` with `b₂` closed, hence for `ω₁`. The tile of `o` is regular for
+  `ω₁`, so both endpoints lie in the infinite cluster of `ω₁`.
+* The cube `Q_n(x)` is pre-good for `ω₂` with `b₂` closed, which gives an open path inside
+  `Q_n(x)` that joins the endpoints of `b₂` and avoids it. Closing `b₂` does not decrease the
+  increments of `localExtension` (`abs_bondDiff_localExtension_le`). On the regular tile the drops
+  of the harmonic coordinates are within `E` of these increments. Let `η` be the drop of `ω₂` and
+  let `j` be a coordinate with `|η| ≤ d |η_j|`. Then the drop of every harmonic coordinate of `ω₁`
+  across `b₂` is at least `thr / d - 2E ≥ l^{-α/4}`.
 -/
 
 namespace SandpileBall
@@ -32,8 +37,8 @@ namespace PerimConcrete
 
 variable {d : ℕ} {P : TileParams d} {p : unitInterval} {k K₀ : ℕ} {hk : 0 < k} {thr : ℝ}
 
-/-- **Letters of one class near a letter.** A letter of the class of a letter `b` whose base
-point is within sup distance `n + 1 < m` of the base point of `b` is `b`. -/
+/-- A candidate bond of the class of a candidate bond `b` whose base point is within sup distance
+`n + 1 < m` of the base point of `b` is `b`. -/
 theorem eq_of_letter_mem_bondsNear (hd : 1 ≤ d) {n : ℕ} (hn : n + 1 < modulus d k)
     {o : Site d} {κ : Fin (setup P p k K₀ hk thr).L} {j j' : Fin (setup P p k K₀ hk thr).q}
     (h : (setup P p k K₀ hk thr).letter o κ j' ∈
@@ -67,7 +72,8 @@ private lemma mem_zone_of_mem_bondsNear {l n : ℕ} (hn : n + 1 ≤ l) {o : Site
   have : ((n : ℤ) + 1) ≤ l := by exact_mod_cast hn
   constructor <;> linarith
 
-/-- **Locality of closing a letter.** -/
+/-- If `ω₁` and `ω₂` agree off the candidate bonds of `P'` and the candidate bond `b` of `ω₂` is
+closed in `ω₁`, then `ω₁` agrees with `ω₂` with `b` closed on the bonds near `b`. -/
 theorem agree_closeBond_of_letters (hd : 1 ≤ d) {n : ℕ} (hn : n + 1 < modulus d k)
     {ω₁ ω₂ : Config d} {P' : Finset (Site d × Fin (setup P p k K₀ hk thr).L)}
     {π : Site d × Fin (setup P p k K₀ hk thr).L} {k₂ : Fin (setup P p k K₀ hk thr).q}
@@ -97,8 +103,8 @@ theorem agree_closeBond_of_letters (hd : 1 ≤ d) {n : ℕ} (hn : n + 1 < modulu
     exact Finset.disjoint_left.1 (disjoint_zone (side_pos hk) (by omega : 16 ≤ K₀ + 16)
       (hsep π' hπ' π hπ hππ)) h₂ h₁
 
-/-- The comparison of the drop of a coordinate lift across a bond with the increment of the local
-extension. -/
+/-- The drop of the harmonic coordinates across a bond is close to the increment of
+`localExtension`. -/
 private abbrev ExtBound (d : ℕ) (a θ C₀ Cg Kx Tx : ℝ) : Prop :=
   ∀ (ω : Config d) (g : Site d → Site d → ℝ) (T : Site d → ℝ),
     IsNormalizedGreenFunction d a ω g → HasGreenAsymptotics d a Cg ω g T →
@@ -110,8 +116,8 @@ private abbrev ExtBound (d : ℕ) (a θ C₀ Cg Kx Tx : ℝ) : Prop :=
       |(Φ x - Φ (x + unitVec i)) l - bondDiff (localExtension ω x n l) (x, i)| ≤
         Kx * T₀ * (n : ℝ) ^ (-(1 / 8 : ℝ))
 
-/-- The drop of a coordinate lift across a bond at the center of a pre-good cube of a regular
-tile is within `K T₀ n^{-1/8}` of the increment of the local extension. -/
+/-- The drop of the harmonic coordinates across a bond at the center of a pre-good cube of a
+regular tile is within `K T₀ n^{-1/8}` of the increment of `localExtension`. -/
 private lemma abs_sub_bondDiff_le (hd : 2 ≤ d) {Kx Tx : ℝ}
     (hext : ExtBound d P.a P.θ P.C₀ (tileGreenConstant d P.Cg) Kx Tx)
     (hl : 400 ≤ side d k) (hB : 2 ≤ P.B) (hμ : 0 ≤ P.μ) (hμB : 2 * P.μ ≤ P.B) (hCg : 0 ≤ P.Cg)
@@ -167,9 +173,8 @@ private lemma restrictConfig_erase {ω : Config d} {Z : Finset (Bond d)} {e b : 
   simp only [restrictConfig, Bool.and_eq_true, decide_eq_true_eq, Finset.mem_erase] at h
   exact ⟨h.1, h.2.1⟩
 
-/-- The real arithmetic of the drop: the drop of `ω₂` has norm at least `thr`, a coordinate
-carries a `1 / dd` share of it, and the coordinates of the drops are within `E` of increments of
-local extensions, those of `ω₂` being at most those of `ω₁`. -/
+/-- If `thr ≤ N₂ ≤ dd |u₂|`, the numbers `u₂` and `u₁` are within `E` of `a` and `b` with
+`|a| ≤ |b|`, and `dd (L + 2E) ≤ thr`, then `L ≤ |u₁|`. -/
 private lemma drop_core {dd thr L E u₁ u₂ a b N₂ : ℝ} (hdd : 0 < dd) (hN : thr ≤ N₂)
     (hu : N₂ ≤ dd * |u₂|) (h₂ : |u₂ - a| ≤ E) (h₁ : |u₁ - b| ≤ E) (hab : |a| ≤ |b|)
     (hthr : dd * (L + 2 * E) ≤ thr) : L ≤ |u₁| := by
@@ -181,9 +186,8 @@ private lemma drop_core {dd thr L E u₁ u₂ a b N₂ : ℝ} (hdd : 0 < dd) (hN
     hthr.trans (hN.trans (hu.trans (mul_le_mul_of_nonneg_left h₅ hdd.le)))
   linarith [le_of_mul_le_mul_left h₆ hdd]
 
-/-- **Closed letters are seen by the infinite cluster** in the concrete setup, for
-`n + 1 < m`, `T₀ = 10 l^μ` beyond the threshold of the local extension comparison,
-`4 T₀ ≤ n` and `thr ≥ d (l^{-α/4} + 2 K T₀ n^{-1/8})`. -/
+/-- A form of Lemma 6.9(c) in the concrete setup, for `n + 1 < m`, `T₀ = 10 l^μ`, `4 T₀ ≤ n` and
+`thr ≥ d (l^{-α/4} + 2 K T₀ n^{-1/8})`. -/
 theorem exists_closedLetterInCluster (hd : 2 ≤ d) (P : TileParams d) (ha : 0 < P.a)
     (hθ : 0 < P.θ) :
     ∃ Kx Tx : ℝ, 0 ≤ Kx ∧ ∀ (p : unitInterval) (k K₀ : ℕ) (hk : 0 < k) (thr α : ℝ) (n : ℕ),

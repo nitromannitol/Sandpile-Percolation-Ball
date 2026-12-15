@@ -2,34 +2,24 @@ import SandpilePercolationBall.Percolation.PatternTestLocal
 import SandpilePercolationBall.Lattice.Animals
 
 /-!
-# Failure probability of the pattern tests
+# Failure probability of `patternTest`
 
-The pattern test `patternTest G c r R` at the cube of center `c` and size `R`, with inner size
-`r`, asks that the pattern of the configuration in the cube admits a good completion in `G`.
-The actual configuration is a completion of its own pattern. It is a good one when it lies in
-`G` and every site of the inner cube labelled at size `R` is in its infinite cluster. Hence the
-test fails with probability at most `ℙ_p(Gᶜ)` plus the probability that some site of the inner
-cube has a finite open cluster reaching the boundary layer of the cube of size `R`, at
-sup-distance at least `R - r` from the site. By the path criterion above the connectivity
-threshold, such a site `x` has `T(x) ≥ R - r`, and the exponential tail of the threshold gives
-the bound `(2r + 1)^d A exp(-(R - r) / A)` under the good-cube estimate. The same bound holds for
-the disagreement of the labels at two sizes `R ≤ R'`.
+The test `patternTest G c r R` at the cube of center `c` and size `R`, with inner size `r`, asks
+that the bonds of the cube and the local labels of the sites of the inner cube agree with a
+configuration in `G` whose infinite cluster meets the inner cube exactly in the labeled sites.
+The configuration itself passes when it lies in `G` and every labeled site of the inner cube is
+in its infinite cluster. Hence the test fails with probability at most `ℙ_p(Gᶜ)` plus the
+probability that some site of the inner cube has a finite open cluster that reaches the
+boundary of the cube of size `R`, at sup-distance at least `R - r` from the site. Such a site
+`x` has `connThreshold ω x ≥ R - r`, and the exponential tail of `connThreshold` gives the bound
+`(2r + 1)^d A exp(-(R - r) / A)` under the good-cube estimate. The same bound holds for the
+disagreement of the labels at two sizes `R ≤ R'`.
 
-Closing one bond multiplies probabilities by at most `1 / (1 - p)` (finite energy). Closing a
-bond outside `bondsNear c R` does not change the test, so requiring the tests after every single
-deletion costs at most the polynomial factor `1 + d (2R + 1)^d / (1 - p)`.
+Closing one bond multiplies probabilities by at most `1 / (1 - p)`. Closing a bond outside
+`bondsNear c R` does not change the test, so requiring the test after closing any single bond
+costs at most the factor `1 + d (2R + 1)^d / (1 - p)`.
 
-All the bounds hold for outer measures; no measurability of `G` is assumed.
-
-## Main statements
-
-* `measure_not_patternTest_le`: `ℙ_p(test fails) ≤ ℙ_p(Gᶜ) + ℙ_p(some labelled site of the
-  inner cube is outside C∞)`.
-* `exists_measure_localLabel_notMem_le`: the bound `(2r + 1)^d A exp(-(R - r) / A)` for the last
-  event.
-* `exists_measure_not_patternTest_le`, `exists_measure_not_labelsAgree_le`: the resulting bounds.
-* `measure_not_patternTest_closeBond_le`, `measure_exists_not_patternTest_closeBond_le`,
-  `measure_not_patternTestWithDeletions_le`: single deletions.
+The bounds hold for outer measures, so `G` need not be measurable.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Finset
@@ -42,7 +32,7 @@ variable {d : ℕ} {p : unitInterval}
 /-! ### Reduction to the good set and to finite clusters -/
 
 /-- The pattern test fails only if the configuration is not good, or some site of the inner cube
-labelled at size `R` is outside the infinite cluster. -/
+labeled at size `R` is outside the infinite cluster. -/
 theorem measure_not_patternTest_le (p : unitInterval) (G : Set (Config d)) (c : Site d)
     (r R : ℕ) :
     percolation d p {ω | ¬ patternTest G c r R ω} ≤
@@ -54,7 +44,7 @@ theorem measure_not_patternTest_le (p : unitInterval) (G : Set (Config d)) (c : 
     exact by_contra fun hx' => h ⟨x, hx, hl, hx'⟩
   · exact Or.inl hG
 
-/-- The labels at the sizes `R ≤ R'` disagree only if some site of the inner cube labelled at
+/-- The labels at the sizes `R ≤ R'` disagree only if some site of the inner cube labeled at
 size `R` is outside the infinite cluster. -/
 theorem measure_not_labelsAgree_le (p : unitInterval) (c : Site d) (r : ℕ) {R R' : ℕ}
     (hR : R ≤ R') :
@@ -70,9 +60,9 @@ theorem measurableSet_labelsAgree (c : Site d) (r : ℕ) {R R' : ℕ} (hR : R �
 
 /-! ### Finite clusters reaching far -/
 
-/-- A site `x` of the cube of center `c` and size `r` with a finite open cluster, labelled at the
-cube of size `R`, has connectivity threshold `T(x) ≥ R - r`, as soon as only finitely many cubes
-of center `x` are not pre-good. -/
+/-- If only finitely many cubes of center `x` are not pre-good, a site `x` of the cube of center
+`c` and size `r` with a finite open cluster, labeled at the cube of size `R`, has
+`connThreshold ω x ≥ R - r`. -/
 theorem le_connThreshold_of_localLabel {ω : Config d} {c x : Site d} {r R : ℕ}
     (hfin : ∀ᶠ N in atTop, IsPreGoodCube ω x N) (hx : x ∈ latticeCube c r)
     (hlab : localLabel ω c R x) (hxC : x ∉ infiniteCluster ω) :
@@ -95,10 +85,9 @@ private lemma card_boxFinsetAt_eq_two_mul_add_one_pow (z : Site d) (r : ℕ) :
   rw [prod_congr rfl (g := fun _ => 2 * r + 1) fun i _ => by rw [Int.card_Icc]; omega]
   simp
 
-/-- **Finite clusters reaching far.** Under the good-cube estimate there is `A > 0`, depending on
-`d` and `p` only, such that the probability that some site of the cube of center `c` and size `r`
-is labelled at the cube of size `R` without being in the infinite cluster is at most
-`(2r + 1)^d A exp(-(R - r) / A)`. -/
+/-- Under the good-cube estimate there is `A > 0`, depending on `d` and `p` only, such that the
+probability that some site of the cube of center `c` and size `r` is labeled at the cube of size
+`R` without being in the infinite cluster is at most `(2r + 1)^d A exp(-(R - r) / A)`. -/
 theorem exists_measure_localLabel_notMem_le (hp : GoodCubeEstimate d p) :
     ∃ A : ℝ, 0 < A ∧ ∀ (c : Site d) (r R : ℕ),
       percolation d p {ω | ∃ x ∈ latticeCube c r, localLabel ω c R x ∧ x ∉ infiniteCluster ω} ≤
@@ -133,10 +122,9 @@ theorem exists_measure_localLabel_notMem_le (hp : GoodCubeEstimate d p) :
     _ ≤ ∑ _x ∈ boxFinsetAt c r, ENNReal.ofReal a := sum_le_sum fun x _ => hE x
     _ = ENNReal.ofReal ((2 * (r : ℝ) + 1) ^ d * a) := by rw [sum_const, nsmul_eq_mul, hcard]
 
-/-- **Failure probability of the pattern test.** Under the good-cube estimate there is `A > 0`,
-depending on `d` and `p` only, such that for every set `G` of good configurations, every center
-`c` and all sizes `r, R`, the pattern test fails with probability at most
-`ℙ_p(Gᶜ) + (2r + 1)^d A exp(-(R - r) / A)`. -/
+/-- Under the good-cube estimate there is `A > 0`, depending on `d` and `p` only, such that for
+every set `G`, every center `c` and all sizes `r, R`, `patternTest` fails with probability at
+most `ℙ_p(Gᶜ) + (2r + 1)^d A exp(-(R - r) / A)`. -/
 theorem exists_measure_not_patternTest_le (hp : GoodCubeEstimate d p) :
     ∃ A : ℝ, 0 < A ∧ ∀ (G : Set (Config d)) (c : Site d) (r R : ℕ),
       percolation d p {ω | ¬ patternTest G c r R ω} ≤ percolation d p Gᶜ +
@@ -145,9 +133,9 @@ theorem exists_measure_not_patternTest_le (hp : GoodCubeEstimate d p) :
   exact ⟨A, hA, fun G c r R =>
     (measure_not_patternTest_le p G c r R).trans (add_le_add le_rfl (h c r R))⟩
 
-/-- **Failure probability of the agreement of labels.** Under the good-cube estimate there is
-`A > 0`, depending on `d` and `p` only, such that the labels at sizes `R ≤ R'` disagree on the
-cube of center `c` and size `r` with probability at most `(2r + 1)^d A exp(-(R - r) / A)`. -/
+/-- Under the good-cube estimate there is `A > 0`, depending on `d` and `p` only, such that the
+labels at sizes `R ≤ R'` disagree on the cube of center `c` and size `r` with probability at
+most `(2r + 1)^d A exp(-(R - r) / A)`. -/
 theorem exists_measure_not_labelsAgree_le (hp : GoodCubeEstimate d p) :
     ∃ A : ℝ, 0 < A ∧ ∀ (c : Site d) (r R R' : ℕ), R ≤ R' →
       percolation d p {ω | ¬ labelsAgree c r R R' ω} ≤
@@ -155,17 +143,18 @@ theorem exists_measure_not_labelsAgree_le (hp : GoodCubeEstimate d p) :
   obtain ⟨A, hA, h⟩ := exists_measure_localLabel_notMem_le hp
   exact ⟨A, hA, fun c r R R' hR => (measure_not_labelsAgree_le p c r hR).trans (h c r R)⟩
 
-/-! ### Single deletions -/
+/-! ### Closing a single bond -/
 
-/-- **Finite energy** for the pattern test after closing a bond. -/
+/-- Closing a bond multiplies the failure probability of `patternTest` by at most `1 / (1 - p)`,
+in the form `(1 - p) * P(fail after closing) ≤ P(fail)`. -/
 theorem ofReal_mul_measure_not_patternTest_closeBond_le (p : unitInterval) (G : Set (Config d))
     (c : Site d) (r R : ℕ) (b : Bond d) :
     ENNReal.ofReal (1 - p) * percolation d p {ω | ¬ patternTest G c r R (closeBond b ω)} ≤
       percolation d p {ω | ¬ patternTest G c r R ω} :=
   ofReal_mul_measure_update_false_le p b {ω | ¬ patternTest G c r R ω}
 
-/-- **Finite energy** for the pattern test after closing a bond: for `p < 1`, closing a bond
-multiplies the failure probability by at most `1 / (1 - p)`. -/
+/-- For `p < 1`, closing a bond multiplies the failure probability of `patternTest` by at most
+`1 / (1 - p)`. -/
 theorem measure_not_patternTest_closeBond_le (hp₁ : (p : ℝ) < 1) (G : Set (Config d))
     (c : Site d) (r R : ℕ) (b : Bond d) :
     percolation d p {ω | ¬ patternTest G c r R (closeBond b ω)} ≤
@@ -173,9 +162,8 @@ theorem measure_not_patternTest_closeBond_le (hp₁ : (p : ℝ) < 1) (G : Set (C
   (ENNReal.mul_le_iff_le_inv (ENNReal.ofReal_pos.2 (sub_pos.2 hp₁)).ne' ENNReal.ofReal_ne_top).1
     (ofReal_mul_measure_not_patternTest_closeBond_le p G c r R b)
 
-/-- **Single deletions in a finite set.** For `p < 1`, the probability that the pattern test
-fails after closing some bond of a finite set `F` is at most `|F| / (1 - p)` times the failure
-probability of the test. -/
+/-- For `p < 1`, the probability that `patternTest` fails after closing some bond of a finite
+set `F` is at most `|F| / (1 - p)` times its failure probability. -/
 theorem measure_exists_not_patternTest_closeBond_le (hp₁ : (p : ℝ) < 1) (G : Set (Config d))
     (c : Site d) (r R : ℕ) (F : Finset (Bond d)) :
     percolation d p {ω | ∃ b ∈ F, ¬ patternTest G c r R (closeBond b ω)} ≤
@@ -202,9 +190,9 @@ theorem card_bondsNearFinset (c : Site d) (N : ℕ) :
   rw [bondsNearFinset, card_product, card_boxFinsetAt_eq_two_mul_add_one_pow, card_univ,
     Fintype.card_fin]
 
-/-- **Single deletions.** For `p < 1`, the probability that the pattern test fails, or fails
-after closing some bond, is at most `1 + d (2R + 1)^d / (1 - p)` times the failure probability of
-the test: closing a bond outside `bondsNear c R` does not change the test. -/
+/-- For `p < 1`, the probability that `patternTest` fails, or fails after closing some bond, is
+at most `1 + d (2R + 1)^d / (1 - p)` times its failure probability. Closing a bond outside
+`bondsNear c R` does not change the test. -/
 theorem measure_not_patternTestWithDeletions_le (hp₁ : (p : ℝ) < 1) (G : Set (Config d))
     (c : Site d) (r R : ℕ) :
     percolation d p {ω | ¬ patternTestWithDeletions G c r R ω} ≤

@@ -3,43 +3,20 @@ import SandpilePercolationBall.Percolation.RevealExpectation
 import SandpilePercolationBall.Probability.MixedCancellationCondition
 
 /-!
-# The reveal and conditional characteristic functions
+# Conditioning on the bonds outside the retained candidates
 
-Fix a finite set `Cand` of candidate bonds and a length `B`. All bonds outside `Cand` are
-revealed. A candidate is retained when its endpoints are joined by an open path of length at most
-`B` avoiding `Cand`; the other candidates are revealed. The infinite cluster `V` does not depend
-on the states of the retained candidates, so it is revealed. The retained candidates with no
-endpoint in `V` are revealed as well. The remaining bits, on `retainedBondsInCluster Cand B ω`,
-are independent Bernoulli bits with parameter `p` given the revealed bonds.
+A form of Lemma 8.6. Fix a finite set `Cand` of candidate bonds and a length `B`. A candidate is
+retained when its endpoints are joined by an open path of length at most `B` that avoids `Cand`.
+The infinite cluster `V` does not depend on the states of the retained candidates. Given the
+states of the bonds outside `Π ω = retainedBondsInCluster Cand B ω`, the retained candidates with
+an endpoint in `V`, the states of the bonds of `Π ω` are independent Bernoulli variables with
+parameter `p`. Formally, `retainedBonds Cand B` and `retainedBondsInCluster Cand B` satisfy
+`IsUnrevealedSet`, so `E[F] = E[∑_x w_p(x) F(overwrite ω (Π ω) x)]` with
+`w_p(x) = ∏_b p^{x_b} (1-p)^{1-x_b}`, also with a factor depending only on the bonds outside `Π ω`.
 
-Formally, `retainedBonds Cand B` and `retainedBondsInCluster Cand B` are random sets of
-unrevealed bonds (`IsUnrevealedSet`), so `E[F] = E[∑_x w_p(x) F(overwrite ω (Π ω) x)]` with
-`Π = retainedBondsInCluster Cand B` and `w_p(x) = ∏_b p^{x_b} (1-p)^{1-x_b}`, also with a factor
-depending only on the revealed bonds.
-
-The conditional characteristic function of `F` given the reveal is
-`condChar p ω Π F = ∑_x w_p(x) exp(2πi F(overwrite ω Π x))`. A bound `‖condChar‖ ≤ ε` on a
-revealed event `A` gives `‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`.
-
-## Main definitions
-
-* `condChar p ω S F`: the characteristic function of `F` averaged over the states of the bonds
-  of `S`.
-
-## Main statements
-
-* `isUnrevealedSet_retainedBonds`, `isUnrevealedSet_retainedBondsInCluster`.
-* `integral_eq_integral_sum_overwrite_retainedBonds`,
-  `integral_eq_integral_sum_overwrite_retainedBondsInCluster`,
-  `integral_smul_eq_integral_smul_sum_overwrite_retainedBondsInCluster`: averaging out the
-  unrevealed bits.
-* `integral_indicator_exp_eq_integral_indicator_condChar`: `E[1_A e^{2πiF}] = E[1_A condChar]`.
-* `norm_integral_indicator_exp_le_of_norm_condChar_le`: conditional bounds on the characteristic
-  function integrate.
-* `measureReal_inter_le_of_revealAverage_indicator_le`: conditional bounds on probabilities
-  integrate.
-* `norm_condChar_le_of_forall_blockExpect`: `condChar` in the form of the Bernoulli cancellation
-  bounds.
+The conditional characteristic function of `F` is
+`condChar p ω Π F = ∑_x w_p(x) exp(2πi F(overwrite ω Π x))`. A bound `‖condChar‖ ≤ ε` on an event
+`A` determined by the bonds outside `Π ω` gives `‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`.
 -/
 
 open MeasureTheory Complex Finset
@@ -49,7 +26,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The retained candidates are unrevealed sets -/
+/-! ### The retained candidates satisfy `IsUnrevealedSet` -/
 
 theorem isUnrevealedSet_retainedBonds (Cand : Finset (Bond d)) (B : ℕ) :
     IsUnrevealedSet (retainedBonds Cand B) :=
@@ -61,7 +38,7 @@ theorem isUnrevealedSet_retainedBondsInCluster (Cand : Finset (Bond d)) (B : ℕ
   ⟨⟨Cand, fun _ => retainedBondsInCluster_subset⟩, measurableSet_mem_retainedBondsInCluster,
     fun _ x => retainedBondsInCluster_overwrite_retainedBondsInCluster x⟩
 
-/-! ### Averaging out the unrevealed bits -/
+/-! ### Averaging over the retained candidates -/
 
 section Average
 
@@ -70,7 +47,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : unitInterva
   (hC : ∀ ω, ‖F ω‖ ≤ C)
 include hF hC
 
-/-- **Averaging out the retained candidates.** -/
+/-- Averaging over the states of the retained candidates. -/
 theorem integral_eq_integral_sum_overwrite_retainedBonds :
     ∫ ω, F ω ∂(percolation d p) =
       ∫ ω, ∑ x : retainedBonds Cand B ω → Bool,
@@ -78,7 +55,7 @@ theorem integral_eq_integral_sum_overwrite_retainedBonds :
         ∂(percolation d p) :=
   (isUnrevealedSet_retainedBonds Cand B).integral_eq_integral_revealAverage p hF hC
 
-/-- **Averaging out the retained candidates in the infinite cluster.** -/
+/-- Averaging over the states of the retained candidates with an endpoint in `V`. -/
 theorem integral_eq_integral_sum_overwrite_retainedBondsInCluster :
     ∫ ω, F ω ∂(percolation d p) =
       ∫ ω, ∑ x : retainedBondsInCluster Cand B ω → Bool,
@@ -86,9 +63,8 @@ theorem integral_eq_integral_sum_overwrite_retainedBondsInCluster :
         ∂(percolation d p) :=
   (isUnrevealedSet_retainedBondsInCluster Cand B).integral_eq_integral_revealAverage p hF hC
 
-/-- **Averaging out the retained candidates in the infinite cluster, with a revealed factor.**
-If `G` is bounded, measurable, and does not depend on the states of the retained candidates in
-the infinite cluster, then `E[G F] = E[G(ω) ∑_x w_p(x) F(overwrite ω (Π ω) x)]`. -/
+/-- If `G` is bounded, measurable, and does not depend on the states of the retained candidates
+with an endpoint in `V`, then `E[G F] = E[G(ω) ∑_x w_p(x) F(overwrite ω (Π ω) x)]`. -/
 theorem integral_smul_eq_integral_smul_sum_overwrite_retainedBondsInCluster
     {G : Config d → ℝ} (hG : StronglyMeasurable G) {C' : ℝ} (hGC : ∀ ω, |G ω| ≤ C')
     (hGR : ∀ ω (x : retainedBondsInCluster Cand B ω → Bool),
@@ -105,8 +81,8 @@ end Average
 /-! ### Conditional characteristic functions -/
 
 /-- The characteristic function `E[exp(2πiF)]` averaged over the states of the bonds of `S`,
-taken as independent Bernoulli bits with parameter `p`, the other bonds keeping their states in
-`ω`. -/
+taken as independent Bernoulli variables with parameter `p`, the other bonds keeping their states
+in `ω`. -/
 noncomputable def condChar (p : ℝ) (ω : Config d) (S : Finset (Bond d)) (F : Config d → ℝ) : ℂ :=
   ∑ x : S → Bool, ((∏ b, bitWeight p (x b) : ℝ) : ℂ) * exp (2 * π * I * F (overwrite ω S x))
 
@@ -136,9 +112,8 @@ lemma norm_condChar_le_one {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (ω : C
   rw [condChar_eq_revealAverage]
   exact norm_revealAverage_le hp₀ hp₁ fun _ => (norm_exp_two_pi_mul_I_mul _).le
 
-/-- `condChar` is bounded by the Bernoulli cancellation bounds: if, for every value of the bits
-outside the selected blocks, the block expectation of the phase is at most `ε` in modulus, then
-so is `condChar`. -/
+/-- If, for every value of the bonds outside the selected blocks, the block expectation of the
+phase is at most `ε` in modulus, then so is `condChar`. -/
 theorem norm_condChar_le_of_forall_blockExpect {p ε : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
     {ω : Config d} {S : Finset (Bond d)} {F : Config d → ℝ} {J k : ℕ} {κ : Type*}
     (σ : S ≃ (Fin J × Fin k) ⊕ κ) (x₀ : S → Bool)
@@ -160,7 +135,7 @@ variable {R : Config d → Finset (Bond d)} (hR : IsUnrevealedSet R) (p : unitIn
   (hAR : ∀ ω (x : R ω → Bool), overwrite ω (R ω) x ∈ A ↔ ω ∈ A)
 include hR hF hA hAR
 
-/-- `E[1_A exp(2πiF)] = E[1_A condChar]` on a revealed event `A`. -/
+/-- `E[1_A exp(2πiF)] = E[1_A condChar]` on an event `A` determined by the bonds outside `R ω`. -/
 theorem integral_indicator_exp_eq_integral_indicator_condChar :
     ∫ ω, A.indicator (fun ω => exp (2 * π * I * F ω)) ω ∂(percolation d p) =
       ∫ ω, A.indicator (fun ω => condChar p ω (R ω) F) ω ∂(percolation d p) := by
@@ -168,8 +143,8 @@ theorem integral_indicator_exp_eq_integral_indicator_condChar :
   exact hR.integral_indicator_eq hA hAR p (stronglyMeasurable_exp_two_pi_mul_I_mul hF) (C := 1)
     fun _ => (norm_exp_two_pi_mul_I_mul _).le
 
-/-- **Conditional characteristic function bounds integrate.** If `‖condChar p ω (R ω) F‖ ≤ ε`
-on a revealed event `A`, then `‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`. -/
+/-- If `‖condChar p ω (R ω) F‖ ≤ ε` on an event `A` determined by the bonds outside `R ω`, then
+`‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`. -/
 theorem norm_integral_indicator_exp_le {ε : ℝ}
     (hε : ∀ ω ∈ A, ‖condChar p ω (R ω) F‖ ≤ ε) :
     ‖∫ ω, A.indicator (fun ω => exp (2 * π * I * F ω)) ω ∂(percolation d p)‖ ≤
@@ -189,8 +164,8 @@ variable (p : unitInterval) (Cand : Finset (Bond d)) (B : ℕ) {A : Set (Config 
     overwrite ω (retainedBondsInCluster Cand B ω) x ∈ A ↔ ω ∈ A)
 include hA hAR
 
-/-- `E[1_A exp(2πiF)] = E[1_A condChar p ω (Π ω) F]` on an event `A` determined by the reveal,
-`Π = retainedBondsInCluster Cand B`. -/
+/-- `E[1_A exp(2πiF)] = E[1_A condChar p ω (Π ω) F]` on an event `A` determined by the bonds
+outside `Π ω`, where `Π = retainedBondsInCluster Cand B`. -/
 theorem integral_indicator_exp_eq_integral_indicator_condChar {F : Config d → ℝ}
     (hF : Measurable F) :
     ∫ ω, A.indicator (fun ω => exp (2 * π * I * F ω)) ω ∂(percolation d p) =
@@ -199,9 +174,8 @@ theorem integral_indicator_exp_eq_integral_indicator_condChar {F : Config d → 
   IsUnrevealedSet.integral_indicator_exp_eq_integral_indicator_condChar
     (isUnrevealedSet_retainedBondsInCluster Cand B) p hF hA hAR
 
-/-- **Conditional characteristic function bounds integrate.** If
-`‖condChar p ω (Π ω) F‖ ≤ ε` for all `ω` in an event `A` determined by the reveal,
-`Π = retainedBondsInCluster Cand B`, then `‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`. -/
+/-- If `‖condChar p ω (Π ω) F‖ ≤ ε` for all `ω` in an event `A` determined by the bonds outside
+`Π ω`, where `Π = retainedBondsInCluster Cand B`, then `‖E[1_A exp(2πiF)]‖ ≤ ε P(A)`. -/
 theorem norm_integral_indicator_exp_le_of_norm_condChar_le {F : Config d → ℝ}
     (hF : Measurable F) {ε : ℝ}
     (hε : ∀ ω ∈ A, ‖condChar p ω (retainedBondsInCluster Cand B ω) F‖ ≤ ε) :
@@ -209,9 +183,9 @@ theorem norm_integral_indicator_exp_le_of_norm_condChar_le {F : Config d → ℝ
       ε * (percolation d p).real A :=
   (isUnrevealedSet_retainedBondsInCluster Cand B).norm_integral_indicator_exp_le p hF hA hAR hε
 
-/-- **Conditional probability bounds integrate.** If, for all `ω` in an event `A` determined by
-the reveal, the probability of `T` over the states of the bonds of `Π ω`,
-`Π = retainedBondsInCluster Cand B`, is at most `ε`, then `P(A ∩ T) ≤ ε P(A)`. -/
+/-- If, for all `ω` in an event `A` determined by the bonds outside `Π ω`, the probability of `T`
+over the states of the bonds of `Π ω` is at most `ε`, where `Π = retainedBondsInCluster Cand B`,
+then `P(A ∩ T) ≤ ε P(A)`. -/
 theorem measureReal_inter_le_of_revealAverage_indicator_le {T : Set (Config d)}
     (hT : MeasurableSet T) {ε : ℝ}
     (hε : ∀ ω ∈ A, ∑ x : retainedBondsInCluster Cand B ω → Bool, (∏ b, bitWeight p (x b)) *

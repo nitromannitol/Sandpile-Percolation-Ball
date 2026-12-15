@@ -5,31 +5,16 @@ import SandpilePercolationBall.Probability.Switching
 # Switching with the states outside a finite set of bonds fixed
 
 Fix a configuration `ω`, a finite set `S` of bonds and an event `F`. Averaging over the states
-of the bonds of `S`, taken as independent Bernoulli bits with parameter `p`, the other bonds
-keeping their states in `ω`, gives the conditional probability of `F` given the states outside
-`S`. It is the Bernoulli probability of the section `{x : S → Bool | overwrite ω S x ∈ F}`:
-`revealAverage p S 1_F ω = ∑_{x : overwrite ω S x ∈ F} ∏_{b ∈ S} p^{x_b} (1-p)^{1-x_b}`.
+of the bonds of `S`, taken as independent Bernoulli variables with parameter `p`, with the other
+bonds as in `ω`, gives the conditional probability of `F` given the states outside `S`. It is
+the Bernoulli probability of the set of `x : S → Bool` with `overwrite ω S x ∈ F`.
 
-The switching inequality bounds it. Let `E` contain the section, and assign to each `x ∈ E` a
-set of choices. If every `x ∈ E` has at least `N₁` choices, every `y` is a choice of at most `N₂`
-elements of `E`, and the weight of `x` is at most `ρ` times the weight of each of its choices,
-then `revealAverage p S 1_F ω ≤ ρ N₂ / N₁`. When each choice changes at most `k` bits one may
-take `ρ = (max p (1-p) / min p (1-p))^k`; when each choice closes exactly `k` open bonds,
-`ρ = (p / (1-p))^k`.
-
-## Main definitions
-
-* `overwriteSection ω S F`: the states `x` of the bonds of `S` with `overwrite ω S x ∈ F`.
-
-## Main statements
-
-* `revealAverage_indicator_eq_bernoulliProb`: the conditional probability of `F` given the
-  states outside `S` is the Bernoulli probability of the section of `F`.
-* `revealAverage_indicator_le_of_switching`: the switching bound with a general ratio `ρ`.
-* `revealAverage_indicator_le_of_switching_of_card_ne_le`: the switching bound when each choice
-  changes at most `k` bits.
-* `revealAverage_indicator_le_of_switching_of_close`: the switching bound when each choice
-  closes exactly `k` open bonds.
+The switching bounds estimate it by counting. Let `E` contain this set, and assign to each
+`x ∈ E` a set of choices. If every `x ∈ E` has at least `N₁` choices, every `y` is a choice of
+at most `N₂` elements of `E`, and the weight of `x` is at most `ρ` times the weight of each of
+its choices, then the conditional probability is at most `ρ N₂ / N₁`. When each choice changes
+at most `k` bonds one may take `ρ = (max p (1-p) / min p (1-p))^k`, and when each choice closes
+exactly `k` open bonds, `ρ = (p / (1-p))^k`, as in the proof of Lemma 6.12.
 -/
 
 open Finset
@@ -47,9 +32,8 @@ theorem prod_bitWeight_eq_bernoulliWeight (p : ℝ) (x : ι → Bool) :
     ∏ i, bitWeight p (x i) = bernoulliWeight p x :=
   rfl
 
-/-- **Probability ratio for closing coordinates**, divided form. If `y` is obtained from `x` by
-closing `k` open coordinates, then `bernoulliWeight p x = (p / (1 - p)) ^ k * bernoulliWeight p y`.
--/
+/-- If `y` is obtained from `x` by closing `k` open coordinates, then
+`bernoulliWeight p x = (p / (1 - p)) ^ k * bernoulliWeight p y`. -/
 theorem bernoulliWeight_eq_div_pow_mul_of_close {p : ℝ} (hp₁ : p < 1) {x y : ι → Bool}
     (hyx : ∀ i, y i → x i) {k : ℕ} (hk : #(univ.filter fun i => x i ≠ y i) = k) :
     bernoulliWeight p x = (p / (1 - p)) ^ k * bernoulliWeight p y := by
@@ -61,7 +45,7 @@ end Weights
 
 variable {d : ℕ}
 
-/-! ### The section of an event at the states outside `S` -/
+/-! ### The states of the bonds of `S` that bring `ω` into an event -/
 
 open scoped Classical in
 /-- The states `x` of the bonds of `S` such that `ω`, with the states of the bonds of `S`
@@ -75,7 +59,7 @@ theorem mem_overwriteSection {ω : Config d} {S : Finset (Bond d)} {F : Set (Con
     {x : S → Bool} : x ∈ overwriteSection ω S F ↔ overwrite ω S x ∈ F := by
   simp [overwriteSection]
 
-/-- The section only depends on the states of the bonds outside `S`. -/
+/-- This set of states only depends on the states of the bonds outside `S`. -/
 @[simp]
 theorem overwriteSection_overwrite (ω : Config d) (S : Finset (Bond d)) (F : Set (Config d))
     (y : S → Bool) : overwriteSection (overwrite ω S y) S F = overwriteSection ω S F := by
@@ -86,8 +70,8 @@ theorem overwriteSection_mono {ω : Config d} {S : Finset (Bond d)} {F F' : Set 
     (h : F ⊆ F') : overwriteSection ω S F ⊆ overwriteSection ω S F' := fun _ hx =>
   mem_overwriteSection.2 (h (mem_overwriteSection.1 hx))
 
-/-- **Conditional probability given the states outside `S`.** The average over the states of
-the bonds of `S` of the indicator of `F` is the Bernoulli probability of the section of `F`. -/
+/-- The average over the states of the bonds of `S` of the indicator of `F` is the Bernoulli
+probability of `overwriteSection ω S F`. -/
 theorem revealAverage_indicator_eq_bernoulliProb (p : ℝ) (S : Finset (Bond d))
     (F : Set (Config d)) (ω : Config d) :
     revealAverage p S (F.indicator (1 : Config d → ℝ)) ω =
@@ -133,11 +117,11 @@ section Switching
 variable {p : ℝ} {S : Finset (Bond d)} {F : Set (Config d)} {ω : Config d}
   {E : Finset (S → Bool)} (choices : (S → Bool) → Finset (S → Bool)) {N₁ N₂ : ℕ}
 
-/-- **Switching with the states outside `S` fixed.** Let `E` contain the states `x` of the
-bonds of `S` with `overwrite ω S x ∈ F`. If every `x ∈ E` has at least `N₁` choices, every `y`
-is a choice of at most `N₂` elements of `E`, and `bernoulliWeight p x ≤ ρ * bernoulliWeight p y`
-whenever `y` is a choice of `x`, then the conditional probability of `F` given the states of
-`ω` outside `S` is at most `ρ N₂ / N₁`. -/
+/-- **Switching.** Let `E` contain the states `x` of the bonds of `S` with `overwrite ω S x ∈ F`.
+If every `x ∈ E` has at least `N₁` choices, every `y` is a choice of at most `N₂` elements of
+`E`, and `bernoulliWeight p x ≤ ρ * bernoulliWeight p y` whenever `y` is a choice of `x`, then
+the conditional probability of `F` given the states of `ω` outside `S` is at most
+`ρ N₂ / N₁`. -/
 theorem revealAverage_indicator_le_of_switching (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
     (hE : ∀ x, overwrite ω S x ∈ F → x ∈ E) {ρ : ℝ} (hN₁ : 0 < N₁) (hρ : 0 ≤ ρ)
     (hfwd : ∀ x ∈ E, N₁ ≤ #(choices x)) (hinv : ∀ y, #{x ∈ E | y ∈ choices x} ≤ N₂)
@@ -147,10 +131,10 @@ theorem revealAverage_indicator_le_of_switching (hp₀ : 0 ≤ p) (hp₁ : p ≤
   exact (bernoulliProb_mono hp₀ hp₁ fun x hx => hE x (mem_overwriteSection.1 hx)).trans
     (prob_le_of_switching hp₀ hp₁ choices hN₁ hρ hfwd hinv hratio)
 
-/-- **Switching with the states outside `S` fixed, changing at most `k` bits.** Under the
-counting hypotheses of `revealAverage_indicator_le_of_switching`, if each choice of `x` differs
-from `x` in at most `k` bonds, then the conditional probability of `F` given the states of `ω`
-outside `S` is at most `(max p (1 - p) / min p (1 - p)) ^ k * N₂ / N₁`. -/
+/-- **Switching, changing at most `k` bonds.** Under the counting hypotheses of
+`revealAverage_indicator_le_of_switching`, if each choice of `x` differs from `x` in at most `k`
+bonds, then the conditional probability of `F` is at most
+`(max p (1 - p) / min p (1 - p)) ^ k * N₂ / N₁`. -/
 theorem revealAverage_indicator_le_of_switching_of_card_ne_le (hp₀ : 0 < p) (hp₁ : p < 1)
     (hE : ∀ x, overwrite ω S x ∈ F → x ∈ E) (hN₁ : 0 < N₁)
     (hfwd : ∀ x ∈ E, N₁ ≤ #(choices x)) (hinv : ∀ y, #{x ∈ E | y ∈ choices x} ≤ N₂) {k : ℕ}
@@ -161,10 +145,10 @@ theorem revealAverage_indicator_le_of_switching_of_card_ne_le (hp₀ : 0 < p) (h
   exact revealAverage_indicator_le_of_switching choices hp₀.le hp₁.le hE hN₁ (by positivity) hfwd
     hinv fun x hx y hy => bernoulliWeight_le_of_card_ne_le hp₀ hp₁ (hk x hx y hy)
 
-/-- **Switching with the states outside `S` fixed, closing `k` open bonds.** Under the counting
-hypotheses of `revealAverage_indicator_le_of_switching`, if each choice of `x` is obtained from
-`x` by closing exactly `k` open bonds, then the conditional probability of `F` given the states
-of `ω` outside `S` is at most `(p / (1 - p)) ^ k * N₂ / N₁`. -/
+/-- **Switching, closing `k` open bonds.** Under the counting hypotheses of
+`revealAverage_indicator_le_of_switching`, if each choice of `x` is obtained from `x` by closing
+exactly `k` open bonds, then the conditional probability of `F` is at most
+`(p / (1 - p)) ^ k * N₂ / N₁`. -/
 theorem revealAverage_indicator_le_of_switching_of_close (hp₀ : 0 ≤ p) (hp₁ : p < 1)
     (hE : ∀ x, overwrite ω S x ∈ F → x ∈ E) (hN₁ : 0 < N₁)
     (hfwd : ∀ x ∈ E, N₁ ≤ #(choices x)) (hinv : ∀ y, #{x ∈ E | y ∈ choices x} ≤ N₂) {k : ℕ}

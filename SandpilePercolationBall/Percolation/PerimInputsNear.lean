@@ -1,19 +1,19 @@
 import SandpilePercolationBall.Percolation.PerimInputsPoleCert
 
 /-!
-# Proximity cost of the allowed tiles
+# Proximity of the boundary to the tiles of `A`
 
-Let `(w, A, τ)` witness a failure of (perim), with component `C`, filled thickening `F`,
-boundary `E` of `N` bonds and allowed tiles `A₀` of `C`. If `C₁, C₂` are at least
-`8d (2K+1)^d + 16 K d² (2K+3)^(d-1)` (`perimNearConst`), at most `N / 4` boundary bonds have their
-inner endpoint within sup distance `K` of `A₀` (`four_mul_card_filter_near_le`).
+This is Step 3 in the proof of Lemma 6.17. Let `(w, A, τ)` be a failure of the event of
+Definition 6.16, with component `C`, filled set `F`, a set `E` of `N` bonds leaving `F`, and
+`A₀` the tiles of `A` in `C`. If `C₁, C₂` are at least `8d (2K+1)^d + 16 K d² (2K+3)^(d-1)`, at
+most `N / 4` bonds of `E` have their inner endpoint within sup distance `K` of `A₀`
+(`four_mul_card_filter_near_le`).
 
-* If the first line fails, at most `2d (2K+1)^d #A₀` bonds have such an inner endpoint, and
-  `C₁ #A₀ < N`.
-* If the second line fails, `A₀` is the union of the `j` participating cubes of radius `M`. The
-  inner endpoints lie outside `C` (`innerEnd_notMem_of_mem_edgeBoundary`), hence outside the
-  cubes, so only the layers of width `K` around the cubes matter: at most
-  `2d j d (2K) (2K+3)^(d-1) M^(d-1)` bonds, and `C₂ j M^(d-1) < N`.
+* If (a) fails, at most `2d (2K+1)^d #A₀` bonds have such an inner endpoint, and `C₁ #A₀ < N`.
+* If (b) fails, `A₀` is the union of `j` cubes of radius `M`. The inner endpoints lie outside
+  `C` (`innerEnd_notMem_of_mem_edgeBoundary`), hence outside the cubes. So only the layers of
+  width `K` around the cubes matter: at most `2d j d (2K) (2K+3)^(d-1) M^(d-1)` bonds, and
+  `C₂ j M^(d-1) < N`.
 -/
 
 namespace SandpileBall
@@ -22,13 +22,13 @@ open Finset
 
 variable {d : ℕ}
 
-/-- The threshold `8d (2K+1)^d + 16 K d² (2K+3)^(d-1)` on `C₁, C₂` for the proximity cost. -/
+/-- The threshold `8d (2K+1)^d + 16 K d² (2K+3)^(d-1)` on `C₁, C₂`. -/
 def perimNearConst (d K : ℕ) : ℕ :=
   8 * d * (2 * K + 1) ^ d + 16 * K * d ^ 2 * (2 * K + 3) ^ (d - 1)
 
-/-- **Proximity cost.** For a failure of (perim) with `C₁, C₂ ≥ perimNearConst d K`, at most a
-quarter of the boundary bonds have their inner endpoint within sup distance `K` of an allowed
-tile of the component. -/
+/-- For a failure of the event of Definition 6.16 with `C₁, C₂ ≥ perimNearConst d K`, at most a
+quarter of the bonds leaving `F` have their inner endpoint within sup distance `K` of a tile of
+`A` in the component. -/
 theorem four_mul_card_filter_near_le {l : ℕ} {ω : Config d} {ρ : Site d} {n : ℕ}
     {C₁ C₂ Cstar : ℝ} (K : ℕ) (hC₁ : (perimNearConst d K : ℝ) ≤ C₁)
     (hC₂ : (perimNearConst d K : ℝ) ≤ C₂) {w : Site d →₀ ℚ} {A : Finset (Site d)} {τ : Site d}
@@ -38,7 +38,7 @@ theorem four_mul_card_filter_near_le {l : ℕ} {ω : Config d} {ρ : Site d} {n 
       #(edgeBoundary (witnessFill l w A τ)) := by
   obtain ⟨-, -, -, hcase⟩ := h
   rcases hcase with ⟨-, hlt⟩ | ⟨Y, M, rfl, hM, -, -, hlt⟩
-  · -- the first line fails
+  · -- (a) fails
     set A₀ := {a ∈ witnessComp l w A τ | a ∈ A}
     have hnear := card_filter_innerEnd_near_set_le (witnessFill l w A τ)
       (edgeBoundary (witnessFill l w A τ)) A₀ K
@@ -61,7 +61,7 @@ theorem four_mul_card_filter_near_le {l : ℕ} {ω : Config d} {ρ : Site d} {n 
         _ ≤ C₁ * #A₀ := mul_le_mul_of_nonneg_right (hconst.trans hC₁) hA₀
         _ ≤ _ := hlt.le
     exact_mod_cast key
-  -- the second line fails
+  -- (b) fails
   set C := witnessComp l w (Y.biUnion fun y => boxFinsetAt y M) τ
   set F := witnessFill l w (Y.biUnion fun y => boxFinsetAt y M) τ
   set E := edgeBoundary F

@@ -2,34 +2,27 @@ import SandpilePercolationBall.Green.Representation
 import SandpilePercolationBall.Green.Flip
 
 /-!
-# Observed Green potentials of a changed graph
+# Green potentials of a changed graph
 
-Let `ω₂` differ from `ω₁` only on a finite set `Δ` of bonds whose endpoints lie in the infinite
-cluster `V` of `ω₁`, and let `g` be a normalized Green function of `ω₁`. For a bond `e = (x, i)`
-write `e⁻ = x`, `e⁺ = x + eᵢ`, `D_e u = u(e⁻) - u(e⁺)`, and `σ_e = [ω₁ e] - [ω₂ e]`. By the change
-of the Laplacian, `L_{ω₁} u = L_{ω₂} u + ∑_{e ∈ Δ} σ_e (D_e u) (δ_{e⁻} - δ_{e⁺})`, so for `u`
-vanishing off a finite set, with `L_{ω₂} u` vanishing on `V` off a finite set `T ⊆ V`, the Green
-representation of `u` for `ω₁` reads on `V`
+Let `ω₁` and `ω₂` differ on finitely many bonds, all with endpoints in the infinite cluster `V`
+of `ω₁`, and let `g` be the Green function of `ω₁`. For a bond `e = (x, i)` let
+`D_e u = u(x) - u(x + eᵢ)` and `σ_e = [ω₁ e] - [ω₂ e]`. Let `u` vanish off a finite set, and let
+`-Δ_{ω₂} u` vanish on `V` off a finite set `T ⊆ V`. Then on `V`
 
-  `u = ∑_{y ∈ T} L_{ω₂}u(y) g(·, y) + ∑_{e ∈ Δ} σ_e (D_e u) (g(·, e⁻) - g(·, e⁺))`.
+  `u = ∑_{y ∈ T} (-Δ_{ω₂} u)(y) g(·, y) + ∑_e σ_e (D_e u) (g(·, x) - g(·, x + eᵢ))`,
 
-Applying a linear map that annihilates every function agreeing with `u` on `V` turns this into a
-linear relation between the observed Green potentials.
-
-## Main results
-
-* `sum_obs_green_flip_eq_zero`: the observed relation
-  `∑_{y ∈ T} L_{ω₂}u(y) O(g(·, y)) + ∑_{e ∈ Δ} σ_e (D_e u) O(g(·, e⁻) - g(·, e⁺)) = 0`.
+the last sum running over the bonds where `ω₁` and `ω₂` differ. A linear map that annihilates
+every function agreeing with `u` on `V` turns this into a linear relation between the images of
+the functions `g(·, y)` and `g(·, x) - g(·, x + eᵢ)` (`sum_obs_green_flip_eq_zero`).
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Green representation across a change of finitely many bonds.** Let `ω₂` differ from `ω₁`
-only on a finite set `Δ` of bonds with endpoints in the infinite cluster `V` of `ω₁`, let `u`
-vanish off a finite set, and let `L_{ω₂} u` vanish on `V` off a finite subset `T` of `V`. Then on
-`V`, `u = ∑_{y ∈ T} g(·, y) L_{ω₂}u(y) + ∑_{e ∈ Δ} σ_e (D_e u) (g(·, e⁻) - g(·, e⁺))`. -/
+/-- The representation of `u` on `V` by the Green function of `ω₁` when finitely many bonds are
+changed: `u = ∑_{y ∈ T} g(·, y) (-Δ_{ω₂} u)(y) + ∑_e σ_e (D_e u) (g(·, x) - g(·, x + eᵢ))`, the
+last sum running over the changed bonds `e = (x, i)`. -/
 private theorem eq_sum_green_add_sum_flipSign (hd : 2 ≤ d) {a : ℝ} {ω₁ ω₂ : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω₁ g)
     {Δ : Finset (Bond d)} (hΔ : ∀ e ∉ Δ, ω₁ e = ω₂ e)
@@ -85,13 +78,9 @@ private theorem eq_sum_green_add_sum_flipSign (hd : 2 ≤ d) {a : ℝ} {ω₁ ω
     rw [bondDipole]
     ring
 
-/-- **Green potentials of a changed graph, observed.** Let `ω₂` differ from `ω₁` only on a
-finite set `Δ` of bonds whose endpoints lie in the infinite cluster of `ω₁`, let `u` vanish off a
-finite set, with `L_{ω₂} u` vanishing on the infinite cluster of `ω₁` off a finite subset `T` of
-it, and let `O` be a linear map annihilating every function that agrees with `u` on the infinite
-cluster of `ω₁`. Then
-`∑_{y ∈ T} L_{ω₂}u(y) O(g(·,y)) + ∑_{e ∈ Δ} σ_e D_e u O(g(·,e⁻) - g(·,e⁺)) = 0`, where `g` is a
-normalized Green function of `ω₁` and `σ_e` is the conductance change from `ω₂` to `ω₁`. -/
+/-- Let `O` be a linear map that annihilates every function agreeing with `u` on the infinite
+cluster of `ω₁`. With `T`, `σ_e` and `D_e u` as above,
+`∑_{y ∈ T} (-Δ_{ω₂} u)(y) O(g(·, y)) + ∑_e σ_e (D_e u) O(g(·, x) - g(·, x + eᵢ)) = 0`. -/
 theorem sum_obs_green_flip_eq_zero (hd : 2 ≤ d) {a : ℝ} {ω₁ ω₂ : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω₁ g)
     {Δ : Finset (Bond d)} (hΔ : ∀ e ∉ Δ, ω₁ e = ω₂ e)

@@ -2,26 +2,30 @@ import SandpilePercolationBall.Percolation.PerimWordRel
 import SandpilePercolationBall.Percolation.PerimDeletions
 
 /-!
-# The switching bound on one frame
+# The probability of a failure with given centers
 
-Fix a frame `(P, T, R)` with `J = #P` labelled positions. Closing the letters of a forward word
-maps a configuration of the frame set to a configuration with the same infinite cluster. There
-are at least `m ^ J` forward words per configuration, and the probability ratio of the change is
-`(p / (1 - p)) ^ J`. The originals of a given changed configuration are counted by the uniform
-deletion count (`card_le_exp_of_pairwise_deletion_relations`) with columns the observed Green
-potentials of the letters, decay exponent `a₀ = 2d + 3/2`, and spanned subspace the observed
-Green potentials of the poles in `T`. Its hypotheses are:
+Fix `(P, T, R)` with `J = #P` centers with classes. Closing, at each center, one good candidate
+bond of its class maps a configuration of `perimFrameSet` to a configuration with the same
+infinite cluster. There are at least `m ^ J` such choices for each configuration, and the
+probability of a configuration is `(p / (1 - p)) ^ J` times that of the configuration obtained by
+closing `J` bonds. As in Lemma 6.12, the configurations that give the same changed configuration
+are counted. This uses `card_le_exp_of_pairwise_deletion_relations`, in place of Step 5 in the
+proof of Lemma 6.13. It is applied to the observed potentials `O_i G b` of the closed bonds `b`,
+with decay exponent `a₀ = 2d + 3/2`, and to the span of the observed potentials of the charges
+carried by `T`. Its hypotheses are:
 
-* (a) *visibility*, assumed here in the form `VisibleSingle` (the observed potential of the
-  dipole of a good letter is nonzero at its own position and decays across the other positions)
-  and `VisiblePair` (for two originals agreeing off the letters, the observed potentials of two
-  distinct good letters of the same class at a position are independent there, and all their
-  combinations decay);
-* (b) the *deletion relations*, proved in `PerimSetup.frame_relation`.
+* `VisibleSingle` and `VisiblePair`, forms of Lemma 6.6(a): for one good candidate bond the
+  observed potential is nonzero at its own center and decays at the other centers. For two good
+  bonds of the same class at a center, in configurations that agree off the candidate bonds, the
+  two observed potentials are linearly independent there, and all their combinations decay at the
+  other centers;
+* the relations between the observed potentials of two choices of closed bonds, proved in
+  `PerimSetup.frame_relation`.
 
-The result (`measureReal_perimFrameSet_le`) is `P(frame set) ≤ ((p/(1-p)) e^c / m) ^ J` whenever
-`#T ≤ δ J`, where `δ = perimDelta d b Q c` depends only on the dimension, the block size `b`, a
-bound `Q` on the number of letters of a class and the rate `c > 0`.
+The result (`measureReal_perimFrameSet_le`) is
+`P(perimFrameSet) ≤ ((p / (1 - p)) e^c / m) ^ J` whenever `#T ≤ δ J`, where
+`δ = perimDelta d b Q c` depends only on the dimension, the size `b` of the observations, a bound
+`Q` on the number of candidate bonds of a class and the rate `c > 0`.
 -/
 
 namespace SandpileBall
@@ -35,8 +39,8 @@ theorem three_mul_div_two_lt_perimExponent (d : ℕ) : 3 * (d : ℝ) / 2 < 2 * d
   have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   linarith
 
-/-- The smallness parameter of the decay condition (a) of the uniform deletion count, with decay
-exponent `2d + 3/2`. It depends only on `d`. -/
+/-- The smallness parameter of the decay condition of `card_le_exp_of_pairwise_deletion_relations`
+for the decay exponent `2d + 3/2`. It depends only on `d`. -/
 noncomputable def perimEps (d : ℕ) : ℝ :=
   (card_le_exp_of_pairwise_deletion_relations d (2 * d + 3 / 2)
     (three_mul_div_two_lt_perimExponent d)).choose
@@ -45,8 +49,8 @@ theorem perimEps_pos (d : ℕ) : 0 < perimEps d :=
   (card_le_exp_of_pairwise_deletion_relations d (2 * d + 3 / 2)
     (three_mul_div_two_lt_perimExponent d)).choose_spec.1
 
-/-- The admissible dimension ratio `δ` of the uniform deletion count, for block size `b ≥ 2`, at
-most `Q` letters per class and rate `c > 0`. -/
+/-- The ratio `δ` of `card_le_exp_of_pairwise_deletion_relations` for observations of size `b ≥ 2`,
+at most `Q` candidate bonds per class and rate `c > 0`. -/
 noncomputable def perimDelta (d b : ℕ) (Q c : ℝ) : ℝ :=
   if h : 2 ≤ b ∧ 0 < c then
     ((card_le_exp_of_pairwise_deletion_relations d (2 * d + 3 / 2)
@@ -67,10 +71,9 @@ namespace PerimSetup
 
 variable (S : PerimSetup d)
 
-/-- **Visibility of one letter**, with smallness `ε₀` and decay exponent `a₀`: for pairwise
-separated regular positions and a good letter `b` of class `κ` at the position `o`, the observed
-Green potential of `b` is nonzero at `o`, and at every other position `o'` it is at most
-`ε₀ (1 + |pos o - pos o'|)^(-a₀)` times its size at `o`. -/
+/-- For pairwise separated regular centers and a good candidate bond `b` of class `κ` at the center
+`o`, the observed potential of `b` is nonzero at `o`, and at every other center `o'` its size is at
+most `ε₀ (1 + |pos o - pos o'|)^(-a₀)` times its size at `o`. -/
 def VisibleSingle (ε₀ a₀ : ℝ) : Prop :=
   ∀ (ω : Config d) (P : Finset (Site d × Fin S.L)) (u : Site d → ℝ) (π : Site d × Fin S.L)
     (k : Fin S.q), ω ∈ S.greenSet → (∀ π ∈ P, ∀ π' ∈ P, π ≠ π' → SupSeparated S.K₀ π.1 π'.1) →
@@ -80,12 +83,11 @@ def VisibleSingle (ε₀ a₀ : ℝ) : Prop :=
         ε₀ * (1 + dist (S.pos π.1) (S.pos π'.1)) ^ (-a₀) *
           vecNorm (S.col ω π.1 (S.letter π.1 π.2 k))
 
-/-- **Visibility of two letters**, with smallness `ε₀` and decay exponent `a₀`: let `ω₁, ω₂`
-agree off the letters of pairwise separated positions, regular in both, and let `b₁ ≠ b₂` be
-letters of class `κ` at the position `o`, good for `ω₁` resp. `ω₂`, each closed in the other
-configuration. Then the observed Green potentials of `b₁, b₂` in `ω₁` are linearly independent at
-`o`, and every combination of them is at every other position `o'` at most
-`ε₀ (1 + |pos o - pos o'|)^(-a₀)` times its size at `o`. -/
+/-- Let `ω₁, ω₂` agree off the candidate bonds at pairwise separated centers and be regular there.
+Let `b₁ ≠ b₂` be candidate bonds of class `κ` at the center `o`, good for `ω₁` and `ω₂`
+respectively, each closed in the other configuration. Then the observed potentials of `b₁, b₂` in
+`ω₁` are linearly independent at `o`, and at every other center `o'` every combination of them has
+size at most `ε₀ (1 + |pos o - pos o'|)^(-a₀)` times its size at `o`. -/
 def VisiblePair (ε₀ a₀ : ℝ) : Prop :=
   ∀ (ω₁ ω₂ : Config d) (P : Finset (Site d × Fin S.L)) (u₁ u₂ : Site d → ℝ)
     (π : Site d × Fin S.L) (k₁ k₂ : Fin S.q), ω₁ ∈ S.greenSet → ω₂ ∈ S.greenSet →
@@ -104,9 +106,8 @@ def VisiblePair (ε₀ a₀ : ℝ) : Prop :=
             vecNorm (α • S.col ω₁ π.1 (S.letter π.1 π.2 k₁) +
               β • S.col ω₁ π.1 (S.letter π.1 π.2 k₂))
 
-/-- **The switching bound on one frame.** Under visibility, if the frame has at most
-`δ #P` poles with `δ = perimDelta d b Q c`, then the frame set has probability at most
-`((p/(1-p)) e^c / m) ^ #P`. -/
+/-- If `#T ≤ δ #P` with `δ = perimDelta d b Q c`, then `perimFrameSet` has probability at most
+`((p / (1 - p)) e^c / m) ^ #P`. -/
 theorem measureReal_perimFrameSet_le (hd : 2 ≤ d) (p : unitInterval) (hp₁ : (p : ℝ) < 1)
     (hb : 2 ≤ S.bsz) {Q c : ℝ} (hc : 0 < c) (hq : (S.q : ℝ) ≤ Q)
     (hvis₁ : S.VisibleSingle (perimEps d) (2 * d + 3 / 2))
@@ -136,7 +137,7 @@ theorem measureReal_perimFrameSet_le (hd : 2 ≤ d) (p : unitInterval) (hp₁ : 
   have hδdef : perimDelta d S.bsz Q c = (hspec S.bsz Q c hb hc).choose := by
     simp only [perimDelta, hb, hc, and_self, ↓reduceDIte]
   obtain ⟨-, hcount⟩ := (hspec S.bsz Q c hb hc).choose_spec
-  -- unpacking the originals of a changed configuration
+  -- the configurations that give a changed configuration
   have horig : ∀ ω' w, w ∈ wordOrigins (S.frameLetter P) X (S.frameFwd ρ n m C₁ C₂ Cstar P T R)
       ω' → (∀ i, ω' (S.frameLetter P i (w i)) = false) ∧
         setWord (S.frameLetter P) true ω' w ∈ S.greenSet ∧

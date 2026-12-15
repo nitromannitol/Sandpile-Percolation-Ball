@@ -2,20 +2,19 @@ import SandpilePercolationBall.Percolation.PerimBound
 import SandpilePercolationBall.Combinatorics.ThinExtensionGeometry
 
 /-!
-# The pole family of the perimeter bound
+# The candidate sets of sites carrying the charge
 
-For a set `E` of `N` bonds (in the application, the boundary of a filled thickening) we list the
-possible pairs `(T, R)` of pole sites and reduction sites of a certificate (`perimPoles`):
+Let `E` be a set of `N` bonds, in the application the bonds leaving a filled set. `perimPoles`
+lists the possible pairs `(T, R)` of sets of sites:
 
-* (first line of (perim)) `T` the sites of a set of tiles within sup distance five of the base
-  points of `E`, and `R = ∅`;
-* (second line of (perim)) for cubes of radius `M ≤ N` about centres `Y` on the row of a bond
-  `b ∈ E`, at most `N` steps from its base point, `T` the sites of the tiles of the outer layers
-  of the cubes and `R` the sites of the tiles of the cubes of radius `M - 1` (`cubePoles`).
+* In case (a) of Definition 6.16, `T` is the set of sites of a set of tiles within sup distance
+  five of the base points of `E`, and `R = ∅`.
+* In case (b), for cubes of radius `M ≤ N` about centers `Y` on the row of a bond `b ∈ E`, at most
+  `N` steps from its base point, `T` is the set of sites of the tiles of the outer layers of the
+  cubes and `R` the set of sites of the tiles of the cubes of radius `M - 1` (`cubePoles`).
 
 There are at most `3 Λ_T ^ N` such pairs, with `Λ_T = 16 · 2 ^ (11 ^ d)` (`card_perimPoles_le`).
-We also count the sites of tiles (`card_tileSites_le`) and the layers of boxes
-(`card_boxFinsetAt_sdiff_le`).
+This corresponds to the count of the sets `𝒳 ∩ 𝒞` in Step 6 in the proof of Lemma 6.17.
 -/
 
 namespace SandpileBall
@@ -99,7 +98,7 @@ theorem card_boxFinsetAt_sdiff_le (y : Site d) (r h : ℕ) :
   rw [mul_assoc] at h2 ⊢
   omega
 
-/-! ### The pole family -/
+/-! ### The candidate pairs `(T, R)` -/
 
 /-- The tiles within sup distance five of the base point of a bond of `E`. -/
 def nearTiles (E : Finset (Bond d)) : Finset (Site d) :=
@@ -113,8 +112,7 @@ theorem card_nearTiles_le (E : Finset (Bond d)) : #(nearTiles E) ≤ 11 ^ d * #E
   rw [smul_eq_mul, mul_comm]
   exact Nat.mul_le_mul_left _ card_image_le
 
-/-- The sites on the line through the base point of the bond `b` in its direction, at distance at
-most `N` from the base point. -/
+/-- The sites on the row of the bond `b`, at distance at most `N` from its base point. -/
 def rowCands (b : Bond d) (N : ℕ) : Finset (Site d) :=
   (Icc (-(N : ℤ)) N).image fun k => b.1 + k • unitVec b.2
 
@@ -123,23 +121,23 @@ theorem card_rowCands_le (b : Bond d) (N : ℕ) : #(rowCands b N) ≤ 2 * N + 1 
   rw [Int.card_Icc]
   omega
 
-/-- The pole sites and reduction sites of the cubes of radius `M` about the centres `Y`: the sites
-of the tiles of the outer layers of the cubes, and the sites of the tiles of the cubes of radius
+/-- The pair `(T, R)` for the cubes of radius `M` about the centers `Y`: `T` is the set of sites of
+the tiles of the outer layers of the cubes, and `R` that of the tiles of the cubes of radius
 `M - 1`. -/
 def cubePoles (l M : ℕ) (Y : Finset (Site d)) : Finset (Site d) × Finset (Site d) :=
   (tileSites l (Y.biUnion fun y => boxFinsetAt y M \ boxFinsetAt y (M - 1)),
     tileSites l (Y.biUnion fun y => boxFinsetAt y (M - 1)))
 
-/-- **The pole family** of a set `E` of `N` bonds: the sites of a set of tiles within sup
-distance five of the base points of `E`, without reduction sites; and the pole and reduction
-sites of the cubes of radius `M ≤ N` about centres on the row of a bond of `E`, at most `N` steps
-from its base point. -/
+/-- The candidate pairs `(T, R)` for a set `E` of `N` bonds: the sites of a set of tiles within sup
+distance five of the base points of `E`, with `R = ∅`; and the pairs `cubePoles` of the cubes of
+radius `M ≤ N` about centers on the row of a bond of `E`, at most `N` steps from its base
+point. -/
 def perimPoles (l : ℕ) (E : Finset (Bond d)) : Finset (Finset (Site d) × Finset (Site d)) :=
   (nearTiles E).powerset.image (fun X => (tileSites l X, ∅)) ∪
     E.biUnion fun b => (range (#E + 1)).biUnion fun M =>
       (rowCands b #E).powerset.image fun Y => cubePoles l M Y
 
-/-- The growth rate of the number of pole choices. -/
+/-- The growth rate of the number of candidate pairs `(T, R)`. -/
 def perimΛT (d : ℕ) : ℕ := 16 * 2 ^ 11 ^ d
 
 theorem one_le_perimΛT (d : ℕ) : 1 ≤ perimΛT d := by
@@ -147,7 +145,7 @@ theorem one_le_perimΛT (d : ℕ) : 1 ≤ perimΛT d := by
   have : 0 < 2 ^ 11 ^ d := by positivity
   omega
 
-/-- **Counting the poles.** A set of `N` bonds has at most `3 Λ_T ^ N` pole choices. -/
+/-- A set of `N` bonds has at most `3 Λ_T ^ N` candidate pairs `(T, R)`. -/
 theorem card_perimPoles_le (l : ℕ) (E : Finset (Bond d)) :
     #(perimPoles l E) ≤ 3 * perimΛT d ^ #E := by
   set N := #E with hN

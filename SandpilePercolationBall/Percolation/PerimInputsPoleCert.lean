@@ -2,22 +2,21 @@ import SandpilePercolationBall.Percolation.PerimInputsPoles
 import SandpilePercolationBall.Combinatorics.FilledThickeningSelection
 
 /-!
-# Poles of a failure of the perimeter bound
+# The sets `T` and `R` of a failure
 
-Let `(w, A, τ)` witness a failure of (perim) with constants `C₁, C₂ ≥ 0`, let `C` be the
-component, `F` its filled thickening, `E` the boundary of `F` with `N` bonds, `u` the potential
-of the component and `A₀` the allowed tiles of `C`. Since `L u` is the restriction of `L w` to the
-tiles of `C` (`laplacian_tileRestrict_componentFor`), it vanishes off the sites of the tiles of
-`A₀` (`tileIndex_mem_of_laplacian_witnessPot_ne_zero`).
+Let `(w, A, τ)` be a failure of the event of Definition 6.16 with constants `C₁, C₂ ≥ 0`. Let `C`
+be the component, `F` its filled set, `E` the set of the `N` bonds leaving `F`, `u` the restriction
+of `w` to the tiles of `C`, and `A₀` the tiles of `A` in `C`. Then `Δ u` is the restriction of
+`Δ w` to the tiles of `C` (`laplacian_tileRestrict_componentFor`), so it vanishes off the sites
+of the tiles of `A₀` (`tileIndex_mem_of_laplacian_witnessPot_ne_zero`).
 
-There are pole sites `T` and reduction sites `R` in the pole family of `E` with
-`#T min(C₁, C₂) ≤ λ_T N`, `λ_T = 2d 3^d l^d`, `L u = 0` off `T ∪ R`, the neighbours of reduction
-sites in `R ∪ T`, and the reduction sites in tiles of `A₀` (`exists_mem_perimPoles`). If the first
-line fails, `T` is the set of sites of the tiles of `A₀` and `R = ∅`. If the second line fails,
-`A₀` is the union of the `j` participating cubes (`exists_mem_witnessComp_of_mem`), which lie on
-the row of a boundary bond (`exists_add_smul_unitVec_mem_edgeBoundary`), and `T` and `R` are the
-sites of the tiles of their outer layers and of their cubes of radius `M - 1`: then
-`#T ≤ 2d 3^(d-1) l^d j M^(d-1)`.
+`exists_mem_perimPoles` gives sets of sites `T` and `R` in `perimPoles l E` with
+`#T min(C₁, C₂) ≤ λ_T N`, where `λ_T = 2d 3^d l^d`, such that `Δ u = 0` off `T ∪ R`, the neighbors
+of the sites of `R` lie in `R ∪ T`, and the sites of `R` lie in tiles of `A₀`. If (a) fails, `T` is
+the set of sites of the tiles of `A₀` and `R = ∅`. If (b) fails, `A₀` is the union of the `j` cubes
+(`exists_mem_witnessComp_of_mem`), which lie on the row of a bond leaving `F`
+(`exists_add_smul_unitVec_mem_edgeBoundary`). Then `T` and `R` are the sets of sites of the tiles
+of their outer layers and of their cubes of radius `M - 1`, and `#T ≤ 2d 3^(d-1) l^d j M^(d-1)`.
 -/
 
 namespace SandpileBall
@@ -28,11 +27,10 @@ variable {d : ℕ}
 
 /-! ### Preliminaries -/
 
-/-- The pole density factor `λ_T = 2d 3^d l^d`. -/
+/-- The factor `λ_T = 2d 3^d l^d`. -/
 noncomputable def perimLamT (d l : ℕ) : ℝ := 2 * d * 3 ^ d * (l : ℝ) ^ d
 
-/-- The Laplacian of the potential of a component vanishes off the allowed tiles of the
-component. -/
+/-- `Δ u` vanishes off the tiles of `A` in the component. -/
 theorem tileIndex_mem_of_laplacian_witnessPot_ne_zero {ω : Config d} {l : ℕ} {w : Site d →₀ ℚ}
     {A : Finset (Site d)} (h : IsAllowedRat ω l w A) (τ : Site d) {x : Site d}
     (hx : laplacian ω (witnessPot l w A τ) x ≠ 0) :
@@ -47,7 +45,7 @@ theorem tileIndex_mem_of_laplacian_witnessPot_ne_zero {ω : Config d} {l : ℕ} 
     exact ⟨hxC, hA x hx⟩
   · exact absurd (tileRestrict_of_notMem hxC) hx
 
-/-- A cube of allowed tiles about a centre of the component lies in the component. -/
+/-- A cube of tiles of `A` about a center in the component lies in the component. -/
 theorem boxFinsetAt_subset_witnessComp {l : ℕ} {w : Site d →₀ ℚ} {Y : Finset (Site d)}
     {M : ℕ} {τ y : Site d} (hy : y ∈ Y)
     (hyC : y ∈ witnessComp l w (Y.biUnion fun y => boxFinsetAt y M) τ) :
@@ -58,7 +56,7 @@ theorem boxFinsetAt_subset_witnessComp {l : ℕ} {w : Site d →₀ ℚ} {Y : Fi
   rw [witnessComp, ← componentFor_eq_of_mem (fun _ _ h => h.symm) hyC]
   exact boxFinsetAt_subset_componentFor hsub
 
-/-- An allowed tile of the component lies in the cube of a centre in the component. -/
+/-- A tile of `A` in the component lies in the cube about a center in the component. -/
 theorem exists_mem_witnessComp_of_mem {l : ℕ} {w : Site d →₀ ℚ} {Y : Finset (Site d)}
     {M : ℕ} {τ a : Site d} (haC : a ∈ witnessComp l w (Y.biUnion fun y => boxFinsetAt y M) τ)
     (ha : a ∈ Y.biUnion fun y => boxFinsetAt y M) :
@@ -76,7 +74,7 @@ theorem exists_mem_witnessComp_of_mem {l : ℕ} {w : Site d →₀ ℚ} {Y : Fin
   exact boxFinsetAt_subset_componentFor hsub hyy
 
 /-- Walking from a point of a finite set `F` in the direction `eᵢ`, the last point of `F` is the
-base point of a boundary bond of direction `i`. -/
+base point of a bond of direction `i` leaving `F`. -/
 theorem exists_add_smul_unitVec_mem_edgeBoundary {F : Finset (Site d)} {x : Site d} (hx : x ∈ F)
     (i : Fin d) : ∃ k : ℕ, (x + (k : ℤ) • unitVec i, i) ∈ edgeBoundary F := by
   classical
@@ -111,12 +109,12 @@ theorem exists_add_smul_unitVec_mem_edgeBoundary {F : Finset (Site d)} {x : Site
   rw [← he]
   exact h
 
-/-- The tiles of lattice neighbours are at sup distance at most one. -/
+/-- The tiles of lattice neighbors are at sup distance at most one. -/
 theorem abs_tileIndex_sub_le_one_of_latticeAdj {x y : Site d} (h : LatticeAdj x y) (l : ℕ)
     (i : Fin d) : |tileIndex l y i - tileIndex l x i| ≤ 1 :=
   abs_ediv_sub_ediv_le_one l (by rw [abs_sub_comm]; exact h.abs_sub_le_one i)
 
-/-- The inner endpoint of a boundary bond of the filled thickening of `C` lies outside `C`. -/
+/-- The inner endpoint of a bond leaving the filled set of `C` lies outside `C`. -/
 theorem innerEnd_notMem_of_mem_edgeBoundary {C : Finset (Site d)} {b : Bond d}
     (hb : b ∈ edgeBoundary (filledThickening C)) : innerEnd (filledThickening C) b ∉ C := by
   intro hx
@@ -132,11 +130,11 @@ private theorem one_le_two_mul_three_pow (hd : 2 ≤ d) : (1 : ℝ) ≤ 2 * d * 
   have h₂ : (1 : ℝ) ≤ 3 ^ d := one_le_pow₀ (by norm_num)
   nlinarith
 
-/-! ### Poles -/
+/-! ### The sets `T` and `R` -/
 
-/-- If the allowed tiles of the component lie within sup distance five of the base points of the
-boundary, the sites of their tiles, without reduction sites, are a pole choice off which the
-Laplacian of the potential vanishes. -/
+/-- If the tiles of `A` in the component lie within sup distance five of the base points of the
+bonds leaving `F`, the sites of these tiles with `R = ∅` form a pair in `perimPoles`, and `Δ u`
+vanishes off these sites. -/
 private theorem poles_tileSites {ω : Config d} {l : ℕ} (hl : 0 < l) {w : Site d →₀ ℚ}
     {A : Finset (Site d)} {τ : Site d} (h : IsAllowedRat ω l w A)
     (hnear : {a ∈ witnessComp l w A τ | a ∈ A} ⊆ nearTiles (edgeBoundary (witnessFill l w A τ))) :
@@ -149,10 +147,10 @@ private theorem poles_tileSites {ω : Config d} {l : ℕ} (hl : 0 < l) {w : Site
   obtain ⟨hxC, hxA⟩ := tileIndex_mem_of_laplacian_witnessPot_ne_zero h τ hne
   exact hx ((mem_tileSites hl).2 (mem_filter.2 ⟨hxC, hxA⟩))
 
-/-- **Poles of a failure.** A failure of (perim) with `C₁, C₂ ≥ 0` has pole sites `T` and
-reduction sites `R` in the pole family of its boundary, with `#T min(C₁, C₂) ≤ λ_T N`, `L u = 0`
-off `T ∪ R`, the neighbours of reduction sites in `R ∪ T`, and the tiles of reduction sites
-allowed tiles of the component. -/
+/-- A failure of the event of Definition 6.16 with `C₁, C₂ ≥ 0` has a pair `(T, R)` in
+`perimPoles` of the bonds leaving `F`, with `#T min(C₁, C₂) ≤ λ_T N`, `Δ u = 0` off `T ∪ R`, the
+neighbors of the sites of `R` in `R ∪ T`, and the tiles of the sites of `R` among the tiles of `A`
+in the component. -/
 theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config d} {ρ : Site d}
     {n : ℕ} {C₁ C₂ Cstar : ℝ} (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) {w : Site d →₀ ℚ}
     {A : Finset (Site d)} {τ : Site d} (h : IsPerimFailure ω l ρ n C₁ C₂ Cstar w A τ) :
@@ -167,7 +165,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
     unfold perimLamT
     exact le_mul_of_one_le_left (by positivity) (one_le_two_mul_three_pow hd)
   rcases hcase with ⟨hnear, hlt⟩ | ⟨Y, M, rfl, hM, hrow, -, hlt⟩
-  · -- the first line fails: the tiles of the allowed tiles of the component
+  · -- (a) fails
     obtain ⟨hmem, hL⟩ := poles_tileSites hl (τ := τ) hw fun a ha => by
       obtain ⟨haC, haA⟩ := mem_filter.1 ha
       obtain ⟨b, hb, hab⟩ := hnear a haC haA
@@ -183,7 +181,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
       _ ≤ (l : ℝ) ^ d * #(edgeBoundary (witnessFill l w A τ)) :=
           mul_le_mul_of_nonneg_left hlt.le (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_right hlam (Nat.cast_nonneg _)
-  -- the second line fails: the participating cubes
+  -- (b) fails
   set C := witnessComp l w (Y.biUnion fun y => boxFinsetAt y M) τ with hCdef
   set Y' := {y ∈ Y | y ∈ C} with hY'def
   rcases Y'.eq_empty_or_nonempty with hY' | ⟨y₀, hy₀⟩
@@ -226,7 +224,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
     have hc' : (y₀ - (M : ℤ) • unitVec i₀) i₀ = y₀ i₀ - M := by simp [unitVec]
     rw [hc', hb₀i, abs_le] at h
     omega
-  -- the centres lie on the row of `b₀`
+  -- the centers lie on the row of `b₀`
   have hrowmem : Y' ⊆ rowCands b₀ #E := by
     intro y hy
     obtain ⟨hyY, hyC⟩ := mem_filter.1 hy
@@ -248,7 +246,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
   refine ⟨_, _, mem_union_right _ (mem_biUnion.2 ⟨b₀, hb₀, mem_biUnion.2 ⟨M,
     mem_range.2 (Nat.lt_succ_of_le hMN), mem_image.2 ⟨Y', mem_powerset.2 hrowmem, rfl⟩⟩⟩),
     ?_, ?_, ?_, ?_⟩
-  · -- the number of poles
+  · -- the bound on `#T`
     have hshell : ∀ y ∈ Y', #(boxFinsetAt y M \ boxFinsetAt y (M - 1)) ≤
         d * 2 * (3 ^ (d - 1) * M ^ (d - 1)) := by
       intro y _
@@ -280,7 +278,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
           refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
           have : (l : ℝ) ^ d * (2 * d * 3 ^ (d - 1)) ≤ (l : ℝ) ^ d * (2 * d * 3 ^ d) := by gcongr
           linarith
-  · -- the Laplacian vanishes off the cubes
+  · -- `Δ u` vanishes off the cubes
     intro x hxT hxR
     by_contra hne
     obtain ⟨hxC, hxA⟩ := tileIndex_mem_of_laplacian_witnessPot_ne_zero hw τ hne
@@ -289,7 +287,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
     by_cases hin : tileIndex l x ∈ boxFinsetAt y (M - 1)
     · exact hxR ((mem_tileSites hl).2 (mem_biUnion.2 ⟨y, hyY', hin⟩))
     · exact hxT ((mem_tileSites hl).2 (mem_biUnion.2 ⟨y, hyY', mem_sdiff.2 ⟨hxy, hin⟩⟩))
-  · -- the neighbours of reduction sites lie in the cubes
+  · -- the neighbors of the sites of `R` lie in the cubes
     intro x hx z hxz
     obtain ⟨y, hyY', hxy⟩ := mem_biUnion.1 ((mem_tileSites hl).1 hx)
     have hzy : tileIndex l z ∈ boxFinsetAt y M := mem_boxFinsetAt.2 fun i => by
@@ -303,7 +301,7 @@ theorem exists_mem_perimPoles (hd : 2 ≤ d) {l : ℕ} (hl : 0 < l) {ω : Config
     by_cases hin : tileIndex l z ∈ boxFinsetAt y (M - 1)
     · exact Or.inl ((mem_tileSites hl).2 (mem_biUnion.2 ⟨y, hyY', hin⟩))
     · exact Or.inr ((mem_tileSites hl).2 (mem_biUnion.2 ⟨y, hyY', mem_sdiff.2 ⟨hzy, hin⟩⟩))
-  · -- reduction sites lie in allowed tiles of the component
+  · -- the sites of `R` lie in tiles of `A` in the component
     intro x hx
     obtain ⟨y, hyY', hxy⟩ := mem_biUnion.1 ((mem_tileSites hl).1 hx)
     exact ⟨hcube y hyY' (hsub y hxy),

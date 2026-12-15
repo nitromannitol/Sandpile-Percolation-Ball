@@ -7,25 +7,22 @@ import SandpilePercolationBall.LocalDensity.RowRep
 import SandpilePercolationBall.LocalDensity.MassMomentProof
 
 /-!
-# The perimeter bound and Proposition `row`
+# The perimeter bound
 
-Let `d ≥ 2`, `p < 1`, `κ > 0`, and assume the good-cube and Green function estimates of Dario
-and Gu and the density tail. With the Green thresholds `M(y)` of `exists_greenThreshold`, take
-the tile parameters with conductivity `a = θκ`, `B = 2` and `μ = 1 / expL d`, so that the
-failures of the tile tests form a sparse failure family (`exists_isSparseFailureFamily_tileTest`)
-and almost every configuration is a good environment (`ae_mem_envSet`).
+Let `d ≥ 2`, `p < 1` and `κ > 0`, and assume the good-cube and Green function estimates of Dario
+and Gu and the density tail. Take tile parameters with conductivity `a = θκ`, `B = 2` and
+`μ = 1 / expL d`, and the minimal scales `M(y)` of `exists_greenThreshold`. Then the failures of
+the tile tests form a sparse failure family (`exists_isSparseFailureFamily_tileTest`) and almost
+every configuration lies in `envSet` (`ae_mem_envSet`).
 
-For a base `k` large enough, the concrete switching setup with tile side `l = k^{expL d}`, class
-modulus `m = k^{expM d}`, local cubes of size `n = k^{16 d}`, pieces of displacement `t = k^2`,
-threshold `thr = t / (2 (2t + 3)^d)` and spacing `K₀ = ⌈K_s⌉ + 16` satisfies all the
-requirements of `exists_perim_bound_of_visibleSetup` with `κ₁ = 1/5`, `K₁ = 10`, `η = 1/128`,
-`α = expM d / expL d`: compatibility with the observations (`visibleSetup`), separated letters
-(`lettersSeparated`), closed letters in the infinite cluster (`exists_closedLetterInCluster`),
-adaptedness to the tile tests with `Z = 9` (`isAdapted`), good letters at far regular boundary
-bonds with proximity `10` and `⌊l / (t + 1)⌋ - 2` letters (`exists_edgeLetters`), and the count
-`(4 c_P Λ_T)^{D} (L p / (1 - p) e) < ⌊M₀ / L⌋` (`eventually_hm`). This gives (perim) at the root
-`0` (`perim_tendsto`), and with (massmoment) (`massMomentInput`) Proposition `row`
-(`exists_rowProperty`).
+For a base `k` large enough, the concrete setup of `PerimConcreteSetup` satisfies the
+requirements of `exists_perim_bound_of_visibleSetup`. These are compatibility with the
+observations (`visibleSetup`), separated candidate bonds (`lettersSeparated`), closed bonds in the
+infinite cluster (`exists_closedLetterInCluster`), adaptedness to the tile tests (`isAdapted`),
+good candidate bonds at far regular boundary bonds (`exists_edgeLetters`), and a bound on the
+number of classes (`eventually_hm`). This gives a form of Lemma 6.17 at the root `0`
+(`perim_tendsto`), and with the bound on the pairing (`massMomentInput`) a form of Propositions
+3.4 and 3.5 (`exists_rowProperty`).
 -/
 
 namespace SandpileBall
@@ -68,10 +65,9 @@ theorem mu_add_lt (hd : 2 ≤ d) :
   have h₂ : 1 / (32 * (d : ℝ)) ≤ 1 / 64 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   linarith
 
-/-- **The perimeter bound (perim).** Given the good-cube and Green function estimates of Dario
-and Gu, the density tail, `p < 1` and `κ > 0`, there are a tile side `l ≥ 1` and a constant `C`
-such that for all `C₁, C₂ ≥ C` and `C_* ≥ 0` the perimeter event at the root `0` has
-probability tending to one. -/
+/-- **A form of Lemma 6.17.** Under the hypotheses of the module docstring there are a tile side
+`l ≥ 1` and a constant `C` such that for all `C₁, C₂ ≥ C` and `C_* ≥ 0` the event `PerimAt` at
+the root `0` has probability tending to one. -/
 theorem perim_tendsto (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
@@ -201,9 +197,9 @@ end PerimConcrete
 
 variable {d : ℕ}
 
-/-- **Proposition `row`** from the good-cube and Green function estimates of Dario and Gu and the
-density tail: for `d ≥ 2`, `p < 1` and `κ > 0` there are integers `A, K` and events `E m` for
-which Proposition `row` holds. -/
+/-- **A form of Propositions 3.4 and 3.5** from the good-cube and Green function estimates of
+Dario and Gu and the density tail: for `d ≥ 2`, `p < 1` and `κ > 0` there are integers `A, K` and
+events `E m` with `RowProperty d p A K E`. -/
 theorem exists_rowProperty (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1) {κ : ℝ}
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :

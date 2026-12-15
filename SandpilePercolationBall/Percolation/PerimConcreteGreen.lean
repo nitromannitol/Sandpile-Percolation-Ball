@@ -3,17 +3,18 @@ import SandpilePercolationBall.Percolation.BondSupplyMeasurable
 import SandpilePercolationBall.Percolation.BondSupplyDeletion
 
 /-!
-# A concrete switching setup: the environment
+# The configurations used in the concrete setup
 
-The drop `liftDrop ω e` of the coordinate lift across a bond is almost everywhere measurable;
-`dropMk p e` is a measurable modification of it. The *good environments* (`GoodEnv`) are the
-configurations where a normalized Green function exists, every normalized Green function
-satisfies `(dg)` beyond the thresholds `max (M(y), 1)` of the tile parameters and is symmetric
-on the infinite cluster, coordinate lifts exist and are unique up to constants, every open bond of
-the infinite cluster with a nonzero drop has a bypass, and the modifications `dropMk p e` are the
-drops. The set `envSet P p` is the complement of a measurable hull of the bad environments; under
-the good-cube and Green function estimates of Dario and Gu and the density tail it has full
-measure (`ae_mem_envSet`).
+The drop `liftDrop ω e` of the harmonic coordinates across a bond is almost everywhere
+measurable, and `dropMk p e` is a measurable version of it. The predicate `GoodEnv` holds for the
+configurations with the following properties. A normalized Green function exists, and every
+normalized Green function satisfies (2.4) beyond the minimal scales `max (M(y), 1)` of the tile
+parameters and is symmetric on the infinite cluster. Harmonic coordinates exist and are unique up
+to constants. Every open bond of the infinite cluster with a nonzero drop has a bypass, that is,
+its endpoints are joined by an open path of `ω^e`. Finally `dropMk p e ω = liftDrop ω e`. The set
+`envSet P p` is the complement of a measurable hull of the configurations without these
+properties. Under the good-cube and Green function estimates of Dario and Gu and the density
+tail it has full measure (`ae_mem_envSet`).
 -/
 
 namespace SandpileBall
@@ -25,7 +26,7 @@ open MeasureTheory
 variable {d : ℕ}
 
 open Classical in
-/-- A measurable modification of the drop of the coordinate lift across the bond `e`. -/
+/-- A measurable version of the drop of the harmonic coordinates across the bond `e`. -/
 noncomputable def dropMk (p : unitInterval) (e : Bond d) : Config d → Space d :=
   if h : ∀ᵐ ω ∂percolation d p, CoordinateLiftsUnique ω ∧ ∃ Φ, IsCoordinateLift ω 0 Φ then
     (aemeasurable_liftDrop p h e).mk _
@@ -45,7 +46,7 @@ theorem dropMk_ae_eq {p : unitInterval}
   simp only [dropMk, h, ↓reduceDIte]
   exact hω.symm
 
-/-- **Good environments.** -/
+/-- The configurations with the properties listed in the module docstring. -/
 def GoodEnv (P : TileParams d) (p : unitInterval) (ω : Config d) : Prop :=
   (∃ g, IsNormalizedGreenFunction d P.a ω g) ∧
     (∀ g, IsNormalizedGreenFunction d P.a ω g →
@@ -57,7 +58,7 @@ def GoodEnv (P : TileParams d) (p : unitInterval) (ω : Config d) : Prop :=
       ∃ B, HasBypass ω e B) ∧
     ∀ e, dropMk p e ω = liftDrop ω e
 
-/-- The good environments, up to a measurable null set. -/
+/-- The configurations in `GoodEnv`, up to a measurable null set. -/
 def envSet (P : TileParams d) (p : unitInterval) : Set (Config d) :=
   (toMeasurable (percolation d p) {ω | ¬ GoodEnv P p ω})ᶜ
 
@@ -70,9 +71,9 @@ theorem goodEnv_of_mem_envSet {P : TileParams d} {p : unitInterval} {ω : Config
   by_contra hne
   exact h (subset_toMeasurable _ _ hne)
 
-/-- **Good environments almost surely.** Under the good-cube and Green function estimates of Dario
-and Gu and the density tail, with the tile parameters normalized by `a = θκ` and with `(dg)`
-beyond `max (M(y), 1)` almost surely, almost every configuration lies in `envSet P p`. -/
+/-- Under the good-cube and Green function estimates of Dario and Gu and the density tail, with
+`a = θκ` and (2.4) beyond `max (M(y), 1)` almost surely, almost every configuration lies in
+`envSet P p`. -/
 theorem ae_mem_envSet (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hp₁ : (p : ℝ) < 1)
     (hκ : 0 < κ) (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) {P : TileParams d}

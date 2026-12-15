@@ -3,30 +3,24 @@ import SandpilePercolationBall.Percolation.PerimCover
 /-!
 # The perimeter bound
 
-We prove the perimeter bound (perim) from explicit inputs (`PerimInputs`): for `C₁, C₂` large
-and every `C_* ≥ 0`, the configurations satisfying both lines of (perim) at the root `ρ` with
-threshold `n` have probability tending to one as `n → ∞` (`perim_bound`).
+A form of Lemma 6.17. For `C₁, C₂` large and every `C_* ≥ 0`, the event `perimEvent` at the root
+`ρ` with threshold `n`, a form of the event of Definition 6.16, has probability tending to one as
+`n → ∞` (`perim_bound`). The hypotheses are collected in `PerimInputs`:
 
-## The inputs
+* On an event `Good C_* n` whose probability tends to one, every failure of the event with a
+  boundary of `N` bonds gives a frame (`PerimSetup.perimFrames`). A frame has `N / D` outer
+  endpoints of boundary bonds, each with at least `m` bonds that can be closed, and a set `T` of
+  sites from a family of at most `K_T Λ_T ^ N` choices with `#T min(C₁, C₂) ≤ λ_T N`.
+* The detection estimates for one and two charges, `VisibleSingle` and `VisiblePair`, which are
+  forms of Lemma 6.6(a).
+* Green functions exist almost surely.
 
-* (i) *selection* (`PerimInputs.select`): on an event `Good C_* n` (in the application: at most
-  a small fraction of irregular tiles in every connected set of `N ≥ n` tiles within `C_* N` of
-  the root), every failing witness with boundary of `N` bonds admits a certificate on a frame
-  `(P, T, R)` with `N / D` labelled positions, at least `m` good letters per position, poles `T`
-  from a family of at most `K_T Λ_T ^ N` choices with `#T min(C₁, C₂) ≤ λ_T N`;
-* (ii) *visibility* (`VisibleSingle`, `VisiblePair`) with smallness `perimEps d` and exponent
-  `2d + 3/2`;
-* Green functions almost surely, and `P(Good C_* n) → 1`.
-
-## The argument
-
-Outside the perimeter event and inside `Good C_* n`, the frame of a certificate lies in the
-finite family `perimFrames N`: the boundary is a plaquette-connected set of `N` bonds based in a
-box of radius linear in `N` (`plaquetteAnimals`), the poles come from the pole family, and the
-labelled positions from the endpoints of the boundary bonds. There are at most
-`(2R + 1)^d Λ^N K_T Λ_T^N 4^N L^(N/D)` frames, with `Λ = plaquetteConst d`, and each frame set
-has probability at most `r^(N/D)` with `r = (p/(1-p)) e / m` (`measureReal_perimFrameSet_le` with
-rate `c = 1`). If `(4 Λ Λ_T)^D L (p/(1-p)) e < m` this is summable in `N` with vanishing tails.
+Outside the event and inside `Good C_* n`, the frame lies in the finite family `perimFrames N`:
+the boundary is a plaquette-connected set of `N` bonds based in a box of radius linear in `N`
+(`plaquetteAnimals`). There are at most `(2R + 1)^d Λ^N K_T Λ_T^N 4^N L^(N/D)` frames, with
+`Λ = plaquetteConst d`, and the configurations with a given frame have probability at most
+`r^(N/D)` with `r = (p/(1-p)) e / m` (`measureReal_perimFrameSet_le`). If
+`(4 Λ Λ_T)^D L (p/(1-p)) e < m`, the sum over `N ≥ n` tends to zero.
 -/
 
 namespace SandpileBall
@@ -39,8 +33,8 @@ namespace PerimInputs
 
 variable {S : PerimSetup d} {p : unitInterval} {ρ : Site d} {Good : ℝ → ℕ → Set (Config d)}
 
-/-- The frame sets of size `N` have total probability at most `#frames · r^(N/D)` with
-`r = (p/(1-p)) e / m`. -/
+/-- The union of the sets of configurations with a frame of size `N` has probability at most
+`#frames · r^(N/D)` with `r = (p/(1-p)) e / m`. -/
 theorem measureReal_biUnion_perimFrames_le (I : PerimInputs S p ρ Good) (hd : 2 ≤ d)
     (hp₁ : (p : ℝ) < 1) (hb : 2 ≤ S.bsz) (hm : 0 < I.m) (C₁ C₂ Cstar : ℝ) (N : ℕ) :
     (percolation d p).real (⋃ φ ∈ S.perimFrames I.poles I.D ρ Cstar
@@ -62,9 +56,8 @@ theorem measureReal_biUnion_perimFrames_le (I : PerimInputs S p ρ Good) (hd : 2
   rw [hcard] at h
   exact h
 
-/-- **The perimeter bound, on the good event.** If `(4 Λ Λ_T)^D L (p/(1-p)) e < m`, then for
-`C₁, C₂` large and every `C_* ≥ 0` the probability of failing (perim) on `Good C_* n` tends to
-zero. -/
+/-- If `(4 Λ Λ_T)^D L (p/(1-p)) e < m`, then for `C₁, C₂` large and every `C_* ≥ 0`, the
+probability that the event of Definition 6.16 fails on `Good C_* n` tends to zero. -/
 theorem tendsto_measureReal_compl_perimEvent_inter (I : PerimInputs S p ρ Good) (hd : 2 ≤ d)
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) (hb : 2 ≤ S.bsz) (hL : 0 < S.L)
     (hm : ((4 * plaquetteConst d * I.ΛT : ℕ) : ℝ) ^ I.D * (S.L * (p / (1 - p)) * Real.exp 1) <
@@ -174,9 +167,9 @@ theorem tendsto_measureReal_compl_perimEvent_inter (I : PerimInputs S p ρ Good)
 
 end PerimInputs
 
-/-- **The perimeter bound (perim).** Given the inputs at tile side `S.l` with
-`(4 Λ Λ_T)^D L (p/(1-p)) e < m`, for `C₁, C₂` large and every `C_* ≥ 0`, both lines of (perim)
-hold at the root `ρ` with probability tending to one as `n → ∞`. -/
+/-- A form of Lemma 6.17. Given the inputs at tile side `S.l` with
+`(4 Λ Λ_T)^D L (p/(1-p)) e < m`, for `C₁, C₂` large and every `C_* ≥ 0`, both properties of
+Definition 6.16 hold at the root `ρ` with probability tending to one as `n → ∞`. -/
 theorem perim_bound {S : PerimSetup d} {p : unitInterval} {ρ : Site d}
     {Good : ℝ → ℕ → Set (Config d)} (I : PerimInputs S p ρ Good) (hd : 2 ≤ d)
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) (hb : 2 ≤ S.bsz) (hL : 0 < S.L)

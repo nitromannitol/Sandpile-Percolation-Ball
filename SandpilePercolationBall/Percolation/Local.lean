@@ -3,24 +3,14 @@ import SandpilePercolationBall.Percolation.DarioGu
 /-!
 # Local events and translation invariance of bond percolation
 
-An event is *local* when it is determined by the states of the bonds of a finite set. Local
-events are measurable for the product σ-algebra on `Config d`. Whether a lattice cube is
-pre-good only depends on the bonds inside the cube, and whether it is good only depends on the
-bonds inside the cube with the same center and three times the size; hence both events are
-measurable. With the estimate of Dario and Gu on good cubes and the Borel–Cantelli lemma, almost
-surely all large cubes of a fixed center are good.
+An event is local when it is determined by the states of the bonds of a finite set, and local
+events are measurable. Whether a cube is pre-good depends only on the bonds inside the cube,
+and whether it is good depends only on the bonds inside the cube with the same center and three
+times the size. By the estimate of Dario and Gu on good cubes and the Borel–Cantelli lemma,
+almost surely all large cubes of a fixed center are good.
 
-The shift `shiftConfig v` of configurations along `v ∈ ℤ^d` preserves the percolation measure,
-and `x ∈ C∞(shiftConfig v ω) ↔ x + v ∈ C∞(ω)`. Hence `ℙ_p(x ∈ C∞) = θ(p)` for every site `x`.
-
-## Main statements
-
-* `measurableSet_of_local`: an event determined by finitely many bonds is measurable.
-* `measurableSet_isPreGoodCube`, `measurableSet_isGoodCube`.
-* `ae_eventually_isGoodCube`: under `GoodCubeEstimate d p`, almost surely the cube of center `z`
-  and size `N` is good for all large `N`.
-* `measurePreserving_shiftConfig`, `mem_infiniteCluster_shiftConfig`,
-  `measureReal_mem_infiniteCluster`.
+The shift `shiftConfig v` along `v ∈ ℤ^d` preserves the percolation measure, and
+`x ∈ C∞(shiftConfig v ω) ↔ x + v ∈ C∞(ω)`. Hence `ℙ_p(x ∈ C∞) = θ(p)` for every site `x`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter

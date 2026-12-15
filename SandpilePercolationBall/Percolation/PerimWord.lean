@@ -2,17 +2,18 @@ import SandpilePercolationBall.Percolation.PerimFrame
 import SandpilePercolationBall.Percolation.PerimSwitching
 
 /-!
-# Words of letters on a frame
+# Choices of one bond at each position of a frame
 
-For a frame `(P, T, R)` (see `SandpilePercolationBall.Percolation.PerimFrame`) the labelled
-positions `P` are enumerated by `Fin #P`. A *word* `Fin #P → Fin q` chooses one letter of the
-given class at each position. The *forward words* of a configuration (`frameFwd`) are the words
-all of whose letters are good for the potential of some certificate. Each configuration of the
-frame set has at least `m ^ #P` forward words (`pow_card_le_card_frameFwd`), and the letters of
-distinct (position, index) pairs are distinct (`injective_frameLetter`).
+For a frame `(P, T, R)` (see `PerimFrame`) the labeled positions `P` are enumerated by `Fin #P`.
+A function `Fin #P → Fin q` chooses one of the `q` candidate bonds of the given class at each
+position. Such a choice is *forward* for `ω` (`frameFwd`) if, for some certificate of `ω`, every
+chosen bond is good for the potential of the certificate. Each configuration of the frame set has
+at least `m ^ #P` forward choices (`pow_card_le_card_frameFwd`), and the candidate bonds at
+distinct positions are distinct (`injective_frameLetter`).
 
-The observed Green potentials of the dipoles of letters (`frameCol`) and of the poles in `T`
-(`poleSpan`, of dimension at most `#T`) are the vectors entering the deletion relations.
+The observed Green potentials of the charges of the candidate bonds (`frameCol`) and of the
+charges at the sites of `T` (`poleSpan`, of dimension at most `#T`) are the vectors that enter the
+relations between two choices.
 -/
 
 namespace SandpileBall
@@ -25,11 +26,11 @@ namespace PerimSetup
 
 variable (S : PerimSetup d)
 
-/-- The position of the `i`-th labelled position of a frame. -/
+/-- The site of the `i`-th labeled position of a frame. -/
 noncomputable def framePos (P : Finset (Site d × Fin S.L)) (i : Fin #P) : Site d :=
   (P.equivFin.symm i : Site d × Fin S.L).1
 
-/-- The `k`-th letter of the given class at the `i`-th labelled position of a frame. -/
+/-- The `k`-th candidate bond at the `i`-th labeled position of a frame. -/
 noncomputable def frameLetter (P : Finset (Site d × Fin S.L)) (i : Fin #P) (k : Fin S.q) :
     Bond d :=
   S.letter (P.equivFin.symm i : Site d × Fin S.L).1 (P.equivFin.symm i : Site d × Fin S.L).2 k
@@ -38,8 +39,8 @@ theorem frameLetter_mem (P : Finset (Site d × Fin S.L)) (i : Fin #P) :
     ((S.framePos P i, (P.equivFin.symm i : Site d × Fin S.L).2) : Site d × Fin S.L) ∈ P :=
   (P.equivFin.symm i).2
 
-/-- **Distinct letters.** For pairwise separated positions, the letters of distinct
-(position, index) pairs are distinct. -/
+/-- **Distinct bonds.** For pairwise separated positions, the candidate bonds at distinct
+pairs (position, index) are distinct. -/
 theorem injective_frameLetter {P : Finset (Site d × Fin S.L)}
     (hP : ∀ π ∈ P, ∀ π' ∈ P, π ≠ π' → SupSeparated S.K₀ π.1 π'.1) :
     Function.Injective fun x : Fin #P × Fin S.q => S.frameLetter P x.1 x.2 := by
@@ -58,15 +59,15 @@ theorem injective_frameLetter {P : Finset (Site d × Fin S.L)}
     exact Finset.disjoint_left.1 (S.disjoint_zone _ _ hsep) (S.letter_mem_zone _ _ k) h₂
 
 open scoped Classical in
-/-- The **forward words** of `ω`: words all of whose letters are good for the potential of a
-certificate of `ω` for the frame. -/
+/-- The **forward choices** for `ω`: the choices of one candidate bond at each position all of
+whose bonds are good for the potential of a certificate of `ω` for the frame. -/
 noncomputable def frameFwd (ρ : Site d) (n m : ℕ) (C₁ C₂ Cstar : ℝ)
     (P : Finset (Site d × Fin S.L)) (T R : Finset (Site d)) (ω : Config d) :
     Finset (Fin #P → Fin S.q) :=
   univ.filter fun word => ∃ w A τ, S.IsPerimCert ρ n m C₁ C₂ Cstar ω P T R w A τ ∧
     ∀ i, S.IsGoodLetter ω (witnessPot S.l w A τ) (S.framePos P i) (S.frameLetter P i (word i))
 
-/-- **Forward count.** A configuration of the frame set has at least `m ^ #P` forward words. -/
+/-- A configuration of the frame set has at least `m ^ #P` forward choices. -/
 theorem pow_card_le_card_frameFwd {ρ : Site d} {n m : ℕ} {C₁ C₂ Cstar : ℝ}
     {P : Finset (Site d × Fin S.L)} {T R : Finset (Site d)} {ω : Config d}
     (hω : ω ∈ S.perimFrameSet ρ n m C₁ C₂ Cstar P T R) :
@@ -87,12 +88,12 @@ theorem pow_card_le_card_frameFwd {ρ : Site d} {n m : ℕ} {C₁ C₂ Cstar : �
         refine Finset.pow_card_le_prod _ _ _ fun i _ => ?_
         exact hcert.2.2.2.2 _ (S.frameLetter_mem P i)
 
-/-- The observed Green potentials at all positions of the dipole of the bond `e`. -/
+/-- The observed Green potentials, at all positions, of the charge of the bond `e`. -/
 noncomputable def frameCol (P : Finset (Site d × Fin S.L)) (ω : Config d) (e : Bond d) :
     Fin #P → Fin S.bsz → ℝ :=
   fun j => S.col ω (S.framePos P j) e
 
-/-- The span of the observed Green potentials of the poles in `T`. -/
+/-- The span of the observed Green potentials of the charges at the sites of `T`. -/
 noncomputable def poleSpan (P : Finset (Site d × Fin S.L)) (T : Finset (Site d))
     (ω : Config d) : Submodule ℝ (Fin #P → Fin S.bsz → ℝ) :=
   Submodule.span ℝ ((fun y => fun j => S.obs ω (S.framePos P j) fun x => S.green ω x y) '' ↑T)

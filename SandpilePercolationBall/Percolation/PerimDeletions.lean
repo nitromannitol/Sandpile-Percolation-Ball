@@ -1,43 +1,35 @@
 import SandpilePercolationBall.LinearAlgebra.DeletionsExp
 
 /-!
-# Determining the deletions, uniformly in the block size
+# Counting words uniformly in the block size
 
-The count `card_le_of_deletion_relations` bounds the number of words of a family satisfying the
-deletion relations (a) and (b) when the smallness parameter `ε₀` of the decay condition (a) is
-small in terms of the dimension `d` and the decay exponent `a₀ > 3d/2`. We record two
-refinements.
+The theorem `card_le_of_deletion_relations` bounds the number of words in a family that satisfies
+the decay condition (a) and the relations (b) of its statement, when the parameter `ε₀` of (a)
+is small in terms of the dimension `d` and the decay exponent `a₀ > 3d/2`. This file gives two
+variants.
 
 ## Uniformity in the block size
 
 In the proof of `card_le_of_deletion_relations`, the smallness conditions on `ε₀` involve only
 the row sums `R`, `R'` of the kernels `(1 + |x_i - x_j|)^(-a₀)` and
-`(1 + |x_i - x_j|)^(-(a₀ - γ))` over one-separated points of `ℝ^d`, together with the constant
-`2^a₀ · 2R` of the kernel composition bound. These depend on `d`, `a₀` and the auxiliary exponent
-`γ ∈ (d/2, a₀ - d)`, but not on the number `b` of coordinates per block; the block size enters
-only through the total `4Jb` of the sparsification weights, hence only through the constant `C`
-of the packing bound. Re-running the same proof with the quantifiers reordered gives `ε₀` before
-`b` (`card_le_of_deletion_relations_uniform`), and the exponential form follows as before
-(`card_le_exp_of_deletion_relations_uniform`).
+`(1 + |x_i - x_j|)^(-(a₀ - γ))` over one-separated points of `ℝ^d`, and the constant `2^a₀ · 2R`
+of the kernel composition bound. These depend on `d`, `a₀` and an exponent `γ ∈ (d/2, a₀ - d)`,
+but not on the number `b` of coordinates per block. The block size enters only through the total
+`4Jb` of the sparsification weights, hence only through the constant `C` of the packing bound.
+So `ε₀` can be chosen before `b` (`card_le_of_deletion_relations_uniform`), and the exponential
+form follows in the same way (`card_le_exp_of_deletion_relations_uniform`).
 
 ## Pairwise form
 
 Condition (a) asks for the decay of all combinations of `u_i` and `v_{i,e}` for every letter
 `e ≠ w_i`, while the relations (b) only involve the alternatives `v_{i,w'_i}` used by other words
-`w'` of the family. When `b ≥ 2` the unused alternatives can be replaced by a dummy: a nonzero
-vector `z`, supported on block `i` and orthogonal there to `u_i`. Then `u_i, z` are independent on
-block `i`, and for a combination `αu_i + βz` we have, for `j ≠ i`,
+`w'` of the family. When `b ≥ 2`, an unused alternative can be replaced by a nonzero vector `z`
+supported on block `i` and orthogonal there to `u_i`. Then `u_i, z` are independent on block `i`,
+and for a combination `αu_i + βz` and `j ≠ i` we have
 `|(αu_i + βz)_j| = |α| |(u_i)_j| ≤ ε₀ K_{ji} |α| |(u_i)_i| ≤ ε₀ K_{ji} |(αu_i + βz)_i|`, the last
 step by Pythagoras on block `i`. The relations (b) are unchanged, so it suffices to require (a)
 for the decay of `u_i` alone and for the alternatives actually used
 (`card_le_exp_of_pairwise_deletion_relations`).
-
-## Main statements
-
-* `SandpileBall.card_le_of_deletion_relations_uniform`: the count, with `ε₀` independent of `b`.
-* `SandpileBall.card_le_exp_of_deletion_relations_uniform`: its exponential form.
-* `SandpileBall.card_le_exp_of_pairwise_deletion_relations`: the exponential bound when the
-  decay of the combinations is only known for the alternatives used by the family.
 -/
 
 open Finset Module
@@ -96,7 +88,7 @@ private lemma exists_ne_zero_dotProduct_eq_zero {b : ℕ} (hb : 2 ≤ b) (p : Fi
         smul_eq_mul, smul_eq_mul]
       ring
 
-/-- **Dummy alternatives.** If `u` decays away from block `i` and `y` is a nonzero vector
+/-- **Replacing an alternative.** If `u` decays away from block `i` and `y` is a nonzero vector
 orthogonal to `u_i`, then the vector `z` equal to `y` on block `i` and to `0` elsewhere is
 independent of `u` on block `i`, and every combination `αu + βz` decays like `u`. -/
 private lemma dummy_alternative {J b : ℕ} {u : Fin J → Fin b → ℝ} {y : Fin b → ℝ} {i : Fin J}
@@ -151,7 +143,7 @@ private lemma dummy_alternative {J b : ℕ} {u : Fin J → Fin b → ℝ} {y : F
 
 /-! ### The number of words -/
 
-/-- **Determining the deletions, uniformly in the block size.** In the setting of
+/-- **Counting words uniformly in the block size.** In the setting of
 `card_le_of_deletion_relations`, with `a₀ > 3d/2`, there is `ε₀ > 0` depending only on `d` and
 `a₀` such that for every block size `b` there are `C > 0` and `η₀ > 0` with the following
 property: a family `W` of words of length `J` on `q` letters satisfying (a) with `ε₀` and (b)
@@ -221,7 +213,7 @@ theorem card_le_of_deletion_relations_uniform (d : ℕ) (a₀ : ℝ) (ha₀ : 3 
   choose! Rs hRs hRdet using hrec
   exact_mod_cast card_le_sum_choose_mul_pow W Rs hRs hRdet
 
-/-- **Determining the deletions, exponential form, uniformly in the block size.** With
+/-- **Exponential bound uniformly in the block size.** With
 `a₀ > 3d/2` there is `ε₀ > 0` depending only on `d` and `a₀` with the following property. For
 every block size `b`, every bound `Q` on the number of letters and every `c > 0` there is
 `δ > 0` such that a family `W` of words of length `J` on `q ≤ Q` letters satisfying (a) with
@@ -252,7 +244,7 @@ theorem card_le_exp_of_deletion_relations_uniform (d : ℕ) (a₀ : ℝ) (ha₀ 
   exact ⟨δ, hδ, fun J q k x hqQ hk hx W u v S hS ha hb =>
     (hcount J q k x hx W u v S hS ha hb).trans (hsum J k q (Nat.cast_nonneg q) hqQ hk)⟩
 
-/-- **Determining the deletions, pairwise form.** With `a₀ > 3d/2` there is `ε₀ > 0` depending
+/-- **Pairwise form of the exponential bound.** With `a₀ > 3d/2` there is `ε₀ > 0` depending
 only on `d` and `a₀` with the following property. For every block size `b ≥ 2`, every bound `Q`
 on the number of letters and every `c > 0` there is `δ > 0` such that a family `W` of words of
 length `J` on `q ≤ Q` letters has at most `exp (c J)` elements as soon as, at every word `w` of

@@ -7,15 +7,16 @@ import SandpilePercolationBall.Percolation.ErgodicMaximal
 # Steps of large drop along a monotone path
 
 Let `f` be harmonic on the cube `Q_N(c)`, and let `(a, a')` be an open bond with `a ∈ Q_N(c)` and
-`f a' < f a`. There is a simple path `p` of open bonds through `(a, a')`, along which `f` is
-strictly decreasing, whose endpoints lie outside `Q_N(c)` and whose other sites lie in `Q_N(c)`
-(`exists_strictAnti_path`). All its sites lie in `Q_{N+1}(c)` and in the open cluster of `a`.
-If the sites outside `Q_N(c)` are at distance at least `D` from `a`, and `Φ` reproduces the
-displacements between the sites of the open cluster of `a` in `Q_{N+1}(c)` up to a relative
-error `1/4` and an additive error `E ≤ t/8`, the selection of steps along simple paths
-(`exists_sublist_zip_tail_steps`) gives at least `⌊D / (t + 1)⌋` distinct steps of `p` moved by
-at least `t / (2 (2t + 3)^d)` by `Φ`. Since `f` is strictly decreasing along `p`, a value of `f`
-is taken at the first site of at most one of these steps, and at the second site of at most one.
+`f a' < f a`. As in Lemma 6.9(a), there is a simple path `p` of open bonds through `(a, a')`
+along which `f` is strictly decreasing, whose endpoints lie outside `Q_N(c)` and whose other
+sites lie in `Q_N(c)` (`exists_strictAnti_path`). All its sites lie in `Q_{N+1}(c)` and in the
+open cluster of `a`. Suppose that the sites outside `Q_N(c)` are at distance at least `D` from
+`a`, and that `Φ` reproduces the displacements between the sites of the open cluster of `a` in
+`Q_{N+1}(c)` up to a relative error `1/4` and an additive error `E ≤ t/8`. Then
+`exists_sublist_zip_tail_steps` gives at least `⌊D / (t + 1)⌋` distinct steps of `p` along which
+`Φ` moves by at least `t / (2 (2t + 3)^d)`. Since `f` is strictly decreasing along `p`, a value of
+`f` is taken at the first site of at most one of these steps, and at the second site of at most
+one.
 
 Also, along an open path inside `Q` between two sites where `f` takes different values, some open
 bond with both endpoints in `Q` carries different values.
@@ -34,7 +35,7 @@ private theorem exists_getElem_of_mem_zip_tail {p : List (Site d)} {e : Site d �
   rw [List.length_zip, List.length_tail] at hk
   exact ⟨k, by omega, by simp [List.getElem_zip, List.getElem_tail]⟩
 
-/-- An open neighbour of a site of `Q_N(c)` lies in `Q_{N+1}(c)`. -/
+/-- An open neighbor of a site of `Q_N(c)` lies in `Q_{N+1}(c)`. -/
 private theorem mem_latticeCube_succ_of_openAdj {ω : Config d} {c x y : Site d} {N : ℕ}
     (h : OpenAdj ω x y) (hy : y ∈ latticeCube c N) : x ∈ latticeCube c (N + 1) := by
   refine fun i => ?_
@@ -53,7 +54,9 @@ private theorem mem_latticeCube_succ_of_isChain {ω : Config d} {c s t : Site d}
   have h := (List.isChain_cons_cons.1 hch).1
   exact mem_latticeCube_succ_of_openAdj h (hmQ y (by simp))
 
-/-- **Steps of large drop along a monotone path.** -/
+/-- Let `f` be harmonic on `Q_N(c)` and decrease across the open bond `(a, a')`. Then there are
+at least `⌊D / (t + 1)⌋` distinct steps of a monotone path through it, along which `Φ` moves by at
+least `t / (2 (2t + 3)^d)`. -/
 theorem exists_steps_of_harmonic {ω : Config d} {f : Site d → ℝ} {c : Site d} {N : ℕ}
     (hU : ∀ z ∈ siteCubeAt c N, laplacian ω f z = 0) {a a' : Site d}
     (ha : a ∈ latticeCube c N) (haa' : OpenAdj ω a a') (hlt : f a' < f a) {D : ℝ}

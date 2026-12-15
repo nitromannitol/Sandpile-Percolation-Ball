@@ -1,39 +1,28 @@
 import SandpilePercolationBall.Percolation.RegularTileCompare
 
 /-!
-# Regular tiles: the Green function asymptotics of the actual configuration
+# Regular tiles: the Green function estimate
 
-Let `ω` be regular at the center `c` from the scale `l`, and let `g` be a normalized Green function
-of `ω` satisfying `(dg)` beyond some thresholds `T` (any thresholds; almost surely there are
-finite ones). Then `g` satisfies `(dg)`, with an adjusted constant `C' = C_g (1 + 4 (3√d)^{d-3/2})`,
-beyond the thresholds equal to `l^μ` at the poles of the cube `Q_{l^B}(c)` and to `T` elsewhere.
-
-## Proof
+Let `ω` be regular at the center `c` from the scale `l`, and let `g` be a Green function of `ω`
+satisfying an estimate of the form (2.4) with constant `C_g` beyond some thresholds `T`. Then `g`
+satisfies it with the constant `C_g (1 + 4 (3√d)^{d-3/2})` beyond the thresholds equal to `l^μ`
+at the sites of the cube `Q_{l^B}(c)` and to `T` elsewhere (`IsRegularTile.hasGreenAsymptotics`).
 
 Write `s_k = 2^k l` and `r_k = 2 s_k^B`. For every level `k` take a good completion `ω'_k` of the
 tile test at scale `s_k`, with the bonds of `ω` in `bondsNear c (4 s_k^B)` and the infinite
-cluster of `ω` on `Q_{r_k}(c)`, and a normalized Green function `g'_k` of `ω'_k`. Fix a pole `y`
-of the infinite cluster `V` of `ω` in `Q_{l^B}(c)`. By `abs_sub_le_of_completions`,
+cluster of `ω` on `Q_{r_k}(c)`, and a Green function `g'_k` of `ω'_k`. Fix a site `y` of the
+infinite cluster `V` of `ω` in `Q_{l^B}(c)`. By `abs_sub_le_of_completions`,
 `|g - g'_j| ≤ 4 C_g (s_j^B)^{3/2 - d}` on `V ∩ Q_{r_j}(c)` for every `j`. For `x ∈ V`, take the
-least `j` with `x ∈ Q_{r_j}(c)`. Then `s_j^μ ≤ |x - y| ≤ 3 √d s_j^B` (for `j = 0` the lower bound
-is the hypothesis `|x - y| ≥ l^μ`), so `(dg)` for `g'_j` at `(x, y)` and the comparison give the
-bound.
-
-## Main definitions
-
-* `tileGreenConstant d C_g`: the adjusted constant.
-* `regularTileThreshold P l c T`: the thresholds `l^μ` on `Q_{l^B}(c)` and `T` elsewhere.
-
-## Main statements
-
-* `IsRegularTile.hasGreenAsymptotics`: `(dg)` on a regular tile.
+least `j` with `x ∈ Q_{r_j}(c)`. Then `s_j^μ ≤ |x - y| ≤ 3 √d s_j^B`, where for `j = 0` the lower
+bound is the assumption `|x - y| ≥ l^μ`. The estimate for `g'_j` at `(x, y)` and the comparison
+give the bound.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The constant of `(dg)` on regular tiles: `C_g (1 + 4 (3 √d)^{d - 3/2})`. -/
+/-- The constant of (2.4) on regular tiles: `C_g (1 + 4 (3 √d)^{d - 3/2})`. -/
 noncomputable def tileGreenConstant (d : ℕ) (Cg : ℝ) : ℝ :=
   Cg * (1 + 4 * (3 * Real.sqrt d) ^ ((d : ℝ) - 3 / 2))
 
@@ -42,8 +31,8 @@ lemma le_tileGreenConstant {Cg : ℝ} (hCg : 0 ≤ Cg) : Cg ≤ tileGreenConstan
   exact le_mul_of_one_le_right hCg (by linarith)
 
 open Classical in
-/-- The thresholds of `(dg)` on a regular tile of side `l` and center `c`: `l^μ` at the poles of
-the cube `Q_{l^B}(c)`, and `T` elsewhere. -/
+/-- The thresholds on a regular tile of side `l` and center `c`: `l^μ` at the sites of the cube
+`Q_{l^B}(c)`, and `T` elsewhere. -/
 noncomputable def regularTileThreshold (P : TileParams d) (l : ℕ) (c : Site d)
     (T : Site d → ℝ) (y : Site d) : ℝ :=
   if y ∈ latticeCube c (l ^ P.B) then (l : ℝ) ^ P.μ else T y
@@ -56,8 +45,8 @@ lemma regularTileThreshold_of_notMem {P : TileParams d} {l : ℕ} {c y : Site d}
     {T : Site d → ℝ} (hy : y ∉ latticeCube c (l ^ P.B)) : regularTileThreshold P l c T y = T y := by
   simp only [regularTileThreshold, hy, ↓reduceIte]
 
-/-- Scalar core of the final estimate: from `|u - v| ≤ 4 C R^{ex}`, `|v - γ| ≤ C ρ^{ex}` and
-`0 < ρ ≤ K R` with `ex = 3/2 - d` and `K = 3 √d`, `|u - γ| ≤ C (1 + 4 K^{d - 3/2}) ρ^{ex}`. -/
+/-- Scalar core of the final estimate: if `|u - v| ≤ 4 C R^{ex}`, `|v - γ| ≤ C ρ^{ex}` and
+`0 < ρ ≤ K R` with `ex = 3/2 - d` and `K = 3 √d`, then `|u - γ| ≤ C (1 + 4 K^{d - 3/2}) ρ^{ex}`. -/
 private lemma abs_sub_le_tileGreenConstant (hd : 2 ≤ d) {Cg u v γ R ρ : ℝ} (hCg : 0 ≤ Cg)
     (hρ : 0 < ρ) (hρR : ρ ≤ 3 * Real.sqrt d * R)
     (huv : |u - v| ≤ 4 * Cg * R ^ (2 - (d : ℝ) - 1 / 2))
@@ -89,11 +78,10 @@ private lemma abs_sub_le_tileGreenConstant (hd : 2 ≤ d) {Cg u v γ R ρ : ℝ}
   rw [h₅]
   linarith
 
-/-- **`(dg)` on a regular tile.** Let `d ≥ 2`, `l, B ≥ 2`, `0 ≤ μ`, `2 μ ≤ B` and `C_g ≥ 0`. Let
-`ω` be regular at the center `c` from the scale `l`, and let `g` be a normalized Green function of
-`ω` satisfying `(dg)` with constant `C_g` beyond some thresholds `T`. Then `g` satisfies `(dg)`
-with the constant `C_g (1 + 4 (3 √d)^{d - 3/2})` beyond the thresholds equal to `l^μ` at the
-poles of the cube `Q_{l^B}(c)` and to `T` elsewhere. -/
+/-- **The Green function estimate on a regular tile.** Let `ω` be regular at the center `c` from
+the scale `l`, and let `g` be a Green function of `ω` satisfying (2.4) with constant `C_g` beyond
+thresholds `T`. Then `g` satisfies (2.4) with the constant `C_g (1 + 4 (3 √d)^{d - 3/2})` beyond
+the thresholds equal to `l^μ` at the sites of the cube `Q_{l^B}(c)` and to `T` elsewhere. -/
 theorem IsRegularTile.hasGreenAsymptotics (hd : 2 ≤ d) {P : TileParams d} {l : ℕ} {c : Site d}
     {ω : Config d} (hreg : IsRegularTile P l c ω) (hl : 2 ≤ l) (hB : 2 ≤ P.B) (hμ : 0 ≤ P.μ)
     (hμB : 2 * P.μ ≤ P.B) (hCg : 0 ≤ P.Cg) {g : Site d → Site d → ℝ}
@@ -147,7 +135,7 @@ theorem IsRegularTile.hasGreenAsymptotics (hd : 2 ≤ d) {P : TileParams d} {l :
   have hρ₀ : 0 < ρ := (Real.rpow_pos_of_pos (by linarith) _).trans_le hρj
   have hup := dist_le_of_mem_latticeCube hlj hy hxj
   rw [Nat.cast_pow] at hup
-  -- `(dg)` for the completion at the level `j`.
+  -- The estimate (2.4) for the completion at the level `j`.
   have hyj : y ∈ latticeCube c (2 * (2 ^ j * l) ^ P.B) := latticeCube_mono (by omega) hy
   have hMj := ((hω'G j).2.2.2 y hyj).1
   have hdg := (hω'G j).2.1 (g' j) (hg' j) y ((hω'V j y hyj).2 hyV) x ((hω'V j x hxj).2 hxV) hxy

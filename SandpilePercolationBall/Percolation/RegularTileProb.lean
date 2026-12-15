@@ -5,30 +5,21 @@ import SandpilePercolationBall.Percolation.SparseFailures
 /-!
 # Regular tiles: failure probability of the tile tests
 
-Under the good-cube estimate, the density tail, for `p < 1`, and given random Green scales `M(y)`
-with stretched exponential tails such that almost surely every configuration has a normalized
-Green function and all of them satisfy `(dg)` beyond `max (M(y), 1)`, the tile test at scale
-`s ≥ 1` fails with probability at most `C exp(-s^c / C)`, uniformly in the center.
+Assume the good-cube estimate, the density tail and `p < 1`. Let `M(y)` be random scales with
+stretched exponential tails such that almost surely every configuration has a Green function and
+all Green functions satisfy (2.4) beyond `max (M(y), 1)`. Then the tile test at scale `s ≥ 1`
+fails with probability at most `C exp(-s^c / C)`, uniformly in the center.
 
-## Proof
-
-The actual configuration is a completion of its own pattern. It is a good completion unless it
-lies in a null set (the almost sure Green property and the almost sure pre-goodness of large
-cubes) or, at one of the `(4 s^B + 1)^d` sites `y` of the cube `Q_{2 s^B}(c)`, `M(y) ≥ s^μ`, the
-connectivity threshold is at least `s^μ`, or the density estimate fails at some scale `t ≥ s^μ`.
-Each of these has a stretched exponential tail in `s^μ` (`measure_not_goodCompletion_le`). The
-pattern test then fails with probability at most the probability of `Gᶜ` plus that of a finite
-cluster reaching distance `2 s^B` (`exists_measure_localLabel_notMem_le`); single deletions cost
-the polynomial factor `1 + d (8 s^B + 1)^d / (1 - p)`, and the agreement of labels fails with
-probability at most the same finite cluster bound. The resulting bound is a polynomial in `s`
-times a sum of stretched exponentials, which has a stretched exponential bound.
-
-## Main statements
-
-* `measure_not_goodCompletion_le`: the outer probability that `ω` is not a good completion.
-* `exists_measureReal_not_tileTest_le`: the failure probability of the tile tests.
-* `exists_isSparseFailureFamily_tileTest`: the failures of the tile tests at the scales `2^j l`
-  on the tiles of side `l` and centers `l • τ` form a sparse failure family.
+The configuration `ω` is a completion of its own pattern. It is a good completion unless it lies
+in a null set, or at one of the `(4 s^B + 1)^d` sites `y` of `Q_{2 s^B}(c)` we have
+`M(y) ≥ s^μ`, or the connectivity threshold is at least `s^μ`, or the density estimate fails at
+some scale `t ≥ s^μ`. Each of these has a stretched exponential tail in `s^μ`
+(`measure_not_goodCompletion_le`). The pattern test fails with probability at most the
+probability that `ω` is not a good completion plus the probability that a finite cluster reaches
+distance `2 s^B` (`exists_measure_localLabel_notMem_le`). Closing a single bond costs the
+polynomial factor `1 + d (8 s^B + 1)^d / (1 - p)`, and the labels disagree with probability at
+most the same bound for finite clusters. A polynomial in `s` times a sum of stretched
+exponentials has a stretched exponential bound.
 -/
 
 open MeasureTheory Filter Finset
@@ -44,12 +35,12 @@ private lemma card_boxFinsetAt_tile (z : Site d) (r : ℕ) :
   rw [prod_congr rfl (g := fun _ => 2 * r + 1) fun i _ => by rw [Int.card_Icc]; omega]
   simp
 
-/-- **Good completions are typical.** Suppose that almost surely a normalized Green function
-exists, every normalized Green function satisfies `(dg)` beyond `max (M(y), 1)`, and for every
-center all large cubes are pre-good. If at every site `y` the outer probabilities of
-`s^μ ≤ M(y)`, of `s^μ ≤ T(y)` (connectivity threshold) and of a failure of the density estimate
-at some scale `t ≥ s^μ` are at most `q₁, q₂, q₃`, then `ω` fails to be a good completion at scale
-`s` about `c` with outer probability at most `(4 s^B + 1)^d (q₁ + q₂ + q₃)`. -/
+/-- **Good completions are typical.** Suppose that almost surely a Green function exists, every
+Green function satisfies (2.4) beyond `max (M(y), 1)`, and for every center all large cubes are
+pre-good. If at every site `y` the outer probabilities of `s^μ ≤ M(y)`, of `s^μ ≤ T(y)` for the
+connectivity threshold `T(y)`, and of a failure of the density estimate at some scale
+`t ≥ s^μ` are at most `q₁, q₂, q₃`, then `ω` fails to be a good completion at scale `s` about `c`
+with outer probability at most `(4 s^B + 1)^d (q₁ + q₂ + q₃)`. -/
 theorem measure_not_goodCompletion_le {P : TileParams d} {s : ℕ} {c : Site d} {q₁ q₂ q₃ : ℝ}
     (hae : ∀ᵐ ω ∂(percolation d p), ((∃ g, IsNormalizedGreenFunction d P.a ω g) ∧
       ∀ g, IsNormalizedGreenFunction d P.a ω g →
@@ -110,13 +101,11 @@ theorem measure_not_goodCompletion_le {P : TileParams d} {s : ℕ} {c : Site d} 
     _ = ENNReal.ofReal ((2 * (r : ℝ) + 1) ^ d * (q₁ + q₂ + q₃)) := by
         rw [sum_const, nsmul_eq_mul, hcard]
 
-/-- **Failure probability of the tile tests.** Let `d ≥ 2`, assume the good-cube estimate, the
-density tail and `p < 1`. Let the parameters have `B ≥ 1`, `μ > 0`,
-`θ = θ(p)` and `C₀` at least the density constant for the radius `10`. Suppose that the Green
-scales satisfy `ℙ(M(y) ≥ R) ≤ C_M exp(-R^{c_M} / C_M)` and that almost surely a normalized Green
-function exists and every normalized Green function satisfies `(dg)` with constant `C_g` beyond
-`max (M(y), 1)`. Then there are `C, c > 0` such that for every scale `s ≥ 1` and every center
-`z`, the tile test fails with probability at most `C exp(-s^c / C)`. -/
+/-- **Failure probability of the tile tests.** Let `d ≥ 2`, and assume the good-cube estimate,
+the density tail and `p < 1`. Suppose that `ℙ(M(y) ≥ R) ≤ C_M exp(-R^{c_M} / C_M)` and that
+almost surely a Green function exists and every Green function satisfies (2.4) with constant
+`C_g` beyond `max (M(y), 1)`. Then there are `C, c > 0` such that for every scale `s ≥ 1` and
+every center `z`, the tile test fails with probability at most `C exp(-s^c / C)`. -/
 theorem exists_measureReal_not_tileTest_le (hd : 2 ≤ d) (hp : GoodCubeEstimate d p)
     (hp₁ : (p : ℝ) < 1) (hdens : DensityTail d p) {P : TileParams d} (hB : 1 ≤ P.B)
     (hμ : 0 < P.μ) (hθ : P.θ = percolationProbability d p)
