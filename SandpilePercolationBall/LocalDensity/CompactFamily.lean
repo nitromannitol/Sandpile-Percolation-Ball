@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 /-!
 # A compact family of limit profiles
 
-This file is a form of Steps 3 to 5 in the proof of Proposition 7.4, which argues by contradiction.
+This file is a form of Steps 3 to 5 in the proof of Proposition 5.4, which argues by contradiction.
 Let `θ κ > 0`, `d_* ∈ ℝ`, let `Q` be a finite Borel measure on `C(B̄₁)`, and let `𝒢` be the closed
 set `profilePairs` of pairs `(W, f) ∈ C(B̄₁) × L¹(B₁)` with `W = 0` on the unit sphere,
 `0 ≤ f ≤ (2d - 1) θ` almost everywhere and `θ κ ΔW = -f` weakly in `B₁`.

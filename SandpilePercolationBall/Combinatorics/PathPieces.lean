@@ -6,7 +6,7 @@ import Mathlib.Data.List.Sort
 /-!
 # Pieces of a path at a fixed displacement
 
-Selection of bonds along a path, as in the proof of Lemma 4.9(b). Let `γ` be a simple path in
+Selection of bonds along a path, as in the proof of Lemma 6.9(b). Let `γ` be a simple path in
 `ℤ^d`, indexed by `[m, n]`, whose steps have Euclidean length at most one, and let `t > 0`. Cut
 the path greedily into consecutive *pieces*: the first piece
 starts at `γ m` and stops at the first site at Euclidean distance at least `t` from `γ m`; each

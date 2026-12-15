@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.PropTestProduct
 # The conditional probability of a list event
 
 The bound `(2q)^{|Z|} + J^{|Z|} e^{-D^{0.1}}` for the probability of the event of a list with
-centers `Z` and vectors `b_z`, as in Steps 2, 4 and 5 of Section 6.9. The indicator of the event
+centers `Z` and vectors `b_z`, as in Steps 2, 4 and 5 of Section 8.9. The indicator of the event
 is at most the product of the majorants `p_z(r_z) = ∑_g c_{z,g} e^{2πi⟨g, r_z⟩}`, where
 `r_z = θ_z - (H + b_z · Φ)` and `θ_z` is fixed. Expanding the product, the constant term is at
 most `(2q)^{|Z|}`, every other term is bounded by `CancelFiniteInput`, and the coefficients sum to

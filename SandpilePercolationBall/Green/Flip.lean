@@ -6,7 +6,7 @@ import SandpilePercolationBall.Green.Symmetry
 Let `ω'` differ from `ω` only on a finite set `J` of bonds. For a bond `j` joining `x` to
 `y = x + eᵢ` write `b_j = δ_x - δ_y`, `D_j h = h x - h y` for the drop of `h` across it, and
 `σ_j = [ω' j] - [ω j]`. Then `Δ_{ω'} h = Δ_ω h - ∑_{j ∈ J} σ_j (D_j h) b_j`. Hence if `h` and
-`h'` solve the same equation for `ω` and for `ω'`, then, as in Lemma 6.7(b),
+`h'` solve the same equation for `ω` and for `ω'`, then, as in Lemma 8.7(b),
   `h' = h - ∑_{j ∈ J} σ_j (D_j h') G b_j`,
 where `G` is the Green function of a finite set with zero values outside it, or the Green function
 on the infinite cluster. The coefficients `D_j h'` are unknowns: applying `D_k` to the identity

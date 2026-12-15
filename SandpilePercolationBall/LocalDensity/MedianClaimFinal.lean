@@ -7,7 +7,7 @@ import SandpilePercolationBall.LocalDensity.CellChoiceCount
 Let `S` be a `MedianSubseq`: radii `l_j` along which the law of the rescaled odometer converges to
 `Q`, medians `d^{(k)}` at the smaller radii and their limit `d_*`. Each limit function `W` solves
 `-a ΔW = f`. This file proves that for `Q`-almost every `W`, `f` equals `2 d θ κ d_*` almost
-everywhere in `B₁`, as in Steps 3 to 7 of the proof of Proposition 7.4.
+everywhere in `B₁`, as in Steps 3 to 7 of the proof of Proposition 5.4.
 
 ## Main statements
 

@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.CellChoice
 The polynomial `cellPoly` attached to a cell with center `X₀` decomposes, with
 `d_C = -ΔF(X₀) / (2d)` (`cellCoeff`), as `p(X) = c + H(X) - d_C |X - X₀|²`, where
 `H(X) = (T₂F(X₀)(X) - F(X₀)) + τ ⟨λ, X - X₀⟩ + d_C |X - X₀|²` (`cellHarmonic`) vanishes at `X₀`
-and is a harmonic polynomial of degree at most two. This is the decomposition of (7.5).
+and is a harmonic polynomial of degree at most two. This is the decomposition of (5.5).
 -/
 
 open Laplacian

@@ -7,10 +7,10 @@ import SandpilePercolationBall.Green.Asymptotics
 import SandpilePercolationBall.Shape.Environment
 
 /-!
-# Theorem 3.3 from Propositions 3.4, 3.5, 3.6 and 7.4
+# Theorem 3.3 from Propositions 3.4, 3.5, 3.6 and 5.4
 
 `local_density_of_props` proves Theorem 3.3 from the Green function estimate, the good-cube and
-density estimates, and Lean forms of Propositions 3.4, 3.5, 3.6 and 7.4:
+density estimates, and Lean forms of Propositions 3.4, 3.5, 3.6 and 5.4:
 almost surely, every scaling limit `W` of integer functions `v` for which `-Δ v` is a stable
 sandpile with no forbidden subconfiguration solves `-κ ΔW = λ` weakly.
 
@@ -26,7 +26,7 @@ almost sure statements.
    `η = β / (8 d κ)`, except possibly the bounds on the torsion functions and on the Haar
    probability.
 3. The centers `z` at which one of these fails are those with `θ_z ω` in the event
-   `badCentreSet`. Its probability tends to zero along the sequence `m_j` of Proposition 7.4, so
+   `badCentreSet`. Its probability tends to zero along the sequence `m_j` of Proposition 5.4, so
    by the ergodic theorem at a fixed large `m = m_j` at most `c₀ R_k^d / 4` centers are discarded.
 4. The remaining `3 c₀ R_k^d / 4 ≥ α R_k^d` centers contradict Proposition 3.6.
 -/
@@ -245,7 +245,7 @@ theorem hasLocalDensity_of_forall (hd : 2 ≤ d) {p : unitInterval} {θ κ lam :
 /-! ### The local density theorem -/
 
 /-- **Theorem 3.3 from the propositions.** Assume the good-cube and Green function estimates,
-the density tail, and Lean forms of Propositions 3.4, 3.5, 3.6 and 7.4. Then almost surely every
+the density tail, and Lean forms of Propositions 3.4, 3.5, 3.6 and 5.4. Then almost surely every
 scaling limit `W` of integer functions `v` such that `-Δ v` is a stable sandpile with no forbidden
 subconfiguration on the infinite cluster solves `-κ ΔW = lam`. -/
 theorem local_density_of_props (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}

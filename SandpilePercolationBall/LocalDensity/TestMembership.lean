@@ -34,7 +34,7 @@ and the statements are deterministic.
   ```
   so for `(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and `8 d κ (C + |λ| + 1) < β m`, the function
   `r_z` lies in `B_z(η)` with `η = β / (8 d κ)`. This is the membership used in the proof of
-  Theorem 3.3 (Section 7.3).
+  Theorem 3.3 (Section 5.3).
 -/
 
 open scoped RealInnerProductSpace

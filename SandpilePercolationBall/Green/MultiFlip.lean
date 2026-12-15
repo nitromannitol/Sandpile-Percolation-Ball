@@ -4,7 +4,7 @@ import SandpilePercolationBall.Green.FlipResistance
 /-!
 # The linear system for the drops when several bonds change
 
-The system of Lemma 6.7(b). Let `ω'` agree with `ω` outside the range of an injective family of
+The system of Lemma 8.7(b). Let `ω'` agree with `ω` outside the range of an injective family of
 bonds `e q`, `q ∈ ι`, and let `σ q = [ω' (e q)] - [ω (e q)]`, which may vanish. Let
 `K i j = D_i G b_j` for the Green function `G` of `ω`. Applying `D_i` to
 `h' = h - ∑_q σ q (D_{e q} h') G b_{e q}` gives
@@ -16,7 +16,7 @@ This file states the system for the Green function of a finite set `D`
 potentials of a neutral charge in the infinite cluster (`dropSystem_greenFunction`), for the
 kernels themselves (`dropSystem_mixedKernel`) and for the harmonic coordinates
 (`dropSystem_lift`). It also shows that `1 + K j j σ j ≥ 1 / (1 + B)` when the endpoints of `j`
-are joined by another open path of at most `B` bonds, as in Lemma 6.7(a).
+are joined by another open path of at most `B` bonds, as in Lemma 8.7(a).
 
 ## Main definitions
 

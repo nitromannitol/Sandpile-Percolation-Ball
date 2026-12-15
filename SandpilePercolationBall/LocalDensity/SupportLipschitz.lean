@@ -15,7 +15,7 @@ so that `G_x(y) ≥ ⟪b - b', Φ y - Φ x'⟫₊` wherever both are nonnegative
 
 ## The Lipschitz bound
 
-This is a form of (7.6). Let `D = clusterBall ω x s` with `s ≥ 1`, and let `ν` be its harmonic
+This is a form of (5.6). Let `D = clusterBall ω x s` with `s ≥ 1`, and let `ν` be its harmonic
 measure seen from `x`. Since `G_x(x) = 0` and `|Δ G_x| ≤ M` on `D`, the harmonic mean of `G_x` is
 at most `M τ_D(x)`, where `τ_D` is the torsion function of `D`. On the other hand, with
 `v = (b - b') / |b - b'|`, the lower bound above and the approximation

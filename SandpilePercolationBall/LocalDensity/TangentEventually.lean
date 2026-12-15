@@ -6,9 +6,9 @@ import SandpilePercolationBall.Percolation.BondSupplyEnvironment
 import SandpilePercolationBall.Green.MixedKernelGradient
 
 /-!
-# The estimate of Lemma 5.9 almost surely for all large scales
+# The estimate of Lemma 7.9 almost surely for all large scales
 
-A form of (5.3) for the solution `H_R` (`tangentSolution`) of Section 3.4 on
+A form of (7.3) for the solution `H_R` (`tangentSolution`) of Section 3.4 on
 `D_R = V ∩ B_{R ρ}(R X₀)`, and its almost sure form `TangentEventually`.
 
 * `exists_abs_tangentSolution_sub_sub_fderiv_le` is deterministic. If `IsGoodScale` holds at

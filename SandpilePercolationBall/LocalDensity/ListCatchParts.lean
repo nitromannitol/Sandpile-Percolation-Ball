@@ -6,11 +6,11 @@ import SandpilePercolationBall.LocalDensity.ListCatchDefs
 The proof that violations of the tests lie in list events (`ListCatch`) uses the following
 statements about the list events of `ListCatchDefs.lean`.
 
-* `ListMajorantsProperty`: the list events carry majorants, as in Lemma 5.1, which satisfy the
+* `ListMajorantsProperty`: the list events carry majorants, as in Lemma 7.1, which satisfy the
   hypotheses of the cancellation estimate.
 * `ListGoodNullMeasurable`: the list events are null measurable.
-* `TangentEventually`: an estimate for the drops of the solution `H`, a form of Lemma 5.9.
-* `ListErgodicCount`: the ergodic count of the bad centers, as in Lemma 5.6.
+* `TangentEventually`: an estimate for the drops of the solution `H`, a form of Lemma 7.9.
+* `ListErgodicCount`: the ergodic count of the bad centers, as in Lemma 7.6.
 * `LiftsUniqueOnOverwrite`: harmonic coordinates exist and are unique up to constants after
   changing finitely many bonds.
 -/
@@ -43,7 +43,7 @@ def ListGoodNullMeasurable (p : unitInterval) (Γ : ListEnv d) : Prop :=
     NullMeasurableSet (listGood Γ Θ ℓ n) (percolation d p)
 
 /-- **The estimate for the drops of `H`, almost surely for all large scales**, a form of
-Lemma 5.9. For the data `X₀`, `ρ > 0`, `P` harmonic quadratic and `t`, there is `γ > 0` such that
+Lemma 7.9. For the data `X₀`, `ρ > 0`, `P` harmonic quadratic and `t`, there is `γ > 0` such that
 for every margin `δ > 0` there is `C` with: almost surely, for all harmonic coordinates `Φ` and
 all large `n`, with `R = n^{1/d}`, across every bond `e` with both endpoints in the infinite
 cluster and initial site in `B_{R (ρ - δ)}(R X₀)`,

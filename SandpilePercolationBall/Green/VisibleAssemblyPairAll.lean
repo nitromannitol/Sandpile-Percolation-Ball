@@ -3,10 +3,10 @@ import SandpilePercolationBall.Green.VisibleAssemblySingle
 import SandpilePercolationBall.Green.VisibleCloseRegimes
 
 /-!
-# Lemma 4.6(a) for pairs at separation `s ≥ l^α / 2`
+# Lemma 6.6(a) for pairs at separation `s ≥ l^α / 2`
 
-A form of Lemma 4.6(a) for a charge `f = a₁ b₁ + a₂ b₂` with `s = |x₂ - x₁| ≥ l^α / 2`. Let
-`𝔪(f)` be the quantity of Definition 4.2, which is `jetsNorm` in the code. On the observation
+A form of Lemma 6.6(a) for a charge `f = a₁ b₁ + a₂ b₂` with `s = |x₂ - x₁| ≥ l^α / 2`. Let
+`𝔪(f)` be the quantity of Definition 6.2, which is `jetsNorm` in the code. On the observation
 ball, `l^{d-2} G f` is close to `𝔪(f)` times the normalized pair kernel, with a relative error
 that tends to zero when `μ + η + α/4 < 1/32`. The lower bound for the norm `obsNorm` of `G f`
 then follows from `exists_rpow_mul_testNorm_le_obsNorm_of_field`.
@@ -84,7 +84,7 @@ private lemma le_and_absorb {l T₀ K₁ μ α s m : ℝ} (hl : 1 ≤ l) (hT₀ 
           ring
       _ ≤ s * m := by linarith
 
-/-- **A form of Lemma 4.6(a) for pairs at separation `s ≥ l^α / 2`.** Let `T₀ ≤ K₁ l^μ` and
+/-- **A form of Lemma 6.6(a) for pairs at separation `s ≥ l^α / 2`.** Let `T₀ ≤ K₁ l^μ` and
 `|ξ_i| ≥ l^{-α/4}` with `0 ≤ μ ≤ α/4`, `0 < η ≤ 1/17` and `μ + η + α/4 < 1/32`. Let `T₀² ≤ κ₁ l`,
 `s ≤ R l`, `|x_i - o| ≥ (1/10 + κ₁/2) l` and `|x₁ - o| ≤ R l`, and let `l` be large. Then the norm
 `obsNorm` of `G f` on `V ∩ B_{l/10}(o)`, taken orthogonally to `A_{d+3}`, is at least

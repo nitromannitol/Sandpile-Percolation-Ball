@@ -4,7 +4,7 @@ import SandpilePercolationBall.Combinatorics.FilledThickening
 /-!
 # The bounds on the boundary at a root
 
-A form of the two properties of Definition 4.16. Let `w` vanish outside a finite set `S` of sites
+A form of the two properties of Definition 6.16. Let `w` vanish outside a finite set `S` of sites
 of the infinite cluster, and let `A` be a set of *allowed* tiles of side `l` containing every tile
 where `Δ w ≠ 0`. Let `C` be a component of the allowed tiles together with the tiles where
 `w ≠ 0`, under sup-distance adjacency of range two, let `F` be its filled thickening and `N` the
@@ -16,7 +16,7 @@ number of boundary bonds of `F`. For components with `N ≥ n` which come within
 * `PerimLineTwo`: `N ≤ C₂ j M^(d-1)`, when the allowed tiles form cubes of radius `M` about
   centers on a row and `j` of these cubes belong to `C`.
 
-`PerimAt` is the conjunction of the two. Lemma 4.17 concerns the probability of such an event.
+`PerimAt` is the conjunction of the two. Lemma 6.17 concerns the probability of such an event.
 -/
 
 namespace SandpileBall
@@ -66,7 +66,7 @@ theorem mem_cubeTiles {Y : Finset (Site d)} {M : ℕ} {τ : Site d} :
     τ ∈ cubeTiles Y M ↔ ∃ y ∈ Y, ∀ i, |τ i - y i| ≤ M := by
   simp only [cubeTiles, mem_biUnion, mem_boxFinsetAt]
 
-/-- **A form of Definition 4.16(a) at the root `ρ`**, with threshold `n` and constants `C₁`, `C_*`.
+/-- **A form of Definition 6.16(a) at the root `ρ`**, with threshold `n` and constants `C₁`, `C_*`.
 Let `w` vanish outside a finite set `S` of sites of the infinite cluster, and let the allowed
 tiles `A` contain every tile where `Δ w ≠ 0`. Consider a component `C` of the marked tiles, with
 filled thickening `F` and `N = #(∂F)`. If `N ≥ n`, some tile of `C` lies within sup distance
@@ -85,7 +85,7 @@ def PerimLineOne (ω : Config d) (l : ℕ) (ρ : Site d) (n : ℕ) (C₁ Cstar :
     (#(edgeBoundary (filledThickening (markedComponent l w S A τ))) : ℝ) ≤
       C₁ * #{a ∈ markedComponent l w S A τ | a ∈ A}
 
-/-- **A form of Definition 4.16(b) at the root `ρ`**, with threshold `n` and constants `C₂`, `C_*`.
+/-- **A form of Definition 6.16(b) at the root `ρ`**, with threshold `n` and constants `C₂`, `C_*`.
 Let `Y` be the centers of index cubes of radius `M ≥ 1` on a row, so that all centers agree in
 every coordinate but the first, with gaps at least three between the cubes: distinct centers
 differ by at least `2M + 3` in some coordinate. Let `w` vanish outside a finite set `S` of sites

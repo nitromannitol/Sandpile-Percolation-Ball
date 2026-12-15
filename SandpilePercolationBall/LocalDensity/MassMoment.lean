@@ -12,7 +12,7 @@ potential of `f` with zero values outside `D`. The *flux* of `w` at a site `y` o
 If all fluxes vanish, then `-Δw = f` everywhere, so `f` has a compact potential. The fluxes are at
 most `4 d M` in absolute value, and a nonzero flux is at least `1 / |det(-Δ_D)|`. Hence if `f` has
 no compact potential on `D`, then `1 ≤ 4 d (2 d + 1) ^ #D M`. For `D = V ∩ Q_t(z)` with `t ≤ 2 R`
-this gives `M ≥ exp (-6 d 5 ^ d R ^ d)`. This is a form of Lemma 5.3.
+this gives `M ≥ exp (-6 d 5 ^ d R ^ d)`. This is a form of Lemma 7.3.
 -/
 
 open Filter Topology

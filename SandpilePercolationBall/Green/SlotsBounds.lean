@@ -8,7 +8,7 @@ The points `x i` are indexed by `i = (b, m)`, point `m` of block `b`, and `ξ i`
 of the harmonic coordinates. The increments lie in a set `S` on which the quadratic form
 `⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫` is bounded below for unit `w` near `n₀`, and two points of one block
 are separated in a direction close to `±n₀`. Assume that the kernel `K i j` satisfies a form of
-(5.2) within a block, and that the numbers `U i` are close to `⟪g₁, ξ i⟫` for a fixed vector
+(7.2) within a block, and that the numbers `U i` are close to `⟪g₁, ξ i⟫` for a fixed vector
 `g₁`. Then, for `V i = ⟪v, ξ i⟫`, the kernel is positive within each block with two-sided bounds of
 order `r^{-d}`, and `U` and `V` have constant signs and are comparable to `|g₁|` and `1`. This is
 `SandpileBall.slots_bounds_of_dist`, and `SandpileBall.slots_bounds` applies it to the points
@@ -199,7 +199,7 @@ lemma abs_inner_inv_norm_smul_le (g ζ : E) : |⟪ζ, ‖g‖⁻¹ • g⟫| ≤
 `c ≤ ⟪ζ, ζ'⟫ - d ⟪ζ, w⟫ ⟪ζ', w⟫` for `ζ, ζ' ∈ S` and unit `w` near `n₀`, and each of `⟪ζ, v⟫`,
 `⟪ζ, g₁ / |g₁|⟫` is `≥ c` on all of `S` or `≤ -c` on all of `S`. Suppose that two distinct points of
 one block are at distance `r ∈ [r₁, r₂]` in a direction within `δ₀` of `±n₀`, that `K` satisfies a
-form of (5.2) for them with an error constant small compared with `r₁^{1/128}`, and that `U i` is
+form of (7.2) for them with an error constant small compared with `r₁^{1/128}`, and that `U i` is
 close to `⟪g₁, ξ i⟫` and `V i = ⟪v, ξ i⟫`. Then `U` and `V` have constant signs on each block, with
 `c |g₁| / 2 ≤ |U i| ≤ (C_ξ + c / 2) |g₁|` and `c ≤ |V i| ≤ C_ξ |v|`, and `K_ij` within a block lies
 between constant multiples of `r₂^{-d}` and `r₁^{-d}`. -/

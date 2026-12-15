@@ -8,7 +8,7 @@ import SandpilePercolationBall.Continuum.MaximumPrinciple
 Let `θ κ ≠ 0` and `d_* ∈ ℝ`, and let `W` be continuous on `B̄₁`, zero on the unit sphere, with
 `θ κ ΔW = -f` weakly in `B₁` and `f = 2 d θ κ d_*` almost everywhere. Then
 `W(X) = d_* (1 - |X|²)`, since the difference of the two sides is harmonic and vanishes on the
-sphere. This is used at the end of Step 7 in the proof of Proposition 7.4.
+sphere. This is used at the end of Step 7 in the proof of Proposition 5.4.
 
 ## Main results
 

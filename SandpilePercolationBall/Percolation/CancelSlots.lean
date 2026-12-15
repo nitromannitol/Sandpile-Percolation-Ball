@@ -19,7 +19,7 @@ variable {d : ℕ}
 range `100 d log D - C log log D ≤ log M ≤ (log D)^{1.9} + C log log D`, with `k = n + 1` selected
 bonds per block, `l = slotSpacing d C_* D M` and `N = blockMeshSide D`: `N² ≥ D^{0.44} / 256`, and
 for selected bonds near `slotPoint` with drops in a set `S` on which `⟪·, v⟫` and
-`⟪·, g₁ / |g₁|⟫` have fixed signs, the matrices `K` that satisfy a form of (5.2) within blocks and
+`⟪·, g₁ / |g₁|⟫` have fixed signs, the matrices `K` that satisfy a form of (7.2) within blocks and
 a decay bound between blocks have the sign, size, kernel and row-sum bounds stated below. -/
 theorem exists_slots_reveal (hd : 1 ≤ d) {C Cstar Cp A₀ Cmix C5 c Cξ lam : ℝ} (hC : 0 ≤ C)
     (hCstar : 1 ≤ Cstar) (hA₀ : 0 < A₀) (hCmix : 0 ≤ Cmix) (hC5 : 0 ≤ C5) (hc : 0 < c)

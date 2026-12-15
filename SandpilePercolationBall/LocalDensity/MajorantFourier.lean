@@ -4,7 +4,7 @@ import SandpilePercolationBall.LocalDensity.Majorant
 # The majorant as a trigonometric polynomial
 
 This file expands the majorant `p_z` of `Majorant.lean` in characters. It gives the Fourier
-representation of Lemma 5.1(c): for `r ∈ L_z^⊥`,
+representation of Lemma 7.1(c): for `r ∈ L_z^⊥`,
 ```
   p_z(r) = 2 μ_z(B) + ∑_{g ∈ 𝒢_z} c_g e(⟨g, r⟩),   c_g = (2 / Z) c_{-g} β(-g),
 ```

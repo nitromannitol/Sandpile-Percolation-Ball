@@ -3,7 +3,7 @@ import SandpilePercolationBall.Lifts.TangentRateDifferences
 /-!
 # Drops of solutions of `-Δ H = t` from their values on a ball
 
-A local form of the estimate (5.3) of Lemma 5.9. Let `F` be a `C²` function on `ℝ^d`. If
+A local form of the estimate (7.3) of Lemma 7.9. Let `F` be a `C²` function on `ℝ^d`. If
 `-Δ H = t` on `V ∩ B_{R η}(x)` and `|H - R² F(· / R)| ≤ C_v R^{2 - 1/(16 d)}` there, then for
 harmonic coordinates `Φ` at `x` and `y ∈ V` with `|y - x| ≤ 1`,
 `|H(x) - H(y) - R DF(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`.

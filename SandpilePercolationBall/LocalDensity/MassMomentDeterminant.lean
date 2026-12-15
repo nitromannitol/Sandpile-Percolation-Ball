@@ -11,7 +11,7 @@ Let `D` be a finite set of vertices of the infinite cluster `V`, and let
 `f`, the potential `w = G_D f` satisfies `det L_D · w(x) ∈ ℤ` by Cramer's rule. Hence a nonzero
 value of `Δw` is at least `1 / |det L_D|` in absolute value, and a nonzero flux at a site outside
 `D` forces `|w| ≥ 1 / (2 d (2 d + 1) ^ #D)` at one of its neighbors in `D`. This is a form of
-Lemma 5.3.
+Lemma 7.3.
 
 The `2 d` neighbors of a site are indexed by `p = (i, s) : Fin d × Bool`: `neighbour x p` is
 `x + eᵢ` or `x - eᵢ`, joined to `x` by the bond `neighbourBond x p`.

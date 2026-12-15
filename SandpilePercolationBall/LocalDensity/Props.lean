@@ -11,7 +11,7 @@ import Mathlib.Analysis.Calculus.Gradient.Basic
 The local density theorem, Theorem 3.3, is deduced from the following statements.
 
 * `RowProperty d p A K E`: a form of Propositions 3.4 and 3.5.
-* `MedianLimit d p lam`: a form of (7.3) in Proposition 7.4.
+* `MedianLimit d p lam`: a form of (5.3) in Proposition 5.4.
 * `PropTest d p κ A`: a form of Proposition 3.6 along the radii `R = n^{1/d}`.
 
 The file also defines the objects of Section 3.4 which enter Proposition 3.6: the vertices of `V`
@@ -140,7 +140,7 @@ structure RowProperty (d : ℕ) (p : unitInterval) (A K : ℕ) (E : ℕ → Set 
       ∀ z (hz : z ∈ Z), (fun x : cubeSites ω z (m + 1) => f ⟨x, Finset.mem_biUnion.2 ⟨z, hz, x.2⟩⟩)
         ∈ localLattice ω z m A
 
-/-- **A form of (7.3).** Along a strictly increasing sequence of radii `m_j`, the function
+/-- **A form of (5.3).** Along a strictly increasing sequence of radii `m_j`, the function
 `v_{D_m}(r)`, where `r` has the Haar law on `L(S_m)^⊥` and `S_m = V ∩ Q_{m+1}(0)`, is within
 `η m²` of `lam τ_{D_m}` on `D_m = V ∩ B_m(0)` with probability, over the bonds and `r`, tending to
 one, for every `η > 0`. -/

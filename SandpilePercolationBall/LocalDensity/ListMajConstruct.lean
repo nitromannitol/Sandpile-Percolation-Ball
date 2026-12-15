@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.Recurrent
 # The majorants of a list
 
 On a configuration `ω₀`, the majorant at the center `z` is the function `p_z` of `Majorant.lean`
-with `N = N(m, d)`, as in Lemma 5.1. Its frequencies are `0` and the extensions by zero of the
+with `N = N(m, d)`, as in Lemma 7.1. Its frequencies are `0` and the extensions by zero of the
 frequencies `𝒢_z` of `MajorantFourier.lean`, its constant coefficient is `2 μ_z(B_z(η / 2))`, and
 it is evaluated with the torsion term `θ_z = t τ_z`.
 

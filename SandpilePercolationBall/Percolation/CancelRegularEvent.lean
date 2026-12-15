@@ -12,7 +12,7 @@ A configuration is *regular* at scale `D` about `o'` (`IsCancelRegular`) when
   supply data: near every point `q` of `Q_{2D²}(o')`, within sup-distance `D^{0.16}`, some vertex
   `x` of the mesh `⌈D^{0.04}⌉ ℤ^d` has the bond `(x, i)` open, `x ∈ V`, a bypass of length at
   most `B`, and the drop of the harmonic coordinates across `(x, i)` in `U_b`. This is a form of
-  the event `S_R(z_0)` of Section 6.6.
+  the event `S_R(z_0)` of Section 8.6.
 
 The regularity event `cancelReg` is `regBand` about `o'` minus a measurable hull of the
 configurations that are not regular. On it every reveal of scale `D` about `o'` is regular

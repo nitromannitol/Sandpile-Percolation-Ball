@@ -10,7 +10,7 @@ Let `u` be harmonic on `V ∩ B_t(x₀)`, where `V` is the infinite cluster, and
 coordinates, and let `N` be the supremum of `|u - u x₀|` on `V ∩ B_t(x₀)`. There is a vector `g₁`
 with `|g₁| ≤ C N / t` such that for `x_i ∈ V ∩ B_{s/2}(x₀)`,
 `|D_i u - ⟪g₁, ξ_i⟫| ≤ C T₀ (s / t)^{1 - 1/16} N / t` and `|ξ_i| ≤ C T₀`
-(`exists_abs_bondDiff_sub_inner_le`). Compare Lemma 6.3(c).
+(`exists_abs_bondDiff_sub_inner_le`). Compare Lemma 8.3(c).
 
 The proof approximates `u - u x₀` at scale `t` by `c + ⟪g₁, Φ⟫`, by a form of (2.7), and bounds
 the drops of the error by a form of (2.9) at scale `s / 2` about `x_i`. With the oscillation bound

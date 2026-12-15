@@ -19,7 +19,7 @@ The list event of a label (`listGood`) is the set of configurations `ω` such th
   which lie in annuli about the left endpoints of the groups of the list;
 * every center `z ∈ Z` is a vertex of the infinite cluster where `E_m` holds, is not marked, has
   `μ_z (B_z(η / 2)) ≤ q`, and has `r_z ∈ B_z(η)` up to a constant;
-* the norms at the annulus indices `i` and `i + 1` are comparable, as in Lemma 6.10;
+* the norms at the annulus indices `i` and `i + 1` are comparable, as in Lemma 8.10;
 * the drops of `H` satisfy `|D_e H - R ∇P_t(e / R) · ξ_e| ≤ C_tan R^{1-γ}` at the bonds allowed to
   vary.
 -/

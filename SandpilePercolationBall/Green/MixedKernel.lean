@@ -3,7 +3,7 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 /-!
 # The drops of the Green function across two bonds
 
-A form of Lemma 5.8. Let `g` be a symmetric normalized Green function of the infinite cluster `V`,
+A form of Lemma 7.8. Let `g` be a symmetric normalized Green function of the infinite cluster `V`,
 with a form of (2.4) beyond the minimal scales `T`. For bonds `i = (x_i, k)` and `j = (x_j, l)`
 with endpoints in `V`, open or closed, write `b_i = δ_{x_i} - δ_{y_i}` with `y_i = x_i + e_k`,
 `ξ_i = Φ x_i - Φ y_i` for harmonic coordinates `Φ`, and `K_ij = D_j D_i g`. If all scales
@@ -12,7 +12,7 @@ with endpoints in `V`, open or closed, write `b_i = δ_{x_i} - δ_{y_i}` with `y
   `|K_ij - ξ_iᵀ (I - d n nᵀ) ξ_j / (d ω_d a r^d)| ≤ C T₀² r^{-d - 1/128}`
 (`exists_abs_bondDiff_bondDiff_green_sub_le`). The leading term is `-ξ_iᵀ D²Γ(x_i - x_j) ξ_j`.
 
-As in the proof of Lemma 5.8, `y ↦ D_i g(·, y)` is first compared with the dipole potential
+As in the proof of Lemma 7.8, `y ↦ D_i g(·, y)` is first compared with the dipole potential
 `ξ_i · ∇Γ(x_i - y)` near `x_j`, and the drop across `j` is then estimated at the scale
 `s = r^{63/64}` by a form of (2.9).
 -/
@@ -216,7 +216,7 @@ private theorem step_two_bound {u T₀ Cp C₁ K κ ξn : ℝ} (hu : 2 ≤ u) (h
   rw [hsplit]
   linarith
 
-/-- **A form of Lemma 5.8.** For bonds `i`, `j` with endpoints in the infinite cluster, open or
+/-- **A form of Lemma 7.8.** For bonds `i`, `j` with endpoints in the infinite cluster, open or
 closed, such that all scales `s ≥ T₀` are good at `x_i` and at `x_j` with `T₀` large, and
 `r = |x_i - x_j| ≥ T₀²`,
 `|D_j D_i g - ξ_i^T (I - d n n^T) ξ_j / (d ω_d a r^d)| ≤ C T₀² r^{-d - 1/128}`,

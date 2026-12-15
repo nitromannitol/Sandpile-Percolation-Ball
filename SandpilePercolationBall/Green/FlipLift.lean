@@ -8,7 +8,7 @@ Let `ω'` agree with `ω` outside a finite set `J` of bonds and have the same in
 and let `-Δ_ω (U j) = b_j` on `V` with `U j` tending to zero at infinity. If `Φ` and `Φ'` are
 harmonic coordinates for `ω` and `ω'`, then on `V`, for a constant vector `c`,
   `Φ' = Φ - ∑_{j ∈ J} σ_j (D_j Φ') U j + c`.
-This is the statement of Lemma 6.7(b) for coordinates: in each coordinate the remainder is
+This is the statement of Lemma 8.7(b) for coordinates: in each coordinate the remainder is
 `ω`-harmonic and sublinear, hence constant by the Liouville theorem
 `exists_eq_const_of_isLittleO`.
 

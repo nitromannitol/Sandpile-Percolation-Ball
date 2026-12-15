@@ -4,7 +4,7 @@ import SandpilePercolationBall.Percolation.CancelReveal
 /-!
 # The change of the pairing under changes of conductances
 
-A form of the identities of Lemma 6.7(b). Let `ω'` agree with `ω` off an injective family `e` of
+A form of the identities of Lemma 8.7(b). Let `ω'` agree with `ω` off an injective family `e` of
 bonds with endpoints in the infinite cluster `V`, and suppose that `V` is unchanged. Let `g` be a
 symmetric normalized Green function of `ω` satisfying (2.4), with a center with good scales, `Φ` and
 `Φ'` harmonic coordinates of `ω` and `ω'`, and `f` a neutral charge carried by `S ⊆ V` with

@@ -16,7 +16,7 @@ distance at most one from `x_i`. For trace-free symmetric `H` of operator norm a
   `|D₂ Q_H - ⟪ξ₂, H (x₂ - x₁)⟫| ≤ K (|ξ₂| s^{1 - 1/8} + T₀²)` with `K = 4 C³ + 8 C² + C + 1`
   (`abs_sub_sub_inner_quadraticPoly_le`).
 
-With `jets_equiv`, this shows in `jets_equiv_of_isLift` that the quantity `𝔪(f)` of Definition 4.2
+With `jets_equiv`, this shows in `jets_equiv_of_isLift` that the quantity `𝔪(f)` of Definition 6.2
 is comparable to the size of the pairings of a charge on two pairs with linear and quadratic
 harmonic functions, when `T₀²` is small compared with `s |ξ_i|`.
 

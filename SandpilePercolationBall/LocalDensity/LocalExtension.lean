@@ -11,7 +11,7 @@ on the bonds with base point in `Q_{n+1}(x)` (`localExtension_congr`).
 
 If `e = (x, i)` is an open bond whose endpoints are joined inside `Q_n(x)` by an open path not
 using `e`, then closing `e` does not decrease the drop of `H` across `e`
-(`abs_bondDiff_localExtension_le`). This is the argument in the proof of Lemma 4.9(c).
+(`abs_bondDiff_localExtension_le`). This is the argument in the proof of Lemma 6.9(c).
 -/
 
 namespace SandpileBall

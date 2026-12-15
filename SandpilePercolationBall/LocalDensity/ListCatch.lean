@@ -9,8 +9,8 @@ import SandpilePercolationBall.LocalDensity.ListCatchUnique
 # Violations are caught by list events
 
 A violation of the tests of a form of Proposition 3.6 (`PropTest`) lies in one of a controlled
-number of list events (`ListCatch`). This is the counterpart of the counting of lists in Lemma 5.6
-and of the reduction in Section 6.9. The proof combines the majorants on the list events, the
+number of list events (`ListCatch`). This is the counterpart of the counting of lists in Lemma 7.6
+and of the reduction in Section 8.9. The proof combines the majorants on the list events, the
 ergodic count of the centers where the local events fail, the estimate for the drops of the
 solution `H`, the uniqueness of the harmonic coordinates after changing finitely many bonds, and
 the count of the labels of the lists.

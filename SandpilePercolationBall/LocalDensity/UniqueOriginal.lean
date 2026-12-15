@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.UniqueOriginalJets
 # Two configurations with the same graph after closing a chosen bond
 
 After closing one chosen bond, given the class and the resulting graph, there cannot be two
-configurations (compare Lemmas 4.11 and 4.13). If there were two, with potentials `w` (the
+configurations (compare Lemmas 6.11 and 6.13). If there were two, with potentials `w` (the
 reference, with the smaller `A`) and `w'`, then on the reference cluster
 
   `-Δ (w' - w) = c₁ b_{e₁} + c₂ b_{e₂} + h`,   `h = h'_out - h_out`,   `|c₂| ≥ D^{-3d} A'`,
@@ -15,7 +15,7 @@ boundaries of the cube `Q_b`, which have at most `C D^{d - 1} ≤ C D^d` sites. 
 with the harmonic coordinates minus their value at `x₁` and with the lifts `Q_H` of the trace-free
 quadratics centered at `x₁`, divided by `D` and `D²` respectively
 (`IsDipoleRelation.false_of_jets_le`). The left side gives zero, the two charges together give at
-least `c D^{-3d-3} A'` by Definition 4.2 (`jets_equiv_of_isLift`), and the terms on the boundary
+least `c D^{-3d-3} A'` by Definition 6.2 (`jets_equiv_of_isLift`), and the terms on the boundary
 at most `C D^{d - J} A'`. This is impossible for `J ≥ 4 d + 4` and `D` large.
 
 The normalized lifts are bounded by the approximation on a ball `B_R(x₁)` containing the

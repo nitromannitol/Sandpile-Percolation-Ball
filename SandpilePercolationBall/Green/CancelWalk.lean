@@ -6,7 +6,7 @@ import SandpilePercolationBall.Probability.MixedCancellationCondition
 /-!
 # The expansion over walks on selected bonds
 
-The setting of Lemma 6.7. Let `ω₀` be a configuration, split the bonds that may change into
+The setting of Lemma 8.7. Let `ω₀` be a configuration, split the bonds that may change into
 *selected* bonds, indexed by `(b, c) ∈ Fin J × Fin k`, and the remaining bonds, and fix the states
 `y` of the remaining bonds. For `X ∈ {0, 1}^{Fin J × Fin k}` let `ω_X` change the states of the
 selected bonds of `ω₀` with `X = 1` and take the states `y` on the remaining ones, and let `ω₂`

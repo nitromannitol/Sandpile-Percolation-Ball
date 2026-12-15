@@ -3,7 +3,7 @@ import SandpilePercolationBall.Combinatorics.FilledThickening
 /-!
 # Selecting separated boundary bonds
 
-Greedy selection of boundary bonds, as in the proof of Lemma 4.17. Let `F` be a finite set of
+Greedy selection of boundary bonds, as in the proof of Lemma 6.17. Let `F` be a finite set of
 sites of `ℤ^d` with `N` boundary bonds. Suppose that few inner endpoints are *bad* and that few
 boundary bonds have an inner endpoint that is *near* a given set. Then at least half the boundary
 bonds have an inner endpoint that is neither, and `⌊N / (4d (2K₀+1)^d)⌋` of them can be chosen with

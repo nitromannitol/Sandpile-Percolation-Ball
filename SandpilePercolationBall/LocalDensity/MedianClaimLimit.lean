@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.ForcingLowerLimit
 /-!
 # The limit at the selected density
 
-This is Step 8 in the proof of Proposition 7.4. Assume `d ≥ 2`, `θ, κ > 0`, and the Green function
+This is Step 8 in the proof of Proposition 5.4. Assume `d ≥ 2`, `θ, κ > 0`, and the Green function
 and density inputs. Let `l_j → ∞` be radii such that the laws of the interpolations `Ṽ_{l_j}`
 converge weakly to `Q`, and suppose that `Q`-almost surely `W(X) = d_* (1 - |X|²)`. Put
 `lam = 2 d κ d_*`.

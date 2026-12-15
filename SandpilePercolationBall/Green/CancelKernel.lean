@@ -17,7 +17,7 @@ is the form of the bound for `meshKernel`.
 
 ## Proof
 
-By `exists_abs_bondDiff_bondDiff_green_sub_le`, a form of (5.2), `K_ij` is within
+By `exists_abs_bondDiff_bondDiff_green_sub_le`, a form of (7.2), `K_ij` is within
 `C₁ T₀² r^{-d-1/128} ≤ C₁ T₀² r^{-d}` of `ξ_iᵀ (I - d n nᵀ) ξ_j / (d ω_d a r^d)`, where
 `ξ_i = Φ x_i - Φ (x_i + e_k)` for harmonic coordinates `Φ` and `n = (x_i - x_j) / r` is a unit
 vector. Since `x_i + e_k` is at distance `1` from `x_i`, the bound on `Φ` gives `|ξ_i| ≤ C_l T₀`,

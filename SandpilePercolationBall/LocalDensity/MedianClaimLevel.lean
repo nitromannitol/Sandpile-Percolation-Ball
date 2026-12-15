@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.Medians
 /-!
 # The union bound at a fixed radius
 
-This is a form of Step 7 in the proof of Proposition 7.4. Fix the data of
+This is a form of Step 7 in the proof of Proposition 5.4. Fix the data of
 `exists_choice_forall_child_exceed`. At a radius `l`, with `m = ⌊l / (K k)⌋`, the annealed
 probability that `Ṽ_l` is within `ζ / (K k)²` of `𝒞` is at most
 

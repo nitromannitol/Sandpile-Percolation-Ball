@@ -3,7 +3,7 @@ import SandpilePercolationBall.Continuum.CellLemma
 /-!
 # Choices of a row of cells, of exceptional positions and of rounded slopes
 
-This file sets up the triples counted in Step 3 in the proof of Proposition 7.4. The cells of side
+This file sets up the triples counted in Step 3 in the proof of Proposition 5.4. The cells of side
 `1/k` of a cube are indexed by `i : Fin d → Fin n`. A *row* is a line of cells parallel to the
 direction `e_j`. It is given by the indices `r : {l // l ≠ j} → Fin n` in the other directions, and
 `rowCell j r t` is the cell at position `t` on it.

@@ -5,13 +5,13 @@ import SandpilePercolationBall.LocalDensity.Interface
 # Splitting a compact potential along a row
 
 A form of Proposition 3.5. Fix the tile side `l ≥ 1`, the constants `C₁ > 0`, `C₂ ≥ 0` of
-Definition 4.16 and a range factor `C_* ≥ 2`. For `m ≥ 1` the set `S_z = V ∩ Q_{m+1}(z)` lies in
+Definition 6.16 and a range factor `C_* ≥ 2`. For `m ≥ 1` the set `S_z = V ∩ Q_{m+1}(z)` lies in
 the cube of tile indices of radius `M = ⌈(m + 1) / l⌉ + 1` about the tile of `z` (`splitRadius`).
 Choose `D₀` large (`splitFactor`, with `9 C₂ < 2 (2 / (C₁ 3^d))^d D₀`), `A = 6 D₀ (2l + 1) + l`
 (`splitA`) and `K = 200 D₀ (l + 1) + 4l + 17` (`splitK`). Then `4 (A + 4) < K`, and centers at
 spacing `K m` have tiles at index distance at least `100 D₀ M`.
 `split_of_perimAt`: let `Z` be a row of centers at spacing `K m` such that `PerimAt`, a form of
-the event of Definition 4.16, holds at the tile of every `z ∈ Z` with threshold `M`. Let `f` be an
+the event of Definition 6.16, holds at the tile of every `z ∈ Z` with threshold `M`. Let `f` be an
 integer charge on `⋃ S_z` with a compact potential `w`, so `-Δ w = f`. Let `𝒞` be the set of tiles
 integer charge on `⋃ S_z` with a compact potential `w`, so `-Δ w = f`. Let `𝒞` be the set of tiles
 of the cubes. By `markedComponent_subset_boxFinsetAt` the component `Γ_z` of `𝒴(w, 𝒞)` that

@@ -7,7 +7,7 @@ import SandpilePercolationBall.LocalDensity.SplittingProjection
 Tiles of side `l` are indexed by `ℤ^d`, `d ≥ 2`. Let `Y` be a row of tile indices at mutual
 distance at least `100 D₀ M` in the first coordinate, let `𝒞` be the union of the index cubes
 `Q_M(y)`, `y ∈ Y`, and let `w` vanish outside a finite set of sites of the infinite cluster, with
-`Δ w ≠ 0` only on tiles of `𝒞`. Suppose `PerimAt`, a form of the event of Definition 4.16, holds
+`Δ w ≠ 0` only on tiles of `𝒞`. Suppose `PerimAt`, a form of the event of Definition 6.16, holds
 at every `y ∈ Y` with threshold `M`, constants `C₁ > 0`, `C₂ ≥ 0` and range factor `C_* ≥ 2`, and
 `D₀` is large (`9 C₂ < 2 c₀^d D₀` with `c₀ = 2 / (C₁ 3^d)`). Then the component of `𝒴(w, 𝒞)`
 containing `y` stays in `Q_{6 D₀ M}(y)` (`markedComponent_subset_boxFinsetAt`). In particular it
@@ -19,10 +19,10 @@ Write `t = D₀ M` and let `Γ` be the component of `y₀`, which escapes `Q_{6t
 set of centers of the row lying in `Γ`. From each `y ∈ J` a chain in `Γ` reaches sup distance
 `6t`, and for `y ≠ y₀` it reaches `y₀`, at distance at least `100t`. So `Γ` contains a tile `x_y`
 at sup distance between `6t` and `6t + 1` from `y`. It is far from all cubes, hence it belongs to
-`𝒮(w)`, and `Δ w = 0` on the tiles of `Q_{4t}(x_y)`. A form of Lemma 4.18 with radii
+`𝒮(w)`, and `Δ w = 0` on the tiles of `Q_{4t}(x_y)`. A form of Lemma 6.18 with radii
 `2t ≤ r ≤ 4t` gives at least `((t + 1) c₀)^d` tiles of `𝒮(w)` in `Γ ∩ Q_{4t}(x_y)`. Projecting
 these along the second coordinate gives `2 #J ((t + 1) c₀)^d ≤ (8t + 1) N` for `N = N(Γ)`, since
-the slabs about the `x_y` are disjoint in the first coordinate. Definition 4.16(b) at the root
+the slabs about the `x_y` are disjoint in the first coordinate. Definition 6.16(b) at the root
 `y₀` gives `N ≤ C₂ #J M^(d-1)`, and `D₀` large contradicts these two bounds.
 -/
 
@@ -146,7 +146,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
     exact hfar y (mem_filter.1 hyJ).1 y' hy' (x y) (tileIndex l v) (hxfar y hyJ) (hxnear y hyJ)
       (mem_boxFinsetAt.1 hv) hy'v
   set c₀ : ℝ := 2 / (C₁ * 3 ^ d) with hc₀
-  -- A form of Lemma 4.18 about each `x y`.
+  -- A form of Lemma 6.18 about each `x y`.
   have hgrowth : ∀ y ∈ J, (((t + 1 : ℕ) : ℝ) * c₀) ^ d ≤
       #(chainComponent l w S (x y) (4 * t)) := by
     intro y hyJ
@@ -187,7 +187,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
       rw [abs_sub_comm] at h₁
       push_cast at h₀ h₁ h₂ ⊢
       linarith)
-  -- Definition 4.16(b) at `y₀`.
+  -- Definition 6.16(b) at `y₀`.
   obtain ⟨i₁, hi₁⟩ := hxfar y₀ hy₀J
   have hFconn := isConnectedFor_supAdj_filledThickening (by omega) hΓc
   have hNlow := hFconn.two_mul_abs_sub_add_one_le hd (subset_filledThickening Γ (hxΓ y₀ hy₀J))

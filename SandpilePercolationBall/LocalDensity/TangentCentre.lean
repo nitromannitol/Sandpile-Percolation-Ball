@@ -5,7 +5,7 @@ import SandpilePercolationBall.Lifts.TangentRateShift
 /-!
 # The solution `H` on balls with any center, values at a power rate
 
-The values estimate in the proof of Lemma 5.9, for the solution `H_R` (`tangentSolution`) of
+The values estimate in the proof of Lemma 7.9, for the solution `H_R` (`tangentSolution`) of
 Section 3.4 on `D_R = V ∩ B_{R ρ}(R X₀)` (`clusterBallAt`), whose center `R X₀` need not be a site.
 If `IsGoodScale` holds at every site within `R (ρ + 1)` of `R X₀` for every scale `s ≥ T₀`, with
 `T₀ ≤ R^μ`, `μ = 1/(256 d²)`, then `|H_R - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}` on `D_R`.

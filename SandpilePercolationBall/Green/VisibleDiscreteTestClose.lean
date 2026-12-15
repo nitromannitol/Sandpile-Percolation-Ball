@@ -6,7 +6,7 @@ import SandpilePercolationBall.Green.VisibleDiscreteTest
 For `4 s < r`, `s = |x₂ - x₁|`, the pairing with a harmonic function is bounded through its
 second-order approximation at `x₁` on the scale `r`. With the case `r ≤ 4 s` from
 `VisibleDiscreteTest` this gives `exists_testNorm_dipoleCharge_le` and
-`exists_testNorm_dipoleCharge_le_jetsNorm`, which are forms of Lemma 4.3.
+`exists_testNorm_dipoleCharge_le_jetsNorm`, which are forms of Lemma 6.3.
 -/
 
 open InnerProductSpace Finset

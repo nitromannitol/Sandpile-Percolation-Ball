@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.ChildComparisonError
 /-!
 # The comparison on the small balls along a row of cells
 
-This file is a form of Step 6 in the proof of Proposition 7.4. A cube is tiled by cells of side
+This file is a form of Step 6 in the proof of Proposition 5.4. A cube is tiled by cells of side
 `1 / k`, with `h = 1 / (K k)` for an integer `K ≥ 4`, the large ball has radius `l` and the small
 balls have radius `m = ⌊l / (K k)⌋ = ⌊h l⌋`. A `CellChoice` selects a row of cells in the direction
 `j`. The cell at position `t` has center `X_t = Y + (t / k) e_j`, where `Y` is `rowBase`.

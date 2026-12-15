@@ -5,7 +5,7 @@ import SandpilePercolationBall.Continuum.CellLemmaCompact
 /-!
 # Covering by choices of cells whose values exceed the median
 
-This is a form of Steps 4 and 6 in the proof of Proposition 7.4. Fix a cube `J = cube b L`, a sign
+This is a form of Steps 4 and 6 in the proof of Proposition 5.4. Fix a cube `J = cube b L`, a sign
 `σ = ±1`, a margin `ν > 0`, a scale `k` and `K ≥ 4`, and a finite net `𝒩` such that every `W` in a
 set `𝒞` has a cell approximation by a member of `𝒩` at scale `k`. Let `m = ⌊l / (K k)⌋` and let
 `V` be a continuous function close to `v_l / l²` and to some `W ∈ 𝒞`.

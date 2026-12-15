@@ -8,8 +8,8 @@ import SandpilePercolationBall.LocalDensity.ProtectStep
 
 `exists_rowProperty_one_le` gives a form of Propositions 3.4 and 3.5. A form of Proposition 3.6, and
 with it Theorem 3.3, follows from three inputs: the bound on the conditional expectation of the
-character of the pairing (`CancelFiniteInput`, compare Lemma 6.8), the probability bounds for
-nonzero sums of charges along a row (`ProtectFailureInput`, compare Lemma 5.5) and the null
+character of the pairing (`CancelFiniteInput`, compare Lemma 8.8), the probability bounds for
+nonzero sums of charges along a row (`ProtectFailureInput`, compare Lemma 7.5) and the null
 measurability of the list events (`ListGoodNullMeasurable`). `local_density_of_cancel` proves the
 second input.
 -/

@@ -3,7 +3,7 @@ import SandpilePercolationBall.Green.VisibleDiscreteLift
 /-!
 # The test norm of one or two pairs
 
-A form of Lemma 4.3 for `f = a₁ b₁ + a₂ b₂` with pairs `b_i = (x_i, k_i)` in the infinite cluster.
+A form of Lemma 6.3 for `f = a₁ b₁ + a₂ b₂` with pairs `b_i = (x_i, k_i)` in the infinite cluster.
 Let `s = |x₂ - x₁|`, `B₁ = a₁ ξ₁ + a₂ ξ₂`, and let `M_R(f)`, called `testNorm`, be the supremum of
 the pairing of `f` with the harmonic functions bounded by one on `V ∩ B_R(o)`. If the balls
 `B_r(x_i)`, `r ≥ T₀`, lie in `B_R(o)`, then

@@ -45,7 +45,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **Kernel bounds, signs and row sums for large `D`.** There is `D₀` such that for `D ≥ D₀` and
 `M` in the range of `exists_slot_regime`, the number `N = blockMeshSide D` satisfies
 `N² ≥ D^{0.44} / 256`, and for `J ≤ N²` blocks whose points are those of `slotPoint` moved by at
-most `√d D^{0.16}`: under a form of (5.2) within blocks, an approximation `U i ≈ ⟪g₁, ξ i⟫` and a
+most `√d D^{0.16}`: under a form of (7.2) within blocks, an approximation `U i ≈ ⟪g₁, ξ i⟫` and a
 decay bound for `K` between blocks, the points are distinct and lie in `B_{D^{37/50}/2}(x₀)`, `U`
 and `V` have constant signs on each block, the kernel has two-sided bounds within blocks, and its
 off-diagonal row sums are bounded. -/

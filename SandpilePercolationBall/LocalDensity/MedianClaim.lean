@@ -5,13 +5,13 @@ import SandpilePercolationBall.LocalDensity.Assembly
 /-!
 # Selecting the density
 
-A form of Proposition 7.4. Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and
+A form of Proposition 5.4. Assume `d ≥ 2`, the homogenized diffusivity `κ`, the good cube and
 Green function estimates, the tail of the density of the cluster, and `RowProperty`, a form of
 Propositions 3.4 and 3.5 with constants `A`, `K`. Then there are `lam ≥ 1/2` and radii
 `m_j → ∞` along which, for every `η > 0`, the probability that
 `max_{D_{m_j}} |v_{m_j} - lam τ_{D_{m_j}}| > η m_j²` tends to `0` (`MedianLimit d p lam`).
 
-As in the proof of Proposition 7.4, we take radii `l_j → ∞` along which the law of the rescaled
+As in the proof of Proposition 5.4, we take radii `l_j → ∞` along which the law of the rescaled
 odometer converges to `Q`, medians `d^{(k)}` at the smaller radii, and their limit `d_*`. If for
 `Q`-almost every `W` the right side of the equation for `W` equals `2 d θ κ d_*` almost everywhere
 in `B₁`, then `W` is the paraboloid `d_* (1 - |X|²)`, and `lam = 2 d κ d_*`.
@@ -67,7 +67,7 @@ theorem exists_median_limit_of_forcing (hd : 2 ≤ d) {p : unitInterval} {κ : �
     one_half_le_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW,
     medianLimit_of_ae_eq hd hθ hκ.1 hg hD S.strictMono_l S.tendsto_interpLaw hW⟩
 
-/-- **Selecting the density**, a form of Proposition 7.4. Assume `d ≥ 2`, the homogenized
+/-- **Selecting the density**, a form of Proposition 5.4. Assume `d ≥ 2`, the homogenized
 diffusivity `κ`, the good cube and Green function estimates, the tail of the density, and
 `RowProperty` with constants `A`, `K`. Then there is `lam ≥ 1/2` with
 `MedianLimit d p lam`. -/

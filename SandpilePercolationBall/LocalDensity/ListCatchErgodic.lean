@@ -8,7 +8,7 @@ import SandpilePercolationBall.Shape.Representation
 
 The ergodic theorem, applied to the events that `E_m` fails at `z` and that `z` is marked, shows
 that for `m` and then `s₀` large, at most `ε R^d` points of `Q_{⌈c R⌉}(0)` are bad
-(`listErgodicCount`). This is Step 1 in the proof of Lemma 5.6.
+(`listErgodicCount`). This is Step 1 in the proof of Lemma 7.6.
 -/
 
 open MeasureTheory Filter Topology Finset
@@ -108,7 +108,7 @@ private lemma listErgTrivial (hd : 1 ≤ d) {c ε : ℝ} (hc : c ≤ 0) (hε : 0
   exact (Nat.cast_le.2 h1).trans (by simpa using h3)
 
 open Classical in
-/-- **Ergodic count of the bad centers**, as in Step 1 in the proof of Lemma 5.6. If harmonic
+/-- **Ergodic count of the bad centers**, as in Step 1 in the proof of Lemma 7.6. If harmonic
 coordinates exist and are unique almost surely, the failure bounds `ProtectFailureInput` hold, and
 `P(E_m) → 1`, then for every `c` and `ε > 0`, for `m` and then `s₀` large, almost surely for all
 large `n` at most `ε R^d` sites of `Q_{⌈c R⌉}(0)` fail `E_m` or are marked. -/

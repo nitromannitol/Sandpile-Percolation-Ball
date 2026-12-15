@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 /-!
 # The right side of the limit equation is at least half the density
 
-This file is the continuum side of the bound `λ ≥ 1/2` of Proposition 7.4. Let `D` be a finite set
+This file is the continuum side of the bound `λ ≥ 1/2` of Proposition 5.4. Let `D` be a finite set
 of vertices of the infinite cluster `V`, let `Δ r = 0` in `𝕋` on `D`, and let `v = v_D(r)`. The
 integer function `-Δv` has no forbidden subconfiguration on `D`, so (3.1) gives, for every `E ⊆ D`
 and every finite `B` containing the vertices of `E` with an open neighbor outside `E`,
@@ -20,7 +20,7 @@ Lebesgue's differentiation theorem (`ae_le_of_forall_le_setIntegral_ball`).
 
 The limit profiles satisfying this bound (`limitProfilesLower`) form a closed set. If such a
 profile solves `-κ ΔW = λ` weakly on a nonempty open subset of the unit ball, then `f = θ λ` there,
-so `λ ≥ 1 / 2`. For the profile `d_* (1 - |X|²)` of Proposition 7.4 this gives
+so `λ ≥ 1 / 2`. For the profile `d_* (1 - |X|²)` of Proposition 5.4 this gives
 `λ = 2 d κ d_* ≥ 1 / 2`.
 -/
 

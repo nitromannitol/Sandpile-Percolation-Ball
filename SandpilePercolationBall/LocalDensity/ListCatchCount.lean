@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.ListCatchDefs
 
 The admissible labels at scale `n` have at most `N` centers, and for all large `n` there are at
 most a constant times `R^{2d} e^{C₃ N} D^{0.02}` of them, where `R = n^{1/d}`. This is the count
-of the labeled lists, as in Lemma 5.6, times the number of annulus indices.
+of the labeled lists, as in Lemma 7.6, times the number of annulus indices.
 -/
 
 open Filter Finset
@@ -65,7 +65,7 @@ theorem card_listTranslations_le {Θ : ListData d} {n : ℕ} (hρ : 0 < Θ.ρ) {
   push_cast
   nlinarith
 
-/-- **The number of labels**, as in Lemma 5.6: for all large `n`, with `R = n^{1/d}`, there are at
+/-- **The number of labels**, as in Lemma 7.6: for all large `n`, with `R = n^{1/d}`, there are at
 most `(2 (|X₀| + ρ + 1) + 3)^d (2 C / ζ + 1)^d R^{2d} e^{C₃ N} D^{0.02}` admissible labels, where
 `C₃ = entropyConst d ((C / ζ) K)`. -/
 theorem eventually_card_listLabels_le {Γ : ListEnv d} {Θ : ListData d} (hd : 1 ≤ d)

@@ -11,7 +11,7 @@ solution `w` with zero boundary values: every bond of `p` has a drop
 `w v - w v' ≥ A / (8 d (2 b + 1)^{2d})`, `p` passes through a vertex `x` within sup distance
 `2 (P + 1) ≤ (b - n) / 8` of the shell at radius `n + ⌊(b - n) / 4⌋`, and `p` ends in `Q_n(z)` or
 outside `Q_b(z)`. This file selects many bonds of `p` for which `Φ` also has a large drop and whose
-endpoints stay joined when the bond is closed. Compare the proof of Lemma 5.4.
+endpoints stay joined when the bond is closed. Compare the proof of Lemma 7.4.
 
 *A part of the path inside the first half-layer.* Let `m = ⌊(b - n) / 32⌋` and `r = ⌊(n + b) / 2⌋`.
 Following `p` from `x` until the sup distance to `z` first reaches `n + m + 1` or `r - m` gives a

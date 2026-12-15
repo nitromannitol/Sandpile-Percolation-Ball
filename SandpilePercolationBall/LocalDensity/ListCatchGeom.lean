@@ -7,7 +7,7 @@ import SandpilePercolationBall.LocalDensity.ListCatchCount
 The centers `o + p_t e₁` of a list are distinct and lie in `Q_{D²/4}` about the start `o`. By the
 pigeonhole principle, some translate of the list contains at least `α N / (2 τ)` points of a set
 of at least `α R^d / 2` sites of the ball `B_{R ρ}(R X₀)` (`exists_listHits`). This is a form of
-Step 2 in the proof of Lemma 5.6.
+Step 2 in the proof of Lemma 7.6.
 -/
 
 open Finset

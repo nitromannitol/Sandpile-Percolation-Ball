@@ -9,7 +9,7 @@ Let `b_i = (x_i, k_i)`, `i < n`, be bonds with `y_i = x_i + e_{k_i}`, and `a_i �
 defines the charge `f = ∑_i a_i (δ_{x_i} - δ_{y_i})`, called `dipoleCharge`, its potential
 `G f = ∑_i a_i (g(·, x_i) - g(·, y_i))` and the drop `ξ_i = Φ x_i - Φ y_i`. With `A_i = a_i ξ_i` and
 `s = |x₂ - x₁|`, `jetsNorm` is the quantity `𝔪(f) = |A₁ + A₂| / l + s (|A₁| + |A₂|) / l²` of
-Definition 4.2. The file also shows how the dipole field `-A · ∇Γ` scales, and writes
+Definition 6.2. The file also shows how the dipole field `-A · ∇Γ` scales, and writes
 `-∑_i (A_i / l) · ∇Γ(X - z_i)` as `𝔪(f)` times a normalized pair kernel.
 -/
 
@@ -92,7 +92,7 @@ theorem rpow_mul_dipoleHessianKernel_eq (a : ℝ) {l : ℝ} (hl : 0 < l) (o y x 
 
 /-! ### The quantity `jetsNorm` -/
 
-/-- **The quantity `𝔪(f)` of Definition 4.2**, `|A₁ + A₂| / l + s (|A₁| + |A₂|) / l²`, for two
+/-- **The quantity `𝔪(f)` of Definition 6.2**, `|A₁ + A₂| / l + s (|A₁| + |A₂|) / l²`, for two
 vectors `A_i` at separation `s` and scale `l`. -/
 noncomputable def jetsNorm (l s : ℝ) (A₁ A₂ : Space d) : ℝ :=
   ‖A₁ + A₂‖ / l + s * (‖A₁‖ + ‖A₂‖) / l ^ 2

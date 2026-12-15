@@ -4,7 +4,7 @@ import SandpilePercolationBall.Lattice.Basic
 /-!
 # Pigeonhole over translates of a list
 
-The argument of Step 2 in the proof of Lemma 5.6. Let `F` and `L` be finite sets of sites. If
+The argument of Step 2 in the proof of Lemma 7.6. Let `F` and `L` be finite sets of sites. If
 every `x - ℓ` with `x ∈ F` and `ℓ ∈ L` belongs to a finite set `T` of translations, then
 `∑_{o ∈ T} #{x ∈ F : x - o ∈ L} = #F · #L`. Hence some translate of `L` contains at least
 `#F · #L / #T` sites of `F`. The last statement applies this to the list at radius `R` placed

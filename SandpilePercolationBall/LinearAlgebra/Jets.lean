@@ -4,7 +4,7 @@ import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 /-!
 # The size of a charge carried by one or two pairs
 
-An equivalence for the quantity `𝔪(f)` of Definition 4.2. Let `a₁, a₂ ∈ ℝ` and
+An equivalence for the quantity `𝔪(f)` of Definition 6.2. Let `a₁, a₂ ∈ ℝ` and
 `ξ₁, ξ₂, Δ ∈ ℝ^d` with `|Δ| = s`. For each trace-free symmetric matrix `H` of operator norm at most
 one let `D₁(H), D₂(H) ∈ ℝ` be numbers with
 `|D₁(H)| ≤ η s |ξ₁|` and `|D₂(H) - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|`.

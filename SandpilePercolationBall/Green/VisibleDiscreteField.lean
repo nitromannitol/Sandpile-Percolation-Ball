@@ -9,7 +9,7 @@ Let `g` be a normalized Green function, symmetric on the infinite cluster and sa
 from the pairs, `G f(x)` is close to `-∑_i (a_i ξ_i) · ∇Γ(x - x_i)`, where
 `∇Γ(y) = -y / (d ω_d a |y|^d)`. This follows from the gradient estimate
 `exists_abs_bondDiff_green_sub_le`. The file gives scaled forms with errors in terms of `jetsNorm`,
-the quantity `𝔪(f)` of Definition 4.2. When `s = |x₂ - x₁| ≥ l^{1 - ε'}`, `T₀ ≤ K₁ l^μ` and
+the quantity `𝔪(f)` of Definition 6.2. When `s = |x₂ - x₁| ≥ l^{1 - ε'}`, `T₀ ≤ K₁ l^μ` and
 `|ξ_i| ≥ l^{-α/4}`, the error for `l^{d-2} G f` is at most
 `C κ₁^{1 - d - 1/32} K₁ l^{μ + ε' + α/4 - 1/32} 𝔪(f)`.
 -/

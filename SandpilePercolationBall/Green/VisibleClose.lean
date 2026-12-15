@@ -15,7 +15,7 @@ for each pair separately in `VisibleDiscreteField` does not suffice.
 
 The proof writes `G f(x) = ∑ a_i D_i u` with `u = g(·, x)`, and approximates `u` near `x₁` by the
 lift `v` of the second-order Taylor polynomial of `Γ(|x - ·|)` at `x₁`. The pairing of `u - v` with
-the two pairs is bounded as in Lemma 4.3. The pairing of `v` gives a dipole field and its
+the two pairs is bounded as in Lemma 6.3. The pairing of `v` gives a dipole field and its
 derivative, which differ from `-∑_i (a_i ξ_i) · ∇Γ(x - x_i)` by a Taylor remainder.
 -/
 

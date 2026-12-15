@@ -4,7 +4,7 @@ import SandpilePercolationBall.Combinatorics.ThinExtensionReal
 /-!
 # Growth of the support
 
-A form of Lemma 4.18, proved as in Step 3 of its proof. Let `x` be a tile where `w` does not
+A form of Lemma 6.18, proved as in Step 3 of its proof. Let `x` be a tile where `w` does not
 vanish such that `Δ w` vanishes on the tiles of the index cube `Q_{r₀}(x)`, and let `W_r` be the
 number of tiles in the chain component of `x` inside `Q_r(x)`.
 
@@ -44,7 +44,7 @@ theorem rpow_card_chainComponent_add_le (hd : 2 ≤ d)
   exact rpow_one_div_add_le_of_le_mul_sub (by omega) hW1 (Nat.cast_nonneg _) hmono
     (by positivity) h
 
-/-- **A form of Lemma 4.18.** Let `d ≥ 2` and `r₁ ≥ 2`, and suppose that `Δ w` vanishes on the
+/-- **A form of Lemma 6.18.** Let `d ≥ 2` and `r₁ ≥ 2`, and suppose that `Δ w` vanishes on the
 tiles of `Q_{r₀}(x)`. If the property `PerimLineOne` holds at a root `ρ` near `x`, with
 `n ≤ 2 (r₁ + 1)`, then `W_{r₀} ≥ (2k / (C₁ 3^d))^d` whenever `r₁ - 2 + 2k ≤ r₀`. -/
 theorem pow_le_card_chainComponent (hd : 2 ≤ d)

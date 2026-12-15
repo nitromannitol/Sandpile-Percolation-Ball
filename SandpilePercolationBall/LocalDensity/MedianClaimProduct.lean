@@ -9,7 +9,7 @@ functions harmonic on `V ∩ Q_{A m}(z_i)`. Consider the event that for every `i
 `z_i` of the potential of `r - u_i` on `D_m(z_i)`, divided by `m²`, exceeds `d_m` in the direction
 `σ = ±1`. Its annealed probability is at most `(1/2 + ε_m)^{#I} + #I ε_m` with `ε_m → 0`.
 
-This is the use of Lemma 7.3 in Step 7 of the proof of Proposition 7.4: on the events `E_m(z_i)`
+This is the use of Lemma 5.3 in Step 7 of the proof of Proposition 5.4: on the events `E_m(z_i)`
 of Proposition 3.5 the restrictions of `r` are independent, and each has probability at most `1/2`
 by the choice of the median.
 -/

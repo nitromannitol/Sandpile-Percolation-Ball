@@ -4,7 +4,7 @@ import SandpilePercolationBall.Green.Shells
 /-!
 # A lower bound for the potential outside a cube
 
-A form of Lemma 5.3. Let `-Δu = f` on the infinite cluster `V`, where `f` is an integer charge
+A form of Lemma 7.3. Let `-Δu = f` on the infinite cluster `V`, where `f` is an integer charge
 vanishing outside `Q_t(z)`, let `u` tend to zero at infinity and not vanish at all but finitely many
 vertices, and let `M(t)` be the supremum of `|u|` over `V` outside `Q_t(z)` (`exteriorSup`). Let
 `D = V ∩ Q_t(z)`, let `L_D` be the matrix of `-Δ` on functions vanishing off `D`

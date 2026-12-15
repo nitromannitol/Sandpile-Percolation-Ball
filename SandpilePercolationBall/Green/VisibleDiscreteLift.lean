@@ -5,7 +5,7 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 /-!
 # Two pairs tested against harmonic functions
 
-Estimates used to bound `testNorm` for `f = a₁ b₁ + a₂ b₂`, as in Lemma 4.3: a form of Lemma 2.4,
+Estimates used to bound `testNorm` for `f = a₁ b₁ + a₂ b₂`, as in Lemma 6.3: a form of Lemma 2.4,
 the fact that lifts of the coordinates give harmonic coordinates, and a bound for `∑ a_i D_i Q`
 when `Q = liftOf L 2 P` is the lift of a harmonic polynomial `P` of degree at most two.
 -/

@@ -12,7 +12,7 @@ on each `S_z`, bounded by `N(m, d)`, and vanishes near the annuli.
 If some `σ_z` is nonzero, then, as the centers are not marked,
 `|∑_{x ∈ V ∩ Q_r(y₀)} F(x) Φ_i(x)| ≥ exp(-P₀ - s^{1.3})`, where `y₀` is the left endpoint of the
 group of `z`, `r = 3 D / 2`, and `F` is neutral on `V ∩ Q_r(y₀)`. This plays the role of
-Lemma 5.10.
+Lemma 7.10.
 -/
 
 open MeasureTheory Finset

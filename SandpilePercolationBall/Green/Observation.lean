@@ -11,7 +11,7 @@ infinite cluster, modulo a space `A` of functions, in the application `A_{d+3}`.
 `((l/10)^{-d} ∑_{x ∈ S} |O h(x)|²)^{1/2}`. Then `O` vanishes on `A`, and `obsNorm` is at most
 `5^d sup_S |h - a|` for every `a ∈ A`.
 
-In the paper the oscillation `O_{r,z}` of Section 4 subtracts only the mean; here `O` also removes
+In the paper the oscillation `O_{r,z}` of Section 6 subtracts only the mean; here `O` also removes
 the functions of `A`.
 
 For the count of deletions, `O h` is also written as a vector `obsVec` with `(2N+1)^d`

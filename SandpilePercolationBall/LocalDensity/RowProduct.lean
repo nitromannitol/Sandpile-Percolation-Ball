@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.Props
 # The Haar laws on a row are a product
 
 Let `A`, `K` and the events `E_m` be as in Proposition 3.5 (`RowProperty`). This file proves a
-form of Lemma 7.2. Almost surely, for every `m ≥ 1` and every row `Z` with mutual distances at
+form of Lemma 5.2. Almost surely, for every `m ≥ 1` and every row `Z` with mutual distances at
 least `K m` on which the events `E_m(z)` hold, the sets `S_z = V ∩ Q_{m+1}(z)` are disjoint; if
 `r` has the Haar law on `L(S)^⊥`, `S = ⋃_{z ∈ Z} S_z`, then the restrictions `r|_{S_z}` are
 independent with the Haar laws on `L_z^⊥`; and this persists after adding to each `r|_{S_z}` the

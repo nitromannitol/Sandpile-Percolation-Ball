@@ -7,7 +7,7 @@ import SandpilePercolationBall.LinearAlgebra.Recording
 # Counting the configurations that give the same graph
 
 A bound on the number of bond configurations giving the same graph after bond closings, compare
-Lemmas 4.11 and 4.13. The configurations are indexed by words of length `J` on `q` letters.
+Lemmas 6.11 and 6.13. The configurations are indexed by words of length `J` on `q` letters.
 Positions `x_i ∈ ℝ^d` are at mutual distance at least one, and outputs consist of one block of
 `b` coordinates per position. For a fixed word `w` there are, for each position `i`, a column
 `u_i` and, for every alternative letter `e ≠ w_i`, a column `v_{i,e}`, together with a subspace `S`

@@ -5,7 +5,7 @@ import SandpilePercolationBall.Lifts.ForcingLimitScale
 /-!
 # Quantitative bounds for selecting the density
 
-Elementary bounds used in the proof of the form of Proposition 7.4: the error at the smaller radius
+Elementary bounds used in the proof of the form of Proposition 5.4: the error at the smaller radius
 `m = ⌊l / (K k)⌋` for fixed `k`, subexponential counts against a geometric decay, the centers of
 the cells of a row, and cluster sites near every point at linear scale.
 

@@ -9,7 +9,7 @@ Let `S = V ∩ B_{l/10}(o)`, and let `A = A_{d+3}` consist of the harmonic funct
 `O(s^{d+3})`. Suppose that `l^{d-2} u` is within `ε N` of `N K((· - o) / l)` on `S`, where `K` is
 a pair kernel with parameters in `dipolePairParams d (1/10) R`. Then the norm `obsNorm` of `u`
 on `S`, taken orthogonally to `A`, is at least `c l^{2-d} N` if `ε` is small and `l` is large.
-This is a step towards a form of Lemma 4.6(a).
+This is a step towards a form of Lemma 6.6(a).
 
 The proof writes the residual as `u - a` with `a ∈ A`, replaces `a` by a harmonic polynomial of
 degree at most `d + 3`, uses that `N K` stays away from that polynomial on a ball, and counts the

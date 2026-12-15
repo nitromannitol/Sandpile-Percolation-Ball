@@ -7,7 +7,7 @@ import SandpilePercolationBall.LocalDensity.LawsSupport
 Let `d ≥ 2` and `θ, κ > 0`, assume the Green function estimate with conductivity `θ κ` and the
 density estimate with density `θ`, and let `D_m = V ∩ B_m(0)` and `v_m = v_{D_m}(r)`. This file
 proves that the limit profiles of the `v_m` satisfy `θ κ ΔW = -f` with `f ≥ θ / 2`, as in Step 8 of
-the proof of Proposition 7.4.
+the proof of Proposition 5.4.
 
 The measures `m^{-d} ∑_{x ∈ D_m} (-Δv_m(x)) δ_{x / m}` converge weakly along a subsequence to
 `f dX`, as for `limitProfiles`. Since `-Δv_m` is an integer function with no forbidden

@@ -4,7 +4,7 @@ import SandpilePercolationBall.Probability.Median
 /-!
 # Medians and subsequences
 
-The definitions of Section 7.2. Let `D_m = V ∩ B_m(0)`, let `(ω, r)` have the annealed law
+The definitions of Section 5.2. Let `D_m = V ∩ B_m(0)`, let `(ω, r)` have the annealed law
 `annealedMeasure p m`, and let `x₀` be the vertex of `D_m` nearest to the origin
 (`nearestSite ω 0 m`). Set `X_m = v_{D_m}(r)(x₀) / m²` (`anchoredValue`), and let `d_m` be a median
 of `X_m` (`anchoredMedian`). Assume `d ≥ 2`, `θ, κ > 0`, and the Green function and density inputs.
@@ -13,7 +13,7 @@ of `X_m` (`anchoredMedian`). Assume `d ≥ 2`, `θ, κ > 0`, and the Green funct
 * `nonempty_medianSubseq`: for every integer `K` there are radii `l_j → ∞` along which the laws of
   `Ṽ_{l_j}` converge weakly to `Q` and the medians `d_{⌊l_j / (K k)⌋}` converge to `d^{(k)}` for
   every `k`, and integers `k_i → ∞` with `d^{(k_i)} → d_*`. This is Step 2 in the proof of
-  Proposition 7.4.
+  Proposition 5.4.
 * `MedianSubseq.ae_mem_limitProfiles`: `Q` is concentrated on `limitProfiles`.
 -/
 

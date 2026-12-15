@@ -7,7 +7,7 @@ import Mathlib.Analysis.MeanInequalities
 The edge boundary `∂F` of a finite set `F` of sites of `ℤ^d` is the set of nearest-neighbor bonds
 with exactly one endpoint in `F`. This file proves the isoperimetric inequality
 `2d |F|^(1 - 1/d) ≤ |∂F|`, and the bound `2(D + 1) ≤ |∂F|` on the sup-norm diameter `D` of a set
-connected for sup-distance adjacency when `d ≥ 2`. They give Lemma 4.15(b) and (c).
+connected for sup-distance adjacency when `d ≥ 2`. They give Lemma 6.15(b) and (c).
 
 ## Proof
 

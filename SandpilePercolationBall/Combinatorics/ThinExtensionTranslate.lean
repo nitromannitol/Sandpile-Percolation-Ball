@@ -5,7 +5,7 @@ import SandpilePercolationBall.Combinatorics.Isoperimetry
 /-!
 # Translation covariance of components, thickenings and edge boundaries
 
-The constructions on finite sets of sites of `ℤ^d` used in Section 4.5 commute with
+The constructions on finite sets of sites of `ℤ^d` used in Section 6.5 commute with
 translations `x ↦ x + k`.
 
 ## Main statements

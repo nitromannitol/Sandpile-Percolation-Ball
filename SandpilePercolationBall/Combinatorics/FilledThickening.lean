@@ -4,7 +4,7 @@ import SandpilePercolationBall.Percolation.SparseFailuresCount
 /-!
 # Filled thickenings of sets of tile indices
 
-The set `F(X)` of Section 4.5 and the parts of Lemma 4.15 about it. Let `C` be a finite set of
+The set `F(X)` of Section 6.5 and the parts of Lemma 6.15 about it. Let `C` be a finite set of
 tile indices connected for sup-distance adjacency of range two. Its *thickening* `thicken C` is
 the set of sites at sup distance at most one from `C`, and the *filled thickening*
 `filledThickening C` adds the finite holes of the thickening. For `d ≥ 2` the filled thickening

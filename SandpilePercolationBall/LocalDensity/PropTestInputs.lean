@@ -11,7 +11,7 @@ This file states, as propositions, estimates which the proof of Proposition 3.6 
 hypotheses.
 
 * `CancelFiniteInput`: cancellation for a sum of neutral charges `f_z` tested against
-  `H + b_z · Φ`, as in Step 4 of Section 6.9. Here `H` solves `-Δ H = t` in a ball and `Φ` are
+  `H + b_z · Φ`, as in Step 4 of Section 8.9. Here `H` solves `-Δ H = t` in a ball and `Φ` are
   harmonic coordinates. The bonds of `revealBits` are random and all other bonds are fixed. Under
   the hypotheses `FiniteFData`, for large `D`, the conditional expectation of `e^{2πi F}`,
   `F = ∑_z ⟨f_z, H + b_z · Φ⟩`, has modulus at most `exp(-D^{0.1})`.
@@ -151,7 +151,7 @@ structure FiniteFData (p : unitInterval) (a : ℝ) (Reg : ℕ → Site d → Set
   band_lower : (S.D : ℝ) ^ (100 * d) ≤ ‖S.b₀ + S.h‖ * S.W
   band_upper : ‖S.b₀ + S.h‖ * S.W ≤ Real.exp (Real.log S.D ^ (1.9 : ℝ))
 
-/-- **The cancellation estimate**, a form of the bound of Step 4 of Section 6.9. Fix the data
+/-- **The cancellation estimate**, a form of the bound of Step 4 of Section 8.9. Fix the data
 `X₀, ρ > 0, P` harmonic quadratic and `t` of the solution `H`, and constants `C` and
 `c, γ, δ > 0`. For all large `D`, every choice `Ψ` of harmonic coordinates and every `ω₀`
 satisfying `FiniteFData`, the conditional expectation of `e^{2πi F}` given the fixed bonds, an

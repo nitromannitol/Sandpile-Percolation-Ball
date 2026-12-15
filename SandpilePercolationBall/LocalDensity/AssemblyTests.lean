@@ -21,7 +21,7 @@ every integer `m ≥ T₀` large in terms of `β, t, λ`, for all large `k`, the
 with `|b_z| ≤ C₀ R_k`, `|b_z - b_y| ≤ C₀ (|z - y| + m)`, `|R_k ∇P_t(z / R_k) + b_z| ≥ c_* R_k`,
 and such that `r_z(b_z)` lies in `B_z(β / (8 d κ))` whenever `IsTorsionGoodAt` holds at `z`.
 
-These are the centers used in Section 7.3 to prove Theorem 3.3. The sites are the maximizers of
+These are the centers used in Section 5.3 to prove Theorem 3.3. The sites are the maximizers of
 `ε (v_k - H_k) - ⟪b, Φ⟫` given by `exists_supports`, where `H_k = tangentSolution`, and the slopes
 are `ε b` rounded to `ζ m ℤ^d`. The lower bound on `|R_k ∇P_t(z / R_k) + b_z|` holds because
 `b / R_k` is close to `∇(ε (W - P_t))(z / R_k)`.

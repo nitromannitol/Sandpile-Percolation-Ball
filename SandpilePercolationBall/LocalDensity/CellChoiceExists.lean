@@ -3,7 +3,7 @@ import SandpilePercolationBall.LocalDensity.CellChoice
 /-!
 # Existence of a valid choice of a row of cells
 
-This file is a form of Step 4 in the proof of Proposition 7.4. Let `W` and `F` satisfy the
+This file is a form of Step 4 in the proof of Proposition 5.4. Let `W` and `F` satisfy the
 conclusions `IsCellApprox` of the cell approximation, with `n = ⌊L k⌋` cells per side, `h = 1/(K k)`
 and `ε` small compared with `α`. For a direction `j`, a label scale `ζ > 0` and thresholds
 `θ₁, θ₂ > 0` there is a valid choice with at most `θ₁ n` exceptional positions, labels in

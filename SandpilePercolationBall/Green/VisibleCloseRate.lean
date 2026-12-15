@@ -7,7 +7,7 @@ import SandpilePercolationBall.Green.VisibleDiscreteKernel
 
 Take two pairs at separation `l^α / 2 ≤ s ≤ κ₁ l^{1-η} / 64` and a point `x` with
 `|x - x₁| ≥ κ₁ l / 2`. Let `X = (x - o) / l`, `z_i = (x_i - o) / l`, `A_i = a_i ξ_i`, and let `N` be
-`jetsNorm`, the quantity `𝔪(f)` of Definition 4.2. Then `l^{d-2} G f(x)` is within `ε(l) N` of
+`jetsNorm`, the quantity `𝔪(f)` of Definition 6.2. Then `l^{d-2} G f(x)` is within `ε(l) N` of
 `-∑_i (A_i / l) · ∇Γ(X - z_i)`, and of `N K(X)` for the normalized pair kernel `K`, where
 `ε(l) = C (1 + K₁²) κ₁^{-(d+2)} (l^{-η} + l^{-α/8})`.
 

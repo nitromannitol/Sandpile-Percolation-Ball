@@ -6,7 +6,7 @@ import SandpilePercolationBall.Green.ObservationDistant
 Let `f` be a neutral charge on `V ∩ B_R(c)` and let `D = |o - c|`. In the setting of
 `obsNorm_le_distantObsConst`, `obsNorm` of `G f` on `V ∩ B_{l/10}(o)` is at most
 `C' D^{2-d} M_R(f) (l/D)^{d+3+1/2}`. So if `obsNorm` of `G f` near the charge is at least
-`c₁ l^{2-d} M_R(f)`, a form of Lemma 4.6(a), then at distance `D` it is at most
+`c₁ l^{2-d} M_R(f)`, a form of Lemma 6.6(a), then at distance `D` it is at most
 `(C'/c₁) (l/D)^{2d+3/2}` times its value there. With positions measured in units `K₀ l` for `K₀`
 large, this gives the decay `ε₀ (1 + δ)^{-(2d+3/2)}` at distance `δ`, which is the decay condition
 used to count deletions. The exponent `2d + 3/2` exceeds `3d/2`.

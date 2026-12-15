@@ -11,7 +11,7 @@ Let `f` be a neutral integer charge in `Q_{D/4}(0)`, let `i` be a coordinate and
 `β(f) = ∑_y f(y) Φ(y)_i` be its pairing with the harmonic coordinate. With `C = 6 d 5^d + 1`, for
 `D` large,
 `ℙ(supp f ⊆ V, f has no compact potential, |β(f)| ≤ e^{-C D^d}) ≤ e^{-(log D)^{1.8} / 2}`
-(`massMomentInput`). The paper argues with a bound on fluxes instead, Lemma 5.4.
+(`massMomentInput`). The paper argues with a bound on fluxes instead, Lemma 7.4.
 
 Outside an event of small probability, the potential of `f` has a large drop across some bond near
 a point `x_*` of `Q_{2D}(0)`. Changing bonds near `x_*` then shows that the conditional

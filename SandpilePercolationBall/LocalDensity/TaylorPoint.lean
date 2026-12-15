@@ -9,7 +9,7 @@ Let `d ≥ 2`, `κ > 0`, let `O ⊆ ℝ^d` be open, and let `W` be `C¹` on `O` 
 `O`, where `g` is measurable and bounded on `O` and the critical set `{X ∈ O : ∇W(X) = 0}` is
 null. Fix `lam`.
 
-`exists_gap_point` is a form of Step 2 of Section 7.3. If `g ≠ lam` on a subset of `O` of positive
+`exists_gap_point` is a form of Step 2 of Section 5.3. If `g ≠ lam` on a subset of `O` of positive
 measure, there are rational data `D : GapData d`: a sign `ε ∈ {1, -1}`, `β > 0`, a center
 `X₀ ∈ ℚ^d`, a radius `ρ > 0`, a harmonic quadratic `P` with rational coefficients and `c_* > 0`,
 such that `B̄_ρ(X₀) ⊆ O`, `|∇W| ≥ 2 c_*` on `B̄_ρ(X₀)`, and, with `t = lam + ε β` and

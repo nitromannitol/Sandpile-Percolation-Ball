@@ -4,7 +4,7 @@ import SandpilePercolationBall.Continuum.BallPotential
 /-!
 # Identification of the profile `Γ - Γ ⋆ σ`
 
-Section 8.3 of the paper produces, along a subsequence, a bounded compactly supported density
+Section 4.3 of the paper produces, along a subsequence, a bounded compactly supported density
 `σ ≥ 0`, the weak limit of the rescaled sandpiles, and the limit `U = Γ - Γ ⋆ σ` of the rescaled
 odometer functions. This file specializes `eq_odometerProfile_of_weak_obstacle` to such `U`. The
 Newtonian potential theory supplies the weak equation `a ΔU = σ - δ₀`, the weak equation of the

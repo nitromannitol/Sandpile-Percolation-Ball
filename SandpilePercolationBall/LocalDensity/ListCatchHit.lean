@@ -10,7 +10,7 @@ scale (`exists_mem_listLabels_of_testViolation`).
 
 After discarding the centers that are bad, marked or near the boundary of the ball, at least
 `α R^d / 2` remain. Some translate of the list contains at least `c₁ N` of them, and the annulus
-index comes from the comparison of norms, as in Lemma 6.10.
+index comes from the comparison of norms, as in Lemma 8.10.
 -/
 
 open MeasureTheory Filter Topology Finset

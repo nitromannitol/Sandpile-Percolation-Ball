@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.AnnealedProductIndep
 /-!
 # The Haar probabilities at separated centers are nearly independent
 
-A form of Lemma 7.3. Let `φ_i(ω) = localHaar ω z_i m A (E_i ω)` be the probability, under the Haar
+A form of Lemma 5.3. Let `φ_i(ω) = localHaar ω z_i m A (E_i ω)` be the probability, under the Haar
 measure `μ_z` of Section 3.3 at `z = z_i`, of an event `E_i` on the functions `S_{z_i} → ℝ/ℤ`,
 where `S_z = V ∩ Q_{m+1}(z)`. Suppose that `E_i` is determined by the labeled graph in the cube
 `Q_{R'}(z_i)`, `R' = (A + 1) m + 2`, that `R ≥ R'`, and that the centers are at pairwise sup

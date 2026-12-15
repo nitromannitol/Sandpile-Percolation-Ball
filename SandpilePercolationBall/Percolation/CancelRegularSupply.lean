@@ -6,7 +6,7 @@ import SandpilePercolationBall.Percolation.CancelRegularNumeric
 /-!
 # The supply condition fails rarely
 
-A form of Lemma 6.9(a). Fix a neighborhood `B(ζ, r)` whose supply event has positive
+A form of Lemma 8.9(a). Fix a neighborhood `B(ζ, r)` whose supply event has positive
 probability, and choose `η > 0` such that the supply event with the ball `B(ζ, r - η)` has positive
 probability `m`. At scale `D`, with `d₀ = ⌈D^{0.04}⌉`, the local tests have radius
 `n = ⌊D^{0.02}⌋` and the ball `B(ζ, r - η / 2)`.

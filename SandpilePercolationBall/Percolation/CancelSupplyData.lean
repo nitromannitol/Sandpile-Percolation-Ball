@@ -6,7 +6,7 @@ import SandpilePercolationBall.Percolation.BondSupplyCompact
 
 The cancellation estimate uses a fixed finite family of open balls `U_a` of drops of the
 harmonic coordinates (`SupplyData`): every pair of unit directions has fixed signs on some `U_a`,
-and the pair form of two drops in one `U_a` is bounded below near a chosen normal. By Lemma 6.2
+and the pair form of two drops in one `U_a` is bounded below near a chosen normal. By Lemma 8.2
 (`exists_supply_neighbourhoods`), such a family exists with every `U_a` charged by the supply
 event of positive probability. Together with `cancelReg`, this gives regularity events that fail
 with probability at most `exp (-(log D)^8)`.

@@ -3,7 +3,7 @@ import SandpilePercolationBall.Continuum.CellLemmaNet
 /-!
 # Approximation on cells
 
-This serves the purpose of Steps 3 to 5 in the proof of Proposition 7.4, by a different route.
+This serves the purpose of Steps 3 to 5 in the proof of Proposition 5.4, by a different route.
 Let `J = cube b L` be a closed cube contained in an open set `O` of finite measure, tiled up to a
 boundary strip by the `⌊L k⌋ᵈ` closed cells `C` of side `1/k` with centers `X_C`, and let
 `h = 1/(K k)`, `K ≥ 1`. Let `𝒦` be a family of pairs `(W, f)` with `W` continuous, `|f| ≤ M`,

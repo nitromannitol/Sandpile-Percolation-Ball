@@ -21,7 +21,7 @@ vectors `b_z` such that
 * `|∇Ψ(z / R_k) - b_z / R_k| ≤ δ'`;
 * `|b_z - b_y| ≤ C₀ (|z - y| + T₀)` for any two such sites.
 
-These are the maximizers used in Section 7.3 to prove Theorem 3.3. They lie at distance of order
+These are the maximizers used in Section 5.3 to prove Theorem 3.3. They lie at distance of order
 `R_k` from the sphere. The Lipschitz bound on `b_z` comes from a comparison on `V ∩ B_s(x)` when
 that ball fits in `A_k`, and from the bound on `|b_z|` otherwise. Counting by the volume of the
 slopes gives the sites. At a maximizer `z`, the function `Ψ - ⟪b_z / R_k, ·⟫` is almost maximal
@@ -37,7 +37,7 @@ variable {d : ℕ}
 
 /-! ### The Lipschitz bound at the margin -/
 
-/-- **Lipschitz bound for the slopes of maximizers**, a form of (7.6). Let
+/-- **Lipschitz bound for the slopes of maximizers**, a form of (5.6). Let
 `A = V ∩ B_{R ρ}(R X₀)`, and let `x, x' ∈ A` maximize `g - ⟪b, Φ⟫` and `g - ⟪b', Φ⟫` over `A`,
 with `|b|, |b'| ≤ c R` and `|Δ g| ≤ M` on `A`. If `|x - R X₀| ≤ R (ρ - μ₀)`, and
 `LocalLiftProps` holds at `x` at a radius `s ≥ max(1, 48 d |x - x'|)`, then

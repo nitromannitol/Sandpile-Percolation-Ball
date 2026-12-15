@@ -11,7 +11,7 @@ of `L(S)`, extended by `0` off `S` to a measure on `𝕋^{ℤ^d}`. For `S_m = V 
 Markov kernel, since `S_m` and `L(S_m)` take countably many values on measurable events. The joint
 law of `(ω, r)` at radius `m` is
 `annealedMeasure p m = ∫ P(dω) δ_ω ⊗ phaseLaw ω S_m`,
-the measure `P` of Section 7.1 restricted to `S_m`.
+the measure `P` of Section 5.1 restricted to `S_m`.
 
 Its value on a measurable set of pairs is the corresponding `annealedProb`. Almost every `r` has
 `Δ r = 0` in `𝕋` on `D_m = V ∩ B_m(0)`, so `v_{D_m}(r)` satisfies its defining properties. Finally,

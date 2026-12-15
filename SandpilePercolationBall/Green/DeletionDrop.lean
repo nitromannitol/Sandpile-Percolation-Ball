@@ -5,11 +5,11 @@ import SandpilePercolationBall.Green.FlipResistance
 
 Let `D` be a finite set of vertices of the infinite cluster of `ω`, and let `ω'` be obtained from
 `ω` by closing one open bond `e`. Let `H` and `H'` agree outside `D` with `Δ_{ω'} H' = Δ_ω H` on
-`D`, and let `G_D` be the Green function of `D` with zero values outside `D`. As in Lemma 6.7(b)
+`D`, and let `G_D` be the Green function of `D` with zero values outside `D`. As in Lemma 8.7(b)
 with a single bond, `D_e H' (1 - K) = D_e H` with `K = D_e G_D b_e`.
 
 The coefficient `K` satisfies `0 ≤ K ≤ 1`. If the endpoints of `e` are also joined by an open path
-of at most `B` bonds in `D` avoiding `e`, then `K ≤ B / (1 + B)`, as in Lemma 6.1(a). So closing
+of at most `B` bonds in `D` avoiding `e`, then `K ≤ B / (1 + B)`, as in Lemma 8.1(a). So closing
 `e` multiplies the drop across `e` by a factor between `1` and `1 + B`.
 -/
 

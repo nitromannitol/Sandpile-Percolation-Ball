@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.ListCatchScale
 Two choices of harmonic coordinates which differ by a constant vector `c` on the infinite cluster
 give functions `r_z` which differ by the constant `⟨b, c⟩` (`testPhase_add_const`). For the
 charges supported on the sets `S_z`, `z ∈ Z`, with `#Z ≤ N`, some annulus index `i < ⌊D^{0.02}⌋`
-satisfies a comparison of norms, a form of Lemma 6.10, at a large scale
+satisfies a comparison of norms, a form of Lemma 8.10, at a large scale
 (`exists_simul_index_poleSpace`).
 -/
 
@@ -51,7 +51,7 @@ theorem card_poleSites_le (ω : Config d) {Θ : ListData d} {n : ℕ} {Z : Finse
     _ = Z.card * (2 * Θ.m + 3) ^ d := by rw [sum_const, smul_eq_mul]
     _ ≤ listRank Θ n := Nat.mul_le_mul_right _ hZ
 
-/-- **The annulus index for the charges of a list**, a form of Lemma 6.10. Let `d ≥ 2`, `a > 0`
+/-- **The annulus index for the charges of a list**, a form of Lemma 8.10. Let `d ≥ 2`, `a > 0`
 and `g` the normalized Green function. At a large scale, for at most `N` centers `Z` and every
 start `o`, some index `i < I = ⌊D^{0.02}⌋` satisfies `N_i f ≤ 32 (r + 1) N_{i+1} f` for all
 charges `f` supported on the sets `S_z`, neutral on each, where `N_i` is the norm with floor

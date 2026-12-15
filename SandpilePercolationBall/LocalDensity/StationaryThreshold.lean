@@ -5,7 +5,7 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdMajorant
 /-!
 # Stationary minimal scales
 
-A form of the Lipschitz bound (7.6) for the slopes of maximizers uses, at a site `x` of the
+A form of the Lipschitz bound (5.6) for the slopes of maximizers uses, at a site `x` of the
 infinite cluster `V` and at every radius `s` beyond a scale `T(x)`, the torsion bound and the
 linear and quadratic approximations of the harmonic coordinates and of the lifts of harmonic
 polynomials of degree two, with a small relative error `ε` (`LocalLiftProps ω x s ε C`). The

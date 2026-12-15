@@ -4,9 +4,9 @@ import SandpilePercolationBall.Green.VisibleDiscreteKernel
 import SandpilePercolationBall.Green.VisibleDiscreteTest
 
 /-!
-# Lemma 4.6(a) for one pair
+# Lemma 6.6(a) for one pair
 
-A form of Lemma 4.6(a) for a charge `f = a₁ b₁` carried by one pair `b₁ = (x₁, k₁)`, where
+A form of Lemma 6.6(a) for a charge `f = a₁ b₁` carried by one pair `b₁ = (x₁, k₁)`, where
 `𝔪(f) = |a₁ ξ₁| / l` and `ξ₁` is the drop of the harmonic coordinates. The field `l^{d-2} G f` is
 within `o(𝔪(f))` of `𝔪(f)` times the potential of a single dipole in the continuum, so the norm
 `obsNorm` of `G f` is at least `c₁ l^{2-d} 𝔪(f)`. The test norm `M_R(f)` is at most a constant
@@ -36,7 +36,7 @@ theorem exists_forall_mul_rpow_le {e : ℝ} (he : e < 0) (M : ℝ) {ε : ℝ} (h
     _ ≤ (|M| + 1) * (ε / (|M| + 1)) := mul_le_mul_of_nonneg_left h₁.le hM.le
     _ = ε := by field_simp
 
-/-- **A form of Lemma 4.6(a) for one pair.** Let `T₀ ≤ K₁ l^μ` and `|ξ₁| ≥ l^{-α/4}` with
+/-- **A form of Lemma 6.6(a) for one pair.** Let `T₀ ≤ K₁ l^μ` and `|ξ₁| ≥ l^{-α/4}` with
 `μ + α/4 < 1/32`, let `T₀² ≤ κ₁ l`, let the bond be at distance between `(1/10 + κ₁/2) l` and `R l`
 from `o`, and let `l` be large. Then the norm `obsNorm` of `G f`, `f = a₁ b`, on `V ∩ B_{l/10}(o)`,
 taken orthogonally to `A_{d+3}`, is at least `c₁ l^{2-d} |a₁ ξ₁| / l`, and at least `c₁ l^{2-d}`

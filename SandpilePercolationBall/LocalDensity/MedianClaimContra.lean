@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.AssemblyBad
 /-!
 # The limit of the union bound at a fixed scale `k`
 
-This is the end of Step 7 in the proof of Proposition 7.4. Let `S` be a `MedianSubseq`: radii `l_j`
+This is the end of Step 7 in the proof of Proposition 5.4. Let `S` be a `MedianSubseq`: radii `l_j`
 along which the law of the rescaled odometer converges to `Q`, and medians
 `d_{⌊l_j / (K k)⌋} → d^{(k)}`. Fix `k` with `d^{(k)}` close to `d_*`.
 

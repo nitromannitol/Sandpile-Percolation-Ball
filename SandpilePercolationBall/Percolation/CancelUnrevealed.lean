@@ -6,7 +6,7 @@ import SandpilePercolationBall.Green.MixedKernelGradient
 # Kernel bounds at the unrevealed bonds
 
 At the unrevealed bonds of a reveal, which are `d₀`-separated, the kernel `D_p G b_q` decays like
-the mesh kernel, satisfies a form of (5.2), and the drops of the harmonic coordinates are bounded,
+the mesh kernel, satisfies a form of (7.2), and the drops of the harmonic coordinates are bounded,
 as soon as the vertices of the unrevealed bonds have good scales from `T₀` on and `T₀² ≤ d₀`.
 -/
 

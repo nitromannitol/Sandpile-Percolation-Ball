@@ -11,7 +11,7 @@ import SandpilePercolationBall.Percolation.Ergodic
 
 For a nonzero sum of charges along a row, the pairing with a harmonic coordinate is at least
 `exp (-P₀ - s^{1.3})` in absolute value, if every nonzero charge sits at an unmarked center.
-Compare the marks of Section 5.4. The patterns, exceptional patterns and marked points are those of
+Compare the marks of Section 7.4. The patterns, exceptional patterns and marked points are those of
 `LocalDensity/ProtectDef`, and the other `Protect` files give the properties used here: the sums
 are neutral, the marking is stationary and measurable, and the probability that a point is marked
 tends to zero.

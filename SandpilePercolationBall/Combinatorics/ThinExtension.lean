@@ -5,7 +5,7 @@ import SandpilePercolationBall.Combinatorics.Isoperimetry
 /-!
 # Growth of the support: one radius
 
-Steps 1 and 2 in the proof of Lemma 4.18. Tiles of side `l` are indexed by `ℤ^d`. Let `w` vanish
+Steps 1 and 2 in the proof of Lemma 6.18. Tiles of side `l` are indexed by `ℤ^d`. Let `w` vanish
 outside a finite set `S` of sites of the infinite cluster, and let `x` be a tile where `w` does not
 vanish. Let `K_r = chainComponent l w S x r` be the set of such tiles joined to `x` inside the
 index cube `Q_r(x)` by chains of such tiles with consecutive sup distances at most two, and let
@@ -14,7 +14,7 @@ index cube `Q_r(x)` by chains of such tiles with consecutive sup distances at mo
 Suppose that `Δ w` vanishes on the tiles of `Q_r(x)`, and restrict `w` to the tiles of `K_r`
 (`chainRestrict`). The Laplacian of the restriction is supported on tiles of the layers `r` and
 `r + 1`, and there are at most `3^d (W_r - W_{r-2})` such tiles (`poleTiles`). The first property
-of Definition 4.16 and lattice isoperimetry then give
+of Definition 6.16 and lattice isoperimetry then give
 `2d W_r^(1 - 1/d) ≤ C₁ 3^d (W_r - W_{r-2})`.
 -/
 

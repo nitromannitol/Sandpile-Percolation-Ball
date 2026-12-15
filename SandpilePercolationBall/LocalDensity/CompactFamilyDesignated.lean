@@ -4,7 +4,7 @@ import SandpilePercolationBall.LocalDensity.CompactFamilyPairs
 # Superlevel sets of a function
 
 For an integrable function `f`, a measurable set `J`, a continuous `Ψ : ℝ → ℝ` and `c ∈ ℝ`,
-consider the measure of the set `{X ∈ J : Ψ(f(X)) > c}`. Step 3 in the proof of Proposition 7.4
+consider the measure of the set `{X ∈ J : Ψ(f(X)) > c}`. Step 3 in the proof of Proposition 5.4
 corresponds to `Ψ(y) = σ (y / (2 d a) - d_*)` and `c = 6 ν` with `σ = ±1`.
 
 This measure is lower semicontinuous in `f ∈ L¹`, by Fatou's lemma along a subsequence converging

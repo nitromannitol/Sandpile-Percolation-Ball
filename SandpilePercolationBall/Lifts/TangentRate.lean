@@ -5,7 +5,7 @@ import SandpilePercolationBall.Green.TorsionRate
 /-!
 # Solutions of `-Δ H = t` on scaled balls, with a power rate
 
-The estimate for `H` in the proof of Lemma 5.9, in deterministic form. Let `V` be the infinite
+The estimate for `H` in the proof of Lemma 7.9, in deterministic form. Let `V` be the infinite
 cluster, let `P` be a harmonic polynomial of degree at most two, let `X₀ ∈ ℝ^d`, `ρ > 0`, and let
 `z₀` be a vertex within a fixed distance of `R X₀`. Let `-Δ H = t` on `D = V ∩ B_{R ρ}(z₀)`, and
 let `H` be within `M R` of `R² P(· / R)` on `exitSet ω D`. Then on `D`,
@@ -37,7 +37,7 @@ private lemma abs_norm_sub_sq_sub_le {w z₀ Z : Space d} {r c : ℝ}
   rw [sq_sub_sq, abs_mul, mul_comm]
   exact mul_le_mul h₁ h₂ (abs_nonneg _) ((abs_nonneg _).trans h₁)
 
-/-- **The estimate for `H` in Lemma 5.9.** Let `P` be a harmonic polynomial of degree at most two,
+/-- **The estimate for `H` in Lemma 7.9.** Let `P` be a harmonic polynomial of degree at most two,
 and let `z₀` be a vertex within `C_z` of `R X₀` at which `IsGoodScale` holds at all scales
 `s ≥ T₀`, where `T₁ ≤ T₀ ≤ R ρ`. Suppose that the minimal scales are at most `(R ρ)^{1/(4d)}` on
 `D = V ∩ B_{R ρ}(z₀)`. If `-Δ H = t` on `D` and `|H - R² P(· / R)| ≤ M R` on `exitSet ω D`, then

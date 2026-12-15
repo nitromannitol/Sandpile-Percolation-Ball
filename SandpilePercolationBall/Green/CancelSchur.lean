@@ -7,7 +7,7 @@ import Mathlib.Tactic.LinearCombination
 Let `ι` be a finite set of bonds with a symmetric kernel `K`, in the application `mixedKernel` of a
 configuration `ω⁰`, and let a second configuration differ from `ω⁰` by the conductance changes `s`.
 Its drops `z` solve `z i + ∑ⱼ K i j s j z j = w i`, where `w` are the drops for `ω⁰`; compare
-Lemma 6.7(b).
+Lemma 8.7(b).
 
 Let a third configuration differ from `ω⁰` by `s₂`. Its drops `z₂`, the drops `U₂` of a potential
 with drops `U` for `ω⁰`, and its kernel `K₂` solve
@@ -32,7 +32,7 @@ When the changes `s - s₂` are carried by an injective family `sel` of selected
 `Z b = σ b x b z (sel b)` satisfy
 `Z b = t b x b (z₂ (sel b) - ∑_{b' ≠ b} K₂ (sel b) (sel b') Z b')` with
 `t b = σ b / (1 + σ b K₂ (sel b) (sel b))`, and the change of the pairing is
-`∑_b U₂ (sel b) Z b`. Compare the sum over walks of Lemma 6.7(c).
+`∑_b U₂ (sel b) Z b`. Compare the sum over walks of Lemma 8.7(c).
 -/
 
 open Finset

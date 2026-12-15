@@ -4,7 +4,7 @@ import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 /-!
 # Differences of solutions of `-Δ H = t`
 
-A deterministic form of Lemma 5.9. Let `D = V ∩ B_ρ(z₀)` and let `H` solve `-Δ H = t` on `D`.
+A deterministic form of Lemma 7.9. Let `D = V ∩ B_ρ(z₀)` and let `H` solve `-Δ H = t` on `D`.
 
 **Values.** Assume `IsLift ω z₀ T₀ C j L` with `T₀ ≤ ρ`, and let `P` be a harmonic polynomial of
 degree at most `j`. If `|H - P(· - z₀)| ≤ E` on `∂D`, then on `D`
@@ -197,7 +197,7 @@ theorem abs_sub_sub_inner_le_of_abs_sub_le (hL : IsLift ω x T₀ C 1 L) (hT₀ 
     ring
   rwa [h₄] at hf
 
-/-- **A form of Lemma 5.9.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be vertices of
+/-- **A form of Lemma 7.9.** Let `IsLift ω x T₀ C 1 L` with `T₀ > 1`, let `x, y` be vertices of
 the infinite cluster at distance at most one, `Φ` harmonic coordinates at `x`, and `T₀ ≤ s₀ ≤ s`
 with the torsion function of `V ∩ B_r(x)` at most `C_t r²` for `r ∈ [s₀, s]`. Let `W` be
 differentiable on the closed ball of radius `s` about `x`, with `‖DW(V) - DW(x)‖ ≤ B |V - x|`

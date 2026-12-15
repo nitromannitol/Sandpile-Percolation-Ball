@@ -16,7 +16,7 @@ probability measure of `L_z^⊥`. This file defines the function
 ```
 where `K_N(h) = ∏_x cos^{2N}(π h_x)` and `Z = ∫ K_N dμ_z`, and proves that it is at least the
 indicator of the test event `B_z(η) = testEvent ω z m lam η` when `η m² ≥ 6` and `N` is large
-(`indicator_le_majorant`). This is the construction of Lemma 5.1; its Fourier coefficients are
+(`indicator_le_majorant`). This is the construction of Lemma 7.1; its Fourier coefficients are
 treated in `MajorantFourier.lean`.
 -/
 
@@ -250,7 +250,7 @@ theorem integrable_indicator_add_mul_cosKernel {B : Set (S → UnitAddCircle)}
 end Majorant
 
 variable (ω) in
-/-- **The majorant** `p_z`, as in Lemma 5.1: for a function `r` on `S_z` with values in `𝕋`,
+/-- **The majorant** `p_z`, as in Lemma 7.1: for a function `r` on `S_z` with values in `𝕋`,
 `p_z(r) = (2 / Z) ∫_0^1 ∫ 1_{B_z(η/2)}(r + c 𝟙 + h) K_N(h) dμ_z(h) dc`, where `μ_z` is the Haar
 probability measure of `L_z^⊥`, `K_N = cosKernel N` and `Z = ∫ K_N dμ_z`. -/
 noncomputable def majorant (z : Site d) (m A N : ℕ) (lam η : ℝ)
@@ -266,7 +266,7 @@ theorem majorant_nonneg (z : Site d) (m A N : ℕ) (lam η : ℝ)
     (integral_nonneg fun _ => integral_nonneg fun h =>
       mul_nonneg (indicator_one_mem_Icc _ _).1 (cosKernel_nonneg N h))
 
-/-- **The majorant bounds the indicator of the test event**, as in Lemma 5.1(a). Let `A ≥ 1`,
+/-- **The majorant bounds the indicator of the test event**, as in Lemma 7.1(a). Let `A ≥ 1`,
 `η m² ≥ 6`, and let `N` satisfy `cos^{2N}(π / (8 d)) ≤ (2N + 1)^{-(2m+3)^d} / 2`. Then
 `1_{B_z(η)} ≤ p_z`. -/
 theorem indicator_le_majorant {z : Site d} {m A N : ℕ} {lam η : ℝ} (hA : 1 ≤ A)

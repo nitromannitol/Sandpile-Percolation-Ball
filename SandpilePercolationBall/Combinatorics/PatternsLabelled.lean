@@ -3,7 +3,7 @@ import SandpilePercolationBall.Combinatorics.PatternsListEntropy
 /-!
 # Counting labeled lists of patterns
 
-A form of the count of triples in Lemma 5.6. A labeled list consists of a translation `o ∈ T`,
+A form of the count of triples in Lemma 7.6. A labeled list consists of a translation `o ∈ T`,
 a set `S` of selected indices among the `N` positions of the list at radius `R`, and integer slope
 labels `k_z ∈ [-M, M]^d` on `S` with `|k_z l - k_y l| ≤ Λ (|z - y| + m) / m` for selected `z, y`.
 The spacing of the patterns is `b₀ = K m`.

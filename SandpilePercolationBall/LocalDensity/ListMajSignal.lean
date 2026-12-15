@@ -7,10 +7,10 @@ import SandpilePercolationBall.LocalDensity.ListMajWitness
 
 Let `ω₀` be a configuration of the list event of a label, `σ` a choice of frequencies of the
 majorants, not all zero, and `F` the corresponding charge. The lower bound for the pairing of `F`
-and a comparison of norms, as in Lemma 6.10, give an open bond `e₀` of `V` near an annulus across
+and a comparison of norms, as in Lemma 8.10, give an open bond `e₀` of `V` near an annulus across
 which the potential of `F` has a drop `W`, while the drops nearby and at the bonds allowed to vary
 are not much larger than `W`. This is the hypothesis `FiniteFSignal` of the cancellation estimate,
-and it plays the role of Lemma 5.11 (`exists_listSignal`).
+and it plays the role of Lemma 7.11 (`exists_listSignal`).
 -/
 
 open MeasureTheory Finset

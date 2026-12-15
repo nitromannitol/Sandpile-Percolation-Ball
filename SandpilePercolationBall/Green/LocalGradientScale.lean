@@ -7,7 +7,7 @@ The estimate of `SandpilePercolationBall.Green.LocalGradient` at these two scale
 `C P^{d+2} ≤ D^{3/40}`: the oscillation of `u` on `V ∩ B_{r/2}(x₀)` is at most `C P^d r W`, and
 there is `g₁` with `|g₁| ≤ C P^d W` such that `|D_i u - ⟪g₁, ξ_i⟫| ≤ C P^{d+1} D^{-3/40} W` for
 the bonds `i` near `x₀`. Here `D^{-3/40} = (s / r)^{1 - 1/16}`. If moreover `|D_i u| ≥ W / P` for
-such a bond, then `|g₁| ≥ W / (C P²)`. Compare Lemma 6.3(c).
+such a bond, then `|g₁| ≥ W / (C P²)`. Compare Lemma 8.3(c).
 -/
 
 open Filter InnerProductSpace

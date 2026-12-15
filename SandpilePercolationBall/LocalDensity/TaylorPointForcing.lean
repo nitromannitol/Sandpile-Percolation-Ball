@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Function.Floor
 /-!
 # The right side of the equation for a scaled limit
 
-A form of Step 1 of Section 7.3. Let `V` be the infinite cluster of `ω`, and let `θ, κ > 0` be such
+A form of Step 1 of Section 5.3. Let `V` be the infinite cluster of `ω`, and let `θ, κ > 0` be such
 that the Green function input holds with the conductivity `θ κ` and the density input with the
 density `θ`. Let `R_k = n_k^{1/d} → ∞`, `O ⊆ ℝ^d` open, and `v_k` integer valued with `-Δ v_k` a
 stable sandpile with no forbidden subconfiguration on `{x ∈ V : x / R_k ∈ B}` for all large `k`,

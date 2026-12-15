@@ -18,7 +18,7 @@ of `|x| ≤ 1 / (2t)`, with `t = e^b / W`, whose Fourier transform is supported 
 (`prob_abs_le_of_char_bound`). The frequencies `|τ| < τ₀ = D^{100 d} / W` contribute at most
 `τ₀ / t = D^{100 d} e^{-b}`. For `τ₀ ≤ |τ| ≤ t` we have `D^{100 d} ≤ |τ| W ≤ exp ((log D)^{1.9})`,
 and `cancel_linear` bounds the conditional characteristic function of `τ β(f)` by `e^{-D^{0.1}}`.
-This is a form of the cancellation in Step 4 of Section 6.9.
+This is a form of the cancellation in Step 4 of Section 8.9.
 
 If on a set `A` of configurations the average over the unrevealed bonds of the indicator of a
 measurable event `T` is at most `ε`, then `ℙ(A ∩ T) ≤ ε`, since the configurations with this

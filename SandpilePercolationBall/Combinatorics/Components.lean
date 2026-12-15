@@ -5,7 +5,7 @@ import SandpilePercolationBall.Lattice.Animals
 /-!
 # Restricting a finitely supported function to a component of its marked tiles
 
-A form of Lemma 4.14. Partition `ℤ^d` into tiles of side `l`, let `w` be a function on sites
+A form of Lemma 6.14. Partition `ℤ^d` into tiles of side `l`, let `w` be a function on sites
 vanishing outside a finite set `S`, and let `A` be a set of *allowed* tiles containing every tile
 where `Δ w ≠ 0`. The *marked* tiles (`markedTiles`) are the allowed tiles together with the tiles
 where `w ≠ 0`. Let `C` be a component of the marked tiles, where tiles at sup distance at most two

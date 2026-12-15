@@ -6,7 +6,7 @@ import SandpilePercolationBall.LocalDensity.ListCatch
 # The majorants of the list events
 
 Every configuration `ω₀` of the list event of an admissible label at a large scale carries the
-majorants `listMajorant`, as in Lemma 5.1. Their constant terms are `2 μ_z(B_z(η / 2)) ≤ 2 q`,
+majorants `listMajorant`, as in Lemma 7.1. Their constant terms are `2 μ_z(B_z(η / 2)) ≤ 2 q`,
 their coefficients sum to at most `J`, they bound the indicator of the list event after every
 change of the bonds allowed to vary, and every choice of frequencies not all zero satisfies the
 hypotheses `FiniteFData` of the cancellation estimate on `ω₀` (`listMajorantsProperty_of`,

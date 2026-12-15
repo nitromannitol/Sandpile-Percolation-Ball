@@ -10,7 +10,7 @@ only if `⟨f, Φ_2⟩ = 0`. One direction is summation by parts, since `Φ_2` i
 holds for every configuration. For the other, a fixed neutral charge without compact potential has
 `⟨f, Φ_2⟩ = 0` only with probability zero by `MassMomentInput`, and there are countably many
 charges. With the splitting on rows (`rowProperty_goodRowEvent`) and the boundary bounds
-`PerimAt` of Definition 4.16 this gives `RowProperty`, a form of Propositions 3.4 and 3.5.
+`PerimAt` of Definition 6.16 this gives `RowProperty`, a form of Propositions 3.4 and 3.5.
 -/
 
 open MeasureTheory Filter Topology

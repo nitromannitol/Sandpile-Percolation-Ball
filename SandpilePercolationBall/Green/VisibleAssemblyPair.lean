@@ -5,10 +5,10 @@ import SandpilePercolationBall.Green.VisibleDiscreteTestClose
 /-!
 # Detection of one or two charges
 
-A form of Lemma 4.6(a) for a charge `f = a₁ b₁ + a₂ b₂` carried by one or two pairs
+A form of Lemma 6.6(a) for a charge `f = a₁ b₁ + a₂ b₂` carried by one or two pairs
 `b_i = (x_i, k_i)`. Let `ξ_i = Φ x_i - Φ y_i` be the drops of the harmonic coordinates, let
 `s = |x₂ - x₁|`, and let `jetsNorm` be the quantity
-`𝔪(f) = |a₁ ξ₁ + a₂ ξ₂| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²` of Definition 4.2. The norm `obsNorm`
+`𝔪(f) = |a₁ ξ₁ + a₂ ξ₂| / l + s (|a₁ ξ₁| + |a₂ ξ₂|) / l²` of Definition 6.2. The norm `obsNorm`
 of `G f` on `V ∩ B_{l/10}(o)`, taken orthogonally to the lifts of the harmonic polynomials of
 degree at most `d + 3`, is at least `c₁ l^{2-d} 𝔪(f)`. With `a₂ = 0` this covers one pair.
 
@@ -47,7 +47,7 @@ private lemma mem_dipolePairParams_of_dist {l R : ℝ} (hl : 0 < l) {o p₁ p₂
   · rw [inv_smul_sub_add_smul_smul_sub hs.ne', hnorm, le_inv_mul_iff₀ hl]
     linarith
 
-/-- **Lemma 4.6(a) from a comparison with the continuum.** If `l^{d-2} G f` is within `ε 𝔪(f)`
+/-- **Lemma 6.6(a) from a comparison with the continuum.** If `l^{d-2} G f` is within `ε 𝔪(f)`
 of `𝔪(f)` times the normalized pair kernel on `V ∩ B_{l/10}(o)`, then the norm
 `obsNorm` of `G f` is at least `c₁ l^{2-d} 𝔪(f)`, and at least `c₁ l^{2-d}` times the test
 norm `M_R(f)`. -/
@@ -127,7 +127,7 @@ theorem exists_rpow_mul_testNorm_le_obsNorm_of_field {a θ : ℝ} (hd : 2 ≤ d)
           mul_le_mul_of_nonneg_right hc' (mul_nonneg hlp.le hN0)
       _ = c * l ^ (2 - (d : ℝ)) * N := by ring
 
-/-- **Lemma 4.6(a) for distant pairs.** When `s ≥ l^{1 - ε'}`, the norm `obsNorm` of `G f` is
+/-- **Lemma 6.6(a) for distant pairs.** When `s ≥ l^{1 - ε'}`, the norm `obsNorm` of `G f` is
 at least `c₁ l^{2-d} 𝔪(f)`, and at least `c₁ l^{2-d}` times the test norm `M_R(f)`. -/
 theorem exists_rpow_mul_testNorm_le_obsNorm_separated {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg R : ℝ) :

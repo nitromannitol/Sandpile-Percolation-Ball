@@ -4,7 +4,7 @@ import SandpilePercolationBall.Lifts.TangentRateCalculus
 /-!
 # Drops of solutions of `-Δ H = t` on balls, at a power rate
 
-A form of the estimate (5.3) of Lemma 5.9. In the setting of
+A form of the estimate (7.3) of Lemma 7.9. In the setting of
 `exists_abs_sub_sq_mul_tangentProfile_le`, fix a margin `η > 0`. For `x ∈ V` with
 `|x - z₀| < R (ρ - η)` all of whose scales `s ≥ T₀` are good, harmonic coordinates `Φ` at `x` and
 `y ∈ V` with `|y - x| ≤ 1`,
@@ -34,7 +34,7 @@ private lemma window_scalar_le {p q q₈ Cv B Ct M : ℝ} (hq : 0 < q) (hq₈ : 
   rw [h₁]
   linarith
 
-/-- **A form of (5.3).** Let `-Δ H = t` on `D = V ∩ B_{R ρ}(z₀)`, where `z₀` is close to `R X₀`,
+/-- **A form of (7.3).** Let `-Δ H = t` on `D = V ∩ B_{R ρ}(z₀)`, where `z₀` is close to `R X₀`,
 and let `|H - R² P(· / R)| ≤ M R` on `∂D`. Then for `x ∈ V` with `|x - z₀| < R (ρ - η)`, harmonic
 coordinates `Φ` at `x` and `y ∈ V` with `|y - x| ≤ 1`,
 `|H(x) - H(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`, where

@@ -6,7 +6,7 @@ import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 /-!
 # Counting labeled lists
 
-A form of the count of triples in Lemma 5.6. A list has `N` positions `pos 0 ≤ pos 1 ≤ ⋯` along
+A form of the count of triples in Lemma 7.6. A list has `N` positions `pos 0 ≤ pos 1 ≤ ⋯` along
 an axis. A labeled list is a translation `o ∈ T`, a set `S` of selected indices, and integer
 slope labels `k i ∈ [-M, M]^d`, vanishing off `S`, with
 `|k i l - k j l| ≤ Λ (|pos i - pos j| + u) / u` between selected indices.

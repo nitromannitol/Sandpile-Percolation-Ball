@@ -13,7 +13,7 @@ If `S` lies in the infinite cluster `V` and the endpoints of every `e ∈ E` are
 walk of length at most `B` from a site of `V`, then `N_E(f) ≤ (κ + B #S) ‖f‖_∞` by the bound
 `|D_e g| ≤ 1` of Lemma 2.3. For open bonds `B = 1`.
 
-`exists_simul_index_simulNorm` is a form of Lemma 6.10. Let `𝒱` be a real vector space of charges
+`exists_simul_index_simulNorm` is a form of Lemma 8.10. Let `𝒱` be a real vector space of charges
 carried by `S` with `finrank 𝒱 ≤ r`, and `E_0 ⊇ E_1 ⊇ ⋯ ⊇ E_I` with `E_0` made of open bonds of
 `V`. Then `N_{E_0} ≤ c N_{E_I}` on `𝒱` with `c = (κ + #S) / κ`, so if `r log₂ c < I`, some `i < I`
 satisfies `N_{E_i}(f) ≤ 32 (r + 1) N_{E_{i+1}}(f)` for every `f ∈ 𝒱`.
@@ -221,7 +221,7 @@ section Simul
 
 variable {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {S : Finset (Site d)} {κ : ℝ≥0}
 
-/-- **A form of Lemma 6.10.** Let `d ≥ 2`, let `g` be the Green function normalized at infinity,
+/-- **A form of Lemma 8.10.** Let `d ≥ 2`, let `g` be the Green function normalized at infinity,
 `S` a finite set of sites of the infinite cluster `V`, `𝒱` a real vector space of charges
 vanishing off `S` with `finrank 𝒱 ≤ r`, and `κ > 0`. Let `E_0 ⊇ E_1 ⊇ ⋯ ⊇ E_I` be finite sets
 of bonds, those of `E_0` open with initial site in `V`. If `r log₂ ((κ + #S) / κ) < I`, then some

@@ -4,7 +4,7 @@ import SandpilePercolationBall.LocalDensity.MedianClaim
 /-!
 # Theorem 3.3 from Propositions 3.4, 3.5 and 3.6
 
-The limit of Proposition 7.4, with `λ ≥ 1/2`, follows from Propositions 3.4 and 3.5 alone
+The limit of Proposition 5.4, with `λ ≥ 1/2`, follows from Propositions 3.4 and 3.5 alone
 (`exists_median_limit`). Combined with `local_density_of_props`, this gives the conclusion of
 Theorem 3.3 with a positive `λ` from Propositions 3.4, 3.5 and 3.6.
 -/

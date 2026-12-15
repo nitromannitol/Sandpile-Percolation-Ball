@@ -17,7 +17,7 @@ Three facts about the centers `z` at which the argument for Theorem 3.3 fails.
   at `z` is within `χ m²` of `m² / (2 d κ)`. Under the Green function and density inputs, almost
   surely these bounds hold at the origin for all large `m` when the origin lies in the infinite
   cluster. Hence the probability that the origin lies in it and the bounds fail tends to zero.
-* **Haar probabilities.** Along the sequence `m_j` of Proposition 7.4, on the events `E_m` of
+* **Haar probabilities.** Along the sequence `m_j` of Proposition 5.4, on the events `E_m` of
   Proposition 3.5 the Haar measure `μ_0` of Section 3.3 is the Haar measure on the annihilator of
   `𝓛(S_0)`, under which the averaged probability of `B_0(η)` tends to zero. By Markov's
   inequality, the probability that `μ_0(B_0(η))` exceeds `q > 0` tends to zero.

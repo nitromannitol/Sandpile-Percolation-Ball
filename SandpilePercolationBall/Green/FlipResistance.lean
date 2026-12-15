@@ -5,7 +5,7 @@ import SandpilePercolationBall.Green.Flip
 
 For a bond `j` with endpoints `x`, `y`, let `b_j = δ_x - δ_y` and let `G` be a Green function of the
 open bonds. The diagonal coefficient `K_jj = D_j G b_j` of the identity for changing bonds is the
-effective resistance between `x` and `y`. This file proves the bounds of Lemma 6.1(a) and (b):
+effective resistance between `x` and `y`. This file proves the bounds of Lemma 8.1(a) and (b):
 `K_jj ≤ B` if `x` and `y` are joined by an open path of at most `B` bonds, and `K_jj ≤ B / (1 + B)`
 if the bond `j` is open and the path does not use it.
 
@@ -236,7 +236,7 @@ theorem killedPotential_dipole_sub_le_of_walk_of_open
     have h₅ : a ≤ 1 := by nlinarith
     nlinarith
 
-/-- **Lemma 6.1(b) for a finite set.** If the endpoints of the bond `j` are joined by an open walk
+/-- **Lemma 8.1(b) for a finite set.** If the endpoints of the bond `j` are joined by an open walk
 of length at most `B` inside `D`, then `D_j G_D b_j ≤ B`. -/
 theorem effResistance_le_of_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {j : Bond d}
     (p : (openGraph ω).Walk j.1 (j.1 + unitVec j.2)) (hp : ∀ z ∈ p.support, z ∈ D) {B : ℝ}
@@ -244,7 +244,7 @@ theorem effResistance_le_of_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster 
     bondDiff (killedPotential ω D (bondDipole j)) j ≤ B :=
   (killedPotential_dipole_sub_le_of_walk hD p hp).trans hB
 
-/-- **Lemma 6.1(a) for a finite set.** If the bond `j` is open and its endpoints are also joined by
+/-- **Lemma 8.1(a) for a finite set.** If the bond `j` is open and its endpoints are also joined by
 an open walk of length at most `B` inside `D` not using `j`, then `D_j G_D b_j ≤ B / (1 + B)`. -/
 theorem effResistance_le_of_open_bypass (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
     {j : Bond d} (hj : ω j = true) (p : (openGraph ω).Walk j.1 (j.1 + unitVec j.2))
@@ -297,7 +297,7 @@ theorem sub_le_of_walk_of_tendsto_zero {u : Site d → ℝ} {x y : Site d}
     (coe_support_toFinset_subset p hx) fun D hD hTD => ?_
   exact killedPotential_dipole_sub_le_of_walk hD p fun z hz => hTD (List.mem_toFinset.2 hz)
 
-/-- **Lemma 6.1(b).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
+/-- **Lemma 8.1(b).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
 the endpoints of `j` lie in the cluster and are joined by an open walk of length at most `B`, then
 `D_j U ≤ B`. -/
 theorem effResistance_le_of_bypass_of_tendsto_zero {j : Bond d} {U : Site d → ℝ}
@@ -307,7 +307,7 @@ theorem effResistance_le_of_bypass_of_tendsto_zero {j : Bond d} {U : Site d → 
     (hB : (p.length : ℝ) ≤ B) : bondDiff U j ≤ B :=
   (sub_le_of_walk_of_tendsto_zero hU hU0 hj p).trans hB
 
-/-- **Lemma 6.1(a).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
+/-- **Lemma 8.1(a).** Let `-Δ U = b_j` on the infinite cluster, with `U` vanishing at infinity. If
 the bond `j` is open and its endpoints in the cluster are also joined by an open walk of length
 at most `B` not using `j`, then `D_j U ≤ B / (1 + B)`. -/
 theorem effResistance_le_of_open_bypass_of_tendsto_zero {j : Bond d} {U : Site d → ℝ}
@@ -323,7 +323,7 @@ theorem effResistance_le_of_open_bypass_of_tendsto_zero {j : Bond d} {U : Site d
   exact killedPotential_dipole_sub_le_of_walk_of_open hD hjω p hpj
     (fun z hz => hTD (List.mem_toFinset.2 hz)) hB
 
-/-- **Lemma 6.1(b) for the normalized Green function** `g`, with `d ≥ 2`: if the endpoints of `j`
+/-- **Lemma 8.1(b) for the normalized Green function** `g`, with `d ≥ 2`: if the endpoints of `j`
 in the infinite cluster are joined by an open walk of length at most `B`, then
 `D_j G b_j ≤ B`. -/
 theorem IsNormalizedGreenFunction.effResistance_le_of_bypass (hd : 2 ≤ d) {a : ℝ}
@@ -337,7 +337,7 @@ theorem IsNormalizedGreenFunction.effResistance_le_of_bypass (hd : 2 ≤ d) {a :
   rw [laplacian_sub_apply, (hg _ hj).1 z hz, (hg _ hj').1 z hz]
   rfl
 
-/-- **Lemma 6.1(a) for the normalized Green function** `g`, with `d ≥ 2`: if the bond `j` is open
+/-- **Lemma 8.1(a) for the normalized Green function** `g`, with `d ≥ 2`: if the bond `j` is open
 and its endpoints in the infinite cluster are also joined by an open walk of length at most `B`
 not using `j`, then `D_j G b_j ≤ B / (1 + B)`. -/
 theorem IsNormalizedGreenFunction.effResistance_le_of_open_bypass (hd : 2 ≤ d) {a : ℝ}

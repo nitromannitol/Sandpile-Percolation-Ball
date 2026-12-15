@@ -5,7 +5,7 @@ import SandpilePercolationBall.LinearAlgebra.DeletionsExp
 /-!
 # Counting the choices of a row of cells
 
-This file counts the set `cellChoices`, as in Step 3 in the proof of Proposition 7.4. The labels
+This file counts the set `cellChoices`, as in Step 3 in the proof of Proposition 5.4. The labels
 along a row are determined by the first label, in `[-B, B]^d`, and by the increments, a vector of
 `ℤ^{n d}` of `ℓ¹` norm at most `m₂`. Hence
 `#choices ≤ |𝒩| n^{d-1} (∑_{i ≤ m₁} (n choose i)) (2B+1)^d 2^{m₂} (n d + m₂ choose m₂)`.

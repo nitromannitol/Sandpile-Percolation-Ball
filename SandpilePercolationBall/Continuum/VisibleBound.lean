@@ -4,7 +4,7 @@ import SandpilePercolationBall.Lifts.LiftPolynomial
 /-!
 # A uniform lower bound for the distance of the pair kernel from harmonic polynomials
 
-This is the continuum half of a form of Lemma 4.6(a). Work in units of the observation scale: the
+This is the continuum half of a form of Lemma 6.6(a). Work in units of the observation scale: the
 observation ball is `B₀ = B_ρ(0)`. The parameters `(z, n, σ, B₁, w)` of the pair kernel `K` range
 over the compact set `dipolePairParams d ρ R`: `ρ ≤ |z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`,
 `ρ ≤ |z + σ n|`, so that both poles are outside `B₀`, and
@@ -242,7 +242,7 @@ theorem exists_ball_le_abs_dipolePairKernel_sub (hd : 2 ≤ d) (ha : a ≠ 0) {�
     simp at hN
 
 /-- **The pair kernel is far from harmonic polynomials**, the continuum half of a form of
-Lemma 4.6(a). Let `d ≥ 2`, `a ≠ 0`, `ρ > 0`, `R` and `j` be given. There are `c₀ > 0` and `δ > 0`
+Lemma 6.6(a). Let `d ≥ 2`, `a ≠ 0`, `ρ > 0`, `R` and `j` be given. There are `c₀ > 0` and `δ > 0`
 such that for all `z, n, B₁, w ∈ ℝ^d` and `σ ∈ ℝ` with `ρ ≤ |z| ≤ R`, `|n| = 1`, `0 ≤ σ ≤ R`,
 `ρ ≤ |z + σ n|` and `|B₁| + |σ B₁ - w| + |w| = 1`, and every harmonic polynomial `q` of degree at
 most `j`, there is a ball of radius `δ` contained in `B_ρ(0)` on which `|K - q| ≥ c₀`, where `K`

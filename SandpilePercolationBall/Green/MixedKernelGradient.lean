@@ -6,7 +6,7 @@ import SandpilePercolationBall.Green.MixedKernelGamma
 /-!
 # The drop of the Green function across a bond
 
-This is the first step in proving Lemma 5.8, in quantitative form. Let `g` be the normalized Green
+This is the first step in proving Lemma 7.8, in quantitative form. Let `g` be the normalized Green
 function of the infinite cluster `V`, with a form of (2.4) beyond the minimal scales `T`. For a
 bond `i = (x_i, k)` with endpoints `x_i` and `y_i = x_i + e_k` in `V`, open or closed, write
 `D_i h = h x_i - h y_i` and `ξ_i = Φ x_i - Φ y_i` for harmonic coordinates `Φ`. If all scales

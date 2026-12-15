@@ -2,7 +2,7 @@ import SandpilePercolationBall.Combinatorics.ThinExtensionDefs
 import SandpilePercolationBall.Percolation.Density
 
 /-!
-# Measurability of the event of Definition 4.16
+# Measurability of the event of Definition 6.16
 
 The two lines of `PerimAt ω l ρ n C₁ C₂ C_*` quantify over all real functions `w`, an uncountable
 family. They are nevertheless measurable events in `ω`.

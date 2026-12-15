@@ -14,7 +14,7 @@ outside `V` are revealed as well. The remaining bonds are the unrevealed bonds
 (`RevealData.unrevealed`), whose states are independent Bernoulli bits. The configuration `ω₀` is
 the *reference*, and `RevealData.completion x` is the configuration with the bits `x`.
 
-The cancellation estimate, compare Lemma 6.8, bounds `condChar p ω₀ Π F` for
+The cancellation estimate, compare Lemma 8.8, bounds `condChar p ω₀ Π F` for
 `F = T ⟨f, v · Φ⟩` under three hypotheses.
 
 * `RevealData.Regular`: the regularity of the reference, a list of conditions on `ω₀` in the box
@@ -27,13 +27,13 @@ The cancellation estimate, compare Lemma 6.8, bounds `condChar p ω₀ Π F` for
 * `RevealData.SignalWitness`: a bond with a large drop. For a neutral charge `f` on `V` with
   potential `u = G f` on the reference, `Q_{D^{0.84}}(x_*) ⊆ A'`, `u` is harmonic there, an open
   bond at `x_*` has drop at least `W / P_D`, and the drops are at most `P_D W` on the open bonds
-  there and on all the unrevealed bonds. Compare (6.6).
+  there and on all the unrevealed bonds. Compare (8.6).
 * The range `D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})` of the frequency `T` times the size `W` of
   the drop.
 
-The supply data `SupplyData` are of the kind provided by Lemma 6.2: finitely many balls
+The supply data `SupplyData` are of the kind provided by Lemma 8.2: finitely many balls
 `U_a = B(ζ_a, r_a)` of drops of the harmonic coordinates, unit normals `n_a`, and a constant
-`c > 0` such that the pair form `ξᵀ (I - d n nᵀ) ξ' > c` of (5.2) on `U_a` for `n` near `±n_a`, and
+`c > 0` such that the pair form `ξᵀ (I - d n nᵀ) ξ' > c` of (7.2) on `U_a` for `n` near `±n_a`, and
 such that for every pair of unit vectors some `U_a` gives both pairings fixed signs and size at
 least `c`.
 -/
