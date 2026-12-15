@@ -21,8 +21,11 @@ paper proves it for every `d ≥ 2`. The left half of the animation shows `ℤ²
 `1 − p`, and run the same sandpile on the infinite cluster that remains, where a site topples once it
 has at least as many grains as open bonds. Theorem 1.1 of the paper: for every `d ≥ 2` and every
 `p` between the critical probability `p_c(d)` and `1`, the sand fills a Euclidean ball as `n → ∞`,
-with a deterministic density. This was conjectured by Bou-Rabee, Cooperman and Dario. The right half of
-the animation shows a cluster with `p = 0.7`; the orange circles have the same area as the sandpiles.
+with a deterministic density. This is implicit in
+[Sadhu and Dhar's simulations](https://doi.org/10.1088/1742-5468/2011/03/P03001) of the effect of
+noise on growing sandpiles, and [Bou-Rabee, Cooperman and Dario](https://arxiv.org/abs/2303.04736)
+stated it explicitly as a conjecture. The right half of the animation shows a cluster with
+`p = 0.7`; the orange circles have the same area as the sandpiles.
 
 **This repository proves Theorem 1.1 in Lean 4**, with no `sorry` and only the standard axioms. The
 results of other papers that its proof uses are proved here too. Theorem 1.2 is proved in the paper
