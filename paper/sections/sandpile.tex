@@ -1,6 +1,6 @@
 \section{Stable sandpiles and the comparison principle}\label{sec:sandpile}
 
-In this section we compare functions on $V$ whose Laplacians are stable sandpiles, we introduce the Haar laws of their fractional parts, and we state Theorem~\ref{thm:local} and the three propositions from which we deduce it. We recall the setting of Section~\ref{sec:prelim}: $V$ is the infinite cluster, $L$ its Laplacian and $\Phi$ its harmonic coordinates.
+In this section we compare functions $v$ on $V$ for which $-\Delta v$ is a stable sandpile, we introduce the Haar laws of their fractional parts, and we state Theorem~\ref{thm:local} and the three propositions from which we deduce it. We recall the setting of Section~\ref{sec:prelim}: $V$ is the infinite cluster, $\Delta$ its Laplacian and $\Phi$ its harmonic coordinates.
 
 \subsection{Forbidden subconfigurations}
 Let $D\subset V$. A function $\eta\colon D\to\Z$ is a \textbf{sandpile} on $D$, and it is \textbf{stable} if $\eta(x)<\deg(x)$ for every $x\in D$. For $x\in V$ and $E\subset V$, let $\deg_E(x)$ be the number of open bonds from $x$ to $E$. A finite nonempty set $E\subset D$ is a \textbf{forbidden subconfiguration} of $\eta$ if $\eta(x)<\deg_E(x)$ for every $x\in E$. Taking $E=\{x\}$ shows that a sandpile with no forbidden subconfiguration is nonnegative. Removing one at a time vertices $x$ with $\eta(x)\geq\deg_E(x)$ from the remaining set $E$ shows that a sandpile $\eta$ on $D$ with no forbidden subconfiguration satisfies
@@ -8,26 +8,24 @@ Let $D\subset V$. A function $\eta\colon D\to\Z$ is a \textbf{sandpile} on $D$, 
  \sum_{x\in E}\eta(x)\geq\#\{\text{open bonds with both endpoints in }E\}\qquad\text{for every finite }E\subset D\,.
 \end{equation}
 
-Let $D\subset V$ be finite and let $L_D$ be the restriction of $L$ to functions on $D$ that vanish on $\partial D$. The sandpile model on $D$ with sink $\partial D$ is the sandpile model on the multigraph obtained from $V$ by identifying the vertices outside $D$ into one sink. By Dhar's burning test in the form of~\citet[Lemma~4.2]{HLM08}, its recurrent sandpiles are the stable sandpiles on $D$ with no forbidden subconfiguration, and by~\citet[Lemmas~2.13 and~2.15]{HLM08}, every class of $\Z^D$ modulo $L_D\Z^D$ contains exactly one recurrent sandpile.
+Let $D\subset V$ be finite and let $\Delta_D$ be the restriction of $\Delta$ to functions on $D$ that vanish on $\partial D$. The sandpile model on $D$ with sink $\partial D$ is the sandpile model on the multigraph obtained from $V$ by identifying the vertices outside $D$ into one sink. By Dhar's burning test in the form of~\citet[Lemma~4.2]{HLM08}, its recurrent sandpiles are the stable sandpiles on $D$ with no forbidden subconfiguration, and by~\citet[Lemmas~2.13 and~2.15]{HLM08}, every class of $\Z^D$ modulo $\Delta_D\Z^D$ contains exactly one recurrent sandpile.
 
 \subsection{The comparison principle}\label{sec:mp}
-Let $\T\coloneqq\R/\Z$ and let $\{h\}\in\T$ denote the class of a real number $h$. Since $L$ has integer coefficients, $Lr$ is defined for functions $r$ with values in $\T$, and we call $r$ \textbf{harmonic} on $D$ if $Lr=0$ on $D$. The next lemma extends the comparison principle of~\citet[Proposition~3.3]{BR21} from $\Z^d$ to $V$ and to functions with equal fractional parts.
+Let $\T\coloneqq\R/\Z$ and let $\{h\}\in\T$ denote the class of a real number $h$. Since $\Delta$ has integer coefficients, $\Delta r$ is defined for functions $r$ with values in $\T$, and we call $r$ \textbf{harmonic} on $D$ if $\Delta r=0$ on $D$. The inequality~\eqref{eq:mp} below is the comparison principle of~\citet[Proposition~3.3]{BR21}, stated there on $\Z^d$ for integer functions. Its proof, through Dhar's burning test, uses only that $v-v'$ is integer valued and applies on $V$.
 
 \begin{lemma}\label{lem:mp}
-Let $D\subset V$ be finite and let $v,v'\colon D\cup\partial D\to\R$ satisfy $\{v\}=\{v'\}$, such that $Lv$ and $Lv'$ are stable sandpiles on $D$ with no forbidden subconfiguration. Then
+Let $D\subset V$ be finite and let $v,v'\colon D\cup\partial D\to\R$ satisfy $\{v\}=\{v'\}$, such that $-\Delta v$ and $-\Delta v'$ are stable sandpiles on $D$ with no forbidden subconfiguration. Then
 \begin{equation}\label{eq:mp}
  \min_{\partial D}(v-v')\leq v-v'\leq\max_{\partial D}(v-v')\qquad\text{on }D\,.
 \end{equation}
-For every function $r\colon D\cup\partial D\to\T$ that is harmonic on $D$ there is a unique function $v_D(r)\colon D\cup\partial D\to\R$ with $\{v_D(r)\}=r$, with values in $[0,1)$ on $\partial D$, and with $Lv_D(r)$ a stable sandpile on $D$ with no forbidden subconfiguration.
+For every function $r\colon D\cup\partial D\to\T$ that is harmonic on $D$ there is a unique function $v_D(r)\colon D\cup\partial D\to\R$ with $\{v_D(r)\}=r$, with values in $[0,1)$ on $\partial D$, and with $-\Delta v_D(r)$ a stable sandpile on $D$ with no forbidden subconfiguration.
 \end{lemma}
 
 \begin{proof}
-The function $v-v'$ is integer valued. Suppose that its maximum $M$ over $D$ exceeds its maximum over $\partial D$, and let $E\coloneqq\{x\in D:(v-v')(x)=M\}$. Every neighbor $y\notin E$ of a vertex $x\in E$ has $(v-v')(y)\leq M-1$. Hence $L(v-v')(x)\geq\deg(x)-\deg_E(x)$ for $x\in E$. Since $E$ is not a forbidden subconfiguration of $Lv'$, some $x\in E$ has $Lv'(x)\geq\deg_E(x)$, and then $Lv(x)\geq\deg(x)$. This contradicts the stability of $Lv$. Exchanging $v$ and $v'$ proves the lower bound in~\eqref{eq:mp}.
-
-For the existence of $v_D(r)$, let $v_0$ be the function with $\{v_0\}=r$ and values in $[0,1)$. Then $Lv_0$ is integer valued on $D$. Let $k\in\Z^D$ be such that $Lv_0+L_Dk$ is the recurrent sandpile in the class of $Lv_0$, and let $v_D(r)\coloneqq v_0+k$, where $k$ is extended by zero to $\partial D$. Uniqueness follows from~\eqref{eq:mp}.
+The inequality~\eqref{eq:mp} is~\citet[Proposition~3.3]{BR21}. For the existence of $v_D(r)$, let $v_0$ be the function with $\{v_0\}=r$ and values in $[0,1)$. Then $\Delta v_0$ is integer valued on $D$. Let $k\in\Z^D$ be such that $-\Delta v_0-\Delta_Dk$ is the recurrent sandpile in the class of $-\Delta v_0$, and let $v_D(r)\coloneqq v_0+k$, where $k$ is extended by zero to $\partial D$. Uniqueness follows from~\eqref{eq:mp}.
 \end{proof}
 
-Let $v\colon D\cup\partial D\to\R$ be such that $Lv$ is a stable sandpile on $D$ with no forbidden subconfiguration, and let $h$ be harmonic on $D$. Then $L(v-h)=Lv$ on $D$, and $\{v-h\}$ is harmonic on $D$. Since $v_D(\{v-h\})$ takes values in $[0,1)$ on $\partial D$, Lemma~\ref{lem:mp} gives
+Let $v\colon D\cup\partial D\to\R$ be such that $-\Delta v$ is a stable sandpile on $D$ with no forbidden subconfiguration, and let $h$ be harmonic on $D$. Then $\Delta(v-h)=\Delta v$ on $D$, and $\{v-h\}$ is harmonic on $D$. Since $v_D(\{v-h\})$ takes values in $[0,1)$ on $\partial D$, Lemma~\ref{lem:mp} gives
 \begin{equation}\label{eq:mp-shift}
  \min_{\partial D}(v-h)-1\leq v-h-v_D(\{v-h\})\leq\max_{\partial D}(v-h)\qquad\text{on }D\,.
 \end{equation}
@@ -41,7 +39,7 @@ The characters of $\T^S$ are the maps $r\mapsto\expi{\pp{f,r}}$ for $f\in\Z^S$. 
 
 Let $A$ be an integer and $m\geq1$. For $z\in\Z^d$ let $S_z\coloneqq V\cap Q_{m+1}(z)$ and
 \begin{equation*}
-\cL_z\coloneqq\{f\in\Z^{S_z}:f=Lw\text{ for a real }w\text{ supported in }Q_{Am}(z)\}\,,
+\cL_z\coloneqq\{f\in\Z^{S_z}:f=-\Delta w\text{ for a real }w\text{ supported in }Q_{Am}(z)\}\,,
 \end{equation*}
 where $f$ is extended by zero to $V$. Let $\mu_z$ be the Haar probability measure on the closed subgroup $\cL_z^\perp\subset\T^{S_z}$.
 
@@ -50,14 +48,14 @@ Let $z\in\Z^d$ and $D_z\coloneqq V\cap B_m(z)$. Every $r\in\cL_z^\perp$ is harmo
 \end{lemma}
 
 \begin{proof}
-For $x\in D_z$ the function $L\delta_x$ is supported in $S_z$ and belongs to $\cL_z$, and $\pp{L\delta_x,r}=Lr(x)$. Every element of $\cL_z$ is neutral, so constants annihilate it. For $f=Lw\in\cL_z$ we have $\pp{f,h}=\pp{w,Lh}=0$. Haar measure on a group is invariant under translation by its elements.
+For $x\in D_z$ the function $-\Delta\delta_x$ is supported in $S_z$ and belongs to $\cL_z$, and $\pp{-\Delta\delta_x,r}=-\Delta r(x)$. Every element of $\cL_z$ is neutral, so constants annihilate it. For $f=-\Delta w\in\cL_z$ we have $\pp{f,h}=-\pp{w,\Delta h}=0$. Haar measure on a group is invariant under translation by its elements.
 \end{proof}
 
 \subsection{The local density theorem}
 Throughout the rest of the paper $R\to\infty$ along an arbitrary sequence.
 
 \begin{theorem}\label{thm:local}
-There is a deterministic $\lambda>0$ such that almost surely the following holds. Let $O\subset\R^d$ be open, let $R\to\infty$ along a sequence and let $v_R\colon V\to\Z$. Suppose that for every ball $B$ with $\overline B\subset O$ the function $Lv_R$ is a stable sandpile on $V\cap RB$ with no forbidden subconfiguration for all large $R$. Suppose that $W\in C(O)$ and that $\sup\{\abs{R^{-2}v_R(x)-W(x/R)}:x\in V\cap RK\}\to0$ for every compact $K\subset O$. Then $-\kappa\Delta W=\lambda$ in $O$.
+There is a deterministic $\lambda>0$ such that almost surely the following holds. Let $O\subset\R^d$ be open, let $R\to\infty$ along a sequence and let $v_R\colon V\to\Z$. Suppose that for every ball $B$ with $\overline B\subset O$ the function $-\Delta v_R$ is a stable sandpile on $V\cap RB$ with no forbidden subconfiguration for all large $R$. Suppose that $W\in C(O)$ and that $R^{-2}v_R(x)-W(x/R)\to0$ uniformly over $x\in V$ with $x/R$ in any fixed compact subset of $O$. Then $-\kappa\Delta W=\lambda$ in $O$.
 \end{theorem}
 
 We deduce Theorem~\ref{thm:local} from three propositions. The first characterizes the integer charges with compact potentials.
@@ -65,29 +63,30 @@ We deduce Theorem~\ref{thm:local} from three propositions. The first characteriz
 Almost surely, a neutral charge $f\colon V\to\Z$ has a compact potential if and only if $\pp{f,\Phi_2}=0$.
 \end{proposition}
 
-A \textbf{row} is a finite set of points of $\Z^d$ on a line parallel to the first coordinate axis.
-
 \begin{proposition}\label{prop:split}
-There are integers $A\geq3$ and $K>4(A+4)$ and events $E_m(z)$, for $m\geq1$ and $z\in\Z^d$, with the following properties. The indicator of $E_m(z)$ is the translate by $z$ of the indicator of $E_m(0)$, and $\PP(E_m(0))\to1$ as $m\to\infty$. Let $Z$ be a row with mutual distances at least $Km$ such that $E_m(z)$ holds for every $z\in Z$. Then every $f\in\cL(\bigcup_{z\in Z}S_z)$ satisfies $f|_{S_z}\in\cL_z$ for every $z\in Z$.
+There are integers $A\geq3$ and $K>4(A+4)$ and events $E_m(z)$, for $m\geq1$ and $z\in\Z^d$, with the following properties. The indicator of $E_m(z)$ is the translate by $z$ of the indicator of $E_m(0)$, and $\PP(E_m(0))\to1$ as $m\to\infty$. Let $Z$ be a finite set of points on a line parallel to $\mathbf e_1$, with mutual distances at least $Km$, such that $E_m(z)$ holds for every $z\in Z$. Then every $f\in\cL(\bigcup_{z\in Z}S_z)$ satisfies $f|_{S_z}\in\cL_z$ for every $z\in Z$.
 \end{proposition}
 
-We fix $A$ and $K$ as in Proposition~\ref{prop:split}. Let $l>0$ and $y\in\R^d$ and $t\in\R$, and let $P$ be a harmonic polynomial of degree at most two. Let
+The last proposition concerns a function $v_R$ as in Theorem~\ref{thm:local} near a point where $-\kappa\Delta W=t\neq\lambda$. Its data describe $W$ near this point, the fractional parts that $v_R$ has on small balls, and the sandpiles that these fractional parts determine. We fix $A$ and $K$ as in Proposition~\ref{prop:split}. Let $l>0$ and $y\in\R^d$ and $t\in\R$, and let $P$ be a harmonic polynomial of degree at most two. The quadratic polynomial
 \begin{equation*}
-P_t(X)\coloneqq P(X)+\frac{t(l^2-\abs{X-y}^2)}{2d\kappa}\,.
+P_t(X)\coloneqq P(X)+\frac{t(l^2-\abs{X-y}^2)}{2d\kappa}
 \end{equation*}
-Let $\mathfrak B\coloneqq V\cap B_{Rl}(Ry)$, and let $H\colon\mathfrak B\cup\partial\mathfrak B\to\R$ and $\Psi\colon\mathfrak B\cup\partial\mathfrak B\to\R^d$ solve
+satisfies $-\kappa\Delta P_t=t$. Let $V_R\coloneqq V\cap B_{Rl}(Ry)$, and let $H\colon V_R\cup\partial V_R\to\R$ and $\Psi\colon V_R\cup\partial V_R\to\R^d$ solve
 \begin{equation*}
-LH=t\quad\text{and}\quad L\Psi=0\quad\text{on }\mathfrak B,\quad\text{with}\quad
- H(x)=R^2P_t(x/R)\quad\text{and}\quad\Psi(x)=x\quad\text{on }\partial\mathfrak B\,.
+-\Delta H=t\quad\text{and}\quad\Delta\Psi=0\quad\text{on }V_R,\quad\text{with}\quad
+ H(x)=R^2P_t(x/R)\quad\text{and}\quad\Psi(x)=x\quad\text{on }\partial V_R\,.
 \end{equation*}
-For $z\in\Z^d$ let $\hat\tau_z$ be the torsion function of $V\cap B_{4d(A+2)m}(z)$, let $\tau_z$ be the torsion function of $D_z=V\cap B_m(z)$, and for $b\in\R^d$ let
+Thus $H$ is the discrete counterpart of $R^2P_t(\cdot/R)$ on $V_R$, and $\Psi$ is the vector of harmonic coordinates of $V_R$. For $z\in\Z^d$ let $\hat\tau_z$ be the torsion function of $V\cap B_{4d(A+2)m}(z)$, let $\tau_z$ be the torsion function of $D_z=V\cap B_m(z)$, and for $b\in\R^d$ let
 \begin{equation*}
 r_z(b)\coloneqq\bigl\{-H-b\cdot\Psi+t\hat\tau_z\bigr\}\big|_{S_z}\,.
 \end{equation*}
-If $Q_{4d(A+2)m}(z)\subset B_{Rl}(Ry)$, then the function in braces is harmonic on $V\cap Q_{Am}(z)$, so $r_z(b)\in\cL_z^\perp$ by Lemma~\ref{lem:haar}. For $\lambda>0$ and $\delta>0$ let
+If $Q_{4d(A+2)m}(z)\subset B_{Rl}(Ry)$, then the function in braces is harmonic on $V\cap Q_{Am}(z)$, so $r_z(b)\in\cL_z^\perp$ by Lemma~\ref{lem:haar}. Since $v_R$ is integer valued, $r_z(b)$ is the fractional part of $v_R-H-b\cdot\Psi+t\hat\tau_z$ on $S_z$, that is, of $v_R$ after we subtract the profile $H$ and the tilt $b\cdot\Psi$ and add back $t\hat\tau_z$. By Lemma~\ref{lem:mp}, a function $r\in\cL_z^\perp$ determines the stable sandpile $-\Delta v_{D_z}(r)$ on $D_z$ with no forbidden subconfiguration. For $\lambda>0$ and $\delta>0$ let
 \begin{equation*}
-B_z(\delta)\coloneqq\bigl\{r\in\cL_z^\perp:\norm{v_{D_z}(r)-\lambda\tau_z}_{\infty,D_z}>\delta m^2\bigr\}\,.
+B_z(\delta)\coloneqq\bigl\{r\in\cL_z^\perp:\norm{v_{D_z}(r)-\lambda\tau_z}_{\infty,D_z}>\delta m^2\bigr\}
 \end{equation*}
+be the set of fractional parts for which $v_{D_z}(r)$ differs from $\lambda\tau_z$ by more than $\delta m^2$. By Lemma~\ref{lem:torsion}, $\lambda\tau_z$ is close to the function with $-\kappa\Delta=\lambda$ on $B_m(z)$ that vanishes on its boundary.
+
+The next proposition says that the slopes $b_z$ cannot place the fractional parts $r_z(b_z)$ in $B_z(\delta)$ at a positive fraction of the centers $z$ when the Haar laws $\mu_z$ give small mass to $B_z(\delta/2)$. The slopes are only required to lie in $\zeta m\Z^d$, to satisfy a bound and a Lipschitz bound in $z$, and to keep the total slope $R\nabla P_t(z/R)+b_z$ away from zero.
 
 \begin{proposition}\label{prop:exclude}
 Let $l$ and $y$ and $t$ and $P$ be as above, and let $K_0\subset B_l(y)$ be compact. Let $\lambda$ and $\alpha$ and $C_1$ and $c_1$ and $\zeta$ and $\delta$ be positive. There is $q_0>0$ such that for all large $m$ almost surely the following holds for all large $R$. There is no set $Z\subset\Z^d\cap RK_0$ with $\#Z\geq\alpha R^d$ and vectors $b_z\in\zeta m\Z^d$ for $z\in Z$ such that for all $z,w\in Z$
@@ -99,4 +98,4 @@ Let $l$ and $y$ and $t$ and $P$ be as above, and let $K_0\subset B_l(y)$ be comp
 \end{equation}
 \end{proposition}
 
-We prove Proposition~\ref{prop:split} in Section~\ref{sec:geometry}, Propositions~\ref{prop:exclude} and~\ref{prop:scalar} in Sections~\ref{sec:lists} and~\ref{sec:planes}, and Theorem~\ref{thm:local} in Section~\ref{sec:density}.
+We deduce Theorem~\ref{thm:ball} from Theorem~\ref{thm:local} in Section~\ref{sec:ball}, and Theorem~\ref{thm:local} from the three propositions in Section~\ref{sec:density}. We prove Proposition~\ref{prop:split} in Section~\ref{sec:geometry}, and Propositions~\ref{prop:exclude} and~\ref{prop:scalar} in Sections~\ref{sec:lists} and~\ref{sec:planes}.

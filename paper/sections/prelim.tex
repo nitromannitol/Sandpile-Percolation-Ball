@@ -5,9 +5,10 @@ This section collects the facts about the infinite cluster that the proofs use: 
 \subsection{Notation and conventions}\label{sec:notation}
 Fix $d\geq2$ and $p_c(d)<p<1$. Each bond of $\Z^d$ is open independently with probability $p$, and we write $\PP$ and $\EE$ for the law and its expectation. Almost surely there is a unique infinite open cluster $V$ by the proof of~\citet[Theorem~2]{BK89}, which applies to bond percolation, and $\theta\coloneqq\PP(0\in V)>0$. We write $x\sim y$ if $\{x,y\}$ is an open bond, and $\deg(x)$ for the number of open bonds at $x$. For a function $h$ on $V$ let
 \begin{equation*}
-Lh(x)\coloneqq\sum_{y\sim x}\bigl(h(x)-h(y)\bigr)\,.
+\Delta h(x)\coloneqq\sum_{y\sim x}\bigl(h(y)-h(x)\bigr)\,.
 \end{equation*}
-A \textbf{charge} is a finitely supported function $f\colon V\to\R$. It is \textbf{neutral} if $\sum_xf(x)=0$, and it has a \textbf{compact potential} if $f=Lw$ for a finitely supported function $w\colon V\to\R$. We write $\pp{f,h}\coloneqq\sum_xf(x)h(x)$. For an ordered pair $e=(x,y)$ of vertices of $V$ that are neighbors in $\Z^d$, joined by an open or a closed bond, let
+We also write $\Delta$ for the Laplacian of $\R^d$. It acts on functions of points $X\in\R^d$, so the function it is applied to shows which Laplacian is meant.
+A \textbf{charge} is a finitely supported function $f\colon V\to\R$. It is \textbf{neutral} if $\sum_xf(x)=0$, and it has a \textbf{compact potential} if $f=-\Delta w$ for a finitely supported function $w\colon V\to\R$. We write $\pp{f,h}\coloneqq\sum_xf(x)h(x)$. For an ordered pair $e=(x,y)$ of vertices of $V$ that are neighbors in $\Z^d$, joined by an open or a closed bond, let
 \begin{equation*}
 b_e\coloneqq\delta_x-\delta_y\quad\text{and}\quad D_eh\coloneqq h(x)-h(y)=\pp{b_e,h}\,.
 \end{equation*}
@@ -19,9 +20,9 @@ We use the following notation.
 \item Constants $C,c>0$ depend only on $d$ and $p$ and on fixed orders of approximation, and they may change from line to line. Subscripts indicate further dependence.
 \end{itemize}
 
-For a finite set $D\subset V$ let $\partial D$ be the set of vertices of $V\setminus D$ joined by an open bond to $D$. An equation $Lh=f$ on $D$ uses all open bonds at the vertices of $D$, including those to $\partial D$. Since $V$ is infinite and connected, the Dirichlet problem for $L$ on $D$ with prescribed values on $\partial D$ has a unique solution, and it obeys the maximum principle. The \textbf{torsion function} $\tau_D$ solves $L\tau_D=1$ on $D$ with $\tau_D=0$ on $\partial D$.
+For a finite set $D\subset V$ let $\partial D$ be the set of vertices of $V\setminus D$ joined by an open bond to $D$. An equation $\Delta h=f$ on $D$ uses all open bonds at the vertices of $D$, including those to $\partial D$. Since $V$ is infinite and connected, the Dirichlet problem for $\Delta$ on $D$ with prescribed values on $\partial D$ has a unique solution, and it obeys the maximum principle. The \textbf{torsion function} $\tau_D$ solves $-\Delta\tau_D=1$ on $D$ with $\tau_D=0$ on $\partial D$.
 
-Let $X_t$ be the continuous-time random walk on $V$ that crosses each open bond at rate one, so that its generator is $-L$. Let $\bar\sigma>0$ be the constant of~\citet[(9)]{DG21}, and let $\kappa\coloneqq\bar\sigma^2/2$ and $a\coloneqq\theta\kappa$. Let
+Let $X_t$ be the continuous-time random walk on $V$ that crosses each open bond at rate one, so that its generator is $\Delta$. Let $\bar\sigma>0$ be the constant of~\citet[(9)]{DG21}, and let $\kappa\coloneqq\bar\sigma^2/2$ and $a\coloneqq\theta\kappa$. Let
 \begin{equation}\label{eq:Gamma}
  \Gamma(r)\coloneqq-\frac{\log r}{2\pi a}\quad\text{for }d=2\quad\text{and}\quad
  \Gamma(r)\coloneqq\frac{r^{2-d}}{d(d-2)\omega_d a}\quad\text{for }d>2\,.
@@ -37,13 +38,13 @@ The maximum of finitely many minimal scales is a minimal scale. By a union bound
 \begin{equation}\label{eq:polylog}
  \PP\bigl(T(z)>(\log l)^C\text{ for some }z\in Q_{l^{C_0}}\bigr)\leq\exp\bigl(-(\log l)^4\bigr)\,,
 \end{equation}
-and for every $\mu>0$ the probability that $T(z)>l^\mu$ for some $z\in Q_{l^{C_0}}$ is at most $C_\mu\exp(-l^{c\mu})$. We write $\cP_l$ for a factor $(\log l)^C$, and we allow its exponent to increase finitely many times in the course of an argument. By~\eqref{eq:polylog} and the Borel--Cantelli lemma, for every countable family of minimal scales and every $C_0$, almost surely
+and for every $\mu>0$ the probability that $T(z)>l^\mu$ for some $z\in Q_{l^{C_0}}$ is at most $C_\mu\exp(-l^{c\mu})$. By~\eqref{eq:polylog} and the Borel--Cantelli lemma, for every countable family of minimal scales and every $C_0$, almost surely
 \begin{equation}\label{eq:as}
- \text{each minimal scale of the family is at most }\cP_l\text{ on }Q_{l^{C_0}}\text{ for all large }l\,,
+ \text{each minimal scale of the family is at most }(\log l)^C\text{ on }Q_{l^{C_0}}\text{ for all large }l\,,
 \end{equation}
-where the exponent of $\cP_l$ and the threshold for $l$ may depend on the minimal scale.
+where $C$ and the threshold for $l$ may depend on the minimal scale. As for other constants, the exponent $C$ of a factor $(\log l)^C$ may change from line to line.
 
-Since $0<p<1$, a change of finitely many bonds maps null events to null events, and so does a permutation of the coordinates. Hence there is an event of probability one, invariant under changes of finitely many bonds and under permutations of the coordinates, on which all almost sure statements of this paper hold. We work on this event throughout. On this event, every lemma below whose hypotheses bound minimal scales holds with constants that depend only on $d$ and $p$ and the orders of approximation, and not on the bond configuration.
+Since $0<p<1$, a change of finitely many bonds maps null events to null events~\citep[Lemma~2.1]{BCD25}, and so does a permutation of the coordinates. Hence there is an event of probability one, invariant under changes of finitely many bonds and under permutations of the coordinates, on which all almost sure statements of this paper hold. We work on this event throughout. On this event, every lemma below whose hypotheses bound minimal scales holds with constants that depend only on $d$ and $p$ and the orders of approximation, and not on the bond configuration.
 
 \subsection{Geometry of the cluster}
 The next lemma collects three properties of the cluster above a minimal scale: vertices in a ball are joined inside a larger ball, a vertex whose open cluster leaves a ball around it belongs to $V$, and $V$ has density $\theta$.
@@ -61,27 +62,27 @@ There is a minimal scale $T$ such that for every $z\in\Z^d$ and $s\geq T(z)$ the
 \end{lemma}
 
 \begin{proof}
-By~\citet[Definitions~1 and~2 and Proposition~1]{DG21}, the probability that a cube of side $t$ does not contain a crossing open cluster with all other open clusters in it of diameter less than $t/10$ is at most $C\exp(-ct)$. Consider the cubes centered at $z$ of sides $2^jt$ for $j\geq0$. If all of them have this property, then the crossing cluster of each cube has diameter larger than a tenth of the side of the next one, so it is contained in the crossing cluster of the next cube. Hence all these crossing clusters belong to $V$. An open path from a vertex in the middle half of such a cube to its boundary also belongs to its crossing cluster. Taking $t=s/\sqrt d$ gives~(b), and taking $t=8s$ gives~(a). The probability that one of these cubes fails is at most $C\exp(-ct)$, and this defines a minimal scale for~(a) and~(b). For~(c) we partition $B_1$, up to a boundary layer, into triadic cubes of side between $s^{-1/2}/3$ and $s^{-1/2}$. We apply~\citep[Proposition~11]{DG21} to the corresponding cubes of side between $s^{1/2}/3$ and $s^{1/2}$, with tolerance $s^{-1/8}$ for the proportion of their vertices in $V$. The variation of $\varphi$ on each cube and the cubes that meet $\partial B_1$ cost $Cs^{-1/2}(\norm\varphi_\infty+\norm{\nabla\varphi}_\infty)$. A union bound over the cubes and over dyadic ranges of $s$ defines a minimal scale for~(c).
+Parts~(a) and~(b) follow from~\citet[Definitions~1 and~2 and Proposition~1]{DG21}, applied to the cubes centered at $z$ of sides $2^jt$ for $j\geq0$, with $t=8s$ for~(a) and $t=s/\sqrt d$ for~(b). If each of these cubes contains a crossing open cluster and all other open clusters in it have diameter less than a tenth of its side, then these crossing clusters are nested and belong to $V$; see also~\citet[Proposition~2.3]{BCD25}. Part~(c) follows from~\citet[Proposition~11]{DG21}, applied with a union bound to cubes of side of order $s^{1/2}$ that cover $B_s(z)$ up to a boundary layer.
 \end{proof}
 
 We include the minimal scale of Lemma~\ref{lem:geometry} in all minimal scales below.
 
 \begin{lemma}\label{lem:paths}
-Suppose that all minimal scales in $Q_{2l}(z)$ are at most $\cP_l$. Then every ball of radius $\cP_l$ in $Q_l(z)$ meets $V$. Any two vertices $x,y\in V\cap Q_l(z)$ are joined by an open path of length at most $\cP_l(\abs{x-y}+1)$ in the $\cP_l$-neighborhood of the segment between them.
+Suppose that all minimal scales in $Q_{2l}(z)$ are at most $(\log l)^C$. Then every ball of radius $(\log l)^C$ in $Q_l(z)$ meets $V$. Any two vertices $x,y\in V\cap Q_l(z)$ are joined by an open path of length at most $(\log l)^C(\abs{x-y}+1)$ in the $(\log l)^C$-neighborhood of the segment between them.
 \end{lemma}
 
 \begin{proof}
-The first assertion follows from Lemma~\ref{lem:geometry}(c) with $s=\cP_l$ and a function $\varphi$ that is positive on $B_{1/2}$. We pick vertices of $V$ near the segment at mutual distance at most $\cP_l$, at most $\abs{x-y}+2$ of them. By Lemma~\ref{lem:geometry}(a), consecutive ones are joined by an open path in a ball of radius $\cP_l$, which has at most $\cP_l$ vertices.
+The first assertion follows from Lemma~\ref{lem:geometry}(c) with $s=(\log l)^C$ and a function $\varphi$ that is positive on $B_{1/2}$. We pick vertices of $V$ near the segment at mutual distance at most $(\log l)^C$, at most $\abs{x-y}+2$ of them. By Lemma~\ref{lem:geometry}(a), consecutive ones are joined by an open path in a ball of radius $(\log l)^C$, which has at most $(\log l)^C$ vertices.
 \end{proof}
 
 \subsection{The Green function}
 The next lemma constructs the Green function of $V$ and compares it with $\Gamma$.
 \begin{lemma}\label{lem:green}
-There are a function $g$ on $V\times V$ with $Lg(\cdot,y)=\delta_y$ for every $y\in V$ and a minimal scale $T$ such that
+There are a function $g$ on $V\times V$ with $-\Delta g(\cdot,y)=\delta_y$ for every $y\in V$ and a minimal scale $T$ such that
 \begin{equation}\label{eq:green}
  \bigl\lvert g(x,y)-\Gamma(x-y)\bigr\rvert\leq C\abs{x-y}^{2-d-1/2}\qquad\text{whenever }\abs{x-y}\geq T(y)\,.
 \end{equation}
-Moreover $g(x,y)=g(y,x)$, every open bond $e$ has $\abs{D_eg(\cdot,y)}\leq1$, and for every neutral charge $f$ the function $Gf\coloneqq\sum_yg(\cdot,y)f(y)$ is the unique function on $V$ that tends to zero at infinity and satisfies $L(Gf)=f$.
+Moreover $g(x,y)=g(y,x)$, every open bond $e$ has $\abs{D_eg(\cdot,y)}\leq1$, and for every neutral charge $f$ the function $Gf\coloneqq\sum_yg(\cdot,y)f(y)$ is the unique function on $V$ that tends to zero at infinity and satisfies $-\Delta(Gf)=f$.
 \end{lemma}
 
 \begin{proof}
@@ -89,7 +90,7 @@ The existence of $g$ and~\eqref{eq:green} are~\citep[Theorem~1.2]{DG21}, where i
 
 For the symmetry, let $D\subset V$ be finite and let $g_D$ be the Green function of $D$ with zero values on $\partial D$, which is symmetric. For a neutral charge $f$ supported in $D$ the function $\sum_{y}g_D(\cdot,y)f(y)-Gf$ is harmonic on $D$ and equals $-Gf$ on $\partial D$. Hence it tends to zero as $D$ increases to $V$. Let $f\coloneqq\delta_y-\delta_{y'}$ and $f'\coloneqq\delta_x-\delta_{x'}$. Then $\pp{f',Gf}=\pp{f,Gf'}$. Therefore $g(x,y)-g(y,x)=c(x)-c(y)$ for a function $c$ on $V$. Since $T(x)\leq\abs x^{1/2}$ for all large $\abs x$ by the Borel--Cantelli lemma, \eqref{eq:green} applied at $x$ and at $y$ gives $c(x)-c(y)\to0$ as $\abs x\to\infty$ for fixed $y$. Hence $c$ is constant.
 
-For the bound on the drops, let $e=(x,x')$ be an open bond with $g(x,y)>g(x',y)$. If $d>2$, then $g(\cdot,y)$ tends to zero at infinity and is positive by the minimum principle. If $d=2$, then $g(\cdot,y)$ tends to $-\infty$. In both cases the connected component $E$ of $\{g(\cdot,y)>g(x',y)\}$ that contains $x$ is finite. The sum of $Lg(\cdot,y)$ over $E$ is at most one and equals the sum of the positive drops of $g(\cdot,y)$ across the open bonds leaving $E$, one of which is $e$.
+For the bound on the drops, let $e=(x,x')$ be an open bond with $g(x,y)>g(x',y)$. If $d>2$, then $g(\cdot,y)$ tends to zero at infinity and is positive by the minimum principle. If $d=2$, then $g(\cdot,y)$ tends to $-\infty$. In both cases the connected component $E$ of $\{g(\cdot,y)>g(x',y)\}$ that contains $x$ is finite. The sum of $-\Delta g(\cdot,y)$ over $E$ is at most one and equals the sum of the positive drops of $g(\cdot,y)$ across the open bonds leaving $E$, one of which is $e$.
 \end{proof}
 
 For $l\geq1$ let $g_l\coloneqq g+\1_{\{d=2\}}(\log l)/(2\pi a)$. Then~\eqref{eq:green} gives $l^{d-2}g_l(x,y)=\Gamma((x-y)/l)+O(l^{d-2}\abs{x-y}^{2-d-1/2})$ whenever $\abs{x-y}\geq T(y)$. If $\abs{x-y}<T(y)$, we follow an open path from $x$ to the complement of $B_{T(y)}(y)$, which stays in $B_{CT(y)}(y)$ by Lemma~\ref{lem:geometry}(a), and use the bound on the drops. This gives
@@ -102,7 +103,7 @@ For $z\in\R^d$ and $r>0$ let
 \begin{equation*}
 \norm h_{r,z}\coloneqq\Bigl(\abs{B_r}^{-1}\sum_{x\in V\cap B_r(z)}h(x)^2\Bigr)^{1/2}\,,
 \end{equation*}
-and write $\norm h_{r}$ when $z=0$. A function $h$ is \textbf{harmonic} on a set $D\subset V$ if $Lh=0$ on $D$. For $k\geq0$ let $\mathcal A_k$ be the space of functions harmonic on $V$ with $\norm h_{r}=o(r^{k+1})$ as $r\to\infty$. Since the law of the bonds is invariant under permutations and reflections of the coordinates, the homogenized matrix of~\citet[Definition~5.1]{AD18} is a multiple of the identity. Hence the homogenized harmonic polynomials of~\citet[Theorem~2]{AD18} are the harmonic polynomials.
+and write $\norm h_{r}$ when $z=0$. A function $h$ is \textbf{harmonic} on a set $D\subset V$ if $\Delta h=0$ on $D$. For $k\geq0$ let $\mathcal A_k$ be the space of functions harmonic on $V$ with $\norm h_{r}=o(r^{k+1})$ as $r\to\infty$. Since the law of the bonds is invariant under permutations and reflections of the coordinates, the homogenized matrix of~\citet[Definition~5.1]{AD18} is a multiple of the identity. Hence the homogenized harmonic polynomials of~\citet[Theorem~2]{AD18} are the harmonic polynomials.
 
 We fix a basis of the space of harmonic polynomials on $\R^d$ that consists of homogeneous polynomials with coefficients bounded by one and contains the constant $1$ and the coordinate functions $X_1,\dots,X_d$. By~\citet[Theorem~2]{AD18}, for each $k$ there are $\delta_k>0$ and a minimal scale $T_k$ with the following properties, for every $z\in\Z^d$. For each element $P$ of the basis of degree $j\leq k$ there is $\widetilde P_z\in\mathcal A_k$ with
 \begin{equation}\label{eq:lift}
@@ -132,7 +133,7 @@ Let $x\in V$ and $l\geq2T(x)+2$, let $h$ be harmonic on $V\cap B_l(x)$ and let $
 \end{lemma}
 
 \begin{proof}
-By~\eqref{eq:ad} with $k=1$ there is $Q\in\mathcal A_1$ with $\norm{h-Q}_{r,x}\leq C(r/l)^2\norm h_{l,x}$ for $T(x)\leq r\leq l/2$. We write $Q=c'+\sum_iA_i(\widetilde{X_i})_x$ with $c'\in\R$ and $A\in\R^d$. By~\eqref{eq:norm-equiv} at radius $l/2$ we get $\abs{c'}+l\abs A\leq C\norm Q_{l/2,x}\leq C\norm h_{l,x}$. The function $(\widetilde{X_i})_x$ differs from $\Phi_i$ by a constant, so $Q=c+A\cdot(\Phi-\Phi(x))$ for some $c\in\R$. A single value is at most $\abs{B_{T(x)+1}}^{1/2}$ times the norm at radius $T(x)+1$, and $y\in B_{T(x)+1}(x)$. Hence $\abs{h(x)-c}+\abs{D_e(h-Q)}\leq CT(x)^{d/2+2}l^{-2}\norm h_{l,x}$, which gives~\eqref{eq:diff}. By~\eqref{eq:lift} at radius $T(x)+1$, the values of $(\widetilde{X_i})_x$ at $x$ and $y$ are at most $CT(x)^{d/2+1}$. This bounds $\xi_e=D_e\Phi$. Moreover $c=c'+\sum_iA_i(\widetilde{X_i})_x(x)$, so $\abs{c-c'}\leq CT(x)^{d/2+1}l^{-1}\norm h_{l,x}$. Together these bounds give $\abs{h(x)}\leq CT(x)^C\norm h_{l,x}$.
+This is~\eqref{eq:ad} with $k=1$, that is~\citet[Theorem~2(iii)]{AD18}, evaluated at a single bond as in~\citet[Remark~1.1]{AD18}, which also gives the bound on $\xi_e$. The function $Q\in\mathcal A_1$ of~\eqref{eq:ad} has the form $c+A\cdot(\Phi-\Phi(x))$ with $c\in\R$ and $A\in\R^d$. The bound on $A$ is~\eqref{eq:norm-equiv} at radius $l/2$, and a single value is at most $\abs{B_{T(x)+1}}^{1/2}$ times the norm at radius $T(x)+1$.
 \end{proof}
 
 The next lemma turns the bound~\eqref{eq:lift} into a bound in the supremum norm.
@@ -141,25 +142,20 @@ For each $k$ there are $\mu,\delta'>0$ with the following property for all large
 \end{lemma}
 
 \begin{proof}
-Let $x\in V\cap B_l(z)$ and $r\coloneqq l^{1-\alpha}$ with $0<\alpha<1$. We apply Lemma~\ref{lem:diff} to the harmonic function $h\coloneqq\widetilde P_z-P(x-z)$ at radius $r$. Since $B_r(x)\subset B_{2l}(z)$, and since $V\cap B_r(x)$ has at most $C\abs{B_r}$ points, \eqref{eq:lift} gives
-\begin{equation*}
-\norm h_{r,x}\leq\Bigl(\frac{2l}r\Bigr)^{d/2}\norm{\widetilde P_z-P(\cdot-z)}_{2l,z}+C\sup_{B_r(x)}\abs{P(\cdot-z)-P(x-z)}
- \leq Cl^j\bigl(l^{d\alpha/2-\delta_k}+l^{-\alpha}\bigr)\,.
-\end{equation*}
-We choose $\alpha$ with $d\alpha<\delta_k$ and then $\mu$ small, so that the factor $T(x)^C\leq l^{C\mu}$ from Lemma~\ref{lem:diff} is absorbed.
+We apply Lemma~\ref{lem:diff} at radius $l^{1-\alpha}$ around each point $x\in V\cap B_l(z)$ to the function $\widetilde P_z-P(x-z)$, whose norm we bound by~\eqref{eq:lift}, and we choose $\alpha$ small and then $\mu$ small. This is the passage from $L^2$ to $L^\infty$ of~\citet[Remark~1.1]{AD18}.
 \end{proof}
 
 \subsection{Poisson equations}\label{sec:poisson}
 We first identify the scaling limits of the potentials of bounded charges.
 \begin{lemma}\label{lem:potential}
-Let $M,C_1<\infty$. For $l\to\infty$ along a sequence let $z_l\in\R^d$ be such that all minimal scales in $Q_{2C_1l}(z_l)$ are at most $\cP_l$, and let $\sigma_l\colon V\to[-M,M]$ be supported in $B_{C_1l}(z_l)$. Suppose that the measures $l^{-d}\sum_y\sigma_l(y)\delta_{(y-z_l)/l}$ converge weakly to $f\dd X$. Then
+Let $M,C_1<\infty$. For $l\to\infty$ along a sequence let $z_l\in\R^d$ be such that all minimal scales in $Q_{2C_1l}(z_l)$ are at most $(\log l)^C$, and let $\sigma_l\colon V\to[-M,M]$ be supported in $B_{C_1l}(z_l)$. Suppose that the measures $l^{-d}\sum_y\sigma_l(y)\delta_{(y-z_l)/l}$ converge weakly to $f\dd X$. Then
 \begin{equation*}
 \sup_{x\in V\cap B_{C_1l}(z_l)}\Bigl\lvert l^{-2}\sum_yg_l(x,y)\sigma_l(y)-\int\Gamma\Bigl(\frac{x-z_l}l-Y\Bigr)f(Y)\dd Y\Bigr\rvert\longrightarrow0\,.
 \end{equation*}
 \end{lemma}
 
 \begin{proof}
-Let $0<\eps<1$. The terms with $\abs{x-y}<T(y)$ contribute $O(l^{-2}\cP_l)$ by~\eqref{eq:green-near}. By~\eqref{eq:green}, the terms with $T(y)\leq\abs{x-y}\leq\eps l$ contribute $O(\eps^2(1+\abs{\log\eps}))$, which we see by summing over dyadic annuli. On the remaining terms $l^{d-2}g_l(x,y)=\Gamma((x-y)/l)+O_\eps(l^{-1/2})$. Let $\chi$ be a smooth function on $[0,\infty)$ that vanishes on $[0,1/2]$ and equals one on $[1,\infty)$. The functions $Y\mapsto\Gamma(X-Y)\chi(\abs{X-Y}/\eps)$ form an equicontinuous family on $B_{C_1}$ as $X$ ranges over $\overline B_{C_1}$. Weak convergence of measures with bounded total variation is uniform on such a family. The same cutoff costs $O(\eps^2(1+\abs{\log\eps}))$ in the integral. We let $l\to\infty$ and then $\eps\to0$.
+Let $0<\eps<1$. The terms with $\abs{x-y}<T(y)$ contribute $O(l^{-2}(\log l)^C)$ by~\eqref{eq:green-near}. By~\eqref{eq:green}, the terms with $T(y)\leq\abs{x-y}\leq\eps l$ contribute $O(\eps^2(1+\abs{\log\eps}))$, which we see by summing over dyadic annuli. On the remaining terms $l^{d-2}g_l(x,y)=\Gamma((x-y)/l)+O_\eps(l^{-1/2})$. Let $\chi$ be a smooth function on $[0,\infty)$ that vanishes on $[0,1/2]$ and equals one on $[1,\infty)$. The functions $Y\mapsto\Gamma(X-Y)\chi(\abs{X-Y}/\eps)$ form an equicontinuous family on $B_{C_1}$ as $X$ ranges over $\overline B_{C_1}$. Weak convergence of measures with bounded total variation is uniform on such a family. The same cutoff costs $O(\eps^2(1+\abs{\log\eps}))$ in the integral. We let $l\to\infty$ and then $\eps\to0$.
 \end{proof}
 
 The next lemma shows that the torsion function of a large ball is close to a paraboloid.
@@ -182,23 +178,23 @@ The function $F$ is radial and Lipschitz, and $-a\Delta F=\theta\1_{B_1}$. Since
 
 The next lemma bounds the drops of a function by its oscillation and its Laplacian.
 \begin{lemma}\label{lem:poisd}
-Suppose that all minimal scales in $Q_{4s}(x)$ are at most $\cP_s$. Then for every function $h$ on $V$ and every pair $e=(x,y)$,
+Suppose that all minimal scales in $Q_{4s}(x)$ are at most $(\log s)^C$. Then for every function $h$ on $V$ and every pair $e=(x,y)$,
 \begin{equation*}
-\abs{D_eh}\leq\cP_s\bigl(s^{-1}\osc_{V\cap B_s(x)}h+s\norm{Lh}_{\infty,V\cap B_s(x)}\bigr)\,.
+\abs{D_eh}\leq(\log s)^C\bigl(s^{-1}\osc_{V\cap B_s(x)}h+s\norm{\Delta h}_{\infty,V\cap B_s(x)}\bigr)\,.
 \end{equation*}
 \end{lemma}
 
 \begin{proof}
-Let $s_i\coloneqq2^{-i}s$ for $1\leq i\leq I$, where $I$ is the largest index with $s_I\geq\cP_s$. Let $h_i$ be harmonic on $D_i\coloneqq V\cap B_{s_i}(x)$ with $h_i=h$ on $\partial D_i$. By the maximum principle and Lemma~\ref{lem:torsion}, $\abs{h-h_i}\leq Cs_i^2\norm{Lh}_{\infty,V\cap B_s(x)}$ on $D_i$. We write
+Let $s_i\coloneqq2^{-i}s$ for $1\leq i\leq I$, where $I$ is the largest index with $s_I\geq(\log s)^C$. Let $h_i$ be harmonic on $D_i\coloneqq V\cap B_{s_i}(x)$ with $h_i=h$ on $\partial D_i$. By the maximum principle and Lemma~\ref{lem:torsion}, $\abs{h-h_i}\leq Cs_i^2\norm{\Delta h}_{\infty,V\cap B_s(x)}$ on $D_i$. We write
 \begin{equation*}
 D_eh=D_eh_1+\sum_{i=1}^{I-1}D_e(h_{i+1}-h_i)+D_e(h-h_I)\,.
 \end{equation*}
-Lemma~\ref{lem:diff} at radius $s_1$, applied to $h_1-h(x)$, bounds the first term by $\cP_ss^{-1}\osc_{V\cap B_s(x)}h$. Lemma~\ref{lem:diff} at radius $s_{i+1}$ bounds the term of index $i$ by $\cP_ss_i\norm{Lh}_{\infty,V\cap B_s(x)}$. The last term is at most $2Cs_I^2\norm{Lh}_{\infty,V\cap B_s(x)}$. Summing the geometric series proves the lemma.
+Lemma~\ref{lem:diff} at radius $s_1$, applied to $h_1-h(x)$, bounds the first term by $(\log s)^Cs^{-1}\osc_{V\cap B_s(x)}h$. Lemma~\ref{lem:diff} at radius $s_{i+1}$ bounds the term of index $i$ by $(\log s)^Cs_i\norm{\Delta h}_{\infty,V\cap B_s(x)}$. The last term is at most $2Cs_I^2\norm{\Delta h}_{\infty,V\cap B_s(x)}$. Summing the geometric series proves the lemma.
 \end{proof}
 
 The next lemma identifies the scaling limits of solutions of Poisson equations with bounded right sides on large balls.
 \begin{lemma}\label{lem:dirichlet}
-For $l\to\infty$ along a sequence let $z_l\in\R^d$ be such that for every $k$ and all large $l$ all minimal scales and $T_k$ are at most $\cP_l$ in $Q_{8l}(z_l)$, where the exponent of $\cP_l$ may depend on $k$. Let $D_l\coloneqq V\cap B_l(z_l)$, let $\sigma_l\colon V\to[-M,M]$ be supported in $D_l$, and let $h_l$ satisfy $Lh_l=\sigma_l$ on $D_l$. Suppose that $l^{-2}h_l(x)-\psi((x-z_l)/l)\to0$ uniformly for $x\in\partial D_l$, for a continuous function $\psi$ on $\overline B_2$. Suppose also that $l^{-d}\sum_y\sigma_l(y)\delta_{(y-z_l)/l}$ converges weakly to $f\dd X$. Let $W$ be the continuous function on $\overline B_1$ with $-a\Delta W=f$ in $B_1$ and $W=\psi$ on $\partial B_1$. Then
+For $l\to\infty$ along a sequence let $z_l\in\R^d$ be such that for every $k$ and all large $l$ all minimal scales and $T_k$ are at most $(\log l)^C$ in $Q_{8l}(z_l)$, where the exponent of $(\log l)^C$ may depend on $k$. Let $D_l\coloneqq V\cap B_l(z_l)$, let $\sigma_l\colon V\to[-M,M]$ be supported in $D_l$, and let $h_l$ satisfy $-\Delta h_l=\sigma_l$ on $D_l$. Suppose that $l^{-2}h_l(x)-\psi((x-z_l)/l)\to0$ uniformly for $x\in\partial D_l$, for a continuous function $\psi$ on $\overline B_2$. Suppose also that $l^{-d}\sum_y\sigma_l(y)\delta_{(y-z_l)/l}$ converges weakly to $f\dd X$. Let $W$ be the continuous function on $\overline B_1$ with $-a\Delta W=f$ in $B_1$ and $W=\psi$ on $\partial B_1$. Then
 \begin{equation}\label{eq:dirichlet}
  \sup_{x\in D_l}\bigl\lvert l^{-2}h_l(x)-W\bigl((x-z_l)/l\bigr)\bigr\rvert\longrightarrow0\,,
 \end{equation}

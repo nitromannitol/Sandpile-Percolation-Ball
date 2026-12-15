@@ -6,13 +6,13 @@ On $\Z^d$, \citet{PS13} proved that the rescaled stabilizations $\eta_n(n^{1/d}\
 
 \subsection{Main results}\label{sec:results}
 
-Fix $d\geq2$ and $p_c(d)<p<1$. Each bond of $\Z^d$ is \textbf{open} independently with probability $p$, and $V$ denotes the \textbf{infinite cluster}, the infinite connected set of vertices joined by open bonds, which is unique almost surely. We write $x\sim y$ if $\{x,y\}$ is an open bond, and the \textbf{Laplacian} of a function $h$ on $V$ is $Lh(x)\coloneqq\sum_{y\sim x}(h(x)-h(y))$. Let $\theta\coloneqq\PP(0\in V)$. The random walk on $V$ that crosses each open bond at rate one converges, after diffusive rescaling, to a Brownian motion with generator $\kappa\Delta$ for a deterministic $\kappa>0$~\citep{BB07,MP07}. Let $a\coloneqq\theta\kappa$ and $\omega_d\coloneqq\abs{B_1}$.
+Fix $d\geq2$ and $p_c(d)<p<1$. Each bond of $\Z^d$ is \textbf{open} independently with probability $p$, and $V$ denotes the \textbf{infinite cluster}, the infinite connected set of vertices joined by open bonds, which is unique almost surely. We write $x\sim y$ if $\{x,y\}$ is an open bond, and the \textbf{Laplacian} of a function $h$ on $V$ is $\Delta h(x)\coloneqq\sum_{y\sim x}(h(y)-h(x))$. Let $\theta\coloneqq\PP(0\in V)$. The random walk on $V$ that crosses each open bond at rate one converges, after diffusive rescaling, to a Brownian motion on $\R^d$ with generator $\kappa\Delta$ for a deterministic $\kappa>0$~\citep[(4)]{DG21}. For the walks with other clocks see~\citet{BB07} and~\citet{MP07}. Let $a\coloneqq\theta\kappa$ and $\omega_d\coloneqq\abs{B_1}$.
 
 We place $n$ grains at $o\in V$. On $V$ the sandpile $n\delta_o$ stabilizes, and its odometer function $u_n$ and its stabilization $\eta_n$ satisfy
 \begin{equation*}
- \eta_n=n\delta_o-Lu_n\,.
+ \eta_n=n\delta_o+\Delta u_n\,.
 \end{equation*}
-Let $R\coloneqq n^{1/d}$ and $X_x\coloneqq(x-o)/R$. Let $g$ be the Green function of $L$ on $V$, normalized at infinity by the function $\Gamma$ below, and let $g_R\coloneqq g+\1_{\{d=2\}}(\log R)/(2\pi a)$. Our main result says that, after rescaling by $R$, the grains fill a Euclidean ball with a deterministic density, and it gives the limit of the odometer function, including near the source.
+Let $R\coloneqq n^{1/d}$ and $X_x\coloneqq(x-o)/R$. Our main result says that, after rescaling by $R$, the grains fill a Euclidean ball with a deterministic density, and it gives the limit of the odometer function.
 
 \begin{theorem}\label{thm:ball}
 There is a deterministic $\rho=\rho(d,p)>0$ with the following properties. Let $b\coloneqq(\omega_d\rho)^{-1/d}$. Almost surely, as $n\to\infty$:
@@ -23,7 +23,7 @@ There is a deterministic $\rho=\rho(d,p)>0$ with the following properties. Let $
  \{X_x:u_n(x)>0\}\to\overline B_b\quad\text{and}\quad\{X_x:\eta_n(x)>0\}\to\overline B_b\,,
 \end{equation}
 where the last two limits are in the Hausdorff distance. For every $0<\eps<b$, eventually every $x\in V$ with $\abs{X_x}<b-\eps$ topples.
-\item \underline{\emph{Odometer function}}: we have $R^{-2}u_n(x)\to U(X_x)$ locally uniformly off the origin on $V$, where, with $r\coloneqq\abs X$,
+\item \underline{\emph{Odometer function}}: for every $\eps>0$ we have $R^{-2}u_n(x)\to U(X_x)$ uniformly over $x\in V$ with $\abs{X_x}\geq\eps$, where, with $r\coloneqq\abs X$,
 \begin{equation}\label{eq:profile}
  U(X)\coloneqq
  \begin{cases}
@@ -36,20 +36,15 @@ where the last two limits are in the Hausdorff distance. For every $0<\eps<b$, e
  \dfrac{r^{2-d}}{d(d-2)\omega_d a}\,,&d>2\,.
  \end{cases}
 \end{equation}
-\item \underline{\emph{Near the source}}: the rescaled odometer functions diverge along every sequence $X_x\to0$. More precisely, uniformly on $V$, including at the source,
-\begin{equation}\label{eq:pole}
- R^{-2}u_n(x)-R^{d-2}g_R(x,o)=(U-\Gamma)(X_x)+o(1)\,,
-\end{equation}
-with the continuous extension of $U-\Gamma$ at zero.
 \end{enumerate}
-For every $C>0$, these assertions hold simultaneously for all $o\in V$ with $\abs o\leq CR$.
+For every $C>0$, these limits are uniform over $o\in V$ with $\abs o\leq CR$.
 \end{theorem}
 
 The constant $\rho$ is the number of grains per unit volume of $\R^d$, and $\lambda\coloneqq\rho/\theta$ is the number of grains per vertex of $V$. Theorem~\ref{thm:ball} identifies $U$ as the solution of the obstacle problem $-a\Delta U=\delta_0-\rho\1_{\{U>0\}}$, whose solution is radial. It proves the conjecture of \citet*{BCD25}.
 
 \subsection{The sandpile on the integer lattice}\label{sec:results-zd}
 
-On $\Z^d$, let $\Delta$ denote the Laplacian $\Delta\varphi(x)\coloneqq\sum_{\abs{y-x}=1}(\varphi(y)-\varphi(x))$, so that $\eta_n=n\delta_0+\Delta u_n$ for the sandpile started from $n$ grains at the origin. By a theorem of \citet{PS13}, the functions $n^{-2/d}u_n(n^{1/d}\,\cdot\,)$ converge locally uniformly on $\R^d\setminus\{0\}$ to a continuous function $U$ with compact support. We write points of $\R^d$ as $(x_1,z)$ with $z\in\R^{d-1}$. Our second result shows that the support of $U$ is flat near its coordinate poles.
+On $\Z^d$, where every bond is open, the Laplacian is $\Delta\varphi(x)=\sum_{\abs{y-x}=1}(\varphi(y)-\varphi(x))$, and $\eta_n=n\delta_0+\Delta u_n$ for the sandpile started from $n$ grains at the origin. By a theorem of \citet{PS13}, the functions $n^{-2/d}u_n(n^{1/d}\,\cdot\,)$ converge locally uniformly on $\R^d\setminus\{0\}$ to a continuous function $U$ with compact support. We write points of $\R^d$ as $(x_1,z)$ with $z\in\R^{d-1}$. Our second result shows that the support of $U$ is flat near its coordinate poles.
 
 \begin{theorem}\label{thm:zd}
 Let $d\geq2$, let $K\coloneqq\overline{\{U>0\}}$, and let $r_K\coloneqq\max_{x\in K}x_1$. Then:
@@ -63,29 +58,31 @@ Let $d\geq2$, let $K\coloneqq\overline{\{U>0\}}$, and let $r_K\coloneqq\max_{x\i
 In particular, for each $i$ and each sign, $K\cap\{\pm x_i=r_K\}$ contains a relatively open subset of the hyperplane $\{\pm x_i=r_K\}$, and $K$ is not a Euclidean ball.
 \end{theorem}
 
-Near the point $r_K\mathbf e_1$, the limit $U$ depends only on the depth $t$ below the supporting hyperplane $\{x_1=r_K\}$. Theorem~\ref{thm:zd} proves that the limit shape on $\Z^d$ is not a ball. Figure~\ref{fig:sandpile} shows both sandpiles for the same number of grains.
+Near the point $r_K\mathbf e_1$, the limit $U$ depends only on the depth $t$ below the supporting hyperplane $\{x_1=r_K\}$. In two dimensions, \citet{Kal26} proved that the limit shape is not a disk: near each point where its boundary meets a coordinate axis, it agrees with a half-plane. His result also covers constant initial heights at most two. Theorem~\ref{thm:zd} gives these flat pieces of the boundary in every dimension. Figure~\ref{fig:sandpile} shows both sandpiles for the same number of grains.
 
 \subsection{Proof overview}\label{sec:overview}
 
-The proof of Theorem~\ref{thm:ball} rests on Theorem~\ref{thm:local}. For one deterministic $\lambda>0$, every continuous scaling limit $W$ of integer functions $v$ on $V$ whose Laplacians $Lv$ are stable sandpiles with no forbidden subconfiguration (Section~\ref{sec:sandpile}) solves
+The proof of Theorem~\ref{thm:ball} rests on Theorem~\ref{thm:local}, which says that sandpiles on $V$ have one density. For one deterministic $\lambda>0$, every continuous scaling limit $W$ of integer functions $v$ on $V$ for which $-\Delta v$ is a stable sandpile with no forbidden subconfiguration (Section~\ref{sec:sandpile}) solves
 \begin{equation*}
  -\kappa\Delta W=\lambda\,.
 \end{equation*}
-On $\Z^d$, the corresponding limits solve a fully nonlinear equation~\citep{PS13}, and the density of the sandpile depends on the Hessian of $W$. On $V$, we show that the disorder makes this dependence disappear. Given Theorem~\ref{thm:local}, the limit of the rescaled odometer functions solves the obstacle problem above, whose unique solution is the radial function $U$ of~\eqref{eq:profile}; we carry out this deduction in Section~\ref{sec:ball}. We prove Theorem~\ref{thm:local} in four steps.
-\begin{enumerate}
-\item We compare functions through their fractional parts (Section~\ref{sec:sandpile}). If two real functions $v$ and $v'$ on a finite set $D$ have the same fractional parts, and their Laplacians are stable sandpiles with no forbidden subconfiguration, then Lemma~\ref{lem:mp} shows that
+Where every vertex topples, $v=-u_n$ is such a function. Hence the limit of the rescaled odometer functions solves the obstacle problem stated after Theorem~\ref{thm:ball}, with $\rho=\theta\lambda$, and its unique solution is the radial function $U$ of~\eqref{eq:profile}. We carry out this deduction in Section~\ref{sec:ball}. On $\Z^d$ the corresponding limits solve a fully nonlinear equation~\citep{PS13}, and the density of the sandpile depends on the Hessian of $W$. On $V$ the disorder makes this dependence disappear.
+
+Our starting point is the comparison principle of~\citet{BR21}. Let $D$ be finite, and let $v$ and $v'$ be real functions on $D\cup\partial D$ whose difference is integer valued, such that $-\Delta v$ and $-\Delta v'$ are stable sandpiles with no forbidden subconfiguration. Then
 \begin{equation*}
- \min_{\partial D}(v-v')\leq v-v'\leq\max_{\partial D}(v-v')\quad\text{on }D\,.
+ \min_{\partial D}(v-v')\leq v-v'\leq\max_{\partial D}(v-v')\quad\text{on }D
 \end{equation*}
-Subtracting a real harmonic function from $v$ preserves its Laplacian and changes its fractional parts.
-\item We randomize the fractional parts by $c+s\Phi_2$, where $\Phi_2$ is the second harmonic coordinate of $V$ and $c$ and $s$ are uniform. As the range of $s$ grows, the fractional parts on a finite set converge to the Haar measure on the annihilator of the integer charges with compact potentials. Proposition~\ref{prop:scalar}, which we prove in Sections~\ref{sec:lists} and~\ref{sec:planes}, characterizes these charges by their pairing with $\Phi_2$. On balls centered on a line parallel to the first coordinate axis, these charges split into local pieces by Proposition~\ref{prop:split}, which we prove in Section~\ref{sec:geometry}, so the limiting fractional parts are independent on distant balls.
-\item The sandpile itself does not have random fractional parts. At a point where $-\kappa\Delta W\neq\lambda$, its fractional parts, shifted by the harmonic functions that the sandpile selects through its supporting slopes, would fail a test at many centers, while the Haar laws pass this test with high probability. Proposition~\ref{prop:exclude}, which we prove in Sections~\ref{sec:lists} and~\ref{sec:planes}, rules this out.
-\item The independence of Step~2 lets us select one density $\lambda$ by a median argument, and Steps~1 to~3 then prove Theorem~\ref{thm:local} (Section~\ref{sec:density}).
+by Lemma~\ref{lem:mp}. Hence such a function $v$ is determined on $D$, up to its oscillation on $\partial D$, by its fractional parts. Subtracting a real harmonic function $h$ from $v$ does not change $-\Delta v$ and replaces the fractional parts by those of $v-h$. We prove Theorem~\ref{thm:local} in four steps.
+\begin{enumerate}
+\item We show that the fractional parts of harmonic functions on $V$ look random. Let $\Phi_2$ be the second harmonic coordinate of $V$, and let $c$ and $s$ be uniform on $[0,1]$ and on a long interval. On a finite set, the law of the fractional parts of $c+s\Phi_2$ converges to the Haar measure on the group of real functions modulo one that annihilate every integer charge with a compact potential (Section~\ref{sec:density-shift}). Proposition~\ref{prop:scalar} identifies these charges: a neutral integer charge has a compact potential if and only if its pairing with $\Phi_2$ vanishes. This fails on $\Z^d$, where $\Phi_2(x)=x_2$ and the charge $\delta_0-\delta_{\mathbf e_1}$ pairs to zero with $x_2$ but has no compact potential. We prove Proposition~\ref{prop:scalar} in Sections~\ref{sec:lists} and~\ref{sec:planes}.
+\item We select the density. On balls centered on a line parallel to $\mathbf e_1$ and far apart, every integer charge with a compact potential splits into such charges near each ball by Proposition~\ref{prop:split}, which we prove in Section~\ref{sec:geometry}. Hence the Haar laws on these balls are independent. A median argument then gives one $\lambda$ such that, for Haar distributed fractional parts on a ball, the corresponding sandpile has density close to $\lambda$ with probability close to one (Proposition~\ref{prop:median}).
+\item We show that the sandpile cannot select atypical fractional parts. Suppose that $-\kappa\Delta W\neq\lambda$ near a point. Touching $W$ by paraboloids with many slopes gives many centers $z$ and slopes $b_z$ at which the fractional parts of $v$, after we subtract the macroscopic profile and the tilt by $b_z$, give a sandpile on the ball around $z$ whose density is not $\lambda$. These fractional parts are chosen by $v$ through the slopes $b_z$ and are not sampled from the Haar laws. Proposition~\ref{prop:exclude} shows that they cannot be atypical for the Haar laws at a positive fraction of the centers. We prove it in Sections~\ref{sec:lists} and~\ref{sec:planes}.
+\item Steps~1 to~3 prove Theorem~\ref{thm:local} (Section~\ref{sec:density}).
 \end{enumerate}
 
-The proof of Proposition~\ref{prop:exclude} expands the test in Fourier modes. Each mode gives a charge near a line whose potential is harmonic away from the line. We follow the energy of this potential on parallel planes, use an approximate log-convexity of this energy to choose a plane, and change many bonds on that plane. On the infinite cluster the bonds are independent, and these changes make the Fourier mode cancel. On $\Z^d$ there are no bonds to change, and Theorem~\ref{thm:zd} shows that the conclusion of Theorem~\ref{thm:ball} fails there.
+The percolation randomness enters the proof of Proposition~\ref{prop:exclude}. We majorize the indicator of the atypical fractional parts by a trigonometric polynomial and expand it in Fourier modes. Each mode gives a charge near a line whose potential is harmonic away from the line. We follow the energy of this potential on parallel planes, use an approximate log-convexity of this energy to choose a plane, and resample many bonds on that plane. On the infinite cluster the bonds are independent, and the resampling makes each Fourier mode cancel. On $\Z^d$ there are no bonds to resample, and Theorem~\ref{thm:zd} shows that the conclusion of Theorem~\ref{thm:ball} fails there.
 
-The proof of Proposition~\ref{prop:split} shows that a compact potential cannot have a large outer boundary far from its charges. Deleting a bond that carries current changes the graph, and we show that few original graphs produce the same changed graph. The potentials observed in balls near the deleted bonds determine the original graph, and we select few of these observations with the method of \citet*{BSS12}.
+The proof of Proposition~\ref{prop:split} shows that a compact potential cannot have a large outer boundary far from its charges. Deleting a bond that carries current changes the graph, and we show that few original graphs produce the same changed graph. The potentials observed in balls near the deleted bonds determine the original graph, and we select few of these observations with the method of~\citet*{BSS12}.
 
 \subsection{The proof on the integer lattice}\label{sec:overview-zd}
 
@@ -99,3 +96,7 @@ We prove Theorem~\ref{thm:zd} in Section~\ref{sec:zd}, in four steps.
 \end{equation*}
 \item Let $h>0$, and let $\psi$ be an integer function with nonpositive Laplacian. The infimal convolution of $h^2\psi(\cdot/h)$ with $\abs X^2/2$, minus half the squared distance to $h\Z^d$, is concave. We apply this to $u_n$ minus an integer quadratic in the depth. In the limit, the infimal convolution of $U(r_K-t,z)-(2d-1)t_+^2/2$ with $\abs X^2/2$ is concave and nonnegative near the origin and vanishes there, and this forces~\eqref{eq:collar}.
 \end{enumerate}
+
+\subsection*{Use of artificial intelligence}
+
+The results of this paper and their proofs were found entirely by AI. GPT-6.3~Astra found the proofs and wrote the first version of the paper, and Claude Opus~5.5 helped revise the exposition. The author takes responsibility for the mathematical content and presentation.
