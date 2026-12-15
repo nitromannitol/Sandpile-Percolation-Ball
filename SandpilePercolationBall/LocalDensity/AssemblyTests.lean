@@ -110,7 +110,7 @@ theorem coe_clusterBallAt_smul_eq {ω : Config d} {R : ℝ} (hR : 0 < R) (X₀ :
   exact mem_clusterBallAt_smul_iff hR
 
 /-- The Laplacian of `ε (v - H)` on the scaled ball is bounded by `2 d + |t|` when `v` is stable
-there and `L H = t`. -/
+there and `-Δ H = t`. -/
 theorem abs_laplacian_const_mul_sub_le {ω : Config d} {Dom : Set (Site d)} {v : Site d → ℤ}
     {H : Site d → ℝ} {ε t : ℝ} (hε : ε = 1 ∨ ε = -1) (hst : IsStableOn ω (laplacian ω v) Dom)
     (hH : ∀ x ∈ Dom, laplacian ω H x = t) {y : Site d} (hy : y ∈ Dom) :
