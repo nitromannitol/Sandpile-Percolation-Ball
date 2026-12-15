@@ -1,21 +1,21 @@
 import SandpilePercolationBall.Percolation.CancelFiniteCoreNumeric
 
 /-!
-# The error budget of the finite-volume cancellation step
+# The error budget of the cancellation step in a ball
 
-Section 5 of the proof, the estimate `(cancel)` for the phase of `(finiteF)`: the comparisons of
-the error budget of the endpoint replacement at one reveal, stated for real numbers. Write
-`X = 2 P_K ρ (1 + B)²`, `Y = 2 P ρ (1 + B)²` for the perturbation factors of the killed and the
-mixed kernel, `ε_r = 1 / (16 (κ + 1) (n + 1))` for the admissible relative error, `T ≥ c_F R` for
-the size of the slope and `|g₁| ≥ W / (C₅ P_D²)` for the local gradient. Then:
+The comparisons of the error budget of the replacement of endpoints for the cancellation estimate
+for sums of charges, stated for real numbers. Write `X = 2 P_K ρ (1 + B)²`,
+`Y = 2 P ρ (1 + B)²` for the perturbation factors of the kernel of the Green function of the ball
+and of the mixed kernel, `ε_r = 1 / (16 (κ + 1) (n + 1))` for the admissible relative error,
+`T ≥ c_F R` for the size of the slope and `|g₁| ≥ W / (C₅ P_D²)` for the local gradient. Then:
 
 * the drops: `X (M_U + e_U) + e_U + Y M_U ≤ ε_r c |g₁| / 2` (`cancelFinite_relU`), using
   `8 C₅ P_D² e_U ≤ ε_r c W` (`cancelFinite_errU_le`);
-* the tangent part: `X (E + M_h) + E + Y M_h ≤ T c / 16` (`cancelFinite_eta_one`), using
+* the drops of `H`: `X (E + M_h) + E + Y M_h ≤ T c / 16` (`cancelFinite_eta_one`), using
   `64 C R^{1 - γ} ≤ c_F c R` (`cancelFinite_tangent_err_le`);
 * the slope: `T c / 8 + C R C_ξ ≤ κ T c / 2` (`cancelFinite_kapH`);
-* the poles: `4 B D^C · D^C C_u P_D ≤ T |g₁| c² / 32` (`cancelFinite_eta_two`);
-* the kernel: `λ e_K C ≤ ε_r c₀` between slots at distance at least `3 l / 4`
+* the charges: `4 B D^C · D^C C_u P_D ≤ T |g₁| c² / 32` (`cancelFinite_eta_two`);
+* the kernel: `λ e_K C ≤ ε_r c₀` between selected bonds at distance at least `3 l / 4`
   (`cancelFinite_relK`).
 -/
 
@@ -103,7 +103,7 @@ theorem cancelFinite_tangent_err_le {C R γ DK c cF : ℝ} (hR : 0 < R) (hc : 0 
     _ ≤ cF * c * R * 1 := mul_le_mul_of_nonneg_left hDKγ (by positivity)
     _ = cF * c * R := mul_one _
 
-/-- **The error of the tangent part.** Let `0 ≤ X ≤ 1`, `Y, E ≥ 0`, `P_D ≥ 1`, `C, C_u ≥ 0`,
+/-- **The error of the drops of `H`.** Let `0 ≤ X ≤ 1`, `Y, E ≥ 0`, `P_D ≥ 1`, `C, C_u ≥ 0`,
 `M_h = C R C_u P_D`, `64 E ≤ c_F c R`, `(X + Y) P_D³ A ≤ ε_r ≤ 1`,
 `32 |C| C_u / (c_F c) ≤ A` and `c_F R ≤ T`. Then `X (E + M_h) + E + Y M_h ≤ T c / 16`. -/
 theorem cancelFinite_eta_one {X Y Etan Mhξ T c cF R C Cu PD A εr : ℝ} (hX0 : 0 ≤ X)
@@ -156,7 +156,7 @@ theorem cancelFinite_kapH {T c C R Cξ cF kap : ℝ} (hc : 0 < c) (hcF : 0 < cF)
   rw [e]
   linarith
 
-/-- **The error of the poles.** If `c_F R ≤ T`, `W / (C₅ P_D²) ≤ G`, `D_K ≤ R W` and
+/-- **The error of the charges.** If `c_F R ≤ T`, `W / (C₅ P_D²) ≤ G`, `D_K ≤ R W` and
 `128 B C_u C₅ D_C² P_D³ ≤ c_F c² D_K`, then `4 B D_C · D_C C_u P_D ≤ T G c² / 32`. -/
 theorem cancelFinite_eta_two {B DC Cu PD T G c cF R W C5 DK : ℝ} (hPD : 0 < PD)
     (hC5 : 0 < C5) (hc : 0 < c) (hcF : 0 < cF) (hR : 0 < R) (hW : 0 < W) (hT : cF * R ≤ T)

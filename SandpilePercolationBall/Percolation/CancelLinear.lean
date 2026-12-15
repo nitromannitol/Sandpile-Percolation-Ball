@@ -6,30 +6,28 @@ import SandpilePercolationBall.Percolation.CancelSlots
 import SandpilePercolationBall.Percolation.CancelUnrevealed
 
 /-!
-# The estimate `(cancel)` in its linear form
+# The cancellation estimate in its linear form
 
-Section 5 of the proof, Proposition `(cancel)` for the phase `F = T ⟨f, v · Φ⟩`, `|v| = 1`.
-Take the reveal of scale `D` with bypass length `B`, a regular reference completion `ω₀`, and the
-display `(signal)` for a neutral pole `f` on `V` with level `W`, in the band
+A form of the bound of Lemma 8.8 for the phase `F = T ⟨f, v · Φ⟩`, `|v| = 1`. Take `RevealData` of
+scale `D` with path length `B`, a regular reference `ω₀`, and a neutral charge `f` on `V` with a
+bond whose drop is comparable to the largest drop nearby, at level `W`, in the band
 `D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})`. Then for `D` large, the conditional characteristic
-function of `F` given the reveal has modulus at most `exp (-D^{0.1})`.
+function of `F` given the bonds that are not changed has modulus at most `exp (-D^{0.1})`.
 
-The proof assembles the steps of Section 5:
-* the local gradient `g₁` at the witness `x_*` (step F5, `RevealData.exists_gradient`) fixes the
-  scale `M = T |g₁|` in the band of the slot regime;
-* a neighbourhood `U_a` of the supply data gives `⟪v, ·⟫` and `⟪g₁ / |g₁|, ·⟫` fixed signs; the
-  slots `slotPoint` about `x_*` are moved to open unrevealed bonds with lift increments in `U_a`
-  (`RevealData.exists_slot_selection`), which splits the unrevealed bits into `J = N²` blocks of
-  `k` selected bits and the remaining bits;
-* at the unrevealed bonds the mixed kernel decays like the mesh kernel and has the mixed
-  asymptotics, and the lift increments are bounded (`RevealData.exists_unrevealed_bounds`);
-* for every value of the remaining bits, the block expectation is bounded by
-  `RevealData.norm_blockExpect_flip_le`, with the bounds `(slots)` (`exists_slots_reveal`) and the
-  numerical lemma `cancel_numeric`, and `norm_condChar_le_of_forall_blockExpect` concludes.
+The proof has the following steps:
 
-## Main statements
-
-* `cancel_linear`: the estimate `(cancel)` for `F = T ⟨f, v · Φ⟩`.
+* the local gradient `g₁` at the bond with a large drop (`RevealData.exists_gradient`) fixes the
+  scale `M = T |g₁|` in the band of the regime for the selected bonds;
+* a neighborhood `U_a` of the supply data gives `⟪v, ·⟫` and `⟪g₁ / |g₁|, ·⟫` fixed signs, and the
+  points `slotPoint` about `x_*` are moved to open bonds that may be changed, with drops in `U_a`
+  (`RevealData.exists_slot_selection`). This splits these bonds into `J = N²` blocks of `k`
+  selected bonds and the remaining bonds;
+* at the bonds that may be changed the mixed kernel decays like the mesh kernel and has the mixed
+  asymptotics, and the drops are bounded (`RevealData.exists_unrevealed_bounds`);
+* for every state of the remaining bonds, the block expectation is bounded by
+  `RevealData.norm_blockExpect_flip_le`, with the bounds on the placement of the selected bonds
+  (`exists_slots_reveal`) and the numerical lemma `cancel_numeric`, and
+  `norm_condChar_le_of_forall_blockExpect` concludes.
 -/
 
 open Finset Function Metric Filter Real
@@ -39,12 +37,12 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The estimate `(cancel)`, linear form.** Let `d ≥ 2`, `0 < p < 1`, and fix the constants of
-the regularity, the supply data and the bypass length `B`. For all large `D`: for every reveal of
-scale `D` with bypass length `B` whose reference `ω₀` is regular with the normalized Green function
-`g`, every neutral pole `f` with the display `(signal)` at level `W`, every `T` and unit vector `v`
-with `D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})`, and every family `Φ` of coordinate lifts of the
-completions, the conditional characteristic function of `F = T ⟨f, v · Φ⟩` given the reveal has
+/-- **The cancellation estimate, linear form.** Let `d ≥ 2` and `0 < p < 1`. For all large `D`:
+for every `RevealData` of scale `D` with path length `B` whose reference `ω₀` is regular with the
+Green function `g` normalized at infinity, every neutral charge `f` with a bond of large drop at
+level `W`, every `T` and unit vector `v` with `D^{100 d} ≤ T W ≤ exp ((log D)^{1.9})`, and every
+family `Φ` of harmonic coordinates of the configurations obtained by changing bonds, the
+conditional characteristic function of `F = T ⟨f, v · Φ⟩` given the bonds that are not changed has
 modulus at most `exp (-D^{0.1})`. -/
 theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     {a θ C₀ Cg CP : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hCP : 0 < CP) (sd : SupplyData d) (B : ℕ) :
@@ -104,7 +102,7 @@ theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
   set PD := polylogThreshold CP rd.D with hPD
   have hPD0 : 0 < PD := by linarith only [hPD1]
   have hW := hsig.pos
-  -- the coordinate lift of the reference and its uniqueness
+  -- the harmonic coordinates of the reference and its uniqueness
   have hΦ₀ : IsCoordinateLift rd.ω₀ 0 (Φ rd.ω₀) := by
     have := hΦ fun q => rd.ω₀ q
     rwa [show rd.completion (fun q => rd.ω₀ q) = rd.ω₀ from overwrite_restrict _ _] at this
@@ -114,14 +112,14 @@ theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     hgood xs (rd.mem_cube_of_dist_le hxsA hD1 (by rw [dist_self]; positivity)) hsig.mem
   have hU : CoordinateLiftsUnique rd.ω₀ := fun _ _ _ _ h₁ h₂ =>
     exists_eq_add_of_isCoordinateLift hd ha hθ C₀ Cg hreg.normalized hG hgxs h₁.of_center h₂
-  -- the local gradient at the witness (step F5)
+  -- the local gradient at the bond with a large drop
   obtain ⟨g₁, hg₁n, hg₁lo, hgrad⟩ := hgradL rd sd g Tg CP PD S f W xs hreg hG hgood
     ((le_max_right _ _).trans hT₁PD) le_rfl hD1 hC5PD hsig
   have hT : 0 < T := by
     have h1 : 0 < T * W := lt_of_lt_of_le (by positivity) hTW₁
     exact lt_of_mul_lt_mul_right (by rwa [zero_mul]) hW.le
   have hg₁pos : 0 < ‖g₁‖ := lt_of_lt_of_le (by positivity) hg₁lo
-  -- the scale `M = T |g₁|` and the slot regime
+  -- the scale `M = T |g₁|` and the regime for the selected bonds
   obtain ⟨hM1, hlo, hhi⟩ := hband rd.D (le_of_max_le_right (le_of_max_le_left hD)) T W ‖g₁‖ hT hW
     hTW₁ hTW₂ hg₁lo hg₁n
   obtain ⟨hk2, hl₁, -, -, -, hsum, h2kl, h8ρ, -, -, -, -, -⟩ :=
@@ -140,7 +138,7 @@ theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
   rw [hkR] at hsum h2kl hklogε
   have hl0 : 0 < (slotSpacing d Cstar (rd.D : ℝ) (T * ‖g₁‖) : ℝ) :=
     lt_of_le_of_lt (Real.rpow_nonneg (Nat.cast_nonneg _) _) hl₁
-  -- the supply neighbourhood and the selection
+  -- the supply neighborhood and the selection
   obtain ⟨aa, hSv, hSg⟩ :=
     sd.fixedSign v (‖g₁‖⁻¹ • g₁) hv (norm_smul_inv_norm (norm_pos_iff.1 hg₁pos))
   obtain ⟨e₁, e₂, he₁, he₂, he⟩ := exists_orthonormal_pair hd
@@ -149,7 +147,7 @@ theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
       (by linarith [(rpow_bounds_of_one_le hD1).2.1,
         Real.rpow_nonneg (Nat.cast_nonneg rd.D) (37 / 50 : ℝ)]))))
     hD1 hBd₀ hU hΦ₀ he₁ he₂ he (N := blockMeshSide (rd.D : ℝ)) hl0 hn1 hsum h2kl h8ρ
-  -- the kernel bounds at the unrevealed bonds
+  -- the kernel bounds at the bonds that may be changed
   obtain ⟨hoff, hmixU, hincr⟩ := hunrev rd g Tg PD (Φ rd.ω₀) hreg.normalized hG hreg.symm
     ((le_max_left _ _).trans hT₁PD) hd₀ hPD2
     (fun q => hgood _ (rd.mem_box_of_mem_unrevealed q)
@@ -165,7 +163,7 @@ theorem cancel_linear (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     hsand.1 hsand.2 (blockMeshSide (rd.D : ℝ) * blockMeshSide (rd.D : ℝ))
     (by rw [Nat.cast_mul, ← sq]; exact hNsq) (2 * (1 + (rd.B : ℝ)) * (Cu * PD ^ 2 + 1))
     (by positivity) hP'le
-  -- the bound for every value of the remaining bits
+  -- the bound for every value of the remaining bonds
   refine norm_condChar_le_of_forall_blockExpect hp₀.le hp₁.le τ (fun q => rd.ω₀ q) fun y => ?_
   refine le_trans ?_ hfinal
   refine rd.norm_blockExpect_flip_le hd ha hθ hreg.normalized hG hreg.symm hgxs hΦ hsig.subset

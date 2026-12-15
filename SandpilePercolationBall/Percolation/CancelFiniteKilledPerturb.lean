@@ -2,27 +2,26 @@ import SandpilePercolationBall.Percolation.CancelPerturb
 import SandpilePercolationBall.LocalDensity.Props
 
 /-!
-# The drop system of a killed kernel on the unrevealed bonds
+# The system for the drops with the kernel of a finite set
 
-Section 5 of the proof, steps F6 and F7, for the killed inverse of a finite set. Fix a reveal with
-reference `ω₀` and a finite set `D` of sites, and let `K^D i j = D_i G_D b_j` be the killed kernel
-of `ω₀` on `D`. With `d₀ = ⌈D^{0.04}⌉`, `Diam = 2 √d D²`, `ρ = meshBound d d₀ Diam`,
-`a = 1 / (1 + B)` and the mesh kernel `C`:
+A form of Lemma 8.7(a) for the kernel of the Green function of a finite set. Fix `RevealData` with
+reference `ω₀` and a finite set `D` of sites, and let `K^D i j = D_i G_D b_j` be the kernel of the
+Green function of `D` for `ω₀` with zero values on `∂D` (`killedKernel`). With `d₀ = ⌈D^{0.04}⌉`,
+`Diam = 2 √d D²`, `ρ = meshBound d d₀ Diam`, `a = 1 / (1 + B)` and the mesh kernel `C`:
 
-* if `|K^D p q| ≤ P C p q` off the diagonal, the bypass bound `a ≤ 1 + K^D q q σ q` holds for
-  every change `σ`, and `2 P ρ ≤ a`, then the drop system of every configuration `ω'` relative
-  to `ω₀` on the unrevealed bonds satisfies `IsDropSystemBound`
-  (`RevealData.isDropSystemBound_killed`);
-* for a splitting `τ` of the unrevealed bits into selected and remaining bits and a value `y` of
-  the remaining bits, the second reference `ω₂` does not change the selected bits, so its kernel
+* if `|K^D p q| ≤ P C p q` off the diagonal, `a ≤ 1 + K^D q q σ q` for every change `σ`, and
+  `2 P ρ ≤ a`, then the system for the drops of every configuration `ω'` relative to `ω₀` on the
+  bonds that may be changed satisfies `IsDropSystemBound` (`RevealData.isDropSystemBound_killed`);
+* for a splitting `τ` of these bonds into selected and remaining bonds and a state `y` of the
+  remaining bonds, the configuration `ω₂` does not change the selected bonds, so its kernel
   `K₂ = (I + K^D diag s₂)⁻¹ K^D` satisfies `|K₂ i j - K^D i j| ≤ 2 P² ρ (1 + B)² C i j` between
-  selected positions, the solutions of its drop system are close to the data at the selected
-  positions, and `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ` at an open selected position, with
+  selected bonds, the solutions of its system for the drops are close to the data at the selected
+  bonds, and `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ` at an open selected bond, with
   `δ = 2 P² ρ (1 + B)² d₀^{-d}`.
 
-Finally, for the cluster ball `D = V ∩ B_r(c)` with `|x_q - c| + B + 1 < r`, the endpoints of the
-unrevealed bond `q` and its bypass of length at most `B` lie in `D`, so `K^D q q ≥ 0` and the
-bypass bound holds at `q` (`RevealData.killedKernel_bounds_clusterBallAt`).
+Finally, for the cluster ball `D = V ∩ B_r(c)` with `|x_q - c| + B + 1 < r`, the endpoints of a
+bond `q` that may be changed and its path of at most `B` bonds lie in `D`, so `K^D q q ≥ 0` and
+`1 / (1 + B) ≤ 1 + K^D q q σ q` hold at `q` (`RevealData.killedKernel_bounds_clusterBallAt`).
 -/
 
 open Finset Function
@@ -57,9 +56,9 @@ namespace RevealData
 
 variable (rd : RevealData d)
 
-/-- **The bypass bound in a cluster ball.** If the lower endpoint of the unrevealed bond `q`
-satisfies `|x_q - c| + B + 1 < r`, then the killed kernel of the cluster ball `V ∩ B_r(c)`
-satisfies `K q q ≥ 0` and `1 / (1 + B) ≤ 1 + K q q σ q` for every change `σ`. -/
+/-- **The diagonal of the kernel in a cluster ball.** If the lower endpoint of a bond `q` that may
+be changed satisfies `|x_q - c| + B + 1 < r`, then the kernel `K` of the Green function of
+`V ∩ B_r(c)` satisfies `K q q ≥ 0` and `1 / (1 + B) ≤ 1 + K q q σ q` for every change `σ`. -/
 theorem killedKernel_bounds_clusterBallAt (q : rd.unrevealed) {c : Space d} {r : ℝ}
     (hq : dist (toEuclidean (q : Bond d).1) c + (rd.B : ℝ) + 1 < r) :
     0 ≤ killedKernel rd.ω₀ (clusterBallAt rd.ω₀ c r) q q ∧
@@ -85,12 +84,12 @@ theorem killedKernel_bounds_clusterBallAt (q : rd.unrevealed) {c : Space d} {r :
   have h := dist_triangle (toEuclidean z) (toEuclidean (q : Bond d).1) c
   linarith
 
-/-- **The drop system of a killed kernel on the unrevealed bonds.** If the killed kernel of the
-reference on a finite set satisfies `|K p q| ≤ P (d₀ ∨ |x_p - x_q|)^{-d}` for distinct unrevealed
-bonds, the bypass bound `1 / (1 + B) ≤ 1 + K q q σ q` for every change `σ`,
+/-- **The system for the drops with the kernel of a finite set.** If the kernel `K` of the Green
+function of a finite set for the reference satisfies `|K p q| ≤ P (d₀ ∨ |x_p - x_q|)^{-d}` for
+distinct bonds that may be changed, `1 / (1 + B) ≤ 1 + K q q σ q` for every change `σ`,
 `d₀ = ⌈D^{0.04}⌉ > 0`, `d₀ ≤ Diam = 2 √d D²` and `2 P ρ ≤ 1 / (1 + B)` with
-`ρ = meshBound d d₀ Diam`, then for every configuration `ω'` the drop system of the changes from
-`ω₀` to `ω'` satisfies `IsDropSystemBound` with the mesh kernel. -/
+`ρ = meshBound d d₀ Diam`, then for every configuration `ω'` the system for the drops of the
+changes from `ω₀` to `ω'` satisfies `IsDropSystemBound` with the mesh kernel. -/
 theorem isDropSystemBound_killed {Dc : Finset (Site d)} {P : ℝ}
     (hd₀ : 0 < (meshSpacing rd.D : ℝ))
     (hd₀D : (meshSpacing rd.D : ℝ) ≤ 2 * √(d : ℝ) * (rd.D : ℝ) ^ 2) (hP : 0 ≤ P)
@@ -122,13 +121,13 @@ variable {J k : ℕ} {κ : Type*} (τ : rd.unrevealed ≃ (Fin J × Fin k) ⊕ �
     1 / (1 + (rd.B : ℝ)))
 include hd₀ hd₀D hP hoff hdiag hsmall
 
-/-- The drop system of the second reference for a killed kernel is invertible. -/
+/-- The system for the drops of `ω₂` with the kernel of a finite set is invertible. -/
 theorem isUnit_det_second_killed :
     IsUnit (dropMatrix (fun q q' : rd.unrevealed => killedKernel rd.ω₀ Dc q q')
       (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)).det :=
   (rd.isDropSystemBound_killed hd₀ hd₀D hP hoff hdiag hsmall _).isUnit_det
 
-/-- **The killed kernel of the second reference between selected positions.** -/
+/-- **The kernel of `ω₂` for a finite set, between selected bonds.** -/
 theorem abs_killedKernel_second_sub_le (i j : Fin J × Fin k) :
     |dropSolve (fun q q' : rd.unrevealed => killedKernel rd.ω₀ Dc q q')
         (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)
@@ -148,7 +147,7 @@ theorem abs_killedKernel_second_sub_le (i j : Fin J × Fin k) :
     (rd.flipSign_flipCompletion_zero_selected τ y j)
   rwa [div_one_div_add_sq] at key
 
-/-- **Drops of the second reference at the selected positions, killed kernel.** -/
+/-- **Drops of `ω₂` at the selected bonds, kernel of a finite set.** -/
 theorem abs_drop_second_sub_le_killed {z w : rd.unrevealed → ℝ}
     (hzw : ∀ q' : rd.unrevealed, z q' + ∑ q : rd.unrevealed, killedKernel rd.ω₀ Dc q' q *
       flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q * z q = w q')
@@ -164,8 +163,8 @@ theorem abs_drop_second_sub_le_killed {z w : rd.unrevealed → ℝ}
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **The diagonal of the second killed kernel at an open selected position.** If `K i i ≥ 0`,
-then with `δ = 2 P² ρ (1 + B)² d₀^{-d}`: `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ`. -/
+/-- **The diagonal of the kernel of `ω₂` at an open selected bond.** If `K i i ≥ 0`, then with
+`δ = 2 P² ρ (1 + B)² d₀^{-d}`: `1 / (1 + B) - δ ≤ 1 - K₂ i i ≤ 1 + δ`. -/
 theorem one_sub_killedKernel_second_bounds (i : Fin J × Fin k)
     (hopen : rd.ω₀ (rd.selected τ i) = true)
     (hnn : 0 ≤ killedKernel rd.ω₀ Dc (rd.selected τ i) (rd.selected τ i)) :

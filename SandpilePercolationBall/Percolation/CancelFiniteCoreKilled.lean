@@ -2,18 +2,18 @@ import SandpilePercolationBall.Percolation.CancelFiniteEstimates
 import SandpilePercolationBall.Percolation.CancelFiniteKilledPerturb
 
 /-!
-# The killed kernel of the cluster ball on the unrevealed bonds
+# The kernel of the Green function of a cluster ball on the bonds that may be changed
 
-Section 5 of the proof, the estimate `(cancel)` for the phase of `(finiteF)`. Fix a reveal and a
-finite set `D` of sites, with the killed kernel `K^D` and the mixed kernel `K` of the reference.
+Fix `RevealData` and a finite set `D` of sites, with the kernel `K^D` of the Green function of `D`
+with zero values on `∂D` (`killedKernel`) and the mixed kernel `K` of the reference.
 
-* If the killed drops and kernels are within `e_U` of the free ones at the unrevealed bonds,
-  `e_U ≤ Diam^{-2d}` for `Diam = 2 √d D²`, and `Diam^{-d} ≤ ρ ≤ 1`, then
+* If the drops and kernels for `D` are within `e_U` of the ones for `V` at the bonds that may be
+  changed, `e_U ≤ Diam^{-2d}` for `Diam = 2 √d D²`, and `Diam^{-d} ≤ ρ ≤ 1`, then
   `|K^D - K| ≤ ρ C` with the mesh kernel `C`, and a mesh bound `|K| ≤ P C` off the diagonal
   gives `|K^D| ≤ (P + 1) C` (`RevealData.killed_mesh_bounds`).
 * If the cluster ball `D = V ∩ B_r(c)` contains the box `Q_{D² + 3 D}(o')` with margin `B + 1`,
-  then `K^D q q ≥ 0` and the bypass bound `1 / (1 + B) ≤ 1 + K^D q q σ q` hold at every
-  unrevealed bond `q` (`RevealData.killedKernel_bounds_of_dist`).
+  then `K^D q q ≥ 0` and `1 / (1 + B) ≤ 1 + K^D q q σ q` hold at every bond `q` that may be
+  changed (`RevealData.killedKernel_bounds_of_dist`).
 -/
 
 open Finset
@@ -36,11 +36,11 @@ theorem meshKernel_le_inv_pow_of_le_dist {ι E : Type*} [PseudoMetricSpace E] {x
     meshKernel x d₀ n i j ≤ (r ^ n)⁻¹ :=
   inv_anti₀ (pow_pos hr n) (pow_le_pow_left₀ hr.le (h.trans (le_max_right _ _)) n)
 
-/-- **The killed kernel against the mesh kernel.** Let `v`, `u` be functions and `K^D` the
-killed kernel of a finite set with `|D_p v - D_p u| + |K^D p q - K p q| ≤ e_U` at all unrevealed
-bonds, `|K p q| ≤ P C p q` for `p ≠ q`, `e_U ≤ Diam^{-d} Diam^{-d}` with `Diam = 2 √d D²` and
-`Diam^{-d} ≤ ρ ≤ 1`. Then `|D_q v - D_q u| ≤ e_U`, `|K^D p q - K p q| ≤ ρ C p q` and
-`|K^D p q| ≤ (P + 1) C p q` for `p ≠ q`. -/
+/-- **The kernel of `D` against the mesh kernel.** Let `v`, `u` be functions and `K^D` the kernel
+of the Green function of a finite set `D`, with `|D_p v - D_p u| + |K^D p q - K p q| ≤ e_U` at all
+bonds that may be changed, `|K p q| ≤ P C p q` for `p ≠ q`, `e_U ≤ Diam^{-d} Diam^{-d}` with
+`Diam = 2 √d D²` and `Diam^{-d} ≤ ρ ≤ 1`. Then `|D_q v - D_q u| ≤ e_U`,
+`|K^D p q - K p q| ≤ ρ C p q` and `|K^D p q| ≤ (P + 1) C p q` for `p ≠ q`. -/
 theorem RevealData.killed_mesh_bounds (rd : RevealData d) {Dc : Finset (Site d)}
     {g : Site d → Site d → ℝ} {u v : Site d → ℝ} {eU P ρm : ℝ}
     (hd₀D : (meshSpacing rd.D : ℝ) ≤ 2 * √(d : ℝ) * (rd.D : ℝ) ^ 2)
@@ -76,9 +76,10 @@ theorem RevealData.killed_mesh_bounds (rd : RevealData d) {Dc : Finset (Site d)}
     have h4 := mul_le_mul_of_nonneg_right hρm1 hm
     linarith
 
-/-- **The killed kernel of a cluster ball at the unrevealed bonds.** If
-`√d (D² + 3 D) + B + 1 + |o' - c| < r`, then at every unrevealed bond `q` the killed kernel of
-`V ∩ B_r(c)` satisfies `K q q ≥ 0` and `1 / (1 + B) ≤ 1 + K q q σ q` for every change `σ`. -/
+/-- **The kernel of a cluster ball at the bonds that may be changed.** If
+`√d (D² + 3 D) + B + 1 + |o' - c| < r`, then at every bond `q` that may be changed the kernel `K`
+of the Green function of `V ∩ B_r(c)` satisfies `K q q ≥ 0` and `1 / (1 + B) ≤ 1 + K q q σ q` for
+every change `σ`. -/
 theorem RevealData.killedKernel_bounds_of_dist (rd : RevealData d) {c : Space d} {r : ℝ}
     (h : √(d : ℝ) * ((rd.D : ℝ) ^ 2 + 3 * rd.D) + rd.B + 1 + dist (toEuclidean rd.o') c < r) :
     (∀ q : rd.unrevealed, 0 ≤ killedKernel rd.ω₀ (clusterBallAt rd.ω₀ c r) q q) ∧

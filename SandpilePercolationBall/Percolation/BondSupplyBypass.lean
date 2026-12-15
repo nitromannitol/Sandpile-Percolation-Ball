@@ -2,32 +2,23 @@ import SandpilePercolationBall.Percolation.Local
 import SandpilePercolationBall.Percolation.Laplacian
 
 /-!
-# Bypasses of bonds
+# Bonds whose endpoints stay joined when the bond is closed
 
-A *bypass* of length at most `B` of the bond `e = (x, i)` in the configuration `ω` is an open
-path from `x` to `x + eᵢ` of length at most `B` that does not use the bond `e`.
+`HasBypass ω e B` says that the endpoints `x` and `x + eᵢ` of the bond `e = (x, i)` are joined by
+an open path of `ω` with at most `B` bonds that does not use `e`.
 
-* Having a bypass of length at most `B` is a local event: an open path of length at most `B`
-  started at `x` stays in the cube of center `x` and size `B`, so the event only depends on the
-  bonds with lower endpoint in that cube. The event is compatible with the shifts of
-  configurations.
-* Closing a bond with a bypass does not change which sites are joined by open paths, since every
-  use of the closed bond can be replaced by the bypass. In particular the infinite cluster does
-  not change. Conversely, if the endpoints of `e` stay joined after closing `e`, the open path
-  joining them is a bypass.
-* **Nonzero drops have a bypass.** Let `e` be an open bond of the infinite cluster `V`, and
-  assume that after closing `e` any two sites of the infinite cluster are still joined by an
-  open path. If `Φ` is harmonic on `V` and takes different values at the endpoints of `e`, then
-  `e` has a bypass. Indeed, if the endpoints of `e` are not joined after closing `e`, the
-  cluster of one of them after closing `e` is a finite set `F ⊆ V` which `e` is the only open
-  bond to leave, and summing the Laplacian of `Φ` over `F` gives `0 = ±(Φ x - Φ (x + eᵢ))` by
-  the flux identity.
-
-## Main statements
-
-* `HasBypass ω e B`, `measurableSet_hasBypass`, `hasBypass_shiftConfig`.
-* `reachable_update_false_iff`, `infiniteCluster_update_false`, `exists_hasBypass_of_reachable`.
-* `exists_hasBypass_of_ne`.
+* This is a local event: an open path of at most `B` bonds from `x` stays in the cube of center
+  `x` and size `B`, so the event depends only on the bonds with lower endpoint in that cube.
+* Closing such a bond does not change which sites are joined by open paths, since every use of
+  the bond can be replaced by the path. In particular the infinite cluster does not change.
+  Conversely, if the endpoints of `e` stay joined after closing `e`, the path joining them
+  does not use `e`.
+* Let `e` be an open bond of the infinite cluster `V`, and assume that after closing `e` any two
+  sites of `V` are still joined by an open path. If `Φ` is harmonic on `V` and takes different
+  values at the endpoints of `e`, then the endpoints are joined by an open path avoiding `e`.
+  Otherwise the cluster of one endpoint after closing `e` is a finite set `F ⊆ V` which `e` is
+  the only open bond to leave, and summing `Δ Φ = 0` over `F` gives `0 = ±(Φ x - Φ (x + eᵢ))`,
+  This is used in the proof of Lemma 8.2.
 -/
 
 namespace SandpileBall
@@ -80,15 +71,15 @@ private lemma openGraph_update_false_le (ω : Config d) (e : Bond d) :
     openGraph (Function.update ω e false) ≤ openGraph ω :=
   fun _ _ h => (openAdj_update_false_iff.1 h).1
 
-/-! ### Bypasses -/
+/-! ### Paths around a bond -/
 
-/-- A bypass of length at most `B` of the bond `e = (x, i)`: an open walk from `x` to `x + eᵢ`
-of length at most `B` that does not use the bond `e`. -/
+/-- The endpoints of the bond `e = (x, i)` are joined by an open walk of at most `B` bonds that
+does not use `e`. -/
 def HasBypass (ω : Config d) (e : Bond d) (B : ℕ) : Prop :=
   ∃ q : (openGraph ω).Walk e.1 (e.1 + unitVec e.2),
     s(e.1, e.1 + unitVec e.2) ∉ q.edges ∧ q.length ≤ B
 
-/-- A bypass of length at most `B` has length at most `B'` for every `B' ≥ B`. -/
+/-- If the walk has at most `B` bonds, it has at most `B'` bonds for every `B' ≥ B`. -/
 theorem HasBypass.mono {ω : Config d} {e : Bond d} {B B' : ℕ} (h : HasBypass ω e B)
     (hB : B ≤ B') : HasBypass ω e B' := by
   obtain ⟨q, hq, hlen⟩ := h
@@ -121,8 +112,8 @@ private lemma mem_latticeCube_of_mem_support {ω : Config d} {x z w : Site d}
       push_cast
       omega
 
-/-- Having a bypass of length at most `B` is a local event: it only depends on the bonds whose
-lower endpoint lies within sup-distance `B` of the lower endpoint of `e`. -/
+/-- The event `HasBypass ω e B` depends only on the bonds whose lower endpoint lies within
+sup-distance `B` of the lower endpoint of `e`. -/
 theorem measurableSet_hasBypass (e : Bond d) (B : ℕ) :
     MeasurableSet {ω : Config d | HasBypass ω e B} := by
   have key : ∀ ω₁ ω₂ : Config d,
@@ -162,7 +153,7 @@ private lemma HasBypass.of_shiftConfig {v : Site d} {ω : Config d} {e : Bond d}
     exact hq (Sym2.map.injective hinj hsE ▸ hs)
   · rwa [SimpleGraph.Walk.length_copy, SimpleGraph.Walk.length_map]
 
-/-- Bypasses are compatible with the shifts of configurations. -/
+/-- The event `HasBypass ω e B` is compatible with the shifts of configurations. -/
 theorem hasBypass_shiftConfig {v : Site d} {ω : Config d} {e : Bond d} {B : ℕ} :
     HasBypass (shiftConfig v ω) e B ↔ HasBypass ω (e.1 + v, e.2) B := by
   refine ⟨HasBypass.of_shiftConfig, fun h => ?_⟩
@@ -172,9 +163,9 @@ theorem hasBypass_shiftConfig {v : Site d} {ω : Config d} {e : Bond d} {B : ℕ
   rw [← hω] at h
   simpa using h.of_shiftConfig
 
-/-! ### Closing a bond with a bypass -/
+/-! ### Closing a bond that has a path around it -/
 
-/-- Closing a bond with a bypass does not change reachability. -/
+/-- Closing a bond `e` with `HasBypass ω e B` does not change reachability. -/
 theorem reachable_update_false_iff {ω : Config d} {e : Bond d} {B : ℕ} (hB : HasBypass ω e B)
     {x y : Site d} :
     (openGraph (Function.update ω e false)).Reachable x y ↔ (openGraph ω).Reachable x y := by
@@ -198,7 +189,7 @@ theorem reachable_update_false_iff {ω : Config d} {e : Bond d} {B : ℕ} (hB : 
   | nil => exact SimpleGraph.Reachable.refl _
   | cons h _ ih => exact (hadj _ _ h).trans ih
 
-/-- Closing a bond with a bypass does not change the infinite cluster. -/
+/-- Closing a bond `e` with `HasBypass ω e B` does not change the infinite cluster. -/
 theorem infiniteCluster_update_false {ω : Config d} {e : Bond d} {B : ℕ}
     (hB : HasBypass ω e B) :
     infiniteCluster (Function.update ω e false) = infiniteCluster ω := by
@@ -208,7 +199,7 @@ theorem infiniteCluster_update_false {ω : Config d} {e : Bond d} {B : ℕ}
   change (cluster _ z).Infinite ↔ (cluster ω z).Infinite
   rw [h]
 
-/-- If the endpoints of `e` are joined after closing `e`, then `e` has a bypass. -/
+/-- If the endpoints of `e` are joined after closing `e`, then `HasBypass ω e B` for some `B`. -/
 theorem exists_hasBypass_of_reachable {ω : Config d} {e : Bond d}
     (h : (openGraph (Function.update ω e false)).Reachable e.1 (e.1 + unitVec e.2)) :
     ∃ B : ℕ, HasBypass ω e B := by
@@ -218,7 +209,7 @@ theorem exists_hasBypass_of_reachable {ω : Config d} {e : Bond d}
   rw [SimpleGraph.Walk.edges_mapLe_eq_edges]
   exact fun hp => (openAdj_update_false_iff.1 (p.edges_subset_edgeSet hp)).2 rfl
 
-/-! ### Nonzero drops have a bypass -/
+/-! ### Nonzero drops -/
 
 /-- After closing `e`, an open bond other than `e` has either both endpoints or no endpoint in
 the cluster of `u`. -/
@@ -281,9 +272,9 @@ private theorem eq_of_flux {G : Type*} [AddCommGroup G] {ω : Config d} {x : Sit
   · intro hx
     exact ite_eq_right_iff.2 fun ⟨_, hn⟩ => absurd (hxy.2 hn) hx
 
-/-- **Nonzero drops have a bypass.** Let `e = (x, i)` be an open bond with `x` in the infinite
-cluster `V`, and suppose that after closing `e` any two sites of the infinite cluster are joined
-by an open path. If `Φ` is harmonic on `V` and `Φ x ≠ Φ (x + eᵢ)`, then `e` has a bypass. -/
+/-- **Nonzero drops.** Let `e = (x, i)` be an open bond with `x` in the infinite cluster `V`, and
+suppose that after closing `e` any two sites of `V` are joined by an open path. If `Φ` is harmonic
+on `V` and `Φ x ≠ Φ (x + eᵢ)`, then `HasBypass ω e B` for some `B`. -/
 theorem exists_hasBypass_of_ne {G : Type*} [AddCommGroup G] {ω : Config d} {e : Bond d}
     (he : ω e = true) (hx : e.1 ∈ infiniteCluster ω)
     (hreach : ∀ x ∈ infiniteCluster (Function.update ω e false),
@@ -294,7 +285,6 @@ theorem exists_hasBypass_of_ne {G : Type*} [AddCommGroup G] {ω : Config d} {e :
   by_cases hr : (openGraph (Function.update ω e false)).Reachable e.1 (e.1 + unitVec e.2)
   · exact exists_hasBypass_of_reachable hr
   refine absurd ?_ hne
-  -- One of the two clusters of the endpoints of `e` after closing `e` is finite.
   obtain ⟨u, hu, hfin⟩ : ∃ u, (u = e.1 ∨ u = e.1 + unitVec e.2) ∧
       (cluster (Function.update ω e false) u).Finite := by
     by_contra h

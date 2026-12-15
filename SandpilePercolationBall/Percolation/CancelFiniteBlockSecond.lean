@@ -1,22 +1,23 @@
 import SandpilePercolationBall.Percolation.CancelFiniteKilledPerturb
 
 /-!
-# The cancellation for a finite family of poles: the second reference
+# The cancellation for a finite family of charges: the configuration `ω₂`
 
-Section 5 of the proof, step F7, for the phase `2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of
-Section 3.3. Fix a reveal, a splitting `τ` of its unrevealed bits into selected and remaining bits,
-and a value `y` of the remaining bits, with second reference `ω₂`. Besides the mixed kernel `K`
-of the reference, the phase involves the killed kernel `K^D` of a finite set `D`. With
-`ρ = meshBound d d₀ Diam` and the mesh kernel `C`, the quantities of `ω₂` at the selected
-positions are close to those of the reference:
+For the phase `2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of Section 3.4, fix data `RevealData`, a
+splitting `τ` of the bonds that may be changed into selected bonds and remaining bonds, and a state
+`y` of the remaining bonds, and let `ω₂` be the configuration with the selected bonds of `ω₀` and
+the remaining bonds in the state `y`. Besides the mixed kernel `K` of the reference, the phase
+involves the kernel `K^D` of the Green function of a finite set `D`. With `ρ = meshBound d d₀ Diam`
+and the mesh kernel `C`, the quantities of `ω₂` at the selected bonds are close to those of the
+reference:
 
 * the kernels: `|K^D₂ i j - K₂ i j| ≤ (2 P_D² ρ (1 + B)² + e + 2 P² ρ (1 + B)²) C i j` when
   `|K^D - K| ≤ e C` (`RevealData.abs_killed_second_sub_second_le`);
-* the drops of the potentials: the killed drops `U^D₂` and the mixed drops `U₂` differ by at most
+* the drops of the potentials: the drops `U^D₂` and `U₂` differ by at most
   `2 P_D ρ (1 + B)² (M + e) + e + 2 P ρ (1 + B)² M` when `|U⁰| ≤ M` and `|U^D - U⁰| ≤ e`
   (`RevealData.abs_killed_drop_second_sub_le`);
-* the projected drops `⟪u, D Φ(ω₂)⟫` of the coordinate lift and the drops `D H(ω₂)` of the
-  Dirichlet part (`RevealData.abs_inner_second_sub_le`, `RevealData.abs_inner_second_le`,
+* the projected drops `⟪u, D Φ(ω₂)⟫` of the harmonic coordinates and the drops `D H(ω₂)`
+  (`RevealData.abs_inner_second_sub_le`, `RevealData.abs_inner_second_le`,
   `RevealData.abs_bondDiff_second_sub_le_killed`,
   `RevealData.abs_bondDiff_second_sub_inner_le`);
 * the drops of a finite family of potentials: `∑_z |U^z₂| ≤ 2 ∑_z M_z`
@@ -44,8 +45,8 @@ namespace RevealData
 variable (rd : RevealData d) {J k : ℕ} {κ : Type*} (τ : rd.unrevealed ≃ (Fin J × Fin k) ⊕ κ)
   (y : κ → Bool)
 
-/-- **The killed and the mixed kernels of the second reference.** If
-`|K^D p q - K p q| ≤ e C p q` on the unrevealed bonds, then between selected positions
+/-- **The kernels of `ω₂`.** If `|K^D p q - K p q| ≤ e C p q` on the bonds that may be changed,
+then between selected bonds
 `|K^D₂ i j - K₂ i j| ≤ (2 P_D² ρ (1 + B)² + e + 2 P² ρ (1 + B)²) C i j`. -/
 theorem abs_killed_second_sub_second_le (hd : 2 ≤ d) {a : ℝ} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {ρ : ℝ}
@@ -78,9 +79,9 @@ theorem abs_killed_second_sub_second_le (hd : 2 ≤ d) {a : ℝ} {g : Site d →
   rw [abs_le]
   constructor <;> linarith
 
-/-- **The killed and the mixed drops of the second reference.** If `|U⁰| ≤ M` and
-`|U^D - U⁰| ≤ e` on the unrevealed bonds, then the solutions `U^D₂` and `U₂` of the drop systems
-of the second reference with the killed and the mixed kernels satisfy, at the selected positions,
+/-- **The drops of `ω₂` for the two kernels.** If `|U⁰| ≤ M` and `|U^D - U⁰| ≤ e` on the bonds
+that may be changed, then the solutions `U^D₂` and `U₂` of the systems for the drops of `ω₂`
+with the kernel `K^D` and the mixed kernel satisfy, at the selected bonds,
 `|U^D₂ - U₂| ≤ 2 P_D ρ (1 + B)² (M + e) + e + 2 P ρ (1 + B)² M`. -/
 theorem abs_killed_drop_second_sub_le (hd : 2 ≤ d) {a : ℝ} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {ρ : ℝ}
@@ -119,8 +120,8 @@ theorem abs_killed_drop_second_sub_le (hd : 2 ≤ d) {a : ℝ} {g : Site d → S
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Projected drops of the coordinate lift of the second reference.** If
-`|⟪u, D_q Φ(ω₀)⟫| ≤ M` on the unrevealed bonds, then at the selected positions
+/-- **Projected drops of the harmonic coordinates of `ω₂`.** If `|⟪u, D_q Φ(ω₀)⟫| ≤ M` on the bonds
+that may be changed, then at the selected bonds
 `|⟪u, D Φ(ω₂)⟫ - ⟪u, D Φ(ω₀)⟫| ≤ 2 P ρ (1 + B)² M`. -/
 theorem abs_inner_second_sub_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {Tg : Site d → ℝ}
@@ -147,10 +148,10 @@ theorem abs_inner_second_sub_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 
     (fun q' => rd.inner_dropSystem_completion hd ha hθ hg hG hgood
       (flipConfig τ (fun q => rd.ω₀ q) (fun _ _ => false) y) hΦ₀ (hΦ _) u q') hM0 hM i
 
-/-- **Drops of the Dirichlet part on the second reference.** Let `H ω` agree with `H ω₀` off a
-finite set `D` of sites of the infinite cluster and satisfy `L_ω H ω = L_{ω₀} H ω₀` on `D` for
-every completion `ω`. If `|D_q H ω₀| ≤ M` on the unrevealed bonds, then at the selected positions
-`|D H(ω₂) - D H(ω₀)| ≤ 2 P_D ρ (1 + B)² M`. -/
+/-- **Drops of `H` on `ω₂`.** Let `H ω` agree with `H ω₀` off a finite set `D` of sites of the
+infinite cluster and satisfy `-Δ_ω H ω = -Δ_{ω₀} H ω₀` on `D` for every configuration `ω`
+differing from `ω₀` on the bonds that may be changed. If `|D_q H ω₀| ≤ M` on these bonds, then at
+the selected bonds `|D H(ω₂) - D H(ω₀)| ≤ 2 P_D ρ (1 + B)² M`. -/
 theorem abs_bondDiff_second_sub_le_killed {ρ : ℝ}
     (hρ : ρ = meshBound d (meshSpacing rd.D) (2 * √(d : ℝ) * (rd.D : ℝ) ^ 2))
     (hd₀ : 0 < (meshSpacing rd.D : ℝ))
@@ -178,9 +179,8 @@ theorem abs_bondDiff_second_sub_le_killed {ρ : ℝ}
         (flipConfig τ (fun q => rd.ω₀ q) (fun _ _ => false) y) hj) (hext _) (hL _) q')
     hMH0 hMH i
 
-/-- **Size of the projected drops of the second reference.** If `|⟪u, D_q Φ(ω₀)⟫| ≤ M` on the
-unrevealed bonds and `2 P ρ (1 + B)² ≤ 1`, then `|⟪u, D Φ(ω₂)⟫| ≤ 2 M` at the selected
-positions. -/
+/-- **Size of the projected drops of `ω₂`.** If `|⟪u, D_q Φ(ω₀)⟫| ≤ M` on the bonds that may be
+changed and `2 P ρ (1 + B)² ≤ 1`, then `|⟪u, D Φ(ω₂)⟫| ≤ 2 M` at the selected bonds. -/
 theorem abs_inner_second_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {Tg : Site d → ℝ}
     (hG : HasGreenAsymptotics d a Cg rd.ω₀ g Tg) {zc : Site d}
@@ -205,11 +205,11 @@ theorem abs_inner_second_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < 
     ⟪u, bondIncr (Φ rd.ω₀) (rd.selected τ i)⟫
   linarith
 
-/-- **Drops of the Dirichlet part on the second reference, compared with a slope.** Under the
-hypotheses of `RevealData.abs_bondDiff_second_sub_le_killed` and
-`RevealData.abs_inner_second_sub_le`, if `|D_q H(ω₀)| ≤ M_H`,
-`|D_q H(ω₀) - ⟪h, D_q Φ(ω₀)⟫| ≤ E` and `|⟪h, D_q Φ(ω₀)⟫| ≤ M_h` on the unrevealed bonds, then at
-the selected positions, with `E_H = 2 P_D ρ (1 + B)² M_H + E + 2 P ρ (1 + B)² M_h`,
+/-- **Drops of `H` on `ω₂`, compared with a slope.** Under the hypotheses of
+`RevealData.abs_bondDiff_second_sub_le_killed` and `RevealData.abs_inner_second_sub_le`, if
+`|D_q H(ω₀)| ≤ M_H`, `|D_q H(ω₀) - ⟪h, D_q Φ(ω₀)⟫| ≤ E` and `|⟪h, D_q Φ(ω₀)⟫| ≤ M_h` on the bonds
+that may be changed, then at the selected bonds, with
+`E_H = 2 P_D ρ (1 + B)² M_H + E + 2 P ρ (1 + B)² M_h`,
 `|D H(ω₂) - ⟪h, D Φ(ω₂)⟫| ≤ E_H` and `|D H(ω₂)| ≤ 2 E_H + |⟪h, D Φ(ω₀)⟫|`. -/
 theorem abs_bondDiff_second_sub_inner_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a)
     (hθ : 0 < θ) {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g)
@@ -257,10 +257,10 @@ theorem abs_bondDiff_second_sub_inner_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : �
   rw [abs_le, abs_le]
   refine ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-/-- **Drops of a finite family of potentials on the second reference.** If
-`|w_z q| ≤ M_z` on the unrevealed bonds for `z ∈ Zs`, `∑_z M_z ≤ M_Z` and
-`2 P ρ (1 + B)² ≤ 1`, then the solutions of the drop systems of the second reference with the
-right-hand sides `w_z` satisfy `∑_z |U^z₂| ≤ 2 M_Z` at every selected position. -/
+/-- **Drops of a finite family of potentials on `ω₂`.** If `|w_z q| ≤ M_z` on the bonds that may
+be changed for `z ∈ Zs`, `∑_z M_z ≤ M_Z` and `2 P ρ (1 + B)² ≤ 1`, then the solutions of the
+systems for the drops of `ω₂` with the right-hand sides `w_z` satisfy `∑_z |U^z₂| ≤ 2 M_Z` at
+every selected bond. -/
 theorem sum_abs_drop_second_le (hd : 2 ≤ d) {a : ℝ} {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {ρ : ℝ}
     (hρ : ρ = meshBound d (meshSpacing rd.D) (2 * √(d : ℝ) * (rd.D : ℝ) ^ 2))

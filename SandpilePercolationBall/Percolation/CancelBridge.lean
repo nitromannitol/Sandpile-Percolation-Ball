@@ -2,15 +2,16 @@ import SandpilePercolationBall.Percolation.CancelReveal
 import SandpilePercolationBall.LocalDensity.RegularityBand
 
 /-!
-# The reveal of Section 5 and the inputs of Proposition `test`
+# The data of the cancellation estimate and of Proposition 3.6
 
-The reveal `RevealData` used for the estimate `(cancel)` is the reveal `revealBits` of the inputs
-of Proposition `test` when the direction of the candidates is the first coordinate direction: the
-mesh spacings agree, the candidates agree, and so do the unrevealed bits. The regularity
-`RevealData.Regular` does not depend on the set `A'`, so it defines events `regularEvents` of
-regularity at scale `D` about `o'` for the bypass length `B` and the first coordinate direction.
-Band regularity (`IsBandRegular`, exponent `K`), together with the symmetry of the normalized
-Green function and the supply condition, gives `RevealData.Regular` with `P_D = (log D)^K`.
+The data `RevealData` of the cancellation estimate agree with the data `revealBits` used for
+Proposition 3.6 when the direction of the candidate bonds is the first coordinate direction: the
+mesh spacings agree, the candidates agree, and so do the bonds that may be changed. The
+regularity `RevealData.Regular` does not depend on the set `A'`, so it defines events
+`regularEvents` of regularity at scale `D` about `o'` for the length `B` of the paths around the
+bonds and the first coordinate direction. Band regularity (`IsBandRegular`, exponent `K`),
+together with the symmetry of the Green function and the supply condition, gives
+`RevealData.Regular` with `P_D = (log D)^K`.
 -/
 
 open Finset
@@ -19,10 +20,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The mesh spacing of the reveal is that of the inputs of Proposition `test`. -/
+/-- The mesh spacing of `RevealData` is `revealMesh`, the one used for Proposition 3.6. -/
 lemma meshSpacing_eq_revealMesh (D : ℕ) : meshSpacing D = revealMesh D := rfl
 
-/-- The reveal of a finite set `A' ⊆ Q_{D²}(o')` with candidates in the first coordinate
+/-- The data `RevealData` of a finite set `A' ⊆ Q_{D²}(o')` with candidates in the first coordinate
 direction. -/
 noncomputable def RevealData.ofFirst (hd : 1 ≤ d) (D : ℕ) (o' : Site d) (A' : Finset (Site d))
     (h : ∀ x ∈ A', x ∈ latticeCube o' (D ^ 2)) (B : ℕ) (ω₀ : Config d) : RevealData d :=
@@ -42,23 +43,22 @@ theorem RevealData.candidates_ofFirst (hd : 1 ≤ d) (D : ℕ) (o' : Site d) (A'
   · rintro ⟨hx, hi⟩
     exact ⟨x, mem_filter.2 (mem_filter.1 hx), rfl, Fin.ext (mem_filter.1 hi).2.symm⟩
 
-/-- The unrevealed bits of the reveal in the first coordinate direction are `revealBits`. -/
+/-- The bonds of `RevealData.ofFirst` that may be changed are `revealBits`. -/
 theorem RevealData.unrevealed_ofFirst (hd : 1 ≤ d) (D : ℕ) (o' : Site d) (A' : Finset (Site d))
     (h : ∀ x ∈ A', x ∈ latticeCube o' (D ^ 2)) (B : ℕ) (ω₀ : Config d) :
     (RevealData.ofFirst hd D o' A' h B ω₀).unrevealed = revealBits A' D B ω₀ := by
   rw [RevealData.unrevealed, RevealData.candidates_ofFirst]
   rfl
 
-/-- The regularity of `ω` at scale `D` about `o'`, for the bypass length `B` and candidates in the
-first coordinate direction: some normalized Green function of `ω` satisfies `RevealData.Regular`
-(which does not involve the set `A'`). -/
+/-- The regularity of `ω` at scale `D` about `o'`, for the length `B` of the paths around the
+bonds and candidates in the first coordinate direction: some Green function of `ω` normalized at
+infinity satisfies `RevealData.Regular`, which does not involve the set `A'`. -/
 def regularEvents (hd : 1 ≤ d) (sd : SupplyData d) (a θ C₀ Cg CP : ℝ) (B D : ℕ) (o' : Site d) :
     Set (Config d) :=
   {ω | ∃ g : Site d → Site d → ℝ,
     (RevealData.ofFirst hd D o' ∅ (by simp) B ω).Regular sd g a θ C₀ Cg CP}
 
-/-- The regularity of a reveal in the first coordinate direction is membership in
-`regularEvents`. -/
+/-- The regularity of `RevealData.ofFirst` is membership in `regularEvents`. -/
 theorem RevealData.regular_ofFirst_iff (hd : 1 ≤ d) (sd : SupplyData d) {a θ C₀ Cg CP : ℝ}
     (D : ℕ) (o' : Site d) (A' : Finset (Site d)) (h : ∀ x ∈ A', x ∈ latticeCube o' (D ^ 2))
     (B : ℕ) (ω₀ : Config d) :
@@ -67,10 +67,10 @@ theorem RevealData.regular_ofFirst_iff (hd : 1 ≤ d) (sd : SupplyData d) {a θ 
   ⟨fun ⟨g, h⟩ => ⟨g, ⟨h.normalized, h.symm, h.green, h.preGood, h.connThreshold_le, h.supply⟩⟩,
     fun ⟨g, h⟩ => ⟨g, ⟨h.normalized, h.symm, h.green, h.preGood, h.connThreshold_le, h.supply⟩⟩⟩
 
-/-- **Band regularity gives the regularity of the reveal.** If `ω₀` is band-regular at scale `D`
-about `o'` with exponent `K` (`IsBandRegular`), `g` is a normalized Green function of `ω₀`,
-symmetric on `V`, and the supply condition holds, then the reveal is regular with
-`θ = θ(p)`, the density constant at radius `10`, the thresholds `max (M(y), 1)` and
+/-- **Band regularity gives the regularity of `RevealData`.** If `ω₀` is band-regular at scale `D`
+about `o'` with exponent `K` (`IsBandRegular`), `g` is a Green function of `ω₀` normalized at
+infinity and symmetric on `V`, and the supply condition holds, then `RevealData.Regular` holds
+with `θ = θ(p)`, the density constant at radius `10`, the thresholds `max (M(y), 1)` and
 `P_D = (log D)^K`. -/
 theorem RevealData.regular_of_isBandRegular (rd : RevealData d) (sd : SupplyData d)
     {p : unitInterval} {a Cg : ℝ} {M : Site d → Config d → ℝ} {K : ℕ}

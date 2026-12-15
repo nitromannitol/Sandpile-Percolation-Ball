@@ -3,33 +3,33 @@ import SandpilePercolationBall.Green.MultiFlip
 import SandpilePercolationBall.LocalDensity.Props
 
 /-!
-# Killed potentials on a ball with any centre
+# Potentials of a ball with any center
 
-Let `g` be a Green function of the infinite cluster `V` normalized at infinity by `Γ`, with the
-bound `(dg)` beyond the thresholds `T`, and let `D = V ∩ B_R(c)` (`clusterBallAt`) for a point
-`c ∈ ℝ^d`. This file transfers the comparison of potentials with their killed versions from the
-balls `V ∩ B_R(o)` centred at sites to the balls centred at any point.
+Let `g` be a Green function of the infinite cluster `V` normalized at infinity by `Γ`, with (2.4)
+beyond the minimal scales `T`, and let `D = V ∩ B_R(c)` (`clusterBallAt`) for a point
+`c ∈ ℝ^d`. Let `G_D` be the Green function of `D` with zero values on `∂D`. This file compares
+potentials with their versions for `G_D`, for balls `V ∩ B_R(c)` centered at any point instead of
+at sites.
 
-*Killed kernel.* The killed potential is linear in the charge, so the killed kernel
-`K^D_ij = D_i G_D b_j` is the double difference `D_j D_i G_D` of the killed Green function
-(`killedKernel_eq_bondDiff_bondDiff_killedGreen`).
+*Kernel.* The potential of `G_D` is linear in the charge, so `K^D_ij = D_i G_D b_j` is the double
+difference `D_j D_i G_D` (`killedKernel_eq_bondDiff_bondDiff_killedGreen`).
 
-*Exit set.* The exit set of `D` lies in the shell `R ≤ |z - c| < R + 1`.
+*Boundary.* The boundary of `D` lies in the shell `R ≤ |z - c| < R + 1`.
 
-*One pole.* For a pole `y ∈ V` with `|y - c| + m ≤ R` and `T(y) ≤ m`, the function
-`g(·, y) - Γ(R) - G_D(·, y)` is harmonic on `D` and equals `g(·, y) - Γ(R)` on the exit set,
-where `|z - y| ∈ [m, 2R + 1)`; hence it is at most
+*One charge.* For `y ∈ V` with `|y - c| + m ≤ R` and `T(y) ≤ m`, the function
+`g(·, y) - Γ(R) - G_D(·, y)` is harmonic on `D` and equals `g(·, y) - Γ(R)` on `∂D`, where
+`|z - y| ∈ [m, 2R + 1)`. Hence it is at most
 `|Cg| m^{2 - d - 1/2} + (R + 1) / (d ω_d a m^{d-1})` on `D`
 (`HasGreenAsymptotics.abs_green_sub_sub_killedGreen_clusterBallAt_le`).
 
 *Neutral charges.* For a neutral charge `f` on a finite set `S ⊆ V` within distance `L` of `o'`,
-with `|o' - c| + L + m ≤ R`, the potential `u = ∑_y g(·, y) f(y)` and the killed potential
-`u^D = G_D f` satisfy `|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))` on `D`
+with `|o' - c| + L + m ≤ R`, the potential `u = ∑_y g(·, y) f(y)` and `u^D = G_D f` satisfy
+`|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))` on `D`
 (`HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_clusterBallAt_le`), and across a bond `i`
 whose initial site has good scales from `T₀ ≤ s` and lies at distance at most `R - s` from `c`,
 `|D_i u - D_i u^D| ≤ C (T₀ / s) ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`
 (`exists_abs_bondDiff_sum_mul_sub_killedPotential_clusterBallAt_le`). The harmonic balls about
-the bond are the balls `V ∩ B_s(x_i)` centred at its initial site, which lie in `D`
+the bond are the balls `V ∩ B_s(x_i)` centered at its initial site, which lie in `D`
 (`clusterBall_subset_clusterBallAt`).
 -/
 
@@ -37,9 +37,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The killed kernel -/
+/-! ### The kernel of `G_D` -/
 
-/-- **Linearity of the killed potential.** On a finite set `D` of sites of the infinite cluster,
+/-- **Linearity.** On a finite set `D` of sites of the infinite cluster,
 `G_D (f - h) = G_D f - G_D h`. -/
 theorem killedPotential_sub_apply {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (f h : Site d → ℝ) (x : Site d) :
@@ -55,8 +55,8 @@ theorem killedPotential_sub_apply {ω : Config d} {D : Finset (Site d)}
         laplacian_killedPotential hD h hz])
   exact (congrFun key x).symm
 
-/-- The killed potential of the dipole of the bond `j = (x_j, l)` is
-`G_D b_j = G_D(·, x_j) - G_D(·, x_j + e_l)`. -/
+/-- The potential `G_D b_j` of the charge `b_j` of the bond `j = (x_j, l)` is
+`G_D(·, x_j) - G_D(·, x_j + e_l)`. -/
 theorem killedPotential_bondDipole_eq {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (j : Bond d) (x : Site d) :
     killedPotential ω D (bondDipole j) x =
@@ -64,25 +64,24 @@ theorem killedPotential_bondDipole_eq {ω : Config d} {D : Finset (Site d)}
   killedPotential_sub_apply hD (fun z => if z = j.1 then 1 else 0)
     (fun z => if z = j.1 + unitVec j.2 then 1 else 0) x
 
-/-- **The killed kernel as a double difference.** On a finite set `D` of sites of the infinite
-cluster, the killed kernel `K^D_ij = D_i G_D b_j` is the double difference `D_j D_i G_D` of the
-killed Green function. -/
+/-- **The kernel of `G_D` as a double difference.** On a finite set `D` of sites of the infinite
+cluster, `K^D_ij = D_i G_D b_j` is the double difference `D_j D_i G_D`. -/
 theorem killedKernel_eq_bondDiff_bondDiff_killedGreen {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (i j : Bond d) :
     killedKernel ω D i j = bondDiff (fun y => bondDiff (fun x => killedGreen ω D x y) i) j := by
   simp only [killedKernel, bondDiff, killedPotential_bondDipole_eq hD]
   ring
 
-/-! ### Balls with any centre -/
+/-! ### Balls with any center -/
 
-/-- The exit set of `V ∩ B_r(c)` lies at Euclidean distance at least `r` from `c`. -/
+/-- The boundary of `V ∩ B_r(c)` lies at Euclidean distance at least `r` from `c`. -/
 theorem le_dist_of_mem_exitSet_clusterBallAt {ω : Config d} {c : Space d} {r : ℝ} {z : Site d}
     (hz : z ∈ exitSet ω (clusterBallAt ω c r)) : r ≤ dist (toEuclidean z) c := by
   have hzV := coe_exitSet_subset_infiniteCluster (clusterBallAt_subset ω c r) hz
   by_contra h
   exact notMem_of_mem_exitSet hz (mem_clusterBallAt.2 ⟨not_le.1 h, hzV⟩)
 
-/-- The exit set of `V ∩ B_r(c)` lies at Euclidean distance less than `r + 1` from `c`. -/
+/-- The boundary of `V ∩ B_r(c)` lies at Euclidean distance less than `r + 1` from `c`. -/
 private theorem dist_lt_add_one_of_mem_exitSet_clusterBallAt {ω : Config d} {c : Space d}
     {r : ℝ} {z : Site d} (hz : z ∈ exitSet ω (clusterBallAt ω c r)) :
     dist (toEuclidean z) c < r + 1 := by
@@ -94,7 +93,7 @@ private theorem dist_lt_add_one_of_mem_exitSet_clusterBallAt {ω : Config d} {c 
         exact add_lt_add_right (mem_clusterBallAt.1 hw).1 1
     _ = r + 1 := add_comm 1 r
 
-/-- A ball of the infinite cluster centred at a site lies in a ball with any centre containing
+/-- A ball of the infinite cluster centered at a site lies in a ball with any center containing
 its Euclidean ball. -/
 theorem clusterBall_subset_clusterBallAt {ω : Config d} {x : Site d} {c : Space d} {s R : ℝ}
     (h : dist (toEuclidean x) c + s ≤ R) : clusterBall ω x s ⊆ clusterBallAt ω c R := by
@@ -104,15 +103,15 @@ theorem clusterBall_subset_clusterBallAt {ω : Config d} {x : Site d} {c : Space
   have := dist_triangle (toEuclidean w) (toEuclidean x) c
   linarith
 
-/-! ### One pole -/
+/-! ### One charge -/
 
 section Comparison
 
 variable {a Cg : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **The Green function on the exit set of a ball with any centre.** For a pole `y ∈ V` with
-`|y - c| + m ≤ R`, `m > 0`, and `T(y) ≤ m`, and every site `z` of the exit set of
-`V ∩ B_R(c)`, `|g(z, y) - Γ(R)| ≤ |Cg| m^{2 - d - 1/2} + (R + 1) / (d ω_d a m^{d-1})`. -/
+/-- **The Green function on the boundary of a ball with any center.** For `y ∈ V` with
+`|y - c| + m ≤ R`, `m > 0`, and `T(y) ≤ m`, and every site `z` of the boundary of `V ∩ B_R(c)`,
+`|g(z, y) - Γ(R)| ≤ |Cg| m^{2 - d - 1/2} + (R + 1) / (d ω_d a m^{d-1})`. -/
 theorem HasGreenAsymptotics.abs_green_sub_le_of_mem_exitSet_clusterBallAt (hd : 2 ≤ d)
     (ha : 0 < a) (hG : HasGreenAsymptotics d a Cg ω g T) {c : Space d} {y z : Site d}
     {R m : ℝ} (hm : 0 < m) (hy : y ∈ infiniteCluster ω) (hyc : dist (toEuclidean y) c + m ≤ R)
@@ -153,10 +152,10 @@ theorem HasGreenAsymptotics.abs_green_sub_le_of_mem_exitSet_clusterBallAt (hd : 
     exact div_le_div_of_nonneg_right (abs_le.2 ⟨by linarith, by linarith⟩) (by positivity)
   exact (abs_sub_le _ _ _).trans (add_le_add h₁ h₂)
 
-/-- **The killed Green function on a ball with any centre.** For a pole `y ∈ V` with
-`|y - c| + m ≤ R`, `m > 0`, and `T(y) ≤ m`, and every site `x` of `D = V ∩ B_R(c)`,
+/-- **The Green function of a ball with any center.** For `y ∈ V` with `|y - c| + m ≤ R`, `m > 0`,
+and `T(y) ≤ m`, and every site `x` of `D = V ∩ B_R(c)`,
 `|g(x, y) - Γ(R) - G_D(x, y)| ≤ |Cg| m^{2 - d - 1/2} + (R + 1) / (d ω_d a m^{d-1})`: the left
-side is harmonic in `x` on `D` and equals `g(·, y) - Γ(R)` on the exit set. -/
+side is harmonic in `x` on `D` and equals `g(·, y) - Γ(R)` on the boundary. -/
 theorem HasGreenAsymptotics.abs_green_sub_sub_killedGreen_clusterBallAt_le (hd : 2 ≤ d)
     (ha : 0 < a) (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     {c : Space d} {y x : Site d} {R m : ℝ} (hm : 0 < m) (hy : y ∈ infiniteCluster ω)
@@ -171,10 +170,11 @@ theorem HasGreenAsymptotics.abs_green_sub_sub_killedGreen_clusterBallAt_le (hd :
 
 /-! ### Neutral charges -/
 
-/-- **Neutral potentials on the exit set of a ball with any centre.** Let `f` be a neutral charge
+/-- **Neutral potentials on the boundary of a ball with any center.** Let `f` be a neutral charge
 on a finite set `S` of sites of the infinite cluster within distance `L ≥ 0` of `o'`, with
-`|o' - c| + L + m ≤ R`, `m > 0`, and thresholds `T(y) ≤ m` on `S`. At every site `z` of the exit
-set of `V ∩ B_R(c)`, `|∑_y g(z, y) f(y)| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
+`|o' - c| + L + m ≤ R`, `m > 0`, and minimal scales `T(y) ≤ m` on `S`. At every site `z` of the
+boundary of `V ∩ B_R(c)`,
+`|∑_y g(z, y) f(y)| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet_clusterBallAt (hd : 2 ≤ d)
     (ha : 0 < a) (hG : HasGreenAsymptotics d a Cg ω g T) {c : Space d} {o' : Site d}
     {R L m : ℝ} {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
@@ -210,7 +210,7 @@ theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet_clusterBallAt (hd : 2 
   have hp : (2 - (d : ℝ) - 1 / 2) ≤ 0 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
-  -- the error of `(dg)`
+  -- the error of (2.4)
   have h₁ : |g z y - fundamentalSolution d a (dist Z (toEuclidean y))| ≤
       |Cg| * m ^ (2 - (d : ℝ) - 1 / 2) := by
     refine (hG y (hS hy) z hzV hne ((hT y hy).trans hzy)).trans ?_
@@ -219,7 +219,7 @@ theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet_clusterBallAt (hd : 2 
           mul_le_mul_of_nonneg_right (le_abs_self Cg) (Real.rpow_nonneg dist_nonneg _)
       _ ≤ |Cg| * m ^ (2 - (d : ℝ) - 1 / 2) :=
           mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hm hzy hp) (abs_nonneg Cg)
-  -- the variation of `Γ` across the sources
+  -- the variation of `Γ` across the support of the charge
   have h₂ : |fundamentalSolution d a (dist Z (toEuclidean y)) - φ| ≤
       L / (d * unitBallVolume d * a * m ^ (d - 1)) := by
     have hdist : |dist Z (toEuclidean y) - dist Z (toEuclidean o')| ≤ L := by
@@ -230,10 +230,10 @@ theorem HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet_clusterBallAt (hd : 2 
     exact div_le_div_of_nonneg_right hdist (by positivity)
   exact (abs_sub_le _ _ _).trans (add_le_add h₁ h₂)
 
-/-- **Harmonic comparison on a ball with any centre.** Under the hypotheses of
+/-- **Harmonic comparison on a ball with any center.** Under the hypotheses of
 `HasGreenAsymptotics.abs_sum_mul_le_of_mem_exitSet_clusterBallAt`, and if `f` vanishes off `S`,
-the potential `u = ∑_y g(·, y) f(y)` and the killed potential `u^D = G_D f` on `D = V ∩ B_R(c)`
-satisfy, on `D`, `|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
+the potentials `u = ∑_y g(·, y) f(y)` and `u^D = G_D f` on `D = V ∩ B_R(c)` satisfy, on `D`,
+`|u - u^D| ≤ ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem HasGreenAsymptotics.abs_sum_mul_sub_killedPotential_clusterBallAt_le (hd : 2 ≤ d)
     (ha : 0 < a) (hg : IsNormalizedGreenFunction d a ω g) (hG : HasGreenAsymptotics d a Cg ω g T)
     {c : Space d} {o' : Site d} {R L m : ℝ} {S : Finset (Site d)}
@@ -257,14 +257,14 @@ end Comparison
 
 /-! ### Drops -/
 
-/-- **Drops of potentials and of their killed versions on a ball with any centre.** There are
-`C` and `T₁ ≥ 2`, depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property.
-Let `g` be the normalized Green function with `(dg)` beyond the thresholds `T`, and let `i` be a
-bond with both endpoints in the infinite cluster, such that all scales `s ≥ T₀` are good at its
-initial site `x`, with `T₀ ≥ T₁`. Let `f` be a neutral charge vanishing off a finite set `S ⊆ V`
-within distance `L ≥ 0` of `o'`, with `|o' - c| + L + m ≤ R`, `m > 0`, and thresholds `T(y) ≤ m`
-on `S`, and let `T₀ ≤ s` with `|x - c| + s ≤ R`. Then the potential `u = ∑_y g(·, y) f(y)` and
-the killed potential `u^D` on `D = V ∩ B_R(c)` satisfy
+/-- **Drops of potentials and of their versions for `G_D`.** There are `C` and `T₁ ≥ 2`, depending
+only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be the Green function
+with (2.4) beyond the minimal scales `T`, and let `i` be a bond with both endpoints in the
+infinite cluster, such that all scales `s ≥ T₀` are good at its initial site `x`, with `T₀ ≥ T₁`.
+Let `f` be a neutral charge vanishing off a finite set `S ⊆ V` within distance `L ≥ 0` of `o'`,
+with `|o' - c| + L + m ≤ R`, `m > 0`, and minimal scales `T(y) ≤ m` on `S`, and let `T₀ ≤ s` with
+`|x - c| + s ≤ R`. Then the potentials `u = ∑_y g(·, y) f(y)` and `u^D = G_D f` on
+`D = V ∩ B_R(c)` satisfy
 `|D_i u - D_i u^D| ≤ C (T₀ / s) ‖f‖₁ (|Cg| m^{2 - d - 1/2} + L / (d ω_d a m^{d-1}))`. -/
 theorem exists_abs_bondDiff_sum_mul_sub_killedPotential_clusterBallAt_le {a θ : ℝ} (hd : 2 ≤ d)
     (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :

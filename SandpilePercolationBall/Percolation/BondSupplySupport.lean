@@ -4,11 +4,11 @@ import SandpilePercolationBall.Percolation.BondSupplyMeasurable
 /-!
 # The supports of the drops and their span
 
-Section 5 of the proof, "A supply of bonds". For an orientation `i`, let `𝔖_i` be the closed
-support of the law of the drop `ξ_{(0,i)}` on the event that the bond `(0, i)` is open and the
-origin lies in the infinite cluster `V`: the points `a` such that for every `ε > 0` this event,
-intersected with `{|ξ_{(0,i)} - a| < ε}`, has positive probability (`dropSupport`). Probabilities
-are outer measures, so no measurability is needed in the definition.
+For an orientation `i`, let `𝔖_i` be the closed support of the law of the drop `ξ_{(0,i)}` on the
+event that the bond `(0, i)` is open and the origin lies in the infinite cluster `V`: the points
+`a` such that for every `ε > 0` this event, intersected with `{|ξ_{(0,i)} - a| < ε}`, has
+positive probability (`dropSupport`). Probabilities are outer measures, so no measurability is
+needed in the definition.
 
 * By second countability, almost surely the drop of every open bond of orientation `i` in `V`
   lies in `𝔖_i` (`ae_liftDrop_mem_dropSupport`); for bonds away from the origin this is the
@@ -16,15 +16,8 @@ are outer measures, so no measurability is needed in the definition.
 * **Spanning** (`exists_mem_dropSupport_inner_ne_zero`): the supports span `ℝ^d`. If `v ≠ 0` were
   orthogonal to all of them, then almost surely `⟪v, Φ⟫` would be constant along every open bond
   of `V`, hence on `V` by the uniqueness of the infinite cluster; but `⟪v, Φ(y)⟫ = ⟪v, y⟫ + o(|y|)`
-  and `V` meets every ball of radius `s/2` about `s v/|v|` for large `s`.
-
-This is the statement "the supports of open-edge drops over all orientations span `ℝ^d`, by
-countability, connectivity and the leading slopes" of the source.
-
-## Main definitions
-
-* `dropEvent i U`: the bond `(0, i)` is open, the origin lies in `V`, and its drop lies in `U`.
-* `dropSupport p i`: the closed support `𝔖_i`.
+  and `V` meets every ball of radius `s/2` about `s v/|v|` for large `s`. Compare Step 2 in the
+  proof of Lemma 8.2.
 -/
 
 open MeasureTheory Filter Metric Asymptotics
@@ -108,7 +101,7 @@ theorem ae_liftDrop_mem_dropSupport (p : unitInterval) :
 
 /-! ### Spanning -/
 
-/-- Almost surely coordinate lifts exist and are unique up to constants. -/
+/-- Almost surely harmonic coordinates exist and are unique up to constants. -/
 theorem ae_coordinateLiftsUnique (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
     (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)
     (hgreen : GreenFunctionEstimate d p κ) :
@@ -128,8 +121,8 @@ private lemma abs_inner_sub_le (v X Y : Space d) :
   refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ => ?_))
   rw [abs_mul, mul_comm]
 
-/-- Along open paths in the infinite cluster, a lift with drops orthogonal to `v` keeps
-`⟪v, Φ⟫` constant. -/
+/-- Along open paths in the infinite cluster, harmonic coordinates with drops orthogonal to `v`
+keep `⟪v, Φ⟫` constant. -/
 private lemma inner_eq_of_reachable {ω : Config d} {Φ : Site d → Space d} {v : Space d}
     (hdrop : ∀ (u : Site d) (k : Fin d), ω (u, k) = true → u ∈ infiniteCluster ω →
       ⟪v, Φ u - Φ (u + unitVec k)⟫_ℝ = 0)
@@ -212,7 +205,7 @@ theorem exists_mem_dropSupport_inner_ne_zero (hd : 2 ≤ d) {p : unitInterval} {
     refine mem_clusterBall.2 ⟨hyV, ?_⟩
     rw [toEuclidean_zero, dist_zero_right]
     linarith [norm_le_norm_add_norm_sub' (toEuclidean y) c, norm_sub_rev (toEuclidean y) c]
-  -- the lift is close to the identity at `y`
+  -- the harmonic coordinates are close to the identity at `y`
   have hclose : ∀ i, |Φ y i - toEuclidean y i| ≤ ε * (2 * s) := by
     intro i
     have h₁ := abs_le_ballSup

@@ -1,15 +1,14 @@
 import SandpilePercolationBall.Percolation.CancelNumeric
 
 /-!
-# Numerical lemmas for the finite-volume cancellation step
+# Numerical lemmas for the cancellation step in a ball
 
-Section 5 of the proof, the estimate `(cancel)` for the phase of `(finiteF)`. The comparisons
-used at one reveal, stated for real numbers.
+The comparisons used for the cancellation estimate for sums of charges, stated for real numbers.
 
 * *The numerical conditions.* With `C_U = K_b 2π (C_ξ + c/2)`, `C_V = λ (C_ξ + c/2)`,
   `c_U = π c / 2`, `c_V = λ c / 2` and `K_b = 4π + 2κ + (1 + κ + 1/4)`, the conclusions of
-  `cancel_numeric` give the numerical hypotheses of the block bound with the endpoint
-  replacement: `M_U = 2π (C_ξ + c/2) M`, `M_V = C_V`, `M_F ≤ 2 κ M_U M_V`,
+  `cancel_numeric` give the numerical hypotheses of the block bound with the replacement of
+  endpoints: `M_U = 2π (C_ξ + c/2) M`, `M_V = C_V`, `M_F ≤ 2 κ M_U M_V`,
   `M_G = (1 + κ + 1/4) M_U M_V`, so that `M_F + M_G ≤ C_U M C_V`, and its final bound
   dominates the output of the block bound (`cancelFinite_numeric_transfer`). The base
   `1 - (2 p (1 - p))^n (1 - b)` of that output is nonnegative since `b ∈ [1/2, 1]`.
@@ -17,10 +16,10 @@ used at one reveal, stated for real numbers.
   component of `A` with `D^e P_D^j (log D)^i`, `e ≤ K_c`, `j ≤ 3`, `i ≤ 1`
   (`cancelFinite_pow_facts`).
 * *The radius.* For `a = min ρ (δ/2)` and `D^{K_p} ≤ a R`, the cluster ball `B_{R ρ}(R X₀)`
-  contains the box of the reveal with margin `R δ / 2` (`cancelFinite_radius_facts`), and
+  contains the box of `RevealData` with margin `R δ / 2` (`cancelFinite_radius_facts`), and
   `(R ρ)^{-1/3} ≤ Diam^{-2d}` once `Diam^{2d} ≤ D^{K_p}` (`cancelFinite_inv_mul_inv`).
 
-The error budget of the endpoint replacement is in `CancelFiniteCoreBudget`.
+The error budget of the replacement of endpoints is in `CancelFiniteCoreBudget`.
 -/
 
 open Real
@@ -51,7 +50,7 @@ theorem cancelFinite_rpow_mono {x a b e : ℝ} (hx : 0 ≤ x) (hab : a ≤ b) (h
   Real.rpow_le_rpow (mul_nonneg (pow_nonneg hx J) (Real.exp_pos a).le)
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hab) (pow_nonneg hx J)) he
 
-/-- **The numerical conditions with the endpoint replacement.** With
+/-- **The numerical conditions with the replacement of endpoints.** With
 `C_U = K_b 2π (C_ξ + c/2)`, `K_b = 4π + 2κ + (1 + κ + 1/4)`, `C_V = λ (C_ξ + c/2)`,
 `c_U = π c / 2` and `c_V = λ c / 2`, the conclusions `q ≤ 1/4`, `k! C_U M C_V C₁^n ≤ π`,
 `k C_U M C_V q^k / (1 - q) ≤ δ / 2` and the final bound of `cancel_numeric` give

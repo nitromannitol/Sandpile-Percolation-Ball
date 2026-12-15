@@ -1,14 +1,15 @@
 import SandpilePercolationBall.Percolation.BondSupplyNondegenerate
 
 /-!
-# Finitely many neighbourhoods suffice
+# Finitely many neighborhoods suffice
 
-Section 5 of the proof, "A supply of bonds", step F4(b). By compactness of the pairs of unit
-vectors, finitely many balls `U_a` around nonzero points `ζ_a` of the support `𝔖_i` suffice for all
-pairs of unit vectors `v, w`, with a common bypass bound `B` and a common constant `c > 0`
-(`exists_supply_neighbourhoods`):
+A form of Lemma 8.2. By compactness of the pairs of unit vectors, finitely many balls `U_a` around
+nonzero points `ζ_a` of the support `𝔖_i` of the drops suffice for all pairs of unit vectors
+`v, w`, with a common bound `B` on the length of the open path around the bond and a common
+constant `c > 0` (`exists_supply_neighbourhoods`):
 
-* every supply event `{(0, i) open, 0 ∈ V, bypass of length ≤ B, drop in U_a}` has positive
+* the event `supplyEvent i U_a B` that `(0, i)` is open, `0 ∈ V`, its endpoints are joined by an
+  open path of at most `B` bonds avoiding it, and its drop lies in `U_a`, has positive
   probability;
 * for `ξ, ξ' ∈ U_a` and `n` within `c` of a unit normal `n_a` of `ζ_a` or of `-n_a`,
   `ξᵀ (I - d n nᵀ) ξ' > c`;
@@ -79,7 +80,7 @@ private theorem PairFormBound.mono {U : Set (Space d)} {n₀ : Space d} {c c' : 
   fun ξ hξ ξ' hξ' n hn =>
     hc.trans_lt (h ξ hξ ξ' hξ' n (hn.imp (fun h => h.trans_le hc) fun h => h.trans_le hc))
 
-/-- The local datum around a pair of unit vectors. -/
+/-- The data near a pair of unit vectors. -/
 private theorem exists_local_datum (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)
@@ -150,12 +151,12 @@ private theorem exists_local_datum (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
         exact max_lt (hw'.trans_le (min_le_right _ _)) ((mem_ball.1 hξ).trans_le hrw))
       rwa [Real.dist_eq] at h
 
-/-- **Step F4(b).** There are finitely many balls `U_a = B(ζ_a, r_a)` around nonzero points of the
-support `𝔖_i`, unit normals `n_a ⊥ ζ_a`, a bypass bound `B` and a constant `c > 0` such that:
-each supply event `{(0, i) open, 0 ∈ V, bypass of length ≤ B, drop in U_a}` has positive
-probability; `ξᵀ (I - d n nᵀ) ξ' > c` for `ξ, ξ' ∈ U_a` and `n` within `c` of `n_a` or `-n_a`;
-and for all unit vectors `v, w` there is `a` such that `⟪v, ·⟫` and `⟪w, ·⟫` have fixed signs on
-`U_a` and absolute values at least `c` there. -/
+/-- **A form of Lemma 8.2.** There are finitely many balls `U_a = B(ζ_a, r_a)` around nonzero
+points of the support `𝔖_i`, unit normals `n_a ⊥ ζ_a`, a bound `B` and a constant `c > 0` such
+that: `supplyEvent i U_a B` has positive probability; `ξᵀ (I - d n nᵀ) ξ' > c` for
+`ξ, ξ' ∈ U_a` and `n` within `c` of `n_a` or `-n_a`; and for all unit vectors `v, w` there is
+`a` such that `⟪v, ·⟫` and `⟪w, ·⟫` have fixed signs on `U_a` and absolute values at least `c`
+there. -/
 theorem exists_supply_neighbourhoods (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d) :

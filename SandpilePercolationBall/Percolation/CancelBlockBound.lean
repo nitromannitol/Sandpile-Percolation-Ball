@@ -1,16 +1,12 @@
 import SandpilePercolationBall.Percolation.CancelBlock
 
 /-!
-# The cancellation for one value of the remaining bits: the bound
+# The cancellation for one state of the remaining bonds: the bound
 
-Section 5 of the proof, the end of the proof of `(cancel)`, l. 641: for every value `y` of the
-non-selected unrevealed bits, the block expectation of `exp (2π i F)` over the flips of the
-selected bits is bounded by the output of the Bernoulli cancellation for walk phases. See
-`SandpilePercolationBall.Percolation.CancelBlock` for the overview.
-
-## Main statements
-
-* `RevealData.norm_blockExpect_flip_le`.
+For every state `y` of the remaining bonds that may be changed, the block expectation of
+`exp (2π i F)` over the flips of the selected bonds is bounded by the output of the Bernoulli
+cancellation for sums over walks. See `SandpilePercolationBall.Percolation.CancelBlock` for the
+overview. This is a form of Lemma 8.8, used in Step 4 in the proof of Proposition 3.6.
 -/
 
 open Finset Function Complex
@@ -24,16 +20,14 @@ namespace RevealData
 
 variable (rd : RevealData d)
 
-/-- **The cancellation for one value of the remaining bits.** Let `g` be the symmetric normalized
-Green function of the reference with the asymptotics `(dg)`, `Φ ω` coordinate lifts of the
-completions, `f` a neutral pole carried by `S ⊆ V` with potential `u`, `T > 0`, and let `τ`
-select `J` blocks of `n + 1 ≥ 2` open unrevealed bonds, with lift drops `ξ` and positions `yE`.
-Assume the mesh decay of the kernel of the reference with constant `P`, the smallness of
-`P² ρ (1 + B)²` (`ρ = meshBound d d₀ Diam`), bounds `MU0`, `Mw` on the drops `D u` and `⟪v, D Φ⟫`
-of the reference at the unrevealed bonds, the mixed asymptotics `hmix0` of the kernel and the
-local gradient `hgrad0` of `u` at the selected bonds, the slot placement `hslots`, and the
-numerical conditions `hq`, `hπ`, `htail`. Then for every value `y` of the remaining bits, the
-block expectation of `exp (2π i T ⟨f, v · Φ⟩)` over the flips of the selected bits is at most
+/-- **The cancellation for one state of the remaining bonds.** Let `g` be the symmetric Green
+function of `ω₀` normalized at infinity, with the asymptotics of Lemma 2.3, `Φ ω` harmonic
+coordinates of the configurations `ω_X`, `f` a neutral charge carried by `S ⊆ V` with potential
+`u`, and `T > 0`. Let `τ` select `J` blocks of `n + 1 ≥ 2` open bonds that may be changed. Under
+the decay of the kernel of `ω₀` between the bonds, the mixed asymptotics `hmix0`, the local
+gradient `hgrad0` of `u` at the selected bonds, the placement `hslots` of the selected bonds and
+the numerical conditions `hq`, `hπ` and `htail`, the block expectation of
+`exp (2π i T ⟨f, v · Φ⟩)` over the flips of the selected bonds is at most
 `((1 - (2p(1-p))^n (1 - b(δ/2)))^J exp(8 (n+1) (2q)^{n-1} ε CV J (n+1) CU M))^{1/2^n}`. -/
 theorem norm_blockExpect_flip_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {Tg : Site d → ℝ}
@@ -120,7 +114,7 @@ theorem norm_blockExpect_flip_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha :
   set ρ := meshBound d (meshSpacing rd.D) (2 * √(d : ℝ) * (rd.D : ℝ) ^ 2) with hρ
   set Diam := 2 * √(d : ℝ) * (rd.D : ℝ) ^ 2 with hDiam
   have hsel : Injective (rd.selected τ) := rd.selected_injective τ
-  -- the quantities of the second reference at the selected positions
+  -- the quantities of `ω₂` at the selected positions
   obtain ⟨K₂, hK₂⟩ : ∃ K₂ : Fin J × Fin (n + 1) → Fin J × Fin (n + 1) → ℝ, ∀ i j, K₂ i j =
       dropSolve (fun q q' : rd.unrevealed => mixedKernel g q q')
         (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)
@@ -161,7 +155,7 @@ theorem norm_blockExpect_flip_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha :
   simp only [hopen, ↓reduceIte] at hw
   obtain ⟨hZ, hΨ⟩ := hw
   simp only [← hK₂, ← hU₂, ← hz₂, ← hZdef] at hZ hΨ
-  -- the second reference is close to the first
+  -- `ω₂` is close to `ω₀`
   have hKpert : ∀ i j, |K₂ i j - mixedKernel g (rd.selected τ i) (rd.selected τ j)| ≤
       2 * P ^ 2 * ρ * (1 + B) ^ 2 *
         meshKernel rd.unrevealedPos (meshSpacing rd.D) d (rd.selected τ i) (rd.selected τ j) :=
@@ -238,7 +232,7 @@ theorem norm_blockExpect_flip_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha :
         ∑ i, U' i * Z X i := fun X => by
     rw [hΨ X]
     simp only [hU']
-  -- the hypotheses of the slot placement
+  -- the hypotheses of the placement of the selected bonds
   have hCnn : ∀ i j, 0 ≤ meshKernel yE (meshSpacing rd.D) d i j := fun i j =>
     inv_nonneg.2 (pow_nonneg (le_max_of_le_left hd₀.le) _)
   have hCeq : ∀ i j, meshKernel rd.unrevealedPos (meshSpacing rd.D) d (rd.selected τ i)

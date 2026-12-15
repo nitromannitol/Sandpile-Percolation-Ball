@@ -7,26 +7,20 @@ import SandpilePercolationBall.Green.Symmetry
 /-!
 # The almost sure environment of the bond supply
 
-The argument of Section 5, "A supply of bonds", is deterministic on configurations with the
-following properties (`IsLiftEnvironment`):
+The arguments about the supply of bonds (Section 8.6) are deterministic on configurations with
+the following properties (`IsLiftEnvironment`):
 
 * the infinite cluster is unique: any two of its sites are joined by an open path;
 * there is a symmetric Green function `g` of the infinite cluster normalized at infinity, with
-  the bound `(dg)` beyond thresholds `T`;
+  the asymptotics of Lemma 2.3 beyond minimal scales `T`;
 * for all large `l`, at every center of the box `|z|_∞ ≤ l`, every scale
-  `s ≥ (log (l + 2))^{C₁ + 1}` is good (density estimate and Green thresholds).
+  `s ≥ (log (l + 2))^{C₁ + 1}` is good.
 
 Almost every configuration has these properties (`ae_isLiftEnvironment`), and by finite energy
 almost surely so does every configuration obtained by changing the state of one bond
-(`ae_forall_update`). On such configurations coordinate lifts exist and are unique up to
+(`ae_forall_update`). On such configurations harmonic coordinates exist and are unique up to
 constant vectors on the infinite cluster (`IsLiftEnvironment.coordinateLiftsUnique`,
 `IsLiftEnvironment.exists_isCoordinateLift_zero`).
-
-## Main results
-
-* `ae_isLiftEnvironment`, `ae_forall_update`.
-* `IsLiftEnvironment.coordinateLiftsUnique`, `IsLiftEnvironment.exists_isCoordinateLift_zero`.
-* `pos_of_percolationProbability_pos`: a positive percolation probability forces `p > 0`.
 -/
 
 open MeasureTheory Filter
@@ -35,8 +29,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The almost sure properties used in the bond supply argument, for the conductivity `a`, the
-density `θ`, the density constant `C₀`, the constant `Cg` of `(dg)` and the polylogarithmic
+/-- The almost sure properties used for the supply of bonds, for the conductivity `a`, the
+density `θ`, the density constant `C₀`, the constant `Cg` of Lemma 2.3 and the polylogarithmic
 exponent `C₁`. -/
 structure IsLiftEnvironment (d : ℕ) (a θ C₀ Cg C₁ : ℝ) (ω : Config d) : Prop where
   reachable : ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω, (openGraph ω).Reachable x y
@@ -50,7 +44,7 @@ namespace IsLiftEnvironment
 
 variable {a θ C₀ Cg C₁ : ℝ} {ω : Config d}
 
-/-- In a lift environment, all large scales are good at the origin. -/
+/-- For these configurations, all large scales are good at the origin. -/
 theorem exists_good_origin (h : IsLiftEnvironment d a θ C₀ Cg C₁ ω) :
     ∃ (g : Site d → Site d → ℝ) (T : Site d → ℝ) (T₀ : ℝ),
       IsNormalizedGreenFunction d a ω g ∧ HasGreenAsymptotics d a Cg ω g T ∧
@@ -59,14 +53,14 @@ theorem exists_good_origin (h : IsLiftEnvironment d a θ C₀ Cg C₁ ω) :
   refine ⟨g, T, goodScaleThreshold C₁ l₀, hg, hG, fun s hs => hl₀ l₀ le_rfl 0 (fun i => ?_) s hs⟩
   simp
 
-/-- **Uniqueness of coordinate lifts** in a lift environment. -/
+/-- **Uniqueness of harmonic coordinates** for these configurations. -/
 theorem coordinateLiftsUnique (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (h : IsLiftEnvironment d a θ C₀ Cg C₁ ω) : CoordinateLiftsUnique ω := by
   intro z z' Φ Ψ hΦ hΨ
   obtain ⟨g, T, T₀, hg, hG, hgood⟩ := h.exists_good_origin
   exact exists_eq_add_of_isCoordinateLift hd ha hθ C₀ Cg hg hG hgood hΦ.of_center hΨ
 
-/-- **Existence of coordinate lifts** in a lift environment. -/
+/-- **Existence of harmonic coordinates** for these configurations. -/
 theorem exists_isCoordinateLift_zero (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ)
     (h : IsLiftEnvironment d a θ C₀ Cg C₁ ω) : ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ := by
   obtain ⟨g, T, T₀, hg, hG, hgood⟩ := h.exists_good_origin
@@ -86,7 +80,7 @@ private lemma eventually_polylog_mono {T : Site d → ℝ} {C C' : ℝ} (hCC' : 
   refine (hl y fun i => by rw [Real.rpow_one]; exact hy i).trans ?_
   exact Real.rpow_le_rpow_of_exponent_le hl1 hCC'
 
-/-- **Almost every configuration is a lift environment**, for the conductivity `a = θ κ`, the
+/-- **Almost every configuration has the properties above**, for the conductivity `a = θ κ`, the
 density `θ = θ(p)` and the density constant of radius `10`. -/
 theorem ae_isLiftEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hgood : GoodCubeEstimate d p) (hdens : DensityTail d p)

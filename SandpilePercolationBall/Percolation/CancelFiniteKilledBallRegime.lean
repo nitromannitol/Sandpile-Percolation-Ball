@@ -2,30 +2,30 @@ import SandpilePercolationBall.Percolation.CancelFiniteKilledBall
 import SandpilePercolationBall.Green.CancelKernel
 
 /-!
-# Killed drops and kernels on a ball with any centre
+# Drops and kernels for a ball with any center
 
 Let `g` be a symmetric Green function of the infinite cluster `V` normalized at infinity by `Γ`,
-with the bound `(dg)` beyond the thresholds `T`, and let `D_R = V ∩ B_R(c)` (`clusterBallAt`)
-for a point `c ∈ ℝ^d`. For bonds `i = (x_i, k)`, `j = (x_j, l)` with all four endpoints in `V`
-and good scales from `T₀` at `x_i` and `x_j`, compare the mixed kernel
-`K_ij = D_i G b_j = D_j D_i g` (`mixedKernel`) with the killed kernel
-`K^D_ij = D_i G_D b_j = D_j D_i G_D` (`killedKernel`).
+with (2.4) beyond the minimal scales `T`, and let `D_R = V ∩ B_R(c)` (`clusterBallAt`) for a point
+`c ∈ ℝ^d`. For bonds `i = (x_i, k)`, `j = (x_j, l)` with all four endpoints in `V` and good scales
+from `T₀` at `x_i` and `x_j`, compare the mixed kernel `K_ij = D_i G b_j = D_j D_i g`
+(`mixedKernel`) with the kernel `K^D_ij = D_i G_D b_j = D_j D_i G_D` of the Green function of `D`
+with zero values on `∂D` (`killedKernel`).
 
 *Kernels.* If `|x_i - c| + m ≤ R` and `|x_j - c| + 2 m ≤ R` for a margin `m ≥ T₀`, then
 `|K_ij - K^D_ij| ≤ C T₀² R / m^{d+1}`
 (`exists_abs_bondDiff_bondDiff_green_sub_killedGreen_clusterBallAt_le`). The function
-`g(·, y) - Γ(R) - G_D(·, y)` is at most `C R / m^{d-1}` on `D` for the poles `y` at distance at
-least `m` from the complement of `B_R(c)`; differencing across `i` at the scale `m`, and then, by
-the symmetry of `g` and of `G_D`, in the pole across `j` at the scale `m`, gives two factors
-`C T₀ / m`.
+`g(·, y) - Γ(R) - G_D(·, y)` is at most `C R / m^{d-1}` on `D` for the charges at `y` at distance
+at least `m` from the complement of `B_R(c)`. Differencing across `i` at the scale `m`, and then,
+by the symmetry of `g` and of `G_D`, in the second variable across `j` at the scale `m`, gives two
+factors `C T₀ / m`.
 
-*Regime.* For a neutral charge `f` on `S ⊆ V` within distance `L` of `o'`, with
+*Drops.* For a neutral charge `f` on `S ⊆ V` within distance `L` of `o'`, with
 `|o' - c| + L + m ≤ R`, write `U_i = D_i ∑_y g(·, y) f(y)` and `U^D_i = D_i G_{D_R} f`. If
-`|x_i - c| + 2 m ≤ R`, `|x_j - c| + 2 m ≤ R`, the quantities `‖f‖₁`, `L`, `T₀` and the thresholds
-at the sources are at most `P`, the margin satisfies `R ≤ P m`, and `P ≤ R^{1/10}`, then
-`|U^D_i - U_i| + |K^D_ij - K_ij| ≤ K P⁵ / R ≤ R^{-1/3}` for all `R ≥ R₀`
-(`exists_abs_killedAt_sub_add_le_rpow`). The thresholds `R₀` and `T₁` do not depend on `c`, `P`
-or `m`.
+`|x_i - c| + 2 m ≤ R`, `|x_j - c| + 2 m ≤ R`, the quantities `‖f‖₁`, `L`, `T₀` and the minimal
+scales at the points of `S` are at most `P`, the margin satisfies `R ≤ P m`, and `P ≤ R^{1/10}`,
+then `|U^D_i - U_i| + |K^D_ij - K_ij| ≤ K P⁵ / R ≤ R^{-1/3}` for all `R ≥ R₀`
+(`exists_abs_killedAt_sub_add_le_rpow`). The constants `R₀` and `T₁` do not depend on `c`, `P` or
+`m`.
 -/
 
 namespace SandpileBall
@@ -44,7 +44,7 @@ private theorem killedAt_kernel_scalar_bound {C Cg A R T₀ m : ℝ} (hd : 2 ≤
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
   have hm0 : 0 < m := by linarith
   set X := R * m ^ 2 / m ^ (k + 3) with hX
-  -- the error of `(dg)`
+  -- the error of (2.4)
   have h₁ : (m : ℝ) ^ (2 - ((k + 2 : ℕ) : ℝ) - 1 / 2) ≤ X := by
     calc m ^ (2 - ((k + 2 : ℕ) : ℝ) - 1 / 2)
         ≤ m ^ (2 - ((k + 2 : ℕ) : ℝ)) := Real.rpow_le_rpow_of_exponent_le hm (by linarith)
@@ -79,12 +79,12 @@ private theorem killedAt_kernel_scalar_bound {C Cg A R T₀ m : ℝ} (hd : 2 ≤
   have := mul_le_mul_of_nonneg_left hE hsq
   linarith
 
-/-- **The killed mixed kernel on a ball with any centre.** There are `C` and `T₁ ≥ 2`, depending
-only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be a symmetric
-normalized Green function with `(dg)` beyond the thresholds `T`, let `i = (x_i, k)` and
-`j = (x_j, l)` be bonds with all four endpoints in the infinite cluster, such that all scales
-`s ≥ T₀` are good at `x_i` and at `x_j`, with `T₀ ≥ T₁`, and let `D = V ∩ B_R(c)` with
-`|x_i - c| + m ≤ R` and `|x_j - c| + 2 m ≤ R` for some `m ≥ T₀`. Then
+/-- **The kernel of the Green function of a ball with any center.** There are `C` and `T₁ ≥ 2`,
+depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be a
+symmetric Green function normalized at infinity with (2.4) beyond the minimal scales `T`, let
+`i = (x_i, k)` and `j = (x_j, l)` be bonds with all four endpoints in the infinite cluster, such
+that all scales `s ≥ T₀` are good at `x_i` and at `x_j`, with `T₀ ≥ T₁`, and let `D = V ∩ B_R(c)`
+with `|x_i - c| + m ≤ R` and `|x_j - c| + 2 m ≤ R` for some `m ≥ T₀`. Then
 `|D_j D_i g - D_j D_i G_D| ≤ C T₀² R / m^{d+1}`. -/
 theorem exists_abs_bondDiff_bondDiff_green_sub_killedGreen_clusterBallAt_le {a θ : ℝ}
     (hd : 2 ≤ d) (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :
@@ -124,7 +124,7 @@ theorem exists_abs_bondDiff_bondDiff_green_sub_killedGreen_clusterBallAt_le {a �
   have hM : 0 ≤ C * (T₀ / m) * E := by
     have : 0 ≤ T₀ / m := div_nonneg (by linarith) hm0.le
     positivity
-  -- one pole: the drop across `i` of `g(·, y) - G_D(·, y)`
+  -- one charge: the drop across `i` of `g(·, y) - G_D(·, y)`
   have hone : ∀ y ∈ infiniteCluster ω, dist (toEuclidean y) c + m ≤ R →
       T y ≤ m → |(g i.1 y - killedGreen ω D i.1 y) -
         (g (i.1 + unitVec i.2) y - killedGreen ω D (i.1 + unitVec i.2) y)| ≤
@@ -298,18 +298,17 @@ private theorem killedAt_kernel_scalar {C T₀ P R m : ℝ} (hd : 2 ≤ d) (hC :
     _ ≤ C * P ^ 2 * (P ^ 3 * m ^ (d + 1)) := by gcongr
     _ = C * P ^ 5 * m ^ (d + 1) := by ring
 
-/-- **Killed drops and kernels on a ball with any centre.** There are `R₀ ≥ 1` and `T₁ ≥ 2`,
+/-- **Drops and kernels for a ball with any center.** There are `R₀ ≥ 1` and `T₁ ≥ 2`,
 depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be a
-symmetric normalized Green function with `(dg)` beyond the thresholds `T`, and let
+symmetric Green function normalized at infinity with (2.4) beyond the minimal scales `T`, and let
 `i = (x_i, k)`, `j = (x_j, l)` be bonds with all four endpoints in the infinite cluster, such
 that all scales `s ≥ T₀` are good at `x_i` and at `x_j`, with `T₀ ≥ T₁`, and
 `|x_i - c| + 2 m ≤ R`, `|x_j - c| + 2 m ≤ R` for a point `c ∈ ℝ^d`. Let `f` be a neutral charge
 vanishing off a finite set `S ⊆ V` within distance `L ≥ 0` of `o'`, with `|o' - c| + L + m ≤ R`.
-If `‖f‖₁`, `L`, `T₀` and the thresholds `T(y)`, `y ∈ S`, are at most `P`, `R ≤ P m`,
+If `‖f‖₁`, `L`, `T₀` and the minimal scales `T(y)`, `y ∈ S`, are at most `P`, `R ≤ P m`,
 `P ≤ R^{1/10}` and `R ≥ R₀`, then on `D_R = V ∩ B_R(c)`
 `|U^D_i - U_i| + |K^D_ij - K_ij| ≤ R^{-1/3}`, where `U_i = D_i ∑_y g(·, y) f(y)`,
-`U^D_i = D_i G_{D_R} f`, `K^D_ij = D_i G_{D_R} b_j` is the killed kernel and `K_ij = D_i G b_j`
-the mixed kernel. -/
+`U^D_i = D_i G_{D_R} f`, `K^D_ij = D_i G_{D_R} b_j` and `K_ij = D_i G b_j` is the mixed kernel. -/
 theorem exists_abs_killedAt_sub_add_le_rpow {a θ : ℝ} (hd : 2 ≤ d) (ha : 0 < a)
     (hθ : 0 < θ) (C₀ Cg : ℝ) :
     ∃ R₀ T₁ : ℝ, 1 ≤ R₀ ∧ 2 ≤ T₁ ∧

@@ -4,22 +4,17 @@ import SandpilePercolationBall.Percolation.BondSupplySymmetry
 /-!
 # Bonds pairing nontrivially with two directions
 
-Section 5 of the proof, "A supply of bonds", step F4(a): for any two nonzero vectors `v, w` and
-any orientation `i`, with positive probability the bond `(0, i)` is open, the origin lies in the
-infinite cluster, the bond has a bypass of bounded length, and its drop `ξ` satisfies
+A form of Lemma 8.2: for any two nonzero vectors `v, w` and any orientation `i`, with positive
+probability the bond `(0, i)` is open, the origin lies in the infinite cluster, the endpoints of
+the bond are joined by an open path of bounded length avoiding it, and its drop `ξ` satisfies
 `⟪v, ξ⟫ ≠ 0` and `⟪w, ξ⟫ ≠ 0` (`exists_measure_supplyEvent_inner_ne_zero`).
 
 * The supports of the drops in the various orientations are images of each other under
   permutations of the coordinates (`mem_dropSupport_permSpace`), so every support `𝔖_i`
   contains a nonzero point (`exists_mem_dropSupport_ne_zero`).
-* By the deletion argument (`exists_perturb_mem_dropSupport`), `𝔖_i` is not contained in a
-  hyperplane (`exists_mem_dropSupport_inner_ne_zero_of_ne`), nor in the union of two
-  hyperplanes (`exists_mem_dropSupport_inner_ne_zero_and`).
-
-## Main definitions
-
-* `supplyEvent i U B`: the bond `(0, i)` is open, the origin lies in the infinite cluster, the
-  bond has a bypass of length at most `B`, and its drop lies in `U`.
+* By closing a bond (`exists_perturb_mem_dropSupport`), `𝔖_i` is not contained in a hyperplane
+  (`exists_mem_dropSupport_inner_ne_zero_of_ne`), nor in the union of two hyperplanes
+  (`exists_mem_dropSupport_inner_ne_zero_and`). These are Steps 2 and 3 in the proof of Lemma 8.2.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -151,19 +146,20 @@ theorem exists_mem_dropSupport_inner_ne_zero_and (hd : 2 ≤ d) {p : unitInterva
     exact mul_ne_zero ht (hη₂' ξ₂ (hξ₂.trans_le (min_le_right _ _)))
   · exact ⟨ξ₁, hξ₁, hv₁, h⟩
 
-/-! ### Step F4(a) -/
+/-! ### Positive probability of a drop near a given point -/
 
-/-- The event that the bond `(0, i)` is open, the origin lies in the infinite cluster, the bond
-has a bypass of length at most `B`, and its drop lies in `U`. -/
+/-- The event `supplyEvent i U B` that the bond `(0, i)` is open, the origin lies in the infinite
+cluster, its endpoints are joined by an open path of at most `B` bonds avoiding it, and its drop
+lies in `U`. -/
 def supplyEvent (i : Fin d) (U : Set (Space d)) (B : ℕ) : Set (Config d) :=
   {ω | ω (0, i) = true ∧ 0 ∈ infiniteCluster ω ∧ HasBypass ω (0, i) B ∧ liftDrop ω (0, i) ∈ U}
 
-/-- The supply event grows with the set `U` and the bypass bound `B`. -/
+/-- The event `supplyEvent i U B` grows with the set `U` and the bound `B`. -/
 theorem supplyEvent_mono {i : Fin d} {U U' : Set (Space d)} {B B' : ℕ} (hU : U ⊆ U')
     (hB : B ≤ B') : supplyEvent i U B ⊆ supplyEvent i U' B' :=
   fun _ ⟨h₁, h₂, h₃, h₄⟩ => ⟨h₁, h₂, h₃.mono hB, hU h₄⟩
 
-/-- Near a nonzero support point, the supply event has positive probability for some `B`. -/
+/-- Near a nonzero support point, `supplyEvent i U B` has positive probability for some `B`. -/
 theorem exists_measure_supplyEvent_pos (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}
@@ -172,10 +168,10 @@ theorem exists_measure_supplyEvent_pos (hd : 2 ≤ d) {p : unitInterval} {κ : �
   obtain ⟨B, hB⟩ := exists_measure_dropEvent_hasBypass_pos hd hp₁ hκ hgood hdens hgreen ha hρ hρa
   exact ⟨B, hB.trans_le (measure_mono fun ω ⟨⟨h₁, h₂, h₄⟩, h₃⟩ => ⟨h₁, h₂, h₃, h₄⟩)⟩
 
-/-- **Step F4(a).** For any two nonzero vectors `v, w` and any orientation `i`, there is `B` such
-that with positive probability the bond `(0, i)` is open, the origin lies in the infinite
-cluster, the bond has a bypass of length at most `B`, and the drop `ξ` across it satisfies
-`⟪v, ξ⟫ ≠ 0` and `⟪w, ξ⟫ ≠ 0`. -/
+/-- **A form of Lemma 8.2.** For any two nonzero vectors `v, w` and any orientation `i`, there is
+`B` such that with positive probability the bond `(0, i)` is open, the origin lies in the
+infinite cluster, its endpoints are joined by an open path of at most `B` bonds avoiding it, and
+the drop `ξ` across it satisfies `⟪v, ξ⟫ ≠ 0` and `⟪w, ξ⟫ ≠ 0`. -/
 theorem exists_measure_supplyEvent_inner_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) (i : Fin d)

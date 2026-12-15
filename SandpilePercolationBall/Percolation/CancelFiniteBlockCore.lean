@@ -1,19 +1,18 @@
 import SandpilePercolationBall.Percolation.CancelFiniteBlockErr
 
 /-!
-# The cancellation for a finite family of poles: the endpoint replacement
+# The cancellation for a finite family of charges: the endpoint replacement
 
-Section 5 of the proof, the end of the proof of `(cancel)`, for the phase
-`2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of Section 3.3. The phase on the completions `ω_X` is a walk
-series with two families of walks (`RevealData.hasSum_finiteBlockPhase`): those of the killed
-kernel `K''` with coefficients `t_D` and endpoint factor `F' = -(2π U^D₂) ⊗ (λ D H(ω₂))`, and those
-of the mixed kernel `K'` with coefficients `t` and endpoint factor
-`G = ∑_z -(2π U^z₂) ⊗ (λ ⟪b_z, D Φ(ω₂)⟫)`.
+For the phase `2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of Section 3.4, the phase on the configurations
+`ω_X` is a sum over walks for two families of walks (`RevealData.hasSum_finiteBlockPhase`): those
+of the kernel `K''` of the Green function of the domain of `H`, with coefficients `t_D` and
+endpoint factor `F' = -(2π U^D₂) ⊗ (λ D H(ω₂))`, and those of the mixed kernel `K'`, with
+coefficients `t` and endpoint factor `G = ∑_z -(2π U^z₂) ⊗ (λ ⟪b_z, D Φ(ω₂)⟫)`.
 
 The reference endpoint is `E = U ⊗ V` with `U = -2π T U₂` and `V = λ z₂`, the endpoint of the
 linear phase `2π T ⟨∑_z f_z, v · Φ⟩` with `T v = b₀ + h`. With `F = -(2π U₂) ⊗ (λ D H(ω₂))`:
 
-* `F'` is a relative perturbation of `F` (the killed drops `U^D₂` are close to `U₂`);
+* `F'` is a relative perturbation of `F`, since the drops `U^D₂` are close to `U₂`;
 * `|F| ≤ κ |E|`, since `|D H(ω₂)| ≤ κ T c / 2` and `|z₂| ≥ c / 2`;
 * `F + G - E = -2πλ (U₂ ⊗ (D H(ω₂) - ⟪h, D Φ(ω₂)⟫) + ∑_z U^z₂ ⊗ ⟪b_z - b₀, D Φ(ω₂)⟫)` is small
   relative to `E`, by `∑_z U^z₂ = U₂` and `T z₂ = ⟪b₀, D Φ(ω₂)⟫ + ⟪h, D Φ(ω₂)⟫`.
@@ -27,16 +26,16 @@ open Finset
 namespace SandpileBall
 
 /-- **The cancellation bound after the replacement of endpoints.** Let `t`, `K'` be the reference
-walk data with the slot bounds (`1 / (2 λ) ≤ |t| ≤ 1`, `c₀ ≤ K' ≤ C₁` inside the blocks, row sums
-at most `q = n C₁ + ε ≤ 1/4`, inter-block parts at most `ε`), `U₂` and `z₂` drops with constant
-signs on the blocks and `c G₁ / 2 ≤ |U₂| ≤ (Cξ + c / 2) G₁`, `c / 2 ≤ |z₂| ≤ Cξ + c / 2`. Let
-`t_D`, `K''` and `U^D₂` be relative perturbations of `t`, `K'` and `U₂` of size `εr ≤ 1`, with the
-same row sum bounds and `|t_D| ≤ 1`. Let `D H` satisfy `|D H - h| ≤ η₁ T c / 2` and
-`|D H| ≤ κ T c / 2`, let `∑_z U^z₂ = U₂`, `T z₂ = b + h`, `∑_z |U^z₂| ≤ 2 M_Z`,
-`|b_z - b| ≤ 2 M_b` with `4 M_Z M_b ≤ η₂ T (c G₁ / 2) (c / 2)` and
-`κ ((1 + εr) ^ (2n + 2) - 1) + η₁ + η₂ ≤ 1/2`. If `Ψ X - Ψ₀` is the walk series of `t_D`, `K''`
-with endpoint factor `-(2π U^D₂ i) (λ D H l)` plus that of `t`, `K'` with endpoint factor
-`∑_z -(2π U^z₂ i) (λ b_z l)`, then under the numerical conditions `hH`, `htail`, the block
+walk data, with `1 / (2 λ) ≤ |t| ≤ 1`, `c₀ ≤ K' ≤ C₁` inside the blocks, row sums at most
+`q = n C₁ + ε ≤ 1/4` and the parts between blocks at most `ε`. Let `U₂` and `z₂` be drops with
+constant signs on the blocks, `c G₁ / 2 ≤ |U₂| ≤ (Cξ + c / 2) G₁` and
+`c / 2 ≤ |z₂| ≤ Cξ + c / 2`. Let `t_D`, `K''` and `U^D₂` be relative perturbations of `t`, `K'` and
+`U₂` of size `εr ≤ 1`, with the same row sum bounds and `|t_D| ≤ 1`. Let `D H` satisfy
+`|D H - h| ≤ η₁ T c / 2` and `|D H| ≤ κ T c / 2`, let `∑_z U^z₂ = U₂`, `T z₂ = b + h`,
+`∑_z |U^z₂| ≤ 2 M_Z`, `|b_z - b| ≤ 2 M_b` with `4 M_Z M_b ≤ η₂ T (c G₁ / 2) (c / 2)` and
+`κ ((1 + εr) ^ (2n + 2) - 1) + η₁ + η₂ ≤ 1/2`. If `Ψ X - Ψ₀` is the sum over walks for `t_D`, `K''`
+with endpoint factor `-(2π U^D₂ i) (λ D H l)` plus that for `t`, `K'` with endpoint factor
+`∑_z -(2π U^z₂ i) (λ b_z l)`, then under the numerical conditions `hH` and `htail` the block
 expectation of `e^{iΨ}` is at most
 `((1 - (2p(1-p))^n (1 - b(δ/4)))^J exp(8 (n+1) (2q)^{n-1} ε J (n+1) (MF + MG)))^{1/2^n}`. -/
 theorem norm_blockExpect_finite_endpoint_le {J n : ℕ} {β : Type*} (Zs : Finset β) (hn : 1 ≤ n)

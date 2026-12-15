@@ -2,40 +2,26 @@ import SandpilePercolationBall.LinearAlgebra.Jets
 import SandpilePercolationBall.LocalDensity.UniqueOriginalPairing
 
 /-!
-# Two dipoles cannot balance a small exterior term
+# A charge on two pairs is not balanced by a small term
 
-Section 6 of the proof, the step "given the class and resulting graph there cannot be two
-originals", in abstract form. Suppose that
+Let `v` vanish off a finite set `A`, and let `B` be a finite set that contains `A`, its boundary
+and the endpoints of two bonds `e₁`, `e₂`. Suppose that on `B`
 
-  `L v = c₁ b_{e₁} + c₂ b_{e₂} + h`
+  `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h`
 
-on a finite set containing the support of `v`, its exit set and the endpoints of the bonds
-(`IsDipoleRelation`). Write `x_i` for the initial site of `e_i`, `D_e φ = φ(x) - φ(x + eᵢ)` for
-`e = (x, i)`, and `m = ∑ |h|`. Let `Φ : ℤ^d → ℝ^d` and `Q_H : ℤ^d → ℝ` (`H` trace-free symmetric of
-operator norm at most one) be harmonic on the support of `v`, `ξ_i = D_{e_i} Φ`,
-`B₁ = c₁ ξ₁ + c₂ ξ₂` and `B₂(H) = c₁ D_{e₁} Q_H + c₂ D_{e₂} Q_H`. Pairing the relation with
-`⟪u, Φ - Φ(x₁)⟫` and with `Q_H` gives (`IsDipoleRelation.norm_pairing_le`,
-`IsDipoleRelation.abs_pairing_le`)
+(`IsDipoleRelation`). Let `Φ : ℤ^d → ℝ^d` and `Q_H : ℤ^d → ℝ`, for `H` trace-free symmetric of
+operator norm at most one, be harmonic on `A`. Write `D_e φ = φ(x) - φ(x + eᵢ)` for `e = (x, i)`,
+`ξ_i = D_{e_i} Φ`, `B₁ = c₁ ξ₁ + c₂ ξ₂` and `B₂(H) = c₁ D_{e₁} Q_H + c₂ D_{e₂} Q_H`. Pairing the
+relation with `Φ` and with `Q_H` bounds `|B₁|` and `‖B₂‖ = sup_H |B₂(H)|` by the size of `h`. The
+size `β(f)` of Definition 6.2 of the charge `f = c₁ b_{e₁} + c₂ b_{e₂}` is comparable to
+`|B₁| / l + ‖B₂‖ / l²`, as in the lower bound (6.9). Hence a small `h` forces `β(f)` to be small.
+If `h` is carried by at most `C_E D^d` sites on which `|h| ≤ κ D^{-J} A'`, while `|c₂| ≥ D^{-3d} A'`
+and `s |ξ₂| ≥ D^{-1}` for `s = |x₂ - x₁|`, this is a contradiction for large `D`.
 
-  `|B₁| ≤ K₁ D m`,   `‖B₂‖ ≤ K₂ D² m`,
-
-when `|Φ - Φ(x₁)| ≤ K₁ D` and `|Q_H| ≤ K₂ D²` on the support of `h` (bounded normalized lifts).
-The lower bound of `(jets)` with `l = D` and `s = |x₂ - x₁| ≤ K D` gives
-`s |c₂ ξ₂| / D² ≤ (13 + 2 K) (|B₁| / D + ‖B₂‖ / D²)`, hence
-
-  `s |c₂ ξ₂| ≤ (13 + 2 K) (K₁ + K₂) D² m`.
-
-If `|h| ≤ κ D^{-J} A'` on a set `E` of at most `C_E D^d` sites carrying `h`, then
-`m ≤ C_E κ D^{d - J} A'`, while `s |c₂ ξ₂| ≥ D^{-3d - 1} A'` when `|c₂| ≥ D^{-3d} A'` and
-`s |ξ₂| ≥ D^{-1}` (for instance `s ≥ 1` and `|ξ₂| ≥ D^{-β₀}` with `β₀ ≤ 1`). For `J ≥ 4 d + 4`
-(e.g. `J = 100 (d + 1)`) and `D > (13 + 2 K) (K₁ + K₂) C_E κ` this is a contradiction.
-
-## Main results
-
-* `IsDipoleRelation.mul_norm_smul_le_of_jets_le`: the core inequality
-  `s |c₂ ξ₂| ≤ (13 + 2 K) (K₁ + K₂) l² ∑ |h|`, from the lower bound of `(jets)`.
-* `IsDipoleRelation.false_of_jets_le`: the contradiction from the lower bound of `(jets)`.
-* `IsDipoleRelation.false_of_jets`: the same with the hypotheses of `jets_equiv`.
+* `IsDipoleRelation.mul_norm_smul_le_of_jets_le`: if `β(f)` is bounded by a multiple of
+  `|B₁| / l + ‖B₂‖ / l²`, then `s |c₂ ξ₂|` is at most a constant times `l² ∑ |h|`.
+* `IsDipoleRelation.false_of_jets_le`: the contradiction, for `s ≤ K D`.
+* `IsDipoleRelation.false_of_jets`: the same, with the hypotheses of `jets_equiv`.
 -/
 
 open InnerProductSpace Finset
@@ -101,13 +87,9 @@ namespace IsDipoleRelation
 variable {ω : Config d} {A B E : Finset (Site d)} {v h : Site d → ℝ} {e₁ e₂ : Bond d}
   {c₁ c₂ : ℝ}
 
-/-- **The core inequality.** Let `L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing
-off `A`. Let `Φ : ℤ^d → ℝ^d` and `Q_H : ℤ^d → ℝ` (`H` trace-free symmetric of operator norm at
-most one) be harmonic at the sites of `A`, `ξ_i = D_{e_i} Φ`, and suppose that with
-`B₁ = c₁ ξ₁ + c₂ ξ₂` and `B₂(H) = c₁ D_{e₁} Q_H + c₂ D_{e₂} Q_H`,
-`(|B₁| / l + s (|c₁ ξ₁| + |c₂ ξ₂|) / l²) / (13 + 2 K) ≤ |B₁| / l + ‖B₂‖ / l²`.
-If `|Φ - Φ(x₁)| ≤ K₁ l` and `|Q_H| ≤ K₂ l²` at the sites of `B` where `h ≠ 0`, where `x₁` is the
-initial site of `e₁`, and `l > 0`, `s ≥ 0`, `K, K₁ ≥ 0`, then
+/-- **The core inequality.** Suppose `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing
+off `A`, and `Φ`, `Q_H` harmonic at the sites of `A`. If `β(f)` is at most `13 + 2 K` times
+`|B₁| / l + ‖B₂‖ / l²`, `|Φ - Φ(x₁)| ≤ K₁ l` and `|Q_H| ≤ K₂ l²` where `h ≠ 0`, then
 `s |c₂ ξ₂| ≤ (13 + 2 K) (K₁ + K₂) l² ∑_{x ∈ B} |h(x)|`. -/
 theorem mul_norm_smul_le_of_jets_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂)
     {Φ : Site d → Space d} (hΦ : ∀ x ∈ A, laplacian ω Φ x = 0) {ξ₁ ξ₂ : Space d}
@@ -129,15 +111,11 @@ theorem mul_norm_smul_le_of_jets_le (hrel : IsDipoleRelation ω A B v h e₁ e�
     traceFreeDualNorm_le fun H hH => hrel.abs_pairing_le (hQ H hH) (hQB H hH)
   exact mul_le_of_jets_le hl hK hs (norm_nonneg _) (norm_nonneg _) hjets hB₁ hB₂
 
-/-- **No two originals, from the lower bound of `(jets)`.** Let
-`L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing off `A`. Let `Φ : ℤ^d → ℝ^d` and
-`Q_H : ℤ^d → ℝ` (`H` trace-free symmetric of operator norm at most one) be harmonic at the sites
-of `A`, `ξ_i = D_{e_i} Φ`, and suppose that with `B₁ = c₁ ξ₁ + c₂ ξ₂` and
-`B₂(H) = c₁ D_{e₁} Q_H + c₂ D_{e₂} Q_H`,
-`(|B₁| / D + s (|c₁ ξ₁| + |c₂ ξ₂|) / D²) / (13 + 2 K) ≤ |B₁| / D + ‖B₂‖ / D²`.
-Suppose that `h` is carried in `B` by a set `E` of at most `C_E D^d` sites, on which
-`|h| ≤ κ D^{-J} A'`, `|Φ - Φ(x₁)| ≤ K₁ D` and `|Q_H| ≤ K₂ D²`, where `x₁` is the initial site of
-`e₁`. If `1 ≤ D`, `s ≥ 0`, `K, K₁, K₂, κ ≥ 0`, `A' > 0`, `|c₂| ≥ D^{-3d} A'`, `s |ξ₂| ≥ D^{-1}`,
+/-- **A charge on two pairs is not balanced by a small term.** Suppose
+`-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing off `A`, and `Φ`, `Q_H` harmonic at
+the sites of `A`. Suppose that `β(f)` is at most `13 + 2 K` times `|B₁| / D + ‖B₂‖ / D²`, and that
+`h` is carried by a set `E` of at most `C_E D^d` sites, on which `|h| ≤ κ D^{-J} A'`,
+`|Φ - Φ(x₁)| ≤ K₁ D` and `|Q_H| ≤ K₂ D²`. If `|c₂| ≥ D^{-3d} A'`, `s |ξ₂| ≥ D^{-1}`,
 `J ≥ 4 d + 4` and `(13 + 2 K) (K₁ + K₂) C_E κ < D`, this is impossible. -/
 theorem false_of_jets_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂)
     {Φ : Site d → Space d} (hΦ : ∀ x ∈ A, laplacian ω Φ x = 0) {ξ₁ ξ₂ : Space d}
@@ -172,15 +150,10 @@ theorem false_of_jets_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂
   have := mul_pow_lt_of_lt hD hlarge hJ hA'
   linarith
 
-/-- **No two originals, abstract form.** Let `L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v`
-vanishing off `A`, and let `Φ : ℤ^d → ℝ^d` and `Q_H : ℤ^d → ℝ` (`H` trace-free symmetric of
-operator norm at most one) be harmonic at the sites of `A`, `ξ_i = D_{e_i} Φ`. Suppose the jet
-hypotheses of `(jets)`: `|Δ| = s ≤ K D`, `η ≤ 1/12`, and for every such `H`,
-`|D_{e₁} Q_H| ≤ η s |ξ₁|` and `|D_{e₂} Q_H - ⟪ξ₂, H Δ⟫| ≤ η s |ξ₂|`. Suppose that `h` is carried
-in `B` by a set `E` of at most `C_E D^d` sites, on which `|h| ≤ κ D^{-J} A'`,
-`|Φ - Φ(x₁)| ≤ K₁ D` and `|Q_H| ≤ K₂ D²`, where `x₁` is the initial site of `e₁`. If `d ≥ 2`,
-`1 ≤ D`, `K₁, K₂, κ ≥ 0`, `A' > 0`, `|c₂| ≥ D^{-3d} A'`, `s |ξ₂| ≥ D^{-1}`, `J ≥ 4 d + 4` and
-`(13 + 2 K) (K₁ + K₂) C_E κ < D`, this is impossible. -/
+/-- **The same, with the hypotheses of `jets_equiv`.** Suppose that `|x₂ - x₁| = s ≤ K D`,
+`η ≤ 1/12`, `|D_{e₁} Q_H| ≤ η s |ξ₁|` and `|D_{e₂} Q_H - ⟪ξ₂, H (x₂ - x₁)⟫| ≤ η s |ξ₂|`
+for every `H`. Under the hypotheses of `false_of_jets_le` on `h`, `c₂` and `ξ₂`, the relation
+`-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B` is impossible. -/
 theorem false_of_jets (hd : 2 ≤ d) (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂)
     {Φ : Site d → Space d} (hΦ : ∀ x ∈ A, laplacian ω Φ x = 0) {ξ₁ ξ₂ : Space d}
     (hξ₁ : Φ e₁.1 - Φ (e₁.1 + unitVec e₁.2) = ξ₁) (hξ₂ : Φ e₂.1 - Φ (e₂.1 + unitVec e₂.2) = ξ₂)

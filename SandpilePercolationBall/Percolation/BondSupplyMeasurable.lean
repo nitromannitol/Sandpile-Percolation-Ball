@@ -4,31 +4,23 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 /-!
-# Measurability of the drops of the coordinate lift
+# Measurability of the drops of the harmonic coordinates
 
-The drop `ξ_e` of the coordinate lift across a bond is not a local function of the
-configuration. It is nevertheless a random variable up to a null set
-(`aemeasurable_liftDrop`), as soon as almost surely coordinate lifts exist and are unique up to
-constants.
+The drop `ξ_e` of the harmonic coordinates across a bond is not a local function of the
+configuration. It is nevertheless a random variable up to a null set (`aemeasurable_liftDrop`),
+as soon as almost surely harmonic coordinates exist and are unique up to constants.
 
-The argument is descriptive set theory. The space `Config d × (ℤ^d → ℝ^d)` of pairs of a
-configuration and a candidate lift is a standard Borel space. The pairs `(ω, Φ)` such that `Φ`
-is a coordinate lift of `ω` at the origin, normalized by `Φ(0) = 0` and `Φ = 0` off the infinite
-cluster, form a Borel set (`measurableSet_normalizedLifts`): harmonicity is a countable family
-of conditions, and the sublinearity `N_s(Φ_i - x_i) = o(s)` is equivalent to the countable family
-of pointwise bounds `|Φ_i(x) - x_i| ≤ (n + 1)⁻¹ max(|x|, R)` on the infinite cluster
-(`isLittleO_ballSup_iff`). On the configurations where lifts exist and are unique up to
-constants and the origin lies in the infinite cluster, exactly one normalized lift exists, so the
-projection to the first factor is injective on this Borel set. By the Lusin–Souslin theorem
+The space `Config d × (ℤ^d → ℝ^d)` of pairs of a configuration and a candidate is a standard Borel
+space. The pairs `(ω, Φ)` such that `Φ` are harmonic coordinates of `ω` at the origin, normalized
+by `Φ(0) = 0` and `Φ = 0` off the infinite cluster, form a Borel set
+(`measurableSet_normalizedLifts`): harmonicity is a countable family of conditions, and the
+sublinearity `N_s(Φ_i - x_i) = o(s)` is equivalent to the countable family of pointwise bounds
+`|Φ_i(x) - x_i| ≤ (n + 1)⁻¹ max(|x|, R)` on the infinite cluster (`isLittleO_ballSup_iff`). On the
+configurations where harmonic coordinates exist and are unique up to constants and the origin lies
+in the infinite cluster, exactly one normalized pair exists, so the projection to the first factor
+is injective on this Borel set. By the Lusin–Souslin theorem
 (`MeasurableSet.image_of_measurable_injOn`) the images of its Borel subsets are Borel, and the
 preimages of Borel sets under the drop are Borel on a measurable set of full measure.
-
-## Main results
-
-* `isLittleO_ballSup_iff`: the pointwise form of `N_s(h) = o(s)`.
-* `measurableSet_normalizedLifts`: the normalized coordinate lifts form a Borel set.
-* `aemeasurable_originDrop`, `aemeasurable_liftDrop`: the drops are almost everywhere equal to
-  random variables.
 -/
 
 open MeasureTheory Filter Asymptotics
@@ -84,9 +76,9 @@ theorem isLittleO_ballSup_iff {ω : Config d} {z : Site d} {h : Site d → ℝ} 
           rw [← one_div]
           exact hn.le
 
-/-! ### The Borel set of normalized lifts -/
+/-! ### The Borel set of normalized harmonic coordinates -/
 
-/-- The pairs `(ω, Φ)` such that `Φ` is a coordinate lift of `ω` at the origin with `Φ(0) = 0`
+/-- The pairs `(ω, Φ)` such that `Φ` are harmonic coordinates of `ω` at the origin with `Φ(0) = 0`
 and `Φ = 0` off the infinite cluster. -/
 def normalizedLifts : Set (Config d × (Site d → Space d)) :=
   {q | IsCoordinateLift q.1 0 q.2 ∧ q.2 0 = 0 ∧ ∀ y, y ∉ infiniteCluster q.1 → q.2 y = 0}
@@ -118,7 +110,7 @@ lemma measurable_laplacian_snd (x : Site d) :
       measurable_const
     exact ((measurable_fst_apply _).eq_const true).setOf
 
-/-- A coordinate lift at the origin in pointwise form. -/
+/-- Harmonic coordinates at the origin in pointwise form. -/
 theorem isCoordinateLift_zero_iff {ω : Config d} {Φ : Site d → Space d} :
     IsCoordinateLift ω 0 Φ ↔ (∀ x, x ∈ infiniteCluster ω → laplacian ω Φ x = 0) ∧
       ∀ (i : Fin d) (n : ℕ), ∃ R : ℕ, ∀ x : Site d, x ∈ infiniteCluster ω →
@@ -127,7 +119,7 @@ theorem isCoordinateLift_zero_iff {ω : Config d} {Φ : Site d → Space d} :
   ⟨fun hL => ⟨hL.laplacian_eq_zero, fun i => isLittleO_ballSup_iff.1 (hL.isLittleO i)⟩,
     fun hL => ⟨hL.1, fun i => isLittleO_ballSup_iff.2 (hL.2 i)⟩⟩
 
-/-- **The normalized lifts form a Borel set.** -/
+/-- **The normalized harmonic coordinates form a Borel set.** -/
 theorem measurableSet_normalizedLifts : MeasurableSet (normalizedLifts (d := d)) := by
   have h : normalizedLifts (d := d) = {q | ((∀ x, x ∈ infiniteCluster q.1 →
       laplacian q.1 q.2 x = 0) ∧ ∀ (i : Fin d) (n : ℕ), ∃ R : ℕ, ∀ x : Site d,
@@ -152,7 +144,7 @@ theorem measurableSet_normalizedLifts : MeasurableSet (normalizedLifts (d := d))
 
 /-! ### Measurability of the drop -/
 
-/-- The drop at the origin is the drop of every coordinate lift, when lifts are unique up to
+/-- The drop at the origin is the drop of all harmonic coordinates, when they are unique up to
 constants and both endpoints of `(0, i)` lie in the infinite cluster. -/
 theorem originDrop_eq {ω : Config d} (hU : CoordinateLiftsUnique ω) {z : Site d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω z Φ) {i : Fin d}
@@ -162,8 +154,8 @@ theorem originDrop_eq {ω : Config d} (hU : CoordinateLiftsUnique ω) {z : Site 
   simp only [zero_add]
 
 open scoped Classical in
-/-- The normalization of a coordinate lift: subtract its value at the origin and set it to zero
-off the infinite cluster. -/
+/-- The normalization of harmonic coordinates: subtract the value at the origin and set the
+function to zero off the infinite cluster. -/
 private theorem exists_mem_normalizedLifts {ω : Config d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω 0 Φ) (h0 : (0 : Site d) ∈ infiniteCluster ω) :
     ∃ Ψ : Site d → Space d, (ω, Ψ) ∈ normalizedLifts ∧ ∀ x ∈ infiniteCluster ω,
@@ -176,9 +168,9 @@ private theorem exists_mem_normalizedLifts {ω : Config d} {Φ : Site d → Spac
   · intro x hx
     simp only [hx, ↓reduceIte]
 
-/-- **The drop at the origin is a random variable up to a null set.** If almost surely a
-coordinate lift exists and coordinate lifts are unique up to constants, then
-`ω ↦ originDrop ω i` is almost everywhere equal to a measurable function. -/
+/-- **The drop at the origin is a random variable up to a null set.** If almost surely harmonic
+coordinates exist and are unique up to constants, then `ω ↦ originDrop ω i` is almost everywhere
+equal to a measurable function. -/
 theorem aemeasurable_originDrop (p : unitInterval)
     (hae : ∀ᵐ ω ∂percolation d p,
       CoordinateLiftsUnique ω ∧ ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ) (i : Fin d) :

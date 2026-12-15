@@ -2,32 +2,26 @@ import SandpilePercolationBall.Green.Flip
 import SandpilePercolationBall.Percolation.LaplacianMap
 
 /-!
-# Pairing a relation between two dipoles with harmonic functions
+# Pairing a relation on two pairs with harmonic functions
 
-Section 6 of the proof, uniqueness of the original after deleting one chosen bond. Let
-`v : ℤ^d → ℝ` vanish off a finite set `A`, and suppose that on a finite set `B` containing `A`,
-its exit set and the endpoints of two bonds `e₁, e₂`,
+Let `v : ℤ^d → ℝ` vanish off a finite set `A`, and suppose that on a finite set `B` containing `A`,
+its boundary and the endpoints of two bonds `e₁, e₂`,
 
-  `L v = c₁ b_{e₁} + c₂ b_{e₂} + h`,
+  `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h`,
 
-where `b_e` is the dipole of the bond `e` (`IsDipoleRelation`). In the application `v = w' - w`
-is the difference of two killed solutions, `L` is the Laplacian of the reference configuration,
-and `h = h'_out - h_out` is the difference of the exterior Laplacians.
+where `b_e` is the charge of the pair `e` (`IsDipoleRelation`). Write `D_e Q = Q(x) - Q(x + eᵢ)`
+for `e = (x, i)` and `m = ∑_{x ∈ B} |h(x)|`.
 
-* **Pairing identity** (`sum_laplacian_mul_eq_zero`): if `Q` is harmonic at the sites of `A`,
-  then `∑_{x ∈ B} L v (x) Q(x) = 0`. Indeed, with `Q̃ = Q 1_B`, symmetry of the Laplacian on
-  functions vanishing off `B` gives `∑_B Q̃ L v = ∑_B v L Q̃`, and `L Q̃ = L Q = 0` on `A`
-  since `B` contains the neighbours of `A`.
-* Pairing the relation with `Q` (`IsDipoleRelation.pairing_eq_zero`) gives
-  `c₁ D_{e₁} Q + c₂ D_{e₂} Q + ∑_{x ∈ B} h(x) Q(x) = 0`, where `D_e Q = Q(x) - Q(x + eᵢ)` for
-  `e = (x, i)`. Hence, writing `m = ∑_{x ∈ B} |h(x)|`:
-  - if `|Q| ≤ M` on the support of `h` in `B`, then `|c₁ D_{e₁} Q + c₂ D_{e₂} Q| ≤ M m`
-    (`IsDipoleRelation.abs_pairing_le`);
-  - if `Φ : ℤ^d → ℝ^d` is harmonic at the sites of `A` and `|Φ - Φ(z₀)| ≤ M` on the support of `h`
-    in `B`, then `|c₁ D_{e₁} Φ + c₂ D_{e₂} Φ| ≤ M m` (`IsDipoleRelation.norm_pairing_le`), by
-    pairing with `⟪u, Φ - Φ(z₀)⟫` for `u = c₁ D_{e₁} Φ + c₂ D_{e₂} Φ`.
-* If `h` is carried in `B` by a finite set `E` on which `|h| ≤ ε`, then `m ≤ |E| ε`
-  (`sum_abs_le_card_mul_of_ne_zero`).
+* `sum_laplacian_mul_eq_zero`: if `Q` is harmonic at the sites of `A`, then
+  `∑_{x ∈ B} Δ v (x) Q(x) = 0`. This is the symmetry of `Δ` on functions vanishing off `B`.
+* `IsDipoleRelation.pairing_eq_zero`: pairing the relation with such a `Q` gives
+  `c₁ D_{e₁} Q + c₂ D_{e₂} Q + ∑_{x ∈ B} h(x) Q(x) = 0`.
+* `IsDipoleRelation.abs_pairing_le`: if `|Q| ≤ M` where `h ≠ 0`, then
+  `|c₁ D_{e₁} Q + c₂ D_{e₂} Q| ≤ M m`.
+* `IsDipoleRelation.norm_pairing_le`: the same for a harmonic `Φ : ℤ^d → ℝ^d` with
+  `|Φ - Φ(z₀)| ≤ M` where `h ≠ 0`, for the vector `c₁ D_{e₁} Φ + c₂ D_{e₂} Φ`.
+* `sum_abs_le_card_mul_of_ne_zero`: if `h` is carried by a finite set `E` on which `|h| ≤ ε`,
+  then `m ≤ |E| ε`.
 -/
 
 open Finset InnerProductSpace
@@ -39,7 +33,7 @@ variable {d : ℕ} {ω : Config d}
 /-! ### The pairing identity -/
 
 /-- **Pairing identity.** Let `v` vanish off a finite set `A` and let `Q` be harmonic at the sites
-of `A`. If the finite set `B` contains `A` and its exit set, then `∑_{x ∈ B} L v (x) Q(x) = 0`. -/
+of `A`. If the finite set `B` contains `A` and its boundary, then `∑_{x ∈ B} (-Δ v)(x) Q(x) = 0`. -/
 theorem sum_laplacian_mul_eq_zero {A B : Finset (Site d)} {v Q : Site d → ℝ}
     (hv : ∀ x ∉ A, v x = 0) (hAB : A ⊆ B) (hexit : exitSet ω A ⊆ B)
     (hQ : ∀ x ∈ A, laplacian ω Q x = 0) :
@@ -79,9 +73,9 @@ theorem sum_abs_le_card_mul_of_ne_zero {B E : Finset (Site d)} {h : Site d → �
 
 /-! ### A relation between two dipoles -/
 
-/-- `L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on a finite set `B` which contains a finite set `A` off which
-`v` vanishes, the exit set of `A` and the endpoints of the bonds `e₁` and `e₂`; here `b_e` is the
-dipole of the bond `e`. -/
+/-- `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on a finite set `B` which contains a finite set `A` off which
+`v` vanishes, the boundary of `A` and the endpoints of the bonds `e₁` and `e₂`; here `b_e` is the
+charge of the pair `e`. -/
 structure IsDipoleRelation (ω : Config d) (A B : Finset (Site d)) (v h : Site d → ℝ)
     (e₁ e₂ : Bond d) (c₁ c₂ : ℝ) : Prop where
   eq_zero_of_notMem : ∀ x ∉ A, v x = 0
@@ -97,7 +91,7 @@ namespace IsDipoleRelation
 
 variable {A B : Finset (Site d)} {v h : Site d → ℝ} {e₁ e₂ : Bond d} {c₁ c₂ : ℝ}
 
-/-- **Pairing the relation with a harmonic function.** If `L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`
+/-- **Pairing the relation with a harmonic function.** If `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`
 and `Q` is harmonic at the sites of `A`, then
 `c₁ D_{e₁} Q + c₂ D_{e₂} Q + ∑_{x ∈ B} h(x) Q(x) = 0`. -/
 theorem pairing_eq_zero (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂) {Q : Site d → ℝ}
@@ -115,8 +109,8 @@ theorem pairing_eq_zero (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂)
   rw [hexp] at h0
   simpa only [bondDipole, bondDiff, h₁, h₂] using h0
 
-/-- **The jet of a harmonic function seen by the two dipoles.** If `L v = c₁ b_{e₁} + c₂ b_{e₂} + h`
-on `B`, `Q` is harmonic at the sites of `A` and `|Q| ≤ M` at the sites of `B` where `h ≠ 0`, then
+/-- **A bound on the pairing with a harmonic function.** If `-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on
+`B`, `Q` is harmonic at the sites of `A` and `|Q| ≤ M` at the sites of `B` where `h ≠ 0`, then
 `|c₁ D_{e₁} Q + c₂ D_{e₂} Q| ≤ M ∑_{x ∈ B} |h(x)|`. -/
 theorem abs_pairing_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂) {Q : Site d → ℝ}
     (hQ : ∀ x ∈ A, laplacian ω Q x = 0) {M : ℝ} (hM : ∀ x ∈ B, h x ≠ 0 → |Q x| ≤ M) :
@@ -131,11 +125,10 @@ theorem abs_pairing_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂) 
   · rw [mul_comm M]
     exact mul_le_mul_of_nonneg_left (hM x hx hx0) (abs_nonneg _)
 
-/-- **The jet of a harmonic vector field seen by the two dipoles.** If
-`L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, `Φ : ℤ^d → ℝ^d` is harmonic at the sites of `A` and
+/-- **A bound on the pairing with a harmonic vector field.** If
+`-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, `Φ : ℤ^d → ℝ^d` is harmonic at the sites of `A` and
 `|Φ - Φ(z₀)| ≤ M` at the sites of `B` where `h ≠ 0`, with `M ≥ 0`, then
-`|c₁ D_{e₁} Φ + c₂ D_{e₂} Φ| ≤ M ∑_{x ∈ B} |h(x)|`, where `D_e Φ = Φ(x) - Φ(x + eᵢ)` for
-`e = (x, i)`. -/
+`|c₁ D_{e₁} Φ + c₂ D_{e₂} Φ| ≤ M ∑_{x ∈ B} |h(x)|`. -/
 theorem norm_pairing_le (hrel : IsDipoleRelation ω A B v h e₁ e₂ c₁ c₂) {Φ : Site d → Space d}
     (hΦ : ∀ x ∈ A, laplacian ω Φ x = 0) {z₀ : Site d} {M : ℝ} (hM₀ : 0 ≤ M)
     (hM : ∀ x ∈ B, h x ≠ 0 → ‖Φ x - Φ z₀‖ ≤ M) :

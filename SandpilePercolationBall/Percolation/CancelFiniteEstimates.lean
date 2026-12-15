@@ -2,37 +2,37 @@ import SandpilePercolationBall.Percolation.CancelFiniteKilledBallRegime
 import SandpilePercolationBall.Percolation.CancelGeom
 
 /-!
-# Killed estimates on the unrevealed bonds
+# The Green function of a cluster ball on the bonds that may be changed
 
-Section 5 of the proof, for the killed inverse of a cluster ball. Fix a reveal with reference
-`ω₀`, centre `o'` and scale `D`, a symmetric normalized Green function `g` of `ω₀` with the
-asymptotics `(dg)` beyond the thresholds `T`, and assume that all scales `s ≥ T₀` are good at every
-site of the infinite cluster `V` in the box `Q_{D² + 3 D}(o')`. Write `L = √d (D² + 3 D)`, so that
-the box lies in the Euclidean ball of radius `L` about `o'`.
+Fix `RevealData` with reference `ω₀`, center `o'` and scale `D`, a symmetric Green function `g` of
+`ω₀` normalized at infinity, with the asymptotics of Lemma 2.3 beyond the minimal scales `T`, and
+assume that all scales `s ≥ T₀` are good at every site of the infinite cluster `V` in the box
+`Q_{D² + 3 D}(o')`. Write `L = √d (D² + 3 D)`, so that the box lies in the Euclidean ball of
+radius `L` about `o'`.
 
-* *Killed drops and kernels.* For a neutral charge `f` on `S ⊆ V ∩ Q_{D²}(o')`, a point `c` and
-  radii with `|o' - c| + L + 2 m ≤ r`, `r ≤ P m`, `P ≤ r^{1/10}`, and `‖f‖₁`, `L`, `T₀ ≤ P`, on
-  `D_r = V ∩ B_r(c)` and for all unrevealed bonds `p`, `q`:
+* For a neutral charge `f` on `S ⊆ V ∩ Q_{D²}(o')`, a point `c` and radii with
+  `|o' - c| + L + 2 m ≤ r`, `r ≤ P m`, `P ≤ r^{1/10}`, and `‖f‖₁`, `L`, `T₀ ≤ P`, on
+  `D_r = V ∩ B_r(c)` and for all bonds `p`, `q` that may be changed:
   `|D_p G_{D_r} f - D_p G f| + |K^{D_r}_pq - K_pq| ≤ r^{-1/3}` for `r ≥ R₀`
-  (`RevealData.exists_killed_bounds`). The thresholds `T(y)`, `y ∈ S`, are at most `T₀ / 10`.
-* *The unit current bound.* At an unrevealed bond `q`, which has a bypass of length at most `B`,
-  `|D_q G f| ≤ B ‖f‖₁` (`RevealData.abs_bondDiff_sum_mul_le_of_unrevealed`).
-* *The mesh kernel from below.* The lower endpoints of the unrevealed bonds lie at mutual distance
-  at most `Diam = 2 √d D²`, so the mesh kernel `(d₀ ∨ |x_p - x_q|)^{-d}` is at least `Diam^{-d}`
-  as soon as `d₀ ≤ Diam` (`RevealData.inv_pow_le_meshKernel`).
+  (`RevealData.exists_killed_bounds`). The minimal scales `T(y)`, `y ∈ S`, are at most `T₀ / 10`.
+* At a bond `q` that may be changed, whose endpoints are joined by an open path of at most `B`
+  bonds avoiding it, `|D_q G f| ≤ B ‖f‖₁` (`RevealData.abs_bondDiff_sum_mul_le_of_unrevealed`).
+* The lower endpoints of the bonds that may be changed lie at mutual distance at most
+  `Diam = 2 √d D²`, so the mesh kernel `(d₀ ∨ |x_p - x_q|)^{-d}` is at least `Diam^{-d}` as soon as
+  `d₀ ≤ Diam` (`RevealData.inv_pow_le_meshKernel`).
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Killed drops and kernels on the unrevealed bonds.** There are `R₀ ≥ 1` and `T₁ ≥ 2`,
+/-- **Drops and kernels of the Green function of a cluster ball.** There are `R₀ ≥ 1` and `T₁ ≥ 2`,
 depending only on `d`, `a`, `θ`, `C₀` and `Cg`, with the following property. Let `g` be a
-symmetric normalized Green function of the reference with `(dg)` beyond the thresholds `T`, such
-that all scales `s ≥ T₀ ≥ T₁` are good at every site of `V ∩ Q_{D² + 3 D}(o')`. Let `f` be a
-neutral charge vanishing off `S ⊆ V ∩ Q_{D²}(o')`, and let `L = √d (D² + 3 D)`. If
-`|o' - c| + L + 2 m ≤ r`, `r ≥ R₀`, `P ≤ r^{1/10}`, `r ≤ P m` and `‖f‖₁`, `L`, `T₀ ≤ P`, then
-for all unrevealed bonds `p`, `q`, on `D_r = V ∩ B_r(c)`:
+symmetric Green function of the reference, normalized at infinity, with the asymptotics of
+Lemma 2.3 beyond the minimal scales `T`, such that all scales `s ≥ T₀ ≥ T₁` are good at every site
+of `V ∩ Q_{D² + 3 D}(o')`. Let `f` be a neutral charge vanishing off `S ⊆ V ∩ Q_{D²}(o')`, and let
+`L = √d (D² + 3 D)`. If `|o' - c| + L + 2 m ≤ r`, `r ≥ R₀`, `P ≤ r^{1/10}`, `r ≤ P m` and `‖f‖₁`,
+`L`, `T₀ ≤ P`, then for all bonds `p`, `q` that may be changed, on `D_r = V ∩ B_r(c)`:
 `|D_p G_{D_r} f - D_p ∑_y g(·, y) f(y)| + |K^{D_r}_pq - K_pq| ≤ r^{-1/3}`. -/
 theorem RevealData.exists_killed_bounds (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
@@ -91,10 +91,10 @@ theorem RevealData.exists_killed_bounds (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a)
   rw [dist_self, max_eq_left hT₀0.le] at h
   linarith
 
-/-- **The unit current bound at an unrevealed bond.** For `d ≥ 2`, `a > 0`, a charge `f` and a
-finite set `S ⊆ V`, at every unrevealed bond `q`:
-`|D_q ∑_{y ∈ S} g(·, y) f(y)| ≤ B ∑_{y ∈ S} |f y|`, where `B` is the bypass length of the
-reveal. -/
+/-- **A bound on the drops at a bond that may be changed.** For `d ≥ 2`, `a > 0`, a charge `f` and
+a finite set `S ⊆ V`, at every bond `q` that may be changed:
+`|D_q ∑_{y ∈ S} g(·, y) f(y)| ≤ B ∑_{y ∈ S} |f y|`, where `B` bounds the length of the path around
+`q`. -/
 theorem RevealData.abs_bondDiff_sum_mul_le_of_unrevealed (rd : RevealData d) (hd : 2 ≤ d)
     {a : ℝ} (ha : 0 < a) {g : Site d → Site d → ℝ}
     (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {S : Finset (Site d)}
@@ -105,8 +105,8 @@ theorem RevealData.abs_bondDiff_sum_mul_le_of_unrevealed (rd : RevealData d) (hd
     hw {()} (fun _ => S) (fun _ _ y hy => hS y hy) (fun _ => f)
   simpa only [Finset.sum_singleton] using key
 
-/-- **The mesh kernel on the unrevealed bonds from below.** If `d₀ = ⌈D^{0.04}⌉` is at most
-`Diam = 2 √d D²`, then `(d₀ ∨ |x_p - x_q|)^{-d} ≥ Diam^{-d}` for all unrevealed bonds `p`, `q`. -/
+/-- **The mesh kernel from below.** If `d₀ = ⌈D^{0.04}⌉` is at most `Diam = 2 √d D²`, then
+`(d₀ ∨ |x_p - x_q|)^{-d} ≥ Diam^{-d}` for all bonds `p`, `q` that may be changed. -/
 theorem RevealData.inv_pow_le_meshKernel (rd : RevealData d)
     (hd₀D : (meshSpacing rd.D : ℝ) ≤ 2 * √(d : ℝ) * (rd.D : ℝ) ^ 2) (p q : rd.unrevealed) :
     ((2 * √(d : ℝ) * (rd.D : ℝ) ^ 2) ^ d)⁻¹ ≤

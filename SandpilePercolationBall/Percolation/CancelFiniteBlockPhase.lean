@@ -2,29 +2,22 @@ import SandpilePercolationBall.Percolation.CancelFiniteWalk
 import SandpilePercolationBall.Percolation.CancelFiniteKilledWalk
 
 /-!
-# The cancellation for a finite family of poles: the walk series of the phase
+# The cancellation for a finite family of charges: the sum over walks for the phase
 
-Section 5 of the proof, paragraph "Mixed differences", display `(walk)`, for the phase
-`F = ∑_{x ∈ Q} φ x H x + ∑_{z ∈ Zs} ⟨f_z, b_z · Φ⟩` of Section 3.3. Fix a reveal, a splitting `τ`
-of its unrevealed bits into `J` blocks of selected bits and the remaining bits, a value `y` of the
-remaining bits, and let `ω_X` be the completions with flips `X` of the selected bits, all open in
-the reference, and `ω₂ = ω_0` the second reference.
+For the phase `F = ∑_{x ∈ Q} φ x H x + ∑_{z ∈ Zs} ⟨f_z, b_z · Φ⟩` of Section 3.4, fix data
+`RevealData`, a splitting `τ` of the bonds that may be changed into `J` blocks of selected bonds
+and the remaining bonds, a state `y` of the remaining bonds, the configurations `ω_X` with flips
+`X` of the selected bonds, which are all open in `ω₀`, and the configuration `ω₂` without flips.
 
-By `RevealData.walk_phase` (once for each pole `f_z`, with `T = 1` and `v = b_z`) and
-`RevealData.walk_phase_dirichlet` (for `H`, with the killed kernel `K^D` of its domain), the
-changed drops solve walk systems in the bits `[X b]`: the systems of the poles share the kernel
-`K₂` of the second reference and the coefficients `t b = -1 / (1 - K₂ b b)`, the system of `H` has
-the killed kernel `K^D₂` and `t_D b = -1 / (1 - K^D₂ b b)`. After the rescaling by `λ > 0`,
-`hasSum_endpointWalkTerm_add_sum` writes `2π F(ω_X) - 2π F(ω₂)` as a walk series whose terms are
-the walk terms of `t_D / λ`, `λ K^D₂` with endpoint factor `-(2π U^D₂ i) (λ D_l H(ω₂))` plus those
-of `t / λ`, `λ K₂` with endpoint factor `∑_z -(2π U^z₂ i) (λ ⟪b_z, D_l Φ(ω₂)⟫)`
-(`RevealData.hasSum_finiteBlockPhase`).
-
-## Main statements
-
-* `SandpileBall.dropSolve_finset_sum`, `SandpileBall.dropSolve_bondDiff_sum_mul`: the solution
-  of the drop system is linear.
-* `SandpileBall.RevealData.hasSum_finiteBlockPhase`: the walk series of the phase.
+By `RevealData.walk_phase` (once for each charge `f_z`, with `T = 1` and `v = b_z`) and
+`RevealData.walk_phase_dirichlet` (for `H`, with the kernel `K^D` of the Green function of its
+domain), the changed drops solve systems indexed by walks in the flips `[X b]`, as in
+Lemma 8.7(c): the systems of the charges share the kernel `K₂` of `ω₂` and the coefficients
+`t b = -1 / (1 - K₂ b b)`, and the system of `H` has the kernel `K^D₂` and
+`t_D b = -1 / (1 - K^D₂ b b)`. After the rescaling by `λ > 0`, `hasSum_endpointWalkTerm_add_sum`
+writes `2π F(ω_X) - 2π F(ω₂)` as a sum over walks whose terms are the walk terms of `t_D / λ`,
+`λ K^D₂` with endpoint factor `-(2π U^D₂ i) (λ D_l H(ω₂))` plus those of `t / λ`, `λ K₂` with
+endpoint factor `∑_z -(2π U^z₂ i) (λ ⟪b_z, D_l Φ(ω₂)⟫)` (`RevealData.hasSum_finiteBlockPhase`).
 -/
 
 open Finset Function
@@ -34,16 +27,17 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The solution `(I + K diag s)⁻¹ w` of the drop system commutes with finite sums of right-hand
-sides. -/
+/-- The solution `(I + K diag s)⁻¹ w` of the system for the drops commutes with finite sums of
+right-hand sides. -/
 theorem dropSolve_finset_sum {ι β : Type*} [Fintype ι] [DecidableEq ι] (K : ι → ι → ℝ)
     (s : ι → ℝ) (Zs : Finset β) (w : β → ι → ℝ) (i : ι) :
     dropSolve K s (fun q => ∑ z ∈ Zs, w z q) i = ∑ z ∈ Zs, dropSolve K s (w z) i := by
   simp only [dropSolve, mul_sum]
   exact sum_comm
 
-/-- The drops of the potentials `∑_{y ∈ S} g x y f_z y` of a finite family of poles add up in the
-solutions of the drop system: `∑_z (I + K diag s)⁻¹ D u_z = (I + K diag s)⁻¹ D (∑_z u_z)`. -/
+/-- The drops of the potentials `∑_{y ∈ S} g x y f_z y` of a finite family of charges add up in
+the solutions of the system for the drops:
+`∑_z (I + K diag s)⁻¹ D u_z = (I + K diag s)⁻¹ D (∑_z u_z)`. -/
 theorem dropSolve_bondDiff_sum_mul {ι β : Type*} [Fintype ι] [DecidableEq ι] (K : ι → ι → ℝ)
     (s : ι → ℝ) (e : ι → Bond d) (S : Finset (Site d)) (g : Site d → Site d → ℝ)
     (Zs : Finset β) (f : β → Site d → ℝ) (i : ι) :
@@ -60,16 +54,16 @@ namespace RevealData
 
 variable (rd : RevealData d)
 
-/-- **The walk series of the phase of a finite family of poles and a Dirichlet part.** Under the
-hypotheses of `RevealData.walk_phase` for the poles `f_z`, `z ∈ Zs`, and of
-`RevealData.walk_phase_dirichlet` for `H`, with all selected bits open in the reference, let `K₂`
-and `K^D₂` be the mixed and the killed kernels of the second reference at the selected positions,
-with `1 - K₂ i i > 0` and `1 - K^D₂ i i > 0`, and rescale by `λ > 0`:
+/-- **The sum over walks for the phase of a finite family of charges and the function `H`.**
+Under the hypotheses of `RevealData.walk_phase` for the charges `f_z`, `z ∈ Zs`, and of
+`RevealData.walk_phase_dirichlet` for `H`, with all selected bonds open in `ω₀`, let `K₂` and
+`K^D₂` be the mixed kernel and the kernel of the Green function of the domain of `H` for `ω₂`,
+at the selected bonds, with `1 - K₂ i i > 0` and `1 - K^D₂ i i > 0`, and rescale by `λ > 0`:
 `t i = -1 / (1 - K₂ i i) / λ`, `K' = λ K₂`, `t_D i = -1 / (1 - K^D₂ i i) / λ`, `K'' = λ K^D₂`. If
 the off-diagonal row sums of `diag t · K'` and `diag t_D · K''` are at most `q < 1` and `q' < 1`,
 then `2π F(ω_X) - 2π F(ω₂)` is the sum over the walks of the walk terms of `t_D`, `K''` with
 endpoint factor `-(2π U^D₂ i) (λ D_l H(ω₂))` plus those of `t`, `K'` with endpoint factor
-`∑_z -(2π U^z₂ i) (λ ⟪b_z, D_l Φ(ω₂)⟫)`, times the monomial of the visited bits. -/
+`∑_z -(2π U^z₂ i) (λ ⟪b_z, D_l Φ(ω₂)⟫)`, times the monomial of the visited flips. -/
 theorem hasSum_finiteBlockPhase (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {Tg : Site d → ℝ}
     (hG : HasGreenAsymptotics d a Cg rd.ω₀ g Tg)
@@ -129,7 +123,7 @@ theorem hasSum_finiteBlockPhase (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 
           ∑ z ∈ Zs, linearPhase 1 (b z) S (fz z)
             (Φ (rd.flipCompletion τ y fun _ _ => false)))) := by
   have hlam' := hlam.ne'
-  -- the walk systems of the poles
+  -- the walk systems of the charges
   have htm : ∀ i, 1 + (if rd.ω₀ (rd.selected τ i) then -1 else 1) *
       dropSolve (fun q q' : rd.unrevealed => mixedKernel g q q')
         (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)
@@ -166,7 +160,7 @@ theorem hasSum_finiteBlockPhase (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 
     rw [hΨ X]
     congr 1
     exact sum_congr rfl fun i _ => by rw [hU₂z]; ring
-  -- the walk system of the Dirichlet part
+  -- the walk system of `H`
   have hwD : (∀ X i, ZD X i = -1 / (1 + -1 * KD₂ i i) * bitIndicator X i *
       (bondDiff (H (rd.flipCompletion τ y fun _ _ => false)) (rd.selected τ i) -
         ∑ j ∈ univ.erase i, KD₂ i j * ZD X j)) ∧

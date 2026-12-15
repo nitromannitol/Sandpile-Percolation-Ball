@@ -3,43 +3,38 @@ import SandpilePercolationBall.Green.Representation
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# The hypotheses of (finiteF) and the reveal of Section 5
+# The hypotheses of `FiniteFData` and the data `RevealData`
 
-The hypotheses `FiniteFData` of (finiteF) concern the poles `f_z`, `z ∈ Z`, on the cube
-`Q_{D²}(o')`, the tangent solution `H` and the coordinate lifts `Φ` of the completions; the
-estimate `(cancel)` in its linear form concerns one neutral pole carried by a finite subset of the
-infinite cluster `V`, with the reveal `RevealData`. This file translates the former into the
-latter, for the reveal `RevealData.ofFirst` with candidates in the first coordinate direction.
+`FiniteFData` collects the hypotheses of the cancellation estimate for sums of charges: charges
+`f_z`, `z ∈ Z`, on the cube `Q_{D²}(o')`, the solution `H` of Section 3.4 and the harmonic
+coordinates `Φ` of the configurations obtained by changing bonds. The linear form of the estimate
+concerns one neutral charge carried by a finite subset of the infinite cluster `V`, with
+`RevealData`. This file translates the former into the latter, for `RevealData.ofFirst` with
+candidates in the first coordinate direction.
 
-* The poles are carried by the sites `clusterCube` of `Q_{D²}(o')` in `V`, and each of them is
-  neutral there; so is the total pole `totalPole = ∑_z f_z`, which vanishes off `clusterCube`.
-* The phase `F` of (finiteF) is the pairing of the total pole with `H` plus the linear phases
-  `⟨f_z, b_z · Φ⟩` (`finiteFPhase_eq_add`).
-* The display (signal) of (finiteF) is the display `RevealData.SignalWitness` for the total pole,
-  with the Green function `1_V g`, which is normalized whenever `g` is.
-* The coordinate lifts of `FiniteFData` are coordinate lifts of the completions of the reveal.
+* The charges are carried by the sites `clusterCube` of `Q_{D²}(o')` in `V`, and each of them is
+  neutral there. So is the total charge `totalPole = ∑_z f_z`, which vanishes off `clusterCube`.
+* The phase `F` of `FiniteFData` is the pairing of the total charge with `H` plus the linear
+  phases `⟨f_z, b_z · Φ⟩` (`finiteFPhase_eq_add`).
+* The bond with a large drop in `FiniteFData` is the one required by `RevealData.SignalWitness`
+  for the total charge, with the Green function `1_V g`, which is normalized whenever `g` is.
+* The harmonic coordinates of `FiniteFData` are harmonic coordinates of the configurations
+  obtained by changing bonds.
 * `RevealData.Regular` and `RevealData.SignalWitness` are monotone in the exponent `C_P` of the
   threshold `P_D = (log D)^{C_P}` for `D ≥ 3`, since then `log D ≥ 1`.
-
-## Main statements
-
-* `FiniteFSetup.totalPole`, `FiniteFSetup.clusterCube`: the total pole and its carrier.
-* `IsNormalizedGreenFunction.indicator_infiniteCluster`: `1_V g` is normalized.
-* `RevealData.Regular.mono`, `RevealData.SignalWitness.mono`: monotonicity in `C_P`.
-* `FiniteFData.exists_signalWitness`, `FiniteFData.lift_completion`, `finiteFPhase_eq_add`.
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The total pole and its carrier -/
+/-! ### The total charge and its carrier -/
 
 namespace FiniteFSetup
 
 variable (S : FiniteFSetup d)
 
-/-- The total pole `∑_{z ∈ Z} f_z`. -/
+/-- The total charge `∑_{z ∈ Z} f_z`. -/
 noncomputable def totalPole (x : Site d) : ℝ := ∑ z ∈ S.Z, (S.f z x : ℝ)
 
 open Classical in
@@ -61,14 +56,14 @@ theorem coe_clusterCube_subset (ω : Config d) :
     (S.clusterCube ω : Set (Site d)) ⊆ infiniteCluster ω :=
   fun _ hx => (mem_clusterCube.1 (Finset.mem_coe.1 hx)).2
 
-/-- A pole supported in `V` vanishes at the sites of the cube outside `V`. -/
+/-- A charge supported in `V` vanishes at the sites of the cube outside `V`. -/
 theorem f_eq_zero_of_notMem_clusterCube {ω₀ : Config d}
     (hsupp : ∀ z ∈ S.Z, ∀ x, S.f z x ≠ 0 → x ∈ infiniteCluster ω₀) {z x : Site d}
     (hz : z ∈ S.Z) (hx : x ∈ S.cube) (hx' : x ∉ S.clusterCube ω₀) : S.f z x = 0 := by
   by_contra hne
   exact hx' (mem_clusterCube.2 ⟨hx, hsupp z hz x hne⟩)
 
-/-- For poles supported in `V`, the potential `∑_y (1_V g)(·, y) f(y)` of the total pole `f`
+/-- For charges supported in `V`, the potential `∑_y (1_V g)(·, y) f(y)` of the total charge `f`
 carried by the cube sites in `V` is `1_V ∑_z ∑_{y ∈ Q_{D²}(o')} g(·, y) f_z(y)`. -/
 theorem sum_clusterCube_indicator_mul_totalPole {ω₀ : Config d}
     (hsupp : ∀ z ∈ S.Z, ∀ x, S.f z x ≠ 0 → x ∈ infiniteCluster ω₀)
@@ -109,7 +104,8 @@ theorem RevealData.Regular.mono {rd : RevealData d} {sd : SupplyData d}
   exact ⟨h.normalized, h.symm, ⟨T, hT, fun z hz hzV s hs => hgood z hz hzV s (hP.trans hs)⟩,
     h.preGood, fun z hz => (h.connThreshold_le z hz).trans hP, h.supply⟩
 
-/-- The display `(signal)` persists when the exponent `C_P` increases, for `D ≥ 3`. -/
+/-- The bond with a large drop required by `RevealData.SignalWitness` persists when the exponent
+`C_P` increases, for `D ≥ 3`. -/
 theorem RevealData.SignalWitness.mono {rd : RevealData d} {CP CP' : ℝ}
     {g : Site d → Site d → ℝ} {S : Finset (Site d)} {f : Site d → ℝ} {W : ℝ} {xs : Site d}
     (h : rd.SignalWitness CP g S f W xs) (hCP : CP ≤ CP') (hD : 3 ≤ rd.D) :
@@ -122,11 +118,11 @@ theorem RevealData.SignalWitness.mono {rd : RevealData d} {CP CP' : ℝ}
     fun e he h₁ h₂ => (h.drop_le_open e he h₁ h₂).trans hPW,
     fun e he => (h.drop_le_unrevealed e he).trans hPW⟩
 
-/-! ### Normalized Green functions restricted to the infinite cluster -/
+/-! ### Green functions restricted to the infinite cluster -/
 
-/-- The restriction `1_V g` of a normalized Green function `g` to the infinite cluster `V` (in the
-first variable) is a normalized Green function: at a site of `V` the Laplacian only sees open
-neighbours, which lie in `V`. -/
+/-- The restriction `1_V g` of a Green function `g` normalized at infinity to the infinite cluster
+`V` (in the first variable) is again one: at a site of `V` the Laplacian only sees open neighbors,
+which lie in `V`. -/
 theorem IsNormalizedGreenFunction.indicator_infiniteCluster {a : ℝ} {ω : Config d}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) :
     IsNormalizedGreenFunction d a ω
@@ -138,11 +134,11 @@ theorem IsNormalizedGreenFunction.indicator_infiniteCluster {a : ℝ} {ω : Conf
       Set.indicator_of_mem (mem_infiniteCluster_of_openAdj hx hz) _
   · simp only [Set.indicator_of_mem x.2]
 
-/-! ### The phase of (finiteF) -/
+/-! ### The phase -/
 
-/-- For poles supported in the infinite cluster `V` of `ω₀`, the phase `F` of (finiteF) is the
-pairing of the total pole with the tangent solution `H` plus the linear phases
-`⟨f_z, b_z · Φ⟩`, `z ∈ Z`, of the poles carried by the cube sites in `V`. -/
+/-- For charges supported in the infinite cluster `V` of `ω₀`, the phase `F` of `FiniteFData` is
+the pairing of the total charge with `H` plus the linear phases `⟨f_z, b_z · Φ⟩`, `z ∈ Z`, of the
+charges carried by the cube sites in `V`. -/
 theorem finiteFPhase_eq_add {S : FiniteFSetup d} {ω₀ ω : Config d}
     (hsupp : ∀ z ∈ S.Z, ∀ x, S.f z x ≠ 0 → x ∈ infiniteCluster ω₀)
     (Ψ : Config d → Site d → Space d) (X₀ : Space d) (ρ : ℝ) (P : Space d → ℝ) (t : ℝ) :
@@ -157,7 +153,7 @@ theorem finiteFPhase_eq_add {S : FiniteFSetup d} {ω₀ ω : Config d}
       (Finset.sum_subset (FiniteFSetup.clusterCube_subset ω₀) fun y hy hy' => ?_).symm
     rw [FiniteFSetup.f_eq_zero_of_notMem_clusterCube hsupp hz hy hy', Int.cast_zero, zero_mul]
 
-/-! ### The hypotheses of (finiteF) -/
+/-! ### The hypotheses of `FiniteFData` -/
 
 section FiniteFData
 
@@ -165,7 +161,7 @@ variable (hd : 1 ≤ d) {p : unitInterval} {a : ℝ} {Reg : ℕ → Site d → S
   {Ψ : Config d → Site d → Space d} {X₀ : Space d} {ρ : ℝ} {P : Space d → ℝ}
   {t C c γ δ : ℝ} {S : FiniteFSetup d} {ω₀ : Config d}
 
-/-- The total pole vanishes off the cube sites in `V`. -/
+/-- The total charge vanishes off the cube sites in `V`. -/
 theorem FiniteFData.totalPole_eq_zero (h : FiniteFData p a Reg B Ψ X₀ ρ P t C c γ δ S ω₀)
     {x : Site d} (hx : x ∉ S.clusterCube ω₀) : S.totalPole x = 0 := by
   refine Finset.sum_eq_zero fun z hz => ?_
@@ -174,7 +170,7 @@ theorem FiniteFData.totalPole_eq_zero (h : FiniteFData p a Reg B Ψ X₀ ρ P t 
   · exact absurd (FiniteFSetup.mem_clusterCube.2 ⟨mem_siteCubeAt.2 (h.support z hz x hne),
       h.support_cluster z hz x hne⟩) hx
 
-/-- Each pole is neutral on the cube sites in `V`. -/
+/-- Each charge is neutral on the cube sites in `V`. -/
 theorem FiniteFData.sum_clusterCube_f (h : FiniteFData p a Reg B Ψ X₀ ρ P t C c γ δ S ω₀)
     {z : Site d} (hz : z ∈ S.Z) : ∑ y ∈ S.clusterCube ω₀, (S.f z y : ℝ) = 0 := by
   rw [Finset.sum_subset (FiniteFSetup.clusterCube_subset ω₀) fun y hy hy' => by
@@ -182,7 +178,7 @@ theorem FiniteFData.sum_clusterCube_f (h : FiniteFData p a Reg B Ψ X₀ ρ P t 
         Int.cast_zero],
     ← Int.cast_sum, h.neutral z hz, Int.cast_zero]
 
-/-- The total pole is neutral on the cube sites in `V`. -/
+/-- The total charge is neutral on the cube sites in `V`. -/
 theorem FiniteFData.sum_clusterCube_totalPole
     (h : FiniteFData p a Reg B Ψ X₀ ρ P t C c γ δ S ω₀) :
     ∑ y ∈ S.clusterCube ω₀, S.totalPole y = 0 := by
@@ -190,10 +186,9 @@ theorem FiniteFData.sum_clusterCube_totalPole
   rw [Finset.sum_comm]
   exact Finset.sum_eq_zero fun z hz => h.sum_clusterCube_f hz
 
-/-- **The display (signal) of (finiteF) for the reveal.** The total pole, carried by the cube
-sites in `V`, satisfies the display `RevealData.SignalWitness` of the reveal in the first
-coordinate direction, with the normalized Green function `1_V g` and the witness `x_*` of the
-display (signal) of (finiteF). -/
+/-- **The bond with a large drop for the total charge.** The total charge, carried by the cube
+sites in `V`, satisfies `RevealData.SignalWitness` for `RevealData.ofFirst`, with the Green
+function `1_V g` and the point `x_*` required by `FiniteFData`. -/
 theorem FiniteFData.exists_signalWitness (h : FiniteFData p a Reg B Ψ X₀ ρ P t C c γ δ S ω₀) :
     ∃ g : Site d → Site d → ℝ, IsNormalizedGreenFunction d a ω₀ g ∧ ∃ xs : Site d,
       (RevealData.ofFirst hd S.D S.o' S.A' h.subset_cube B ω₀).SignalWitness C g
@@ -229,9 +224,9 @@ theorem FiniteFData.exists_signalWitness (h : FiniteFData p a Reg B Ψ X₀ ρ P
     rw [hdiff]
     exact hbits e he
 
-/-- **The coordinate lifts of (finiteF) on the completions of the reveal.** The selection `Ψ`
-gives a coordinate lift on every completion of the reveal in the first coordinate direction: its
-unrevealed bits are those of (finiteF). -/
+/-- **The harmonic coordinates of `FiniteFData` on the configurations obtained by changing
+bonds.** The selection `Ψ` gives harmonic coordinates on every such configuration for
+`RevealData.ofFirst`, whose bonds that may be changed are those of `FiniteFData`. -/
 theorem FiniteFData.lift_completion (h : FiniteFData p a Reg B Ψ X₀ ρ P t C c γ δ S ω₀)
     (x : (RevealData.ofFirst hd S.D S.o' S.A' h.subset_cube B ω₀).unrevealed → Bool) :
     IsCoordinateLift ((RevealData.ofFirst hd S.D S.o' S.A' h.subset_cube B ω₀).completion x) 0

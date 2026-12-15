@@ -2,24 +2,23 @@ import SandpilePercolationBall.Percolation.BondSupplyPerturbAux
 import SandpilePercolationBall.Green.MixedKernel
 
 /-!
-# The deletion argument
+# Closing a bond perturbs a drop
 
-Section 5 of the proof, "A supply of bonds", step F4(a). Let `a₁ ∈ 𝔖_i` and `a₂ ∈ 𝔖_j` be nonzero
-points of the supports of the drops. We show that `𝔖_i` contains points `ξ₁` and `ξ₁ + t ξ₂` with
-`ξ₁` close to `a₁`, `ξ₂` close to `a₂` and `t ≠ 0` small (`exists_perturb_mem_dropSupport`).
+This is Step 3 in the proof of Lemma 8.2. Let `a₁ ∈ 𝔖_i` and `a₂ ∈ 𝔖_j` be nonzero points of the
+supports of the drops. Then `𝔖_i` contains points `ξ₁` and `ξ₁ + t ξ₂` with `ξ₁` close to `a₁`,
+`ξ₂` close to `a₂` and `t ≠ 0` small (`exists_perturb_mem_dropSupport`).
 
 Choose a unit vector `n₀` with `a₁ᵀ (I - d n₀ n₀ᵀ) a₂ ≠ 0` and lattice points `x_k` near `-k n₀`.
 By mixing, with probability bounded below, the bond `(0, i)` has drop `ξ₁` near `a₁`, and the
-bond `(x_k, j)` has drop `ξ₂` near `a₂` and a bypass of length at most `B`. Closing `(x_k, j)`
-keeps the infinite cluster and changes the drop across `(0, i)` into `ξ₁ + t ξ₂` with
-`t = K₁₂ / (1 - K₂₂)`, by the deletion identity (`liftDrop_deletion`). The bypass bounds
-`1 - K₂₂` below, and the mixed second difference of the Green function
-(`exists_abs_bondDiff_bondDiff_green_sub_le`) gives
-`K₁₂ ≈ ξ₁ᵀ (I - d n nᵀ) ξ₂ / (d ω_d a |x_k|^d)` with `n` near `n₀`, so `t ≠ 0` and `t → 0`.
-Both drops lie in `𝔖_i` almost surely.
+bond `(x_k, j)` has drop `ξ₂` near `a₂` and its endpoints are joined by an open path of at most
+`B` bonds avoiding it. Closing `(x_k, j)` keeps the infinite cluster and changes the drop across
+`(0, i)` into `ξ₁ + t ξ₂` with `t = K₁₂ / (1 - K₂₂)`, by `liftDrop_deletion`. The bound on the
+path bounds `1 - K₂₂` below, and a form of (7.2) (`exists_abs_bondDiff_bondDiff_green_sub_le`)
+gives `K₁₂ ≈ ξ₁ᵀ (I - d n nᵀ) ξ₂ / (d ω_d a |x_k|^d)` with `n` near `n₀`, so `t ≠ 0` and
+`t → 0`. Both drops lie in `𝔖_i` almost surely.
 
-The thresholds of good scales depend on the configuration; we work on the increasing sets of
-configurations whose good scales start at a given level, whose probabilities tend to one.
+The minimal scales depend on the configuration. We work on the increasing sets of configurations
+whose good scales start at a given level, whose probabilities tend to one.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -29,10 +28,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The configurations of level `m`: the lift environment holds for the configuration and for
-every configuration obtained by closing one bond, all drops across open bonds of the infinite
-cluster lie in the supports in both cases, and there is a Green function whose good scales start
-at the threshold `T(l)` in every cube of side `l ≥ m`. -/
+/-- The configurations of level `m`: the properties of `IsLiftEnvironment` hold for the
+configuration and for every configuration obtained by closing one bond, all drops across open
+bonds of the infinite cluster lie in the supports in both cases, and there is a Green function
+whose good scales start at the threshold `T(l)` in every cube of side `l ≥ m`. -/
 private def levelSet (p : unitInterval) (a θ C₀ Cg C₁ : ℝ) (m : ℕ) : Set (Config d) :=
   {ω | (IsLiftEnvironment d a θ C₀ Cg C₁ ω ∧
       (∀ b : Bond d, IsLiftEnvironment d a θ C₀ Cg C₁ (Function.update ω b false)) ∧
@@ -74,7 +73,7 @@ private theorem exists_measure_levelSet_gt {p : unitInterval} (hp₀ : 0 < (p : 
   rw [h₁] at h
   exact (h.eventually_const_lt (ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero hc)).exists
 
-/-- **The deletion argument.** Let `a₁ ∈ 𝔖_i` and `a₂ ∈ 𝔖_j` be nonzero. For all `ε, δ > 0` there
+/-- **Closing a bond.** Let `a₁ ∈ 𝔖_i` and `a₂ ∈ 𝔖_j` be nonzero. For all `ε, δ > 0` there
 are `ξ₁ ∈ 𝔖_i` within `ε` of `a₁`, `ξ₂` within `ε` of `a₂`, and `t ≠ 0` with `|t| ≤ δ`, such that
 `ξ₁ + t ξ₂ ∈ 𝔖_i`. -/
 theorem exists_perturb_mem_dropSupport (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}

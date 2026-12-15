@@ -2,13 +2,14 @@ import SandpilePercolationBall.Percolation.CancelSelect
 import SandpilePercolationBall.Percolation.Uniqueness
 
 /-!
-# Elementary geometry for the estimate `(cancel)`
+# Elementary geometry for the cancellation estimate
 
 Coordinates of sites and points are controlled by Euclidean distances: if a site `z` lies within
 Euclidean distance `R` of a site `x ∈ Q_N(o')`, then `z ∈ Q_{N'}(o')` as soon as `R + N ≤ N'`;
 the same holds for points of `ℝ^d`. The first two vectors of the standard basis are orthonormal.
-Elementary facts on the supply data. The selection of the slots `slotPoint` about the witness
-`x_*` (`RevealData.exists_slot_selection`).
+The file also contains elementary facts on the supply data, and the selection of the selected
+bonds near the points `slotPoint` about a bond with a large drop
+(`RevealData.exists_slot_selection`).
 -/
 
 open Finset Metric
@@ -77,7 +78,7 @@ lemma RevealData.mem_cube_of_dist_le (rd : RevealData d) {x z : Site d} (hx : x 
   mem_latticeCube_of_dist_le_add (rd.subset_cube x hx) (hz.trans (rpow_bounds_of_one_le hD).1)
     (by push_cast; linarith)
 
-/-- The sites of the unrevealed bonds lie in `Q_{D² + 3 D}(o')`. -/
+/-- The sites of the bonds that may be changed lie in `Q_{D² + 3 D}(o')`. -/
 lemma RevealData.mem_box_of_mem_unrevealed (rd : RevealData d) (q : rd.unrevealed) :
     (q : Bond d).1 ∈ latticeCube rd.o' (rd.D ^ 2 + 3 * rd.D) := by
   have hA := (rd.dir_eq_and_mem_meshSites_of_mem_unrevealed q.2).2.1
@@ -91,7 +92,7 @@ namespace SupplyData
 
 variable (sd : SupplyData d)
 
-/-- The vectors of a neighbourhood `U_a` have norm at most `∑_b (|ζ_b| + |r_b|)`. -/
+/-- The vectors of a neighborhood `U_a` have norm at most `∑_b (|ζ_b| + |r_b|)`. -/
 lemma norm_le_of_mem_ball (aa : Fin sd.N) {ζ : Space d} (hζ : ζ ∈ ball (sd.ζ aa) (sd.r aa)) :
     ‖ζ‖ ≤ ∑ b, (‖sd.ζ b‖ + |sd.r b|) := by
   have h1 := mem_ball.1 hζ
@@ -128,12 +129,13 @@ lemma exists_orthonormal_pair (hd : 2 ≤ d) :
   refine ⟨_, _, hon.1 ⟨0, by omega⟩, hon.1 ⟨1, by omega⟩, hon.2 ?_⟩
   simp [Fin.ext_iff]
 
-/-- **The slots about the witness.** Let `x_* ∈ A'` with `B_{D^{37/50}/2}(x_*) ⊆ A'`, and let the
-slots `slotPoint x_* e₁ e₂ n₀ σ l N b m` (`σ = D^{0.52}`, `ρ = √d D^{0.16}`, `k = n + 1`) satisfy
-`2 σ N + (k - 1) l + ρ < D^{37/50} / 2`, `2 ((k - 1) l + 2 ρ) ≤ σ` and `8 ρ ≤ l`. If the supply
-condition holds and `B + 1 < d₀`, the unrevealed bits split into `N² × k` selected bits, open in
-`ω₀`, at distance at most `ρ` from the slots, inside `B_{D^{37/50}/2}(x_*)`, with lift increments
-in `U_a`, and the remaining bits. -/
+/-- **Selected bonds near a bond with a large drop.** Let `x_* ∈ A'` with
+`B_{D^{37/50}/2}(x_*) ⊆ A'`, and let the target points `slotPoint x_* e₁ e₂ n₀ σ l N b m`
+(`σ = D^{0.52}`, `ρ = √d D^{0.16}`, `k = n + 1`) satisfy `2 σ N + (k - 1) l + ρ < D^{37/50} / 2`,
+`2 ((k - 1) l + 2 ρ) ≤ σ` and `8 ρ ≤ l`. If the supply condition holds and `B + 1 < d₀`, the
+bonds that may be changed split into `N² × k` selected bonds, open in `ω₀`, at distance at most
+`ρ` from the target points, inside `B_{D^{37/50}/2}(x_*)`, with drops in `U_a`, and the remaining
+bonds. -/
 theorem RevealData.exists_slot_selection (rd : RevealData d) (sd : SupplyData d)
     (hsupply : ∀ (b : Fin sd.N) (p : Space d), (∀ i, |p i - rd.o' i| ≤ 2 * (rd.D : ℝ) ^ 2) →
       ∃ x : Site d, (∀ i, |(x i : ℝ) - p i| ≤ (rd.D : ℝ) ^ (0.16 : ℝ)) ∧

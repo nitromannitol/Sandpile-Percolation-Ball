@@ -1,14 +1,13 @@
 import SandpilePercolationBall.Percolation.CancelBlock
 
 /-!
-# The cancellation for a finite family of poles: the kernels of the slot placement
+# The cancellation for a finite family of charges: the kernels
 
-Section 5 of the proof, the end of the proof of `(cancel)`. The slot placement `hslots` of
-`RevealData.norm_blockExpect_flip_le` is applied to rescaled kernels `λ K_x` between the selected
-positions, where `K_x` is the kernel of the second reference for the mixed kernel or for a killed
-kernel. Both are close to the mixed kernel `K` of the reference:
-`|K_x i j - K i j| ≤ X C i j` with the mesh kernel `C` and `X Diam^{1/128} ≤ 1`. This gives the
-two kernel hypotheses of the slot placement:
+The hypothesis `hslots` on the selected bonds of `RevealData.norm_blockExpect_flip_le` is applied
+to rescaled kernels `λ K_x` between the selected bonds, where `K_x` is the kernel of `ω₂` for the
+mixed kernel or for the kernel of the Green function of a finite domain. Both are close to the
+mixed kernel `K` of the reference: `|K_x i j - K i j| ≤ X C i j` with the mesh kernel `C` and
+`X Diam^{1/128} ≤ 1`. This gives the two kernel hypotheses of `hslots`:
 
 * the mixed asymptotics of `λ K_x` inside the blocks (`RevealData.abs_slotKernel_sub_le`);
 * the mesh decay `|λ K_x i j| ≤ λ (P + 1) C i j` between blocks
@@ -27,7 +26,7 @@ namespace RevealData
 variable (rd : RevealData d)
 
 /-- **The mixed asymptotics of a rescaled kernel.** Let `K_x` be a kernel on the selected
-positions with `|K_x i j - K i j| ≤ X C i j`, where `K` is the mixed kernel of the reference and
+bonds with `|K_x i j - K i j| ≤ X C i j`, where `K` is the mixed kernel of the reference and
 `C` the mesh kernel of the positions `yE`, and with `0 ≤ X`, `X Diam^{1/128} ≤ 1`. If the mixed
 kernel has the asymptotics `hmix0` inside the blocks, then `λ K_x` has them with `A₀ / λ` in
 place of `A₀` and the error constant `λ (Cmix + 1)`. -/
@@ -91,7 +90,7 @@ theorem abs_slotKernel_sub_le {J n : ℕ} {κ : Type*}
     _ = lam * (Cmix + 1) * T₀ ^ 2 * r ^ (-(d : ℝ) - 1 / 128) := by ring
 
 /-- **The mesh decay of a rescaled kernel between blocks.** Let `K_x` be a kernel on the
-selected positions with `|K_x i j - K i j| ≤ X C i j`, where `K` is the mixed kernel of the
+selected bonds with `|K_x i j - K i j| ≤ X C i j`, where `K` is the mixed kernel of the
 reference with `|K p q| ≤ P C p q` off the diagonal, `C` the mesh kernel, `0 ≤ X` and
 `X Diam^{1/128} ≤ 1`. Then `|λ K_x i j| ≤ λ (P + 1) C i j` between distinct blocks. -/
 theorem abs_slotKernel_le_inter {J n : ℕ} {κ : Type*}

@@ -4,23 +4,18 @@ import SandpilePercolationBall.Percolation.CancelFiniteBlockPhase
 import SandpilePercolationBall.Percolation.CancelFiniteBlockSecond
 
 /-!
-# The cancellation for a finite family of poles: the bound
+# The cancellation for a finite family of charges: the bound
 
-Section 5 of the proof, the end of the proof of `(cancel)`, l. 641, for the phase
-`F = ⟨φ, H⟩_Q + ∑_{z ∈ Zs} ⟨f_z, b_z · Φ⟩` of Section 3.3: for every value `y` of the non-selected
-unrevealed bits, the block expectation of `exp (2π i F)` over the flips of the selected bits is
-bounded by the output of the Bernoulli cancellation for walk phases.
+The bound of Lemma 8.8 type for the phase
+`F = ⟨φ, H⟩_Q + ∑_{z ∈ Zs} ⟨f_z, b_z · Φ⟩` of Section 3.4: for every state `y` of the remaining
+bonds that may be changed, the block expectation of `exp (2π i F)` over the flips of the selected
+bonds is bounded by the output of the Bernoulli cancellation for sums over walks.
 
-The phase is a walk series of two walk systems (`RevealData.hasSum_finiteBlockPhase`): the
-systems of the poles, with the mixed kernel `K₂` of the second reference, and the system of the
-Dirichlet part `H`, with the killed kernel `K^D₂`. The slot placement `hslots` is applied to both
-(after the rescaling by `λ = 2 (1 + B)`), and the endpoint factors are compared with the endpoint
-`U ⊗ V` of the linear phase `T ⟨∑_z f_z, v · Φ⟩`, `T v = b₀ + h`, as in
-`norm_blockExpect_finite_endpoint_le`.
-
-## Main statements
-
-* `RevealData.norm_blockExpect_finite_le`.
+The phase is a sum over walks for two systems (`RevealData.hasSum_finiteBlockPhase`): the system
+of the charges, with the kernel `K₂` of `ω₂`, and the system of `H`, with the kernel `K^D₂` of the
+Green function of the domain of `H`. The placement `hslots` is applied to both, after the
+rescaling by `λ = 2 (1 + B)`, and the endpoint factors are compared with the endpoint `U ⊗ V` of
+the linear phase `T ⟨∑_z f_z, v · Φ⟩`, `T v = b₀ + h`, as in `norm_blockExpect_finite_endpoint_le`.
 -/
 
 open Finset Function Complex
@@ -34,18 +29,17 @@ namespace RevealData
 
 variable (rd : RevealData d)
 
-/-- **The cancellation for one value of the remaining bits, finite family of poles.** Let `g` be
-the symmetric normalized Green function of the reference with the asymptotics `(dg)`, `Φ ω`
-coordinate lifts of the completions, `f_z` (`z ∈ Zs`) neutral poles carried by `S ⊆ V` with slopes
-`b z`, and `T v = b₀ + h` with `T > 0`. Let `H ω` agree with `H ω₀` off a finite set `D` of sites
-of `V` with `L_ω H ω = L_{ω₀} H ω₀` on `D`, paired with a weight `φ` on `Q`. Let `τ` select `J`
-blocks of `n + 1 ≥ 2` open unrevealed bonds. Assume the mesh decay and smallness conditions for the
-mixed kernel (constant `P`) and the killed kernel of `D` (constant `P_D`, bypass bounds), with
-`|K^D - K| ≤ e₁ C`, bounds on the drops of the potentials, of `H` and of the coordinate lift, the
-slot placement `hslots`, the error budget `εr`, `κ`, `η₁`, `η₂` and the numerical conditions
-`hq`, `hH`, `htail`. Then the block expectation of
+/-- **The cancellation for one state of the remaining bonds, finite family of charges.** Let `g`
+be the symmetric Green function of `ω₀` normalized at infinity, with the asymptotics of
+Lemma 2.3, `Φ ω` harmonic coordinates of the configurations `ω_X`, `f_z` (`z ∈ Zs`) neutral
+charges carried by `S ⊆ V` with slopes `b z`, and `T v = b₀ + h` with `T > 0`. Let `H ω` agree with
+`H ω₀` off a finite set `D` of sites of `V`, with `-Δ_ω H ω = -Δ_{ω₀} H ω₀` on `D`, paired with a
+weight `φ` on `Q`. Let `τ` select `J` blocks of `n + 1 ≥ 2` open bonds that may be changed. Under
+the mesh decay and smallness conditions for the kernels, the bounds on the drops, the placement
+`hslots`, the error budget `εr`, `κ`, `η₁`, `η₂` and the numerical conditions `hq`, `hH` and
+`htail`, the block expectation of
 `exp (2π i (∑_{x ∈ Q} φ x H(ω_X) x + ∑_z ⟨f_z, b_z · Φ(ω_X)⟩))` over the flips `X` of the
-selected bits is at most
+selected bonds is at most
 `((1 - (2p(1-p))^n (1 - b(δ/4)))^J exp(8 (n+1) (2q)^{n-1} ε J (n+1) (MF + MG)))^{1/2^n}`. -/
 theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a rd.ω₀ g) {Tg : Site d → ℝ}
@@ -54,11 +48,11 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
     {z : Site d} (hgood : ∀ s ≥ T₀g, IsGoodScale rd.ω₀ θ C₀ Tg z s)
     {Φ : Config d → Site d → Space d}
     (hΦ : ∀ x, IsCoordinateLift (rd.completion x) 0 (Φ (rd.completion x)))
-    -- the poles `f_z = fz z`, `z ∈ Zs`, carried by `S ⊆ V`, and the slopes `b z`
+    -- the charges `f_z = fz z`, `z ∈ Zs`, carried by `S ⊆ V`, and the slopes `b z`
     {S : Finset (Site d)} (hS : ∀ y ∈ S, y ∈ infiniteCluster rd.ω₀)
     {Zs : Finset (Site d)} {fz : Site d → Site d → ℝ} (hfz : ∀ z ∈ Zs, ∑ y ∈ S, fz z y = 0)
     (b : Site d → Space d) {b₀ h v : Space d} {T : ℝ} (hT : 0 < T) (hTv : T • v = b₀ + h)
-    -- the Dirichlet part `H` on the domain `Dc`, paired with `φ` on `Q`
+    -- the function `H` on the domain `Dc`, paired with `φ` on `Q`
     {Dc : Finset (Site d)} (hDc : (Dc : Set (Site d)) ⊆ infiniteCluster rd.ω₀)
     {H : Config d → Site d → ℝ}
     (hext : ∀ x : rd.unrevealed → Bool, ∀ z, z ∉ Dc → H (rd.completion x) z = H rd.ω₀ z)
@@ -82,7 +76,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
     (hsmall : 2 * P * ρ ≤ 1 / (1 + (rd.B : ℝ)))
     (hdiag : 2 * P ^ 2 * ρ * (1 + (rd.B : ℝ)) ^ 2 * ((meshSpacing rd.D : ℝ) ^ d)⁻¹ ≤
       1 / (2 * (1 + (rd.B : ℝ))))
-    -- the killed kernel
+    -- the kernel of the Green function of the domain
     {PK eK₁ eK : ℝ} (hPK : 0 ≤ PK)
     (hoffK : ∀ p q : rd.unrevealed, p ≠ q → |killedKernel rd.ω₀ Dc p q| ≤
       PK * meshKernel rd.unrevealedPos (meshSpacing rd.D) d p q)
@@ -117,7 +111,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
     (hMH : ∀ q : rd.unrevealed, |bondDiff (H rd.ω₀) q| ≤ MH)
     (htan : ∀ q : rd.unrevealed, |bondDiff (H rd.ω₀) q - ⟪h, bondIncr (Φ rd.ω₀) q⟫| ≤ Etan)
     (hMhξ : ∀ q : rd.unrevealed, |⟪h, bondIncr (Φ rd.ω₀) q⟫| ≤ Mhξ) (hMh : ‖h‖ ≤ Mh)
-    -- the slots, as in `norm_blockExpect_flip_le`
+    -- the placement of the selected bonds, as in `norm_blockExpect_flip_le`
     {g₁ : Space d} {c Cξ A₀ Cmix C5 T₀ Qg : ℝ} (hc : 0 < c) (hCξ : 0 ≤ Cξ) (hA₀ : 0 < A₀)
     (hT₀ : 1 ≤ T₀) (hξC : ∀ i, ‖ξ i‖ ≤ Cξ)
     (hUs : 2 * P * ρ * (1 + (rd.B : ℝ)) ^ 2 * MU0 ≤ Qg)
@@ -184,7 +178,6 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
         Real.exp (8 * ((n : ℝ) + 1) * (2 * (((n : ℝ) + 1 - 1) * C₁ + ε)) ^ (n - 1) * ε *
           (J * ((n : ℝ) + 1) * (MF + MG)))) ^ ((1 : ℝ) / 2 ^ n) := by
   classical
-  -- the nonnegativity of `C₁` and `ε` is not needed for the bound
   have _ : 0 ≤ C₁ ∧ 0 ≤ ε := ⟨hC₁, hε⟩
   subst hρ
   have hB0 : (0 : ℝ) ≤ rd.B := Nat.cast_nonneg _
@@ -195,7 +188,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
   have hCeq : ∀ i j, meshKernel rd.unrevealedPos (meshSpacing rd.D) d (rd.selected τ i)
       (rd.selected τ j) = meshKernel yE (meshSpacing rd.D) d i j := fun i j => by
     simp only [meshKernel, hyE]
-  -- the quantities of the second reference at the selected positions
+  -- the quantities of `ω₂` at the selected positions
   obtain ⟨K₂, hK₂⟩ : ∃ K₂ : Fin J × Fin (n + 1) → Fin J × Fin (n + 1) → ℝ, ∀ i j, K₂ i j =
       dropSolve (fun q q' : rd.unrevealed => mixedKernel g q q')
         (fun q => flipSign rd.ω₀ (rd.flipCompletion τ y fun _ _ => false) q)
@@ -226,7 +219,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
   obtain ⟨DH₂, hDH₂⟩ : ∃ DH₂ : Fin J × Fin (n + 1) → ℝ, ∀ i, DH₂ i =
       bondDiff (H (rd.flipCompletion τ y fun _ _ => false)) (rd.selected τ i) :=
     ⟨_, fun _ => rfl⟩
-  -- the diagonals of the kernels of the second reference
+  -- the diagonals of the kernels of `ω₂`
   have hA := rd.isUnit_det_second τ y hd hg hd₀ hd₀D hP hoff hsmall
   have hAD := rd.isUnit_det_second_killed τ y hd₀ hd₀D hPK hoffK hdiagK hsmallK
   have h2B : 1 / (1 + B) = 2 * (1 / lam) := by rw [hlam]; field_simp
@@ -242,7 +235,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
       hsmallK i (hopen i) (hnnK _)
     rw [← hKD₂] at h₁ h₂
     constructor <;> linarith
-  -- the kernels of the second reference are close to the mixed kernel
+  -- the kernels of `ω₂` are close to the mixed kernel
   have hKpert : ∀ i j, |K₂ i j - mixedKernel g (rd.selected τ i) (rd.selected τ j)| ≤
       2 * P ^ 2 * ρ * (1 + B) ^ 2 * meshKernel yE (meshSpacing rd.D) d i j := fun i j => by
     rw [hK₂, ← hCeq]
@@ -279,7 +272,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
     fun i => ⟨mul_nonneg (mul_nonneg (by positivity) hρ0) (sq_nonneg _),
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (heK0 i))
         (Real.rpow_nonneg (by positivity) _)).trans hPs⟩
-  -- the rescaled walk systems and the slot placement
+  -- the rescaled walk systems and the placement of the selected bonds
   obtain ⟨t, ht⟩ : ∃ t : Fin J × Fin (n + 1) → ℝ, ∀ i, t i = -1 / (1 + -1 * K₂ i i) / lam :=
     ⟨_, fun _ => rfl⟩
   obtain ⟨tD, htD⟩ : ∃ tD : Fin J × Fin (n + 1) → ℝ, ∀ i,
@@ -313,14 +306,14 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
       (rd.abs_slotKernel_sub_le τ hyE hd₀ hlam0 hA₀ hT₀ hX'' hmix0 hK'' hKDmix) hgradU
       (fun _ => rfl) (fun i => (htDb i).2)
       (rd.abs_slotKernel_le_inter τ hyE hd₀ hd₀D hlam0 hX'' hoff hK'' hKDmix)
-  -- the drops `z₂` of the coordinate lift of the second reference
+  -- the drops `z₂` of the harmonic coordinates of `ω₂`
   have hzpert : ∀ i, |z₂ i - ⟪v, ξ i⟫| ≤ 2 * P * ρ * (1 + B) ^ 2 * Mw := fun i => by
     rw [hz₂, hξ]
     exact rd.abs_inner_second_sub_le τ y hd ha hθ hg hG hgood hΦ hρ hd₀ hd₀D hP hoff hsmall v
       hMw hw0 i
   obtain ⟨hz₂sg, hz₂lo, hz₂hi⟩ := sign_bounds_of_abs_sub_le (U' := z₂) (δ := c / 2) hVsg hVlo
     hVhi (by linarith) fun i => (hzpert i).trans hVs
-  -- the relative errors of the killed walk system
+  -- the relative errors of the walk system for `H`
   have ha' : ∀ i, |tD i - t i| ≤ εr * |t i| := fun i => by
     have hKii := hKD i i
     simp only [meshKernel, dist_self, max_eq_left hd₀.le] at hKii
@@ -346,7 +339,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
     rw [hUD₂, hU₂]
     exact rd.abs_killed_drop_second_sub_le τ y hd hg hρ hd₀ hd₀D hP hoff hsmall hPK hoffK hdiagK
       hsmallK hMU0 heU hU0 hUD i
-  -- the drops of the Dirichlet part on the second reference
+  -- the drops of `H` on `ω₂`
   have hDHh : ∀ l, |DH₂ l - ⟪h, bondIncr (Φ (rd.flipCompletion τ y fun _ _ => false))
       (rd.selected τ l)⟫| ≤ η₁ * T * (c / 2) ∧ |DH₂ l| ≤ kap * T * (c / 2) := fun l => by
     obtain ⟨h1, h2⟩ := rd.abs_bondDiff_second_sub_inner_le τ y hd ha hθ hg hG hgood hΦ hρ hd₀
@@ -357,7 +350,7 @@ theorem norm_blockExpect_finite_le (hd : 2 ≤ d) {a θ C₀ Cg T₀g : ℝ} (ha
       exact mul_le_mul_of_nonneg hMh (hξC l) (norm_nonneg _) hCξ
     rw [hDH₂]
     exact ⟨h1.trans hη₁, by linarith⟩
-  -- the drops of the poles and the slopes
+  -- the drops of the charges and the slopes
   have hsum : ∀ i, ∑ z ∈ Zs, U₂z z i = U₂ i := fun i => by
     simp only [hU₂z, hU₂]
     exact dropSolve_bondDiff_sum_mul _ _ Subtype.val S g Zs fz _

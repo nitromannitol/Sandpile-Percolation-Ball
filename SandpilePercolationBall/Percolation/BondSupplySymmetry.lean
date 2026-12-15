@@ -4,26 +4,17 @@ import SandpilePercolationBall.Lifts.LiftCoordinate
 # Symmetry of bond percolation under permutations of the coordinates
 
 A permutation `σ` of the coordinate directions `Fin d` acts on the sites of `ℤ^d` by
-`(σ x)_{σ k} = x_k` (`permSite`), on `ℝ^d` by the same formula (`permSpace`, a linear isometry),
-and on bonds by `(x, i) ↦ (σ x, σ i)`: it maps the bond joining `x` and `x + eᵢ` onto the bond
-joining `σ x` and `σ x + e_{σ i}`. The transported configuration `permConfig σ ω` gives the bond
+`(σ x)_{σ k} = x_k` (`permSite`), on `ℝ^d` by the same formula (`permSpace`), and on bonds by
+`(x, i) ↦ (σ x, σ i)`. The transported configuration `permConfig σ ω` gives the bond
 `(σ x, σ i)` the state of the bond `(x, i)` of `ω`.
 
 Since the bonds are i.i.d., `permConfig σ` preserves bond percolation. The map `x ↦ σ x` is an
-isomorphism from the open graph of `ω` onto the open graph of `permConfig σ ω`; hence it maps
+isomorphism from the open graph of `ω` onto the open graph of `permConfig σ ω`, so it maps
 clusters onto clusters and the infinite cluster onto the infinite cluster, intertwines the
 Laplacians, preserves Euclidean distances, and maps the cluster balls of `ω` onto those of
-`permConfig σ ω`. Consequently coordinate lifts are covariant: if `Φ` is a coordinate lift of
-`ω` at `z`, then `y ↦ σ Φ(σ⁻¹ y)` is a coordinate lift of `permConfig σ ω` at `σ z`.
-
-## Main statements
-
-* `measurePreserving_permConfig`: `permConfig σ` preserves bond percolation.
-* `reachable_permConfig`, `mem_infiniteCluster_permConfig`: the open graph and the infinite
-  cluster are transported by `σ`.
-* `laplacian_permConfig`: covariance of the Laplacian.
-* `ballSup_permConfig`: covariance of the suprema `N_s` over cluster balls.
-* `IsCoordinateLift.permConfig`: covariance of coordinate lifts.
+`permConfig σ ω`. Consequently harmonic coordinates are covariant: if `Φ` is a harmonic
+coordinate of `ω` at `z`, then `y ↦ σ Φ(σ⁻¹ y)` is one of `permConfig σ ω` at `σ z`. This is used
+in the proof of Lemma 8.2.
 -/
 
 open MeasureTheory ProbabilityTheory Asymptotics Filter
@@ -202,7 +193,7 @@ theorem mem_infiniteCluster_permConfig {σ : Equiv.Perm (Fin d)} {ω : Config d}
   exact not_congr ⟨fun h => h.of_preimage (permSiteEquiv σ.symm).surjective,
     fun h => h.preimage (permSite_injective σ.symm).injOn⟩
 
-/-! ### The Laplacian, cluster balls and coordinate lifts -/
+/-! ### The Laplacian, cluster balls and harmonic coordinates -/
 
 /-- **Covariance of the Laplacian.** The Laplacian of `permConfig σ ω` applied to the transported
 function `y ↦ h (σ⁻¹ y)` at `σ x` is the Laplacian of `ω` applied to `h` at `x`. -/
@@ -244,8 +235,8 @@ theorem ballSup_permConfig (σ : Equiv.Perm (Fin d)) (ω : Config d) (z : Site d
   funext y
   simp
 
-/-- **Covariance of coordinate lifts.** If `Φ` is a coordinate lift of `ω` at `z`, then
-`y ↦ σ Φ(σ⁻¹ y)` is a coordinate lift of `permConfig σ ω` at `σ z`. -/
+/-- **Covariance of harmonic coordinates.** If `Φ` is a harmonic coordinate of `ω` at `z`, then
+`y ↦ σ Φ(σ⁻¹ y)` is a harmonic coordinate of `permConfig σ ω` at `σ z`. -/
 theorem IsCoordinateLift.permConfig {σ : Equiv.Perm (Fin d)} {ω : Config d} {z : Site d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω z Φ) :
     IsCoordinateLift (permConfig σ ω) (permSite σ z)

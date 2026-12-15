@@ -1,10 +1,9 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# The radius regime of the finite-volume cancellation step
+# The radius regime of the cancellation step in a ball
 
-Section 5 of the proof, finite-volume version: the real-analysis comparisons that do not involve
-the mesh.
+The real-analysis comparisons that do not involve the mesh.
 
 The radius regime `exists_finite_radius_regime` concerns `R, W > 0` with
 `log D ≤ (log R)^{0.7}` and `|log W| ≤ (log R)^{0.9}`. For `log D ≥ 1` this forces `log R > 0`,
@@ -17,14 +16,6 @@ The geometric factor `kap_mul_one_add_pow_sub_one_le` bounds
 `κ ((1 + x)^{2n+2} - 1)` for `x = 1 / (16 (κ + 1) (n + 1))` through `(1 + x)^{2n+2} ≤ e^{(2n+2) x}`,
 and `natCast_add_one_le_of_mul_log_le` turns `(n + 1) log (n + 1) ≤ ε₀ L` into a linear bound
 on `n + 1`.
-
-## Main statements
-
-* `SandpileBall.kap_mul_one_add_pow_sub_one_le`:
-  `κ ((1 + 1 / (16 (κ + 1) (n + 1)))^{2n+2} - 1) + 1/4 ≤ 1/2`.
-* `SandpileBall.natCast_add_one_le_of_mul_log_le`: `(n + 1) log (n + 1) ≤ ε₀ L` implies
-  `n + 1 ≤ ε₀ L / log 2` for `n ≥ 1`.
-* `SandpileBall.exists_finite_radius_regime`: the comparisons of the radius regime.
 -/
 
 open Real
@@ -71,8 +62,7 @@ theorem kap_mul_one_add_pow_sub_one_le {kap : ℝ} (hkap : 0 ≤ kap) (n : ℕ) 
   linarith
 
 /-- **Counting with a logarithm.** If `n ≥ 1` and `(n + 1) log (n + 1) ≤ ε₀ L`, then
-`n + 1 ≤ ε₀ L / log 2`, since `log 2 ≤ log (n + 1)`. The sign condition on `ε₀` is not
-needed. -/
+`n + 1 ≤ ε₀ L / log 2`, since `log 2 ≤ log (n + 1)`. -/
 theorem natCast_add_one_le_of_mul_log_le {n : ℕ} (hn : 1 ≤ n) {ε₀ L : ℝ} (_hε₀ : 0 ≤ ε₀)
     (h : ((n : ℝ) + 1) * Real.log ((n : ℝ) + 1) ≤ ε₀ * L) :
     ((n : ℝ) + 1) ≤ ε₀ / Real.log 2 * L := by

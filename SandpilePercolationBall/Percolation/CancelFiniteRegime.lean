@@ -2,25 +2,21 @@ import SandpilePercolationBall.Percolation.CancelRegime
 import SandpilePercolationBall.Percolation.CancelFiniteRegimeRadius
 
 /-!
-# The scale regime of the finite-volume cancellation step
+# The scale regime of the cancellation step in a ball
 
-Section 5 of the proof, finite-volume version. As in `CancelRegime`, let `d₀ = ⌈D^{0.04}⌉` be the
-mesh spacing, `Diam = 2 √d D²`, `P_D = (log D)^{C_P}` and `ρ = meshBound d d₀ Diam`, so that
-`0 ≤ ρ ≤ K₀ log D / v^{16}` with `v = D^{1/200}` and `K₀ = 2^{d+1} 6^d 10`
-(`meshBound_le_div`). With `P = C_u P_D²`, `P_K = C_u P_D² + 1` and
-`e_K = 2 P_K² ρ (1 + B)² + ρ + 2 P² ρ (1 + B)²`, every quantity compared in the cancellation
-step is a polylogarithm of `D` times `ρ`, also when it carries factors `n + 1 ≤ K₁ log D`:
-`2 (1 + B) e_K (4 (n + 1) / 3)^d · 16 (κ + 1) (n + 1) ≤ C P_D⁴ (log D)^{d+1} ρ`. All of them are
-therefore bounded by `C_s P_D⁵ (log D)^{d+1} ρ Diam^{1/128} ≤ C_s K₀ P_D⁵ (log D)^{d+2} / v⁹`
-for one constant `C_s`, which is at most `1` for large `D` (`exists_finite_mesh_regime`). The
-lower bound `ρ ≥ Diam^{-d}` holds since `2 + 2 log (Diam / d₀) ≥ 2` and `1 ≤ d₀ ≤ Diam`.
+As in `CancelRegime`, let `d₀ = ⌈D^{0.04}⌉` be the mesh spacing, `Diam = 2 √d D²`,
+`P_D = (log D)^{C_P}` and `ρ = meshBound d d₀ Diam`, so that `0 ≤ ρ ≤ K₀ log D / v^{16}` with
+`v = D^{1/200}` and `K₀ = 2^{d+1} 6^d 10` (`meshBound_le_div`). With `P = C_u P_D²`,
+`P_K = C_u P_D² + 1` and `e_K = 2 P_K² ρ (1 + B)² + ρ + 2 P² ρ (1 + B)²`, every quantity compared
+in the cancellation step is a polylogarithm of `D` times `ρ`, also when it carries factors
+`n + 1 ≤ K₁ log D`: `2 (1 + B) e_K (4 (n + 1) / 3)^d · 16 (κ + 1) (n + 1) ≤ C P_D⁴ (log D)^{d+1} ρ`.
+All of them are therefore bounded by `C_s P_D⁵ (log D)^{d+1} ρ Diam^{1/128} ≤ C_s K₀ P_D⁵
+(log D)^{d+2} / v⁹` for one constant `C_s`, which is at most `1` for large `D`
+(`exists_finite_mesh_regime`). The lower bound `ρ ≥ Diam^{-d}` holds since
+`2 + 2 log (Diam / d₀) ≥ 2` and `1 ≤ d₀ ≤ Diam`.
 
 The comparisons that do not involve the mesh (the radius regime and two elementary bounds) are
 in `CancelFiniteRegimeRadius`.
-
-## Main statements
-
-* `SandpileBall.exists_finite_mesh_regime`: the comparisons of the finite mesh regime.
 -/
 
 open Real Filter

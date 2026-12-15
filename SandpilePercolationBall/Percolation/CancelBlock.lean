@@ -2,30 +2,27 @@ import SandpilePercolationBall.Percolation.CancelPerturb
 import SandpilePercolationBall.Probability.MixedCancellationCondition
 
 /-!
-# The cancellation for one value of the remaining bits
+# The cancellation for one state of the remaining bonds
 
-Section 5 of the proof, the paragraph "Mixed differences" and the end of the proof of `(cancel)`
-(l. 641: the bound holds for every value of the non-selected bits). Fix a reveal, `J` blocks of
-`k = n + 1` selected open unrevealed bonds, and a value `y` of the remaining unrevealed bits.
+A form of the bound of Lemma 8.8 for the phase of Step 4 in the proof of Proposition 3.6. Fix the
+bonds that are not changed, `J` blocks of `k = n + 1` selected open bonds among the bonds that
+may be changed (`RevealData.unrevealed`), and a state `y` of the remaining such bonds.
 
-The phase on the completions `ω_X` is a walk phase in the flips `X` of the selected bits
-(`RevealData.walk_phase`), with the kernel `K₂`, the drops `U₂` and the lift drops `z₂` of the
-second reference `ω₂ = ω_0`. These are close to the quantities `K`, `U⁰ = D u` and `⟪v, ξ⟫` of the
-first reference (`RevealData.abs_kernel_second_sub_le`, `RevealData.abs_drop_second_sub_le`). At
-the selected bonds, which are open in `ω₀`, the walk coefficients are
-`t = -1 / (1 - K₂ i i)` with `1 / (2 (1 + B)) ≤ 1 - K₂ i i ≤ 2`, so after the rescaling
-`t' = t / λ`, `K' = λ K₂`, `V' = λ z₂` with `λ = 2 (1 + B)` one has `1 / (2 λ) ≤ |t'| ≤ 1`.
+The phase on the configurations `ω_X`, in which the selected bonds are changed where `X = 1`, is
+a sum over walks in `X` as in Lemma 8.7(c) (`RevealData.walk_phase`). Its coefficients involve the
+kernel `K₂`, the drops `U₂` of the potential and the drops `z₂` of the harmonic coordinates for
+the configuration `ω₂`, in which the selected bonds are those of `ω₀` and the remaining bonds have
+the states `y`. These are close to the quantities `K`, `U⁰ = D u` and `⟪v, ξ⟫` of `ω₀`
+(`RevealData.abs_kernel_second_sub_le`, `RevealData.abs_drop_second_sub_le`). At the selected
+bonds, which are open in `ω₀`, the walk coefficients are `t = -1 / (1 - K₂ i i)` with
+`1 / (2 (1 + B)) ≤ 1 - K₂ i i ≤ 2`, so after the rescaling `t' = t / λ`, `K' = λ K₂`,
+`V' = λ z₂` with `λ = 2 (1 + B)` one has `1 / (2 λ) ≤ |t'| ≤ 1`.
 
-The hypothesis `hslots` is the slot placement of `exists_slots_bounds`, specialized to the
-selected bonds: for every kernel `K` with the mixed asymptotics in the blocks and mesh decay
-between blocks, drops `U` close to `⟪g₁, ξ⟫`, `V = ⟪v, ξ⟫` and `|t| ≤ 1`, it gives the sign and size
-conditions and the row sums. Fed with the rescaled quantities of the second reference, it gives
-every hypothesis of `norm_blockExpect_exp_walk_phase_le`.
-
-## Main statements
-
-* `RevealData.norm_blockExpect_flip_le`: the bound on the block expectation of the phase for one
-  value of the remaining bits.
+The hypothesis `hslots` is the placement of the selected bonds of `exists_slots_bounds`: for every
+kernel `K` with the mixed asymptotics inside the blocks and decay between blocks, drops `U` close
+to `⟪g₁, ξ⟫`, `V = ⟪v, ξ⟫` and `|t| ≤ 1`, it gives the sign and size conditions and the row sums.
+Applied to the rescaled quantities of `ω₂`, it gives every hypothesis of
+`norm_blockExpect_exp_walk_phase_le`.
 -/
 
 open Finset Function Complex
@@ -54,7 +51,7 @@ lemma mul_inv_max_pow_le_mul_rpow {X Y d₀ r Diam : ℝ} {n : ℕ} (hX : 0 ≤ 
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₃ hX) h₄
     _ ≤ Y * r ^ (-(n : ℝ) - 1 / 128) := mul_le_mul_of_nonneg_right hXY h₄
 
-/-- The sum of `|U i|` over `J` blocks of `k` slots is at most `J k M` when `|U i| ≤ M`. -/
+/-- The sum of `|U i|` over `J` blocks of `k` selected bonds is at most `J k M` when `|U i| ≤ M`. -/
 lemma sum_abs_le_of_abs_le {J k : ℕ} {U : Fin J × Fin k → ℝ} {M : ℝ} (hU : ∀ i, |U i| ≤ M) :
     ∑ i, |U i| ≤ J * k * M := by
   calc ∑ i, |U i| ≤ ∑ _i : Fin J × Fin k, M := sum_le_sum fun i _ => hU i

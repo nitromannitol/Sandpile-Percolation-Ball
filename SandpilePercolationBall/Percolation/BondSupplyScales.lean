@@ -18,12 +18,6 @@ scale `s ≥ TD z`. Write `L = log (l + 2)`. Then for all large `l`, every scale
 
 The threshold `L^{C₁ + 1}` is negligible against every power of `l`
 (`tendsto_goodScaleThreshold_pow_mul_rpow`).
-
-## Main statements
-
-* `goodScaleThreshold C₁ l = (log (l + 2))^{C₁ + 1}` and its monotonicity.
-* `tendsto_goodScaleThreshold_pow_mul_rpow`: `(log (r + 2))^{(C₁ + 1) k} r^{-μ} → 0`.
-* `exists_isGoodScale_of_polylog`: all scales beyond the threshold are good in large boxes.
 -/
 
 open Filter Asymptotics

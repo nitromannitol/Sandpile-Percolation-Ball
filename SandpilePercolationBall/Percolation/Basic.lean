@@ -14,7 +14,7 @@ percolation with parameter `p` is the product of Bernoulli measures giving mass 
 * `Config d`: bond configurations.
 * `openGraph ω`: the graph on `ℤ^d` whose edges are the open bonds of `ω`.
 * `degree ω x`: the number of open bonds at `x`.
-* `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`, the sum over open bonds at `x`.
+* `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`, the sum over open bonds at `x`. It equals `-Δ h`.
 * `cluster ω x`, `infiniteCluster ω`: the open cluster of `x` and the set of sites whose open
   cluster is infinite.
 * `percolation d p`: the law of bond percolation.
@@ -56,9 +56,8 @@ def bondIndicator (ω : Config d) (b : Bond d) : ℕ := if ω b then 1 else 0
 def degree (ω : Config d) (x : Site d) : ℕ :=
   ∑ i : Fin d, (bondIndicator ω (x, i) + bondIndicator ω (x - unitVec i, i))
 
-/-- The graph Laplacian of the open bonds, `laplacian ω h x = ∑_{y ∼ x} (h x - h y)`.
-Each open bond at `x` contributes once: the bond `(x, i)` joins `x` to `x + eᵢ`, and the bond
-`(x - eᵢ, i)` joins `x` to `x - eᵢ`. -/
+/-- Minus the graph Laplacian of the open bonds:
+`laplacian ω h x = ∑_{y ∼ x} (h x - h y) = -Δ h(x)`. -/
 def laplacian {G : Type*} [AddCommGroup G] (ω : Config d) (h : Site d → G) (x : Site d) : G :=
   ∑ i : Fin d,
     ((if ω (x, i) then h x - h (x + unitVec i) else 0) +

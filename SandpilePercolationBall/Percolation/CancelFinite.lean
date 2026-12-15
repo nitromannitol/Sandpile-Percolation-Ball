@@ -7,24 +7,16 @@ import SandpilePercolationBall.Walk.Diffusivity
 import SandpilePercolationBall.Main.Statement
 
 /-!
-# The estimate `(cancel)` for `(finiteF)`
+# The cancellation estimate for sums of charges
 
-Section 5 of the proof, Proposition `(cancel)` for the phase of `(finiteF)`,
-`F = ∑_z ⟨f_z, H + b_z · Φ⟩`, where `H` is the tangent solution on the cluster ball of radius
-`R ρ` about `R X₀`. Take the reveal in the first coordinate direction of the setup, with the
-reference `ω₀`. On the cube `Q_{D²}(o')` the phase is `⟨f, H⟩ + ∑_z ⟨f_z, b_z · Φ⟩` with the total
-pole `f = ∑_z f_z` (`finiteFPhase_eq_add`); the display `(signal)` of `f` at level `W` is a signal
-witness of the reveal (`FiniteFData.exists_signalWitness`), and `cancel_finite_reveal` bounds the
-conditional characteristic function of this phase given the reveal by `exp (-D^{0.1})`.
-
-## Main statements
-
-* `cancel_finite`: the estimate `(cancel)` for `(finiteF)`, for regularity events `Reg` whose
-  members are regular references of the reveals.
-* `cancelFiniteInput_cancelReg`: the estimate for the regularity events `cancelReg`.
-* `cancelFiniteInput_of_goodCube`: the estimate for the regularity events `cancelReg` at the
-  conductivity `a = θ(p) κ`, for all supply data, bypass lengths and constants, when the
-  good-cube estimate holds (so that `θ(p) > 0`).
+A form of Lemma 8.8 for the phase `F = ∑_z ⟨f_z, H + b_z · Φ⟩`, where `H` is the solution of
+Section 3.4 on the cluster ball of radius `R ρ` about `R X₀`, as used in Step 4 in the proof of
+Proposition 3.6. Take the data `RevealData` in the first coordinate direction, with the reference
+`ω₀`. On the cube `Q_{D²}(o')` the phase is `⟨f, H⟩ + ∑_z ⟨f_z, b_z · Φ⟩` with the charge
+`f = ∑_z f_z` (`finiteFPhase_eq_add`). The potential of `f` has a bond with a drop comparable to
+the largest drop nearby, at level `W` (compare (8.6); `FiniteFData.exists_signalWitness`), and
+`cancel_finite_reveal` bounds the conditional characteristic function of this phase, given the
+bonds that are not changed, by `exp (-D^{0.1})`.
 -/
 
 open Finset Filter
@@ -33,9 +25,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Under the hypotheses of `(finiteF)` with `D ≥ 3` the radius `R` is positive: otherwise the
-bound `‖b₀ + h‖ ≤ C R`, with `‖b₀ + h‖ > 0` by the band, forces `C < 0`; then the integer poles,
-of total mass at most `D^C < 1`, vanish, against the display `(signal)`. -/
+/-- Under the hypotheses of `FiniteFData` with `D ≥ 3` the radius `R` is positive. Otherwise the
+bound `‖b₀ + h‖ ≤ C R`, with `‖b₀ + h‖ > 0` by the band, forces `C < 0`, and then the integer
+charges, of total mass at most `D^C < 1`, vanish, against the bond with a large drop. -/
 theorem FiniteFData.radius_pos {p : unitInterval} {a : ℝ} {Reg : ℕ → Site d → Set (Config d)}
     {B : ℕ} {Ψ : Config d → Site d → Space d} {X₀ : Space d} {ρ : ℝ} {P : Space d → ℝ}
     {t C c γ δ : ℝ} {S : FiniteFSetup d} {ω₀ : Config d}
@@ -75,12 +67,12 @@ theorem FiniteFData.radius_pos {p : unitInterval} {a : ℝ} {Reg : ℕ → Site 
   have hP : 0 < S.polylog C := Real.rpow_pos_of_pos (Real.log_pos hD1) C
   linarith [div_pos hW hP]
 
-/-- **The estimate `(cancel)` for `(finiteF)`.** Let `d ≥ 2` and `0 < p < 1`, fix the constants of
-the regularity, the supply data and the bypass length `B`, and let `Reg D o'` be events such that,
-for all large `D`, every reveal of scale `D` about `o'` in the first coordinate direction with
-bypass length `B`, whose reference lies in `Reg D o'`, is regular with each normalized Green
-function of its reference. Then the conditional characteristic function of the phase of
-`(finiteF)` given the reveal has modulus at most `exp (-D^{0.1})` for all large `D`. -/
+/-- **The cancellation estimate for sums of charges.** Let `d ≥ 2` and `0 < p < 1`, and let
+`Reg D o'` be events such that, for all large `D`, every `RevealData` of scale `D` about `o'` in
+the first coordinate direction with path length `B`, whose reference lies in `Reg D o'`, is
+regular with each Green function of its reference normalized at infinity. Then the conditional
+characteristic function of the phase `F` given the bonds that are not changed has modulus at most
+`exp (-D^{0.1})` for all large `D`. -/
 theorem cancel_finite (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1)
     {a θ C₀ Cg CP : ℝ} (ha : 0 < a) (hθ : 0 < θ) (sd : SupplyData d)
     {Reg : ℕ → Site d → Set (Config d)} (B : ℕ)
@@ -127,9 +119,9 @@ theorem cancel_finite (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ)) 
     h.band_lower h.band_upper Ψ (h.lift_completion hd1)
     (fun q => h.tangent q (by rw [hbits]; exact q.2)) S.cube S.totalPole hQ
 
-/-- **The estimate `(cancel)` for `(finiteF)` on the regularity events `cancelReg`** in the first
-coordinate direction: the events of Sections 5 and 7 for the percolation parameter `p`, the Green
-conductivity `a`, the constants `Cg`, `M`, `K`, the supply data and the bypass length `B`. -/
+/-- **The cancellation estimate on the regularity events `cancelReg`** in the first coordinate
+direction, for the percolation parameter `p`, the Green conductivity `a`, the constants `Cg`, `M`,
+`K`, the supply data and the path length `B`. -/
 theorem cancelFiniteInput_cancelReg (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0 < (p : ℝ))
     (hp₁ : (p : ℝ) < 1) {a Cg : ℝ} (ha : 0 < a) (hθ : 0 < percolationProbability d p)
     (M : Site d → Config d → ℝ) (K : ℕ) (sd : SupplyData d) (B : ℕ) :
@@ -139,11 +131,10 @@ theorem cancelFiniteInput_cancelReg (hd : 2 ≤ d) {p : unitInterval} (hp₀ : 0
     fun _ _ _ hω rd hD ho hω' hi hB _ hg =>
       regular_of_mem_cancelReg hω rd hD ho hω' (Fin.ext hi) hB hg)
 
-/-- **The estimate `(cancel)` for `(finiteF)` at the homogenized conductivity.** Let `d ≥ 2`,
-`p < 1` with the good-cube estimate, and `κ` the homogenized diffusivity. For all supply data,
-bypass lengths `B` and constants `Cg, M, K'`, the estimate `(cancel)` for `(finiteF)` holds with
-the Green conductivity `a = θ(p) κ` on the regularity events `cancelReg` in the first coordinate
-direction. -/
+/-- **The cancellation estimate at the homogenized conductivity.** Let `d ≥ 2`, `p < 1` with the
+good-cube estimate, and `κ` the homogenized diffusivity. For all supply data, path lengths `B`
+and constants `Cg, M, K'`, the estimate holds with the Green conductivity `a = θ(p) κ` on the
+regularity events `cancelReg` in the first coordinate direction. -/
 theorem cancelFiniteInput_of_goodCube (hd : 2 ≤ d) {p : unitInterval} (hp₁ : (p : ℝ) < 1)
     {κ : ℝ} (hκ : IsHomogenizedDiffusivity d p κ) (hgood : GoodCubeEstimate d p) :
     ∀ (sd : SupplyData d) (B : ℕ) (Cg : ℝ) (M : Site d → Config d → ℝ) (K' : ℕ),

@@ -4,33 +4,24 @@ import SandpilePercolationBall.Green.FlipLift
 import SandpilePercolationBall.Green.FlipResistance
 
 /-!
-# Closing a bond with a bypass moves the drops
+# Closing a bond that has a path around it moves the drops
 
-Section 5 of the proof, "A supply of bonds". Let `e₂ = (x₂, l)` be an open bond of the infinite
-cluster `V` with a bypass of length at most `B`, and let `ω'` be `ω` with `e₂` closed. The bypass
-keeps the infinite cluster unchanged, and the flip formula for coordinate lifts
-(`flip_formula_lift_greenFunction`) gives, for every bond `e₁` with both endpoints in `V`,
+Let `e₂ = (x₂, l)` be an open bond of the infinite cluster `V` whose endpoints are joined by an
+open path of at most `B` bonds avoiding `e₂`, and let `ω'` be `ω` with `e₂` closed. The infinite
+cluster does not change. The flip formula for harmonic coordinates
+(`flip_formula_lift_greenFunction`, compare Lemma 8.7(b)) gives, for every bond `e₁` with both
+endpoints in `V`,
 
   `ξ'_{e₁} = ξ_{e₁} + K₁₂ / (1 - K₂₂) · ξ_{e₂}`,
 
-where `ξ`, `ξ'` are the drops of coordinate lifts of `ω`, `ω'`, and `K_{ij} = b_iᵀ G b_j` is the
-kernel of the normalized Green function `g` of `ω` (`bondKernel`). The effective resistance
-`K₂₂` is at most `B / (1 + B)` by the bypass, so `1 - K₂₂ ≥ 1 / (1 + B)`
-(`liftDrop_deletion`).
+where `ξ`, `ξ'` are the drops of harmonic coordinates of `ω`, `ω'`, and `K_{ij} = D_{e_i} G b_{e_j}`
+is the kernel of the Green function `g` of `ω` (`bondKernel`). By Lemma 8.1(a), `K₂₂ ≤ B / (1 + B)`,
+so `1 - K₂₂ ≥ 1 / (1 + B)` (`liftDrop_deletion`).
 
-Also: almost surely, a nonzero drop across an open bond of `V` forces a bypass
+Almost surely, a nonzero drop across an open bond of `V` forces such a path
 (`ae_exists_hasBypass_of_liftDrop_ne_zero`): closing the bond cannot leave two infinite
 components, by finite energy and the uniqueness of the infinite cluster, and summing the
-harmonicity of the lift over a finite component gives a zero drop.
-
-## Main definitions
-
-* `bondKernel g i j = b_iᵀ G b_j`.
-
-## Main results
-
-* `liftDrop_deletion`: the deletion identity.
-* `ae_exists_hasBypass_of_liftDrop_ne_zero`: nonzero drops have bypasses.
+harmonicity of `Φ` over a finite component gives a zero drop.
 -/
 
 open MeasureTheory
@@ -50,11 +41,12 @@ theorem bondKernel_eq_bondDiff_bondDiff (g : Site d → Site d → ℝ) (i j : B
   simp only [bondKernel, bondDiff]
   ring
 
-/-- **Deletion of a bond with a bypass.** Let `g` be a normalized Green function of `ω` with
-`(dg)` beyond `T`, and let all scales `s ≥ T₀` be good at some center. Let `e₂` be an open bond
-of the infinite cluster with a bypass of length at most `B`, `ω'` the configuration with `e₂`
-closed, and `Φ`, `Φ'` coordinate lifts of `ω`, `ω'`. Then `K₂₂ ≤ B / (1 + B)` and for every bond
-`e₁` with both endpoints in the infinite cluster,
+/-- **Closing a bond that has a path around it.** Let `g` be a Green function of `ω` normalized at
+infinity, with the asymptotics of Lemma 2.3 beyond the minimal scale `T`, and let all scales
+`s ≥ T₀` be good at some center. Let `e₂` be an open bond of the infinite cluster whose endpoints
+are joined by an open path of at most `B` bonds avoiding `e₂`, `ω'` the configuration with `e₂`
+closed, and `Φ`, `Φ'` harmonic coordinates of `ω`, `ω'`. Then `K₂₂ ≤ B / (1 + B)` and for every
+bond `e₁` with both endpoints in the infinite cluster,
 `D_{e₁} Φ' = D_{e₁} Φ + K₁₂ / (1 - K₂₂) · D_{e₂} Φ`. -/
 theorem liftDrop_deletion (hd : 2 ≤ d) {a θ C₀ Cg : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
@@ -83,7 +75,6 @@ theorem liftDrop_deletion (hd : 2 ≤ d) {a θ C₀ Cg : ℝ} (ha : 0 < a) (hθ 
   have hσ : flipSign ω ω' e₂ = -1 := by
     simp [flipSign, hω', he₂]
   simp only [Finset.sum_singleton, hσ, neg_one_mul, neg_smul, sub_neg_eq_add] at hc
-  -- the resistance bound
   obtain ⟨q, hqe, hqB⟩ := hB
   have hK₂ : bondKernel g e₂ e₂ ≤ B / (1 + B) :=
     hg.effResistance_le_of_open_bypass hd hx₂ he₂ q hqe (by exact_mod_cast hqB)
@@ -94,7 +85,6 @@ theorem liftDrop_deletion (hd : 2 ≤ d) {a θ C₀ Cg : ℝ} (ha : 0 < a) (hθ 
     linarith
   obtain ⟨ξ₂', hξ₂'⟩ : ∃ v : Space d, v = Φ' e₂.1 - Φ' (e₂.1 + unitVec e₂.2) := ⟨_, rfl⟩
   rw [← hξ₂'] at hc
-  -- the drop across `e₂` after closing it
   have h₃ : (1 - bondKernel g e₂ e₂) • ξ₂' = Φ e₂.1 - Φ (e₂.1 + unitVec e₂.2) := by
     have h₂ : ξ₂' = (Φ e₂.1 - Φ (e₂.1 + unitVec e₂.2)) + bondKernel g e₂ e₂ • ξ₂' := by
       conv_lhs => rw [hξ₂', hc _ hx₂, hc _ hy₂]
@@ -107,11 +97,11 @@ theorem liftDrop_deletion (hd : 2 ≤ d) {a θ C₀ Cg : ℝ} (ha : 0 < a) (hθ 
   simp only [bondKernel, bondDiff, sub_smul]
   abel
 
-/-! ### Nonzero drops have a bypass -/
+/-! ### Nonzero drops -/
 
-/-- **Nonzero drops have a bypass.** Almost surely, every open bond `e` of the infinite cluster
-across which the drop of the coordinate lift is nonzero has a bypass: the endpoints of `e` are
-joined by an open path avoiding `e`. -/
+/-- **Nonzero drops.** Almost surely, every open bond `e` of the infinite cluster across which the
+drop of the harmonic coordinates is nonzero has an open path of `ω` avoiding `e` that joins its
+endpoints. -/
 theorem ae_exists_hasBypass_of_liftDrop_ne_zero (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :

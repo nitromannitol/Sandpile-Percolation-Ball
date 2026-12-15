@@ -3,11 +3,11 @@ import SandpilePercolationBall.Green.LocalGradientScale
 import SandpilePercolationBall.Green.MultiFlip
 
 /-!
-# The local gradient at the witness of `(signal)`
+# The local gradient at a bond with a large drop
 
-Step F5 of Section 5 at the witness `x_*` of the display `(signal)`: for a regular reference and
-a threshold `T₀ ≤ P_D` beyond which the sites of `Q_{D² + 3 D}(o') ∩ V` have good scales, the
-potential `u = ∑_y g(·, y) f(y)` of the pole has a local gradient `g₁` with
+A form of Lemma 8.3(c) at the point `x_*` of a bond with a large drop at level `W`, for a regular
+reference and a threshold `T₀ ≤ P_D` beyond which the sites of `Q_{D² + 3 D}(o') ∩ V` have good
+scales: the potential `u = ∑_y g(·, y) f(y)` of the charge has a local gradient `g₁` with
 `W / (C P_D²) ≤ |g₁| ≤ C P_D^d W`, which approximates the drops of `u` at the bonds of
 `B_{D^{37/50}/2}(x_*)` up to `C P_D^{d+1} D^{-3/40} W`.
 -/
@@ -19,12 +19,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The local gradient at the witness.** There are `C > 0` and `T₁ ≥ 2` such that, for a reveal
-with a regular reference `ω₀` (normalized Green function `g`, asymptotics `(dg)` with thresholds
-`T_g`, good scales from `T₀` on at the sites of `Q_{D² + 3 D}(o') ∩ V`, `T₁ ≤ T₀ ≤ P_D`,
-`C P_D^{d+2} ≤ D^{3/40}`) and the display `(signal)` at `x_*` with level `W`, there is `g₁` with
-`W / (C P_D²) ≤ |g₁| ≤ C P_D^d W` and, for every coordinate lift `Φ` of `ω₀` and every bond `q`
-of `V` with `|q - x_*| < D^{37/50} / 2`, `|∇_q u - ⟪g₁, ∇_q Φ⟫| ≤ C P_D^{d+1} D^{-3/40} W`. -/
+/-- **The local gradient.** There are `C > 0` and `T₁ ≥ 2` such that, for `RevealData` with a
+regular reference `ω₀` (Green function `g` normalized at infinity, with the asymptotics of
+Lemma 2.3 beyond the minimal scales `T_g`, good scales from `T₀` on at the sites of
+`Q_{D² + 3 D}(o') ∩ V`, `T₁ ≤ T₀ ≤ P_D`, `C P_D^{d+2} ≤ D^{3/40}`) and a bond with a large drop at
+`x_*` with level `W`, there is `g₁` with `W / (C P_D²) ≤ |g₁| ≤ C P_D^d W` and, for all harmonic
+coordinates `Φ` of `ω₀` and every bond `q` of `V` with `|q - x_*| < D^{37/50} / 2`,
+`|∇_q u - ⟪g₁, ∇_q Φ⟫| ≤ C P_D^{d+1} D^{-3/40} W`. -/
 theorem RevealData.exists_gradient (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ)
     (C₀ Cg : ℝ) :
     ∃ C T₁ : ℝ, 0 < C ∧ 2 ≤ T₁ ∧ ∀ (rd : RevealData d) (sd : SupplyData d)

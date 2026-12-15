@@ -1,14 +1,12 @@
 import SandpilePercolationBall.Percolation.CancelFiniteWalk
 
 /-!
-# The cancellation for a finite family of poles: elementary estimates
+# The cancellation for a finite family of charges: elementary estimates
 
-Section 5 of the proof, the end of the proof of `(cancel)`, for the phase
-`2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of Section 3.3. The walk systems of the selected bits have
-the coefficients `t = -1 / (1 - k) / λ`, where `k` is a diagonal entry of a kernel of the second
-reference, and the endpoint factors are products `-(2π u) (λ w)` of drops `u` of potentials and
-drops `w` of the phase field. This file collects the elementary real estimates on these
-quantities:
+For the phase `2π (⟨φ, H⟩_Q + ∑_z ⟨f_z, b_z · Φ⟩)` of Section 3.4, the walk coefficients of the
+selected bonds are `t = -1 / (1 - k) / λ`, where `k` is a diagonal entry of a kernel of `ω₂`, and
+the endpoint factors are products `-(2π u) (λ w)` of drops `u` of potentials and drops `w` of the
+phase field. This file collects the elementary real estimates on these quantities:
 
 * `1 / (2λ) ≤ |t| ≤ 1` when `1 / λ ≤ 1 - k ≤ 2`, and the relative error of `t` under a
   perturbation of `k` (`abs_neg_one_div_one_sub_div_bounds`,
@@ -16,8 +14,8 @@ quantities:
 * the relative error, the size and the deviation from the reference endpoint `U V` of the
   endpoint factors (`abs_neg_mul_mul_sub_le`, `abs_neg_two_pi_mul_le_kap_mul`,
   `abs_endpoint_add_sum_sub_le`, `abs_neg_two_pi_mul_mul_le`, `abs_le_of_abs_add_sub_le`);
-* the persistence of the slot bounds under the rescalings `U ↦ -2π T U` and `V ↦ λ V`
-  (`neg_two_pi_mul_slot_bounds`, `mul_slot_bounds`).
+* the persistence of the bounds on the selected bonds under the rescalings `U ↦ -2π T U` and
+  `V ↦ λ V` (`neg_two_pi_mul_slot_bounds`, `mul_slot_bounds`).
 -/
 
 open Finset

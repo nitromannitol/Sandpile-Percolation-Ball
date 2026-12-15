@@ -1,33 +1,19 @@
 import SandpilePercolationBall.LocalDensity.StationaryThresholdShift
 
 /-!
-# The drop of the coordinate lift across a bond
+# The drop of the harmonic coordinates across a bond
 
-Section 5 of the proof, "A supply of bonds". For a bond `e = (x, i)` with both endpoints in the
-infinite cluster `V`, the *drop* of the coordinate lift `Φ` across `e` is
-`ξ_e = Φ(x) - Φ(x + eᵢ) ∈ ℝ^d`. Coordinate lifts are unique up to an additive constant vector on
-`V` (almost surely), so the drop does not depend on the choice of `Φ`.
+For a bond `e = (x, i)` with both endpoints in the infinite cluster `V`, the drop of the harmonic
+coordinates `Φ` across `e` is `ξ_e = Φ(x) - Φ(x + eᵢ) ∈ ℝ^d`. Harmonic coordinates are unique up
+to an additive constant vector on `V` (almost surely), so the drop does not depend on the choice
+of `Φ`.
 
-We define the drop as a function of the configuration by reading it at the origin of the shifted
-configuration: `originDrop ω i` is the drop across `(0, i)` of a coordinate lift chosen by
-`Classical.choose` (or `0` if the endpoints of `(0, i)` are not both in `V`, or if there is no
-coordinate lift), and `liftDrop ω (x, i) = originDrop (shiftConfig x ω) i`. With this choice the
-drop is exactly translation covariant (`liftDrop_shiftConfig`), and on configurations for which
-coordinate lifts are unique up to constants it is the drop of every coordinate lift
-(`liftDrop_eq`).
-
-## Main definitions
-
-* `CoordinateLiftsUnique ω`: any two coordinate lifts, at any centers, differ by a constant
-  vector on the infinite cluster.
-* `originDrop ω i`, `liftDrop ω e`: the drop of the coordinate lift across a bond.
-
-## Main results
-
-* `liftDrop_shiftConfig`: translation covariance.
-* `liftDrop_eq`: the drop is the drop of every coordinate lift.
-* `IsCoordinateLift.add_const`, `IsCoordinateLift.congr`: a coordinate lift may be changed by a
-  constant vector, and arbitrarily off the infinite cluster.
+To have the drop as a function of the configuration, `originDrop ω i` is the drop across `(0, i)`
+of harmonic coordinates chosen arbitrarily (and `0` if the endpoints of `(0, i)` are not both in
+`V`, or if there are no harmonic coordinates), and
+`liftDrop ω (x, i) = originDrop (shiftConfig x ω) i`. Then the drop is exactly translation
+covariant (`liftDrop_shiftConfig`), and where harmonic coordinates are unique up to constants it
+is the drop of all of them (`liftDrop_eq`).
 -/
 
 open Asymptotics Filter
@@ -36,24 +22,24 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Any two coordinate lifts of `ω`, at arbitrary centers, differ by a constant vector on the
-infinite cluster. -/
+/-- Any two harmonic coordinates of `ω` (`IsCoordinateLift`), at arbitrary centers, differ by a
+constant vector on the infinite cluster. -/
 def CoordinateLiftsUnique (ω : Config d) : Prop :=
   ∀ (z z' : Site d) (Φ Ψ : Site d → Space d), IsCoordinateLift ω z Φ → IsCoordinateLift ω z' Ψ →
     ∃ c : Space d, ∀ x ∈ infiniteCluster ω, Ψ x = Φ x + c
 
 open scoped Classical in
-/-- The drop `Φ(0) - Φ(eᵢ)` across the bond `(0, i)` of a coordinate lift `Φ` chosen among the
-coordinate lifts at the origin, when both endpoints lie in the infinite cluster and a coordinate
-lift exists; `0` otherwise. -/
+/-- The drop `Φ(0) - Φ(eᵢ)` across the bond `(0, i)` of harmonic coordinates `Φ` chosen at the
+origin, when both endpoints lie in the infinite cluster and harmonic coordinates exist; `0`
+otherwise. -/
 noncomputable def originDrop (ω : Config d) (i : Fin d) : Space d :=
   if h : (0 : Site d) ∈ infiniteCluster ω ∧ unitVec i ∈ infiniteCluster ω ∧
       ∃ Φ : Site d → Space d, IsCoordinateLift ω 0 Φ then
     h.2.2.choose 0 - h.2.2.choose (unitVec i)
   else 0
 
-/-- The drop `ξ_e = Φ(x) - Φ(x + eᵢ)` of the coordinate lift across the bond `e = (x, i)`, read
-at the origin of the configuration shifted by `x`. -/
+/-- The drop `ξ_e = Φ(x) - Φ(x + eᵢ)` of the harmonic coordinates across the bond `e = (x, i)`,
+read at the origin of the configuration shifted by `x`. -/
 noncomputable def liftDrop (ω : Config d) (e : Bond d) : Space d :=
   originDrop (shiftConfig e.1 ω) e.2
 
@@ -62,7 +48,7 @@ theorem liftDrop_shiftConfig (v : Site d) (ω : Config d) (e : Bond d) :
     liftDrop (shiftConfig v ω) e = liftDrop ω (e.1 + v, e.2) := by
   simp only [liftDrop, shiftConfig_shiftConfig]
 
-/-- At the origin, the drop is the drop of the coordinate lift centred at the origin. -/
+/-- At the origin, the drop is the drop of the harmonic coordinates centered at the origin. -/
 theorem liftDrop_zero (ω : Config d) (i : Fin d) : liftDrop ω (0, i) = originDrop ω i := by
   have h : shiftConfig 0 ω = ω := funext fun b => by simp only [shiftConfig, add_zero]
   simp only [liftDrop, h]
@@ -77,9 +63,9 @@ theorem originDrop_eq_zero {ω : Config d} {i : Fin d}
   · exact absurd ⟨h'.1, h'.2.1⟩ h
   · rfl
 
-/-! ### Changing a coordinate lift by constants and off the cluster -/
+/-! ### Changing harmonic coordinates by constants and off the cluster -/
 
-/-- A coordinate lift plus a constant vector is a coordinate lift. -/
+/-- Harmonic coordinates plus a constant vector are harmonic coordinates. -/
 theorem IsCoordinateLift.add_const {ω : Config d} {z : Site d} {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z Φ) (c : Space d) : IsCoordinateLift ω z (fun x => Φ x + c) := by
   refine ⟨fun x hx => ?_, fun i => ?_⟩
@@ -101,7 +87,8 @@ theorem IsCoordinateLift.add_const {ω : Config d} {z : Site d} {Φ : Site d →
     rw [h₁]
     exact ballSup_add_le
 
-/-- A function agreeing with a coordinate lift on the infinite cluster is a coordinate lift. -/
+/-- A function agreeing with harmonic coordinates on the infinite cluster is harmonic
+coordinates. -/
 theorem IsCoordinateLift.congr {ω : Config d} {z : Site d} {Φ Ψ : Site d → Space d}
     (hΦ : IsCoordinateLift ω z Φ) (h : ∀ x ∈ infiniteCluster ω, Ψ x = Φ x) :
     IsCoordinateLift ω z Ψ := by
@@ -112,11 +99,12 @@ theorem IsCoordinateLift.congr {ω : Config d} {z : Site d} {Φ Ψ : Site d → 
     refine ballSup_eq_of_eqOn_infiniteCluster fun x hx => ?_
     simp only [h x hx]
 
-/-! ### The drop is the drop of every coordinate lift -/
+/-! ### The drop is the drop of every choice of harmonic coordinates -/
 
-/-- **The drop does not depend on the choice of the lift.** If coordinate lifts of `ω` are
-unique up to constants, then for every coordinate lift `Φ` (at any center) and every bond
-`e = (x, i)` with both endpoints in the infinite cluster, `liftDrop ω e = Φ(x) - Φ(x + eᵢ)`. -/
+/-- **The drop does not depend on the choice of harmonic coordinates.** If harmonic coordinates
+of `ω` are unique up to constants, then for all harmonic coordinates `Φ` (at any center) and
+every bond `e = (x, i)` with both endpoints in the infinite cluster,
+`liftDrop ω e = Φ(x) - Φ(x + eᵢ)`. -/
 theorem liftDrop_eq {ω : Config d} (hU : CoordinateLiftsUnique ω) {z : Site d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω z Φ) {e : Bond d}
     (hx : e.1 ∈ infiniteCluster ω) (hy : e.1 + unitVec e.2 ∈ infiniteCluster ω) :

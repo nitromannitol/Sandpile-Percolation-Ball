@@ -1,32 +1,27 @@
 import SandpilePercolationBall.Percolation.CancelReveal
 
 /-!
-# Geometry of the unrevealed bonds of the reveal
+# The bonds that may be changed
 
-Fix reveal data: a scale `D`, the mesh spacing `d₀ = ⌈D^{0.04}⌉`, a set `A' ⊆ Q_{D²}(o')`, a
-direction `e`, a bypass length `B` and a reference configuration `ω₀`. The candidates are the
-bonds `(x, e)` with `x ∈ A' ∩ d₀ ℤ^d`, and the unrevealed bonds are the candidates whose endpoints
-are joined by an open path of length at most `B` avoiding the candidates, with lower endpoint in
-the infinite cluster.
+Fix `RevealData`: a scale `D`, the mesh spacing `d₀ = ⌈D^{0.04}⌉`, a set `A' ⊆ Q_{D²}(o')`, a
+direction `e`, a bound `B` on the path length and a reference configuration `ω₀`. The candidates
+are the bonds `(x, e)` with `x ∈ A' ∩ d₀ ℤ^d`. The bonds that may be changed
+(`RevealData.unrevealed`, compare the set `ℬ_s(ω)` of Section 8.5) are the candidates whose
+endpoints are joined by an open path of length at most `B` avoiding the candidates, with lower
+endpoint in the infinite cluster.
 
-* Every unrevealed bond is a candidate `(x, e)` with `x ∈ A' ∩ d₀ ℤ^d`.
-* Distinct unrevealed bonds have distinct lower endpoints in `d₀ ℤ^d`. These differ by a nonzero
+* Every such bond is a candidate `(x, e)` with `x ∈ A' ∩ d₀ ℤ^d`.
+* Distinct such bonds have distinct lower endpoints in `d₀ ℤ^d`. These differ by a nonzero
   multiple of `d₀` in some coordinate, so their Euclidean distance is at least `d₀`.
-* The lower endpoints of the unrevealed bonds lie in `Q_{D²}(o')`, so their mutual Euclidean
-  distances are at most `√d · 2 D²`.
-* The endpoints of an unrevealed bond `j` are joined by an open path of `ω₀` of length at most `B`
-  avoiding the candidates, in particular avoiding `j`: a bypass of `j`.
-* Conversely, let `x ∈ A' ∩ d₀ ℤ^d` lie in the infinite cluster, and let `(x, e)` have a bypass of
-  length at most `B` in `ω₀`, with `B + 1 < d₀`. Every site of the bypass lies within sup-distance
-  `B < d₀` of `x`, and `x` is the only mesh site there. So the only candidate the bypass could use
-  is `(x, e)`, which it avoids, and `(x, e)` is unrevealed.
-
-## Main statements
-
-* `RevealData.dir_eq_and_mem_meshSites_of_mem_unrevealed`: unrevealed bonds are candidates.
-* `RevealData.meshSpacing_le_dist`, `RevealData.dist_le_of_mem_unrevealed`: separation and
-  diameter of the unrevealed bonds.
-* `RevealData.exists_bypass_of_mem_unrevealed`, `RevealData.mem_unrevealed_of_hasBypass`.
+* The lower endpoints of these bonds lie in `Q_{D²}(o')`, so their mutual Euclidean distances are
+  at most `√d · 2 D²`.
+* The endpoints of such a bond `j` are joined by an open path of `ω₀` of length at most `B`
+  avoiding the candidates, in particular avoiding `j`.
+* Conversely, let `x ∈ A' ∩ d₀ ℤ^d` lie in the infinite cluster, and let the endpoints of `(x, e)`
+  be joined by an open path of `ω₀` of length at most `B` avoiding `(x, e)`, with `B + 1 < d₀`.
+  Every site of the path lies within sup-distance `B < d₀` of `x`, and `x` is the only mesh site
+  there. So the only candidate the path could use is `(x, e)`, which it avoids, and `(x, e)` is
+  one of the bonds that may be changed.
 -/
 
 namespace SandpileBall
@@ -86,15 +81,15 @@ private lemma mem_candidates_iff {x : Site d} {i : Fin d} :
   · rintro ⟨rfl, hy⟩
     exact ⟨x, hy, rfl, rfl⟩
 
-/-- Unrevealed bonds are candidates. -/
+/-- Bonds that may be changed are candidates. -/
 theorem dir_eq_and_mem_meshSites_of_mem_unrevealed {q : Bond d} (hq : q ∈ rd.unrevealed) :
     q.2 = rd.dir ∧ q.1 ∈ rd.A' ∧ ∀ i, (meshSpacing rd.D : ℤ) ∣ q.1 i :=
   (rd.mem_candidates_iff (x := q.1) (i := q.2)).1 (retainedBondsInCluster_subset hq)
 
 /-! ### Separation and diameter -/
 
-/-- Distinct unrevealed bonds have lower endpoints at Euclidean distance at least the mesh
-spacing `d₀`. -/
+/-- Distinct bonds that may be changed have lower endpoints at Euclidean distance at least the
+mesh spacing `d₀`. -/
 theorem meshSpacing_le_dist {q q' : Bond d} (hq : q ∈ rd.unrevealed) (hq' : q' ∈ rd.unrevealed)
     (hne : q ≠ q') : (meshSpacing rd.D : ℝ) ≤ dist (toEuclidean q.1) (toEuclidean q'.1) := by
   obtain ⟨h₁, -, h₂⟩ := rd.dir_eq_and_mem_meshSites_of_mem_unrevealed hq
@@ -104,7 +99,8 @@ theorem meshSpacing_le_dist {q q' : Bond d} (hq : q ∈ rd.unrevealed) (hq' : q'
   have hi' : (meshSpacing rd.D : ℝ) ≤ |(q.1 i : ℝ) - q'.1 i| := by exact_mod_cast hi
   exact hi'.trans (abs_sub_apply_le_dist _ _ i)
 
-/-- The lower endpoints of two unrevealed bonds are at Euclidean distance at most `2 √d D²`. -/
+/-- The lower endpoints of two bonds that may be changed are at Euclidean distance at most
+`2 √d D²`. -/
 theorem dist_le_of_mem_unrevealed {q q' : Bond d} (hq : q ∈ rd.unrevealed)
     (hq' : q' ∈ rd.unrevealed) :
     dist (toEuclidean q.1) (toEuclidean q'.1) ≤ 2 * √(d : ℝ) * (rd.D : ℝ) ^ 2 := by
@@ -121,10 +117,10 @@ theorem dist_le_of_mem_unrevealed {q q' : Bond d} (hq : q ∈ rd.unrevealed)
   push_cast
   ring
 
-/-! ### Bypasses -/
+/-! ### Paths around the bonds -/
 
-/-- The endpoints of an unrevealed bond are joined by an open walk of length at most `B` not using
-the bond. -/
+/-- The endpoints of a bond that may be changed are joined by an open walk of length at most `B`
+not using the bond. -/
 theorem exists_bypass_of_mem_unrevealed {j : Bond d} (hj : j ∈ rd.unrevealed) :
     ∃ p : (openGraph rd.ω₀).Walk j.1 (j.1 + unitVec j.2),
       s(j.1, j.1 + unitVec j.2) ∉ p.edges ∧ (p.length : ℝ) ≤ rd.B := by
@@ -148,8 +144,8 @@ theorem exists_bypass_of_mem_unrevealed {j : Bond d} (hj : j ∈ rd.unrevealed) 
   · rw [SimpleGraph.Walk.length_mapLe]
     exact_mod_cast hw
 
-/-- A mesh bond of `A'` in the infinite cluster with a bypass of length at most `B` is
-unrevealed, when the mesh spacing exceeds `B + 1`. -/
+/-- A mesh bond of `A'` in the infinite cluster whose endpoints are joined by an open path of at
+most `B` bonds avoiding it may be changed, when the mesh spacing exceeds `B + 1`. -/
 theorem mem_unrevealed_of_hasBypass {x : Site d} (hxA : x ∈ rd.A')
     (hmesh : ∀ i, (meshSpacing rd.D : ℤ) ∣ x i) (hV : x ∈ infiniteCluster rd.ω₀)
     (hbyp : HasBypass rd.ω₀ (x, rd.dir) rd.B) (hB : rd.B + 1 < meshSpacing rd.D) :

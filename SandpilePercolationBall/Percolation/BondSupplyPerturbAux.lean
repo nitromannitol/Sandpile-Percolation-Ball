@@ -2,10 +2,9 @@ import SandpilePercolationBall.Percolation.BondSupplyDeletion
 import SandpilePercolationBall.Percolation.FiniteEnergyMixing
 
 /-!
-# Auxiliary facts for the deletion argument
+# Auxiliary facts for closing a bond
 
-Section 5 of the proof, "A supply of bonds". This file collects the elementary inputs of the
-deletion argument.
+The elementary inputs of `BondSupplyPerturb`, which follows Step 3 in the proof of Lemma 8.2.
 
 * The quadratic form `pairForm ξ ξ' n = ξᵀ (I - d n nᵀ) ξ'` of the mixed kernel, its continuity,
   and the existence of directions `n` with `pairForm a₁ a₂ n ≠ 0` for nonzero `a₁, a₂`
@@ -16,8 +15,8 @@ deletion argument.
 * Mixing of the shift for null measurable events (`tendsto_measure_inter_shift₀`).
 * An event of probability close to one meets every null measurable event of probability bounded
   below (`nonempty_inter_of_lt_measure`), for outer measures.
-* For a nonzero support point, a bounded bypass has positive probability
-  (`exists_measure_dropEvent_hasBypass_pos`).
+* For a nonzero support point, a bounded length of the open path around the bond has positive
+  probability (`exists_measure_dropEvent_hasBypass_pos`).
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -348,7 +347,7 @@ theorem nonempty_inter_of_lt_measure {p : unitInterval} {F D : Set (Config d)}
   rw [tsub_add_cancel_of_le hc, tsub_add_cancel_of_le prob_le_one] at h₃
   exact lt_irrefl _ h₃
 
-/-! ### Bounded bypasses near nonzero support points -/
+/-! ### Bounded paths around a bond near nonzero support points -/
 
 /-- The drop events are null measurable. -/
 theorem nullMeasurableSet_dropEvent (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)
@@ -362,10 +361,10 @@ theorem nullMeasurableSet_dropEvent (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
   exact h₁.nullMeasurableSet.inter
     ((measurableSet_mem_infiniteCluster 0).nullMeasurableSet.inter hm)
 
-/-- **A bounded bypass has positive probability near a nonzero support point.** If `a ∈ 𝔖_i`
-and `0 < ρ ≤ |a|`, then for some `B` the event that `(0, i)` is open, the origin lies in the
-infinite cluster, the drop lies within `ρ` of `a`, and `(0, i)` has a bypass of length at most
-`B`, has positive probability. -/
+/-- **A bounded path around the bond has positive probability near a nonzero support point.** If
+`a ∈ 𝔖_i` and `0 < ρ ≤ |a|`, then for some `B` the event that `(0, i)` is open, the origin lies
+in the infinite cluster, the drop lies within `ρ` of `a`, and the endpoints of `(0, i)` are joined
+by an open path of at most `B` bonds avoiding it, has positive probability. -/
 theorem exists_measure_dropEvent_hasBypass_pos (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hp₁ : (p : ℝ) < 1) (hκ : 0 < κ) (hgood : GoodCubeEstimate d p)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) {i : Fin d}

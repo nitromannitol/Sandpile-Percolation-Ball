@@ -2,14 +2,15 @@ import SandpilePercolationBall.LinearAlgebra.BlockWalksCancel
 import SandpilePercolationBall.LinearAlgebra.EndpointReplacementMixed
 
 /-!
-# Cancellation for a phase given by two walk series
+# Cancellation for a phase given by two sums over walks
 
-Let the positions be `Fin J × Fin (n + 1)`: `J` blocks of `n + 1` slots each. Consider two walk
-systems with the same bits `X i ∈ {0, 1}`: a perturbed one with data `a'`, `K'` and a reference
-one with data `a`, `K`. The phase `∑ᵢ U' i Z' i + ∑_z ∑ᵢ U z i Z z i` built from the solution `Z'`
-of the first system and the solutions `Z z` of the second system with several right-hand sides is
-the sum over the walks of `(endpoint term of the first system + endpoint term of the second) ·
-X^{visited}`, with endpoint factors `U' i V' l` and `∑_z U z i V z l`.
+Let the positions be `Fin J × Fin (n + 1)`: `J` blocks of `n + 1` selected bonds each. Consider
+two systems for walks with the same flips `X i ∈ {0, 1}`: a perturbed one with data `a'`, `K'`
+and a reference one with data `a`, `K`, as in Lemma 8.7(c). The phase
+`∑ᵢ U' i Z' i + ∑_z ∑ᵢ U z i Z z i` built from the solution `Z'` of the first system and the
+solutions `Z z` of the second system with several right-hand sides is the sum over the walks of
+`(endpoint term of the first system + endpoint term of the second) · X^{visited}`, with endpoint
+factors `U' i V' l` and `∑_z U z i V z l`.
 
 For a phase `Ψ X = Ψ₀ + ∑_w (T'_w + T_w) X^{visited w}`, where `T'_w` are the walk terms of
 `a'`, `K'` with endpoint factor `F'` and `T_w` those of `a`, `K` with endpoint factor `G`, the
@@ -22,21 +23,13 @@ multilinear form `a = walkPhaseCoeff Ψ₀ (T' + T)` satisfies:
   series.
 
 The cancellation lemma `SandpileBall.norm_expect_exp_le_of_mixed` then bounds `|E e^{iΨ}|`.
-
-## Main statements
-
-* `SandpileBall.hasSum_endpointWalkTerm_add_sum`: the walk series of the phase of two walk
-  systems.
-* `SandpileBall.le_abs_walkPhaseCoeff_fullBlock_endpoint_sub`: the full mixed differences.
-* `SandpileBall.sum_interactionSet_abs_walkPhaseCoeff_endpoint_add_le`: the interaction bound.
-* `SandpileBall.norm_blockExpect_exp_endpoint_walk_phase_le`: the resulting cancellation bound.
 -/
 
 open Finset Real
 
 namespace SandpileBall
 
-/-- **The walk series of two walk systems.** Let `X i ∈ {0, 1}`, let `Z'` solve
+/-- **The sum over walks for two systems.** Let `X i ∈ {0, 1}`, let `Z'` solve
 `Z' i = a' i X i (V' i - ∑_{j ≠ i} K' i j Z' j)` and, for each `z ∈ Zs`, let `Z z` solve
 `Z z i = a i X i (V z i - ∑_{j ≠ i} K i j Z z j)`, where the off-diagonal row sums of
 `diag a' · K'` and `diag a · K` are at most `q' < 1` and `q < 1`. Then
@@ -74,11 +67,11 @@ variable {J n : ℕ}
 
 /-- **The full mixed differences after the replacement of endpoints.** Let `U`, `V` have constant
 signs on each block with `mU ≤ |U| ≤ MU`, `mV ≤ |V| ≤ MV`, let `c₀ ≤ K ≤ C₀` between distinct
-slots of a block (`c₀ ≥ 0`), `τ₀ ≤ |a| ≤ 1`, and let the off-diagonal row sums of `diag a · K` and
-`diag a' · K'` be at most `q < 1` and `q' < 1`. Let `a'`, `K'` (between distinct slots of a block)
-and `F'` (on each block) have relative error at most `εr ≥ 0` with respect to `a`, `K` and `F`,
-let `|F| ≤ κ |U V|` and `|F + G - U V| ≤ η |U V|` on each block, with
-`κ ((1 + εr) ^ (2 n + 2) - 1) + η ≤ 1/2`. If `|a'| ≤ β'`, `|F'| ≤ MF`, `|G| ≤ MG`,
+selected bonds of a block (`c₀ ≥ 0`), `τ₀ ≤ |a| ≤ 1`, and let the off-diagonal row sums of
+`diag a · K` and `diag a' · K'` be at most `q < 1` and `q' < 1`. Let `a'`, `K'` (between distinct
+selected bonds of a block) and `F'` (on each block) have relative error at most `εr ≥ 0` with
+respect to `a`, `K` and `F`, let `|F| ≤ κ |U V|` and `|F + G - U V| ≤ η |U V|` on each block,
+with `κ ((1 + εr) ^ (2 n + 2) - 1) + η ≤ 1/2`. If `|a'| ≤ β'`, `|F'| ≤ MF`, `|G| ≤ MG`,
 `δ ≤ (n + 1)! mU mV τ₀ ^ (n + 1) c₀ ^ n`, `(n + 1)! MU MV C₀ ^ n ≤ 1/4` and
 `(n + 1) MF β' q' ^ (n + 1) / (1 - q') + (n + 1) MG q ^ (n + 1) / (1 - q) ≤ δ / 4`, then the
 full-block coefficients of `walkPhaseCoeff Ψ₀ (T' + T)` are at distance at least `δ / 4` from
@@ -196,7 +189,7 @@ theorem sum_interactionSet_abs_walkPhaseCoeff_endpoint_add_le {a a' : Fin J × F
   · rw [hf₁.tsum_add hf₂]
     exact add_le_add h₁ h₂
 
-/-- **Cancellation for a phase given by two walk series.** Let the bits `X b c`, `b < J`,
+/-- **Cancellation for a phase given by two sums over walks.** Let the flips `X b c`, `b < J`,
 `c ≤ n`, be independent Bernoulli with parameters `p` or `1 - p`, and let
 `Ψ X - Ψ₀ = ∑_w (T'_w + T_w) X^{visited w}`, with `T'_w` the walk terms of `a'`, `K'` with endpoint
 factor `F'` and `T_w` those of `a`, `K` with endpoint factor `G`. Assume the hypotheses of
