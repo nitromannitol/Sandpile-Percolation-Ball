@@ -7,8 +7,8 @@ import Mathlib.Topology.Algebra.Order.Archimedean
 
 For coefficients `c ∈ ℝ`, `ℓ ∈ ℝ^d` and `b ∈ ℝ^{d × d}`, the function
 `harmonicQuadratic c ℓ b` is the harmonic part of the quadratic polynomial
-`c + ∑ᵢ ℓᵢ Xᵢ + ∑ᵢⱼ bᵢⱼ Xᵢ Xⱼ / 2` on `ℝ^d`: the trace of `b` is removed through the multiple
-`(∑ᵢ bᵢᵢ / d) |X|²` of `|X|²`, so that the result is harmonic.
+`c + ∑ᵢ ℓᵢ Xᵢ + ∑ᵢⱼ bᵢⱼ Xᵢ Xⱼ / 2` on `ℝ^d`: the multiple `(∑ᵢ bᵢᵢ / d) |X|²` of `|X|²` is
+removed, so that the result is harmonic.
 
 * `isHarmonicQuadratic_harmonicQuadratic`: `harmonicQuadratic c ℓ b` is a harmonic quadratic.
 * `IsHarmonicQuadratic.exists_eq_harmonicQuadratic`: conversely, every harmonic quadratic on

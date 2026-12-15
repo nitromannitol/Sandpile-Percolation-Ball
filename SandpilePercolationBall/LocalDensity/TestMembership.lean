@@ -2,53 +2,39 @@ import SandpilePercolationBall.LocalDensity.PhaseShift
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 
 /-!
-# Membership of the actual phases in the test events
+# Membership of the functions `r_z` in the sets `B_z(η)`
 
-Fix a centre `z` of the infinite cluster `V`, an integer `m`, the cluster ball
-`D = D_m(z) = V ∩ B_m(z)` and its stencil `∂D`. The phase potential `v_D(r)` of a phase `r` is
-compared with real functions of the form
+Fix a site `z` of the infinite cluster `V`, an integer `m`, the cluster ball
+`D = D_m(z) = V ∩ B_m(z)` and its boundary `∂D` (`stencil`). For a function `r` with values in the
+circle, `v_D(r)` is compared with real functions of the form
 ```
   v' = v - H - ⟪b_z, Φ⟫ + t T,
 ```
-where `v` is an integer function whose Laplacian is stable and burnable on `D`, `H` has
-Laplacian `t` on `D`, the coordinate lift `Φ : Site d → ℝ^d` is harmonic on `D`, and `T` has
-Laplacian `1` on `D` (a torsion function of a larger ball). Then `L v' = L v` on `D`, and if `v` is
-integer valued, the phase of `v'` on `D` and its stencil is `r_z = {-H - ⟪b_z, Φ⟫ + t T}`. All
-these objects, as well as the slopes, are parameters here; the statements are deterministic.
+where `v` is an integer function with `-Δ v` a stable sandpile with no forbidden subconfiguration
+on `D`, `-Δ H = t` on `D`, the harmonic coordinates `Φ : Site d → ℝ^d` are harmonic on `D`, and
+`T` satisfies `-Δ T = 1` on `D`, as a torsion function of a larger ball does. Then
+`Δ v' = Δ v` on `D`, and if `v` is integer valued, the fractional parts of `v'` on `D ∪ ∂D`
+are `r_z = {-H - ⟪b_z, Φ⟫ + t T}`. All these objects, as well as the slopes, are parameters here,
+and the statements are deterministic.
 
-* **Stencil estimate.** Let `ε = ±1`. If `z` maximizes `ε (v - H) - ⟪b, Φ⟫` against the stencil,
-  `‖b - ε b_z‖ ≤ √d ζ m`, `‖Φ y - Φ z‖ ≤ K m` on the stencil, and `T` is within `χ m²` of the
-  parabola `(ρ² - |y - z|²) / (2 d κ)` at `z` and on the stencil, then on the stencil
+* **Estimate on the boundary.** Let `ε = ±1`. If `z` maximizes `ε (v - H) - ⟪b, Φ⟫` over `∂D`,
+  `‖b - ε b_z‖ ≤ √d ζ m`, `‖Φ y - Φ z‖ ≤ K m` on `∂D`, and `T` is within `χ m²` of the
+  parabola `(ρ² - |y - z|²) / (2 d κ)` at `z` and on `∂D`, then on `∂D`
   ```
     ε (v'(y) - v'(z)) ≤ -ε t m² / (2 d κ) + C ((χ + ζ) m² + m),
     C = √d K + 2 |t| + 3 |t| / (2 d κ).
   ```
-  The stencil of `D` lies in the shell `m ≤ |y - z| < m + 1`.
-* **Comparison.** By the comparison principle `(mp)` with exterior representatives in `[0, 1)`,
-  `ε v_D(r)(z) ≥ -max_{∂D} ε (v' - v'(z)) - 1` for every `v'` with phase `r` whose Laplacian is
-  an integer, stable and burnable function on `D`.
-* **Test membership.** If moreover `|τ_D(z) - m² / (2 d κ)| ≤ χ m²` and `ε (t - λ) = β`, then
+  The boundary of `D` lies in the shell `m ≤ |y - z| < m + 1`.
+* **Comparison.** By the comparison principle of Lemma 3.1 with boundary values in `[0, 1)`,
+  `ε v_D(r)(z) ≥ -max_{∂D} ε (v' - v'(z)) - 1` for every `v'` with fractional parts `r` such that
+  `-Δ v'` is an integer stable sandpile with no forbidden subconfiguration on `D`.
+* **Membership.** If moreover `|τ_D(z) - m² / (2 d κ)| ≤ χ m²` and `ε (t - λ) = β`, then
   ```
     ε (v_D(r_z)(z) - λ τ_D(z)) ≥ β m² / (2 d κ) - (C + |λ| + 1) ((χ + ζ) m² + m + 1),
   ```
-  so for `(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and `8 d κ (C + |λ| + 1) < β m`, the phase `r_z`
-  lies in the test event `B_z(η)` with `η = β / (8 d κ)`.
-
-## Main statements
-
-* `coe_exitSet_eq_stencil`, `le_dist_of_mem_stencil_clusterBall`,
-  `dist_lt_of_mem_stencil_clusterBall`: the stencil of `D_m(z)` lies in the shell
-  `m ≤ |y - z| < m + 1`.
-* `mul_sub_le_of_support`: the stencil estimate at one site, with explicit error.
-* `stencil_bound`: the stencil estimate on the stencil of `D_m(z)`.
-* `le_mul_phasePotential_of_forall_stencil`: the comparison step.
-* `laplacian_sub_sub_inner_add_mul`, `coe_sub_sub_inner_add_mul_eq_extendPhase`: the Laplacian
-  and the phase of `v'`.
-* `le_mul_phasePotential_sub_mul_torsion`,
-  `le_mul_phasePotential_sub_mul_torsion_of_stencil_bound`: the lower bound at the centre.
-* `mem_testEvent_of_stencil_bound`: membership in the test event.
-* `mem_testEvent_of_support`: membership of `r_z` in the test event, from the support
-  inequality, the rounding of the slope, the lift bound and the two torsion tests.
+  so for `(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and `8 d κ (C + |λ| + 1) < β m`, the function
+  `r_z` lies in `B_z(η)` with `η = β / (8 d κ)`. This is the membership used in the proof of
+  Theorem 3.3 (Section 7.3).
 -/
 
 open scoped RealInnerProductSpace
@@ -57,17 +43,17 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Stencils of cluster balls -/
+/-! ### Boundaries of cluster balls -/
 
 section Stencil
 
 variable {D : Finset (Site d)} {y z : Site d} {r : ℝ}
 
-/-- The stencil of a finite set is its exit set. -/
+/-- `exitSet ω D` and `stencil ω D` have the same elements. -/
 theorem mem_exitSet_iff_mem_stencil : y ∈ exitSet ω D ↔ y ∈ stencil ω D :=
   mem_exitSet
 
-/-- The stencil of a finite set is its exit set. -/
+/-- `exitSet ω D` and `stencil ω D` are the same set. -/
 theorem coe_exitSet_eq_stencil (ω : Config d) (D : Finset (Site d)) :
     (exitSet ω D : Set (Site d)) = stencil ω D :=
   Set.ext fun _ => mem_exitSet
@@ -77,37 +63,37 @@ theorem self_mem_clusterBall (hz : z ∈ infiniteCluster ω) (hr : 0 < r) :
     z ∈ clusterBall ω z r :=
   mem_clusterBall.2 ⟨hz, by rwa [dist_self]⟩
 
-/-- The stencil of `clusterBall ω z r` lies at Euclidean distance at least `r` from `z`. -/
+/-- The boundary of `clusterBall ω z r` lies at Euclidean distance at least `r` from `z`. -/
 theorem le_dist_of_mem_stencil_clusterBall (hy : y ∈ stencil ω (clusterBall ω z r)) :
     r ≤ dist (toEuclidean y) (toEuclidean z) :=
   le_dist_of_mem_exitSet_clusterBall (mem_exitSet.2 hy)
 
-/-- The stencil of `clusterBall ω z r` lies at Euclidean distance less than `r + 1` from `z`. -/
+/-- The boundary of `clusterBall ω z r` lies at Euclidean distance less than `r + 1` from `z`. -/
 theorem dist_lt_of_mem_stencil_clusterBall (hy : y ∈ stencil ω (clusterBall ω z r)) :
     dist (toEuclidean y) (toEuclidean z) < r + 1 :=
   dist_lt_of_mem_exitSet_clusterBall (mem_exitSet.2 hy)
 
-/-- A cluster ball with a nonempty stencil has positive radius. -/
+/-- A cluster ball with a nonempty boundary has positive radius. -/
 theorem pos_of_mem_stencil_clusterBall (hy : y ∈ stencil ω (clusterBall ω z r)) : 0 < r := by
   obtain ⟨-, x, hx, -⟩ := hy
   exact dist_nonneg.trans_lt (mem_clusterBall.1 hx).2
 
-/-- A finite set with a nonempty stencil lives in a lattice of positive dimension. -/
+/-- If a finite set has a nonempty boundary, the dimension is positive. -/
 theorem pos_of_mem_stencil (hy : y ∈ stencil ω D) : 0 < d := by
   obtain ⟨-, x, -, i, -⟩ := hy
   exact i.pos
 
 end Stencil
 
-/-! ### The stencil estimate -/
+/-! ### The estimate on the boundary -/
 
 section StencilBound
 
 variable {v H T : Site d → ℝ} {Φ : Site d → Space d} {b bz : Space d}
   {ε t κ χ ζ K ρ : ℝ} {m : ℕ} {y z : Site d}
 
-/-- **Stencil estimate at one site.** Let `ε = ±1` and `v' = v - H - ⟪b_z, Φ⟫ + t T`. Suppose
-that the support inequality `ε (v - H)(y) - ⟪b, Φ y⟫ ≤ ε (v - H)(z) - ⟪b, Φ z⟫` holds, that
+/-- **Estimate at one site.** Let `ε = ±1` and `v' = v - H - ⟪b_z, Φ⟫ + t T`. Suppose
+that `ε (v - H)(y) - ⟪b, Φ y⟫ ≤ ε (v - H)(z) - ⟪b, Φ z⟫`, that
 `‖b - ε b_z‖ ≤ √d ζ m` and `‖Φ y - Φ z‖ ≤ K m`, that `T` is within `χ m²` of the parabola
 `(ρ² - |· - z|²) / (2 d κ)` at `y` and at `z`, and that `m ≤ |y - z| ≤ m + 1`. Then
 `ε (v'(y) - v'(z)) ≤ -ε t m² / (2 d κ) + (√d K ζ + 2 |t| χ) m² + |t| (2 m + 1) / (2 d κ)`. -/
@@ -126,7 +112,7 @@ theorem mul_sub_le_of_support (hε : |ε| = 1) (hκ : 0 ≤ κ)
   set δ := dist (toEuclidean y) (toEuclidean z) with hδ
   set c : ℝ := 2 * d * κ with hc
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  -- The slope part: the support inequality and the rounding of the slope.
+  -- The slope part: maximality of `z` and the rounding of the slope.
   have hslope : ε * (v y - H y - ⟪bz, Φ y⟫) - ε * (v z - H z - ⟪bz, Φ z⟫) ≤
       √d * K * ζ * m ^ 2 := by
     have h₁ : ε * (v y - H y - ⟪bz, Φ y⟫) - ε * (v z - H z - ⟪bz, Φ z⟫) ≤
@@ -180,11 +166,11 @@ theorem mul_sub_le_of_support (hε : |ε| = 1) (hκ : 0 ≤ κ)
   rw [e, e']
   exact add_le_add hslope htors'
 
-/-- **Stencil estimate.** Let `ε = ±1`, `D = D_m(z)` the cluster ball and
-`v' = v - H - ⟪b_z, Φ⟫ + t T`. Suppose that `z` maximizes `ε (v - H) - ⟪b, Φ⟫` against the
-stencil of `D`, that `‖b - ε b_z‖ ≤ √d ζ m`, that `‖Φ y - Φ z‖ ≤ K m` on the stencil, and that `T`
-is within `χ m²` of the parabola `(ρ² - |· - z|²) / (2 d κ)` at `z` and on the stencil. Then on
-the stencil
+/-- **Estimate on the boundary.** Let `ε = ±1`, `D = D_m(z)` the cluster ball and
+`v' = v - H - ⟪b_z, Φ⟫ + t T`. Suppose that `z` maximizes `ε (v - H) - ⟪b, Φ⟫` over the
+boundary of `D`, that `‖b - ε b_z‖ ≤ √d ζ m`, that `‖Φ y - Φ z‖ ≤ K m` on the boundary, and that
+`T` is within `χ m²` of the parabola `(ρ² - |· - z|²) / (2 d κ)` at `z` and on the boundary. Then
+on the boundary
 `ε (v'(y) - v'(z)) ≤ -ε t m² / (2 d κ) + C ((χ + ζ) m² + m)`, with
 `C = √d K + 2 |t| + 3 |t| / (2 d κ)`. -/
 theorem stencil_bound (hε : |ε| = 1) (hκ : 0 ≤ κ)
@@ -203,7 +189,7 @@ theorem stencil_bound (hε : |ε| = 1) (hκ : 0 ≤ κ)
   have key := mul_sub_le_of_support (t := t) hε hκ (hsupp y hy) hb (hΦ y hy) (hT y hy) hTz
     (le_dist_of_mem_stencil_clusterBall hy) (dist_lt_of_mem_stencil_clusterBall hy).le
   refine key.trans ?_
-  -- Signs of the constants, from the nonempty stencil.
+  -- Signs of the constants, from the nonempty boundary.
   have hmpos : (0 : ℝ) < m := pos_of_mem_stencil_clusterBall hy
   have hm1 : (1 : ℝ) ≤ m := Nat.one_le_cast.2 (Nat.cast_pos.1 hmpos)
   have hm2 : (0 : ℝ) < (m : ℝ) ^ 2 := by positivity
@@ -239,10 +225,11 @@ end StencilBound
 section Comparison
 
 /-- **Comparison step.** Let `ε = ±1`, `D` a finite set of sites of the infinite cluster, and
-`w` a real function with phase `r` on `D` and its stencil whose Laplacian is an integer, stable
-and burnable function on `D`. If `ε (w - c) ≤ -A` on the stencil, then
+`w` a real function with fractional parts `r` on `D ∪ ∂D` such that `-Δ w` is an integer stable
+sandpile with no forbidden subconfiguration on `D`. If `ε (w - c) ≤ -A` on the boundary, then
 `A - 1 + ε (w - c) ≤ ε v_D(r)` on `D`. With `c = w(z)` this reads
-`ε v_D(r)(z) ≥ -max_{∂D} ε (w - w(z)) - 1`: the exterior values of `v_D(r)` lie in `[0, 1)`. -/
+`ε v_D(r)(z) ≥ -max_{∂D} ε (w - w(z)) - 1`, since the boundary values of `v_D(r)` lie in
+`[0, 1)`. -/
 theorem le_mul_phasePotential_of_forall_stencil {D : Finset (Site d)}
     {r : Site d → UnitAddCircle} {w : Site d → ℝ} {s : Site d → ℤ} {ε c A : ℝ} (hε : |ε| = 1)
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω)
@@ -261,7 +248,7 @@ theorem le_mul_phasePotential_of_forall_stencil {D : Finset (Site d)}
 
 variable {v H T : Site d → ℝ} {Φ : Site d → Space d} {bz : Space d} {t : ℝ}
 
-/-- If `L H = t`, `L Φ = 0` and `L T = 1` at `x`, then `v' = v - H - ⟪b_z, Φ⟫ + t T` has the same
+/-- If `-Δ H = t`, `Δ Φ = 0` and `-Δ T = 1` at `x`, then `v' = v - H - ⟪b_z, Φ⟫ + t T` has the same
 Laplacian as `v` at `x`. -/
 theorem laplacian_sub_sub_inner_add_mul {x : Site d} (hH : laplacian ω H x = t)
     (hΦ : laplacian ω Φ x = 0) (hT : laplacian ω T x = 1) :
@@ -272,8 +259,8 @@ theorem laplacian_sub_sub_inner_add_mul {x : Site d} (hH : laplacian ω H x = t)
     hinner, hΦ, hH, hT, inner_zero_right]
   ring
 
-/-- If `v` is an integer on `D_m(z)` and its stencil, then `v' = v - H - ⟪b_z, Φ⟫ + t T` has phase
-`r_z = {-H - ⟪b_z, Φ⟫ + t T}` (restricted to `S_z = V ∩ Q_{m+1}(z)`) there. -/
+/-- If `v` is an integer on `D_m(z) ∪ ∂D_m(z)`, then `v' = v - H - ⟪b_z, Φ⟫ + t T` has fractional
+parts `r_z = {-H - ⟪b_z, Φ⟫ + t T}` (restricted to `S_z = V ∩ Q_{m+1}(z)`) there. -/
 theorem coe_sub_sub_inner_add_mul_eq_extendPhase {z y : Site d} {m : ℕ}
     (hy : y ∈ clusterBall ω z m ∨ y ∈ stencil ω (clusterBall ω z m)) (hv : ∃ k : ℤ, v y = k) :
     ((v y - H y - ⟪bz, Φ y⟫ + t * T y : ℝ) : UnitAddCircle) =
@@ -291,9 +278,10 @@ theorem coe_sub_sub_inner_add_mul_eq_extendPhase {z y : Site d} {m : ℕ}
 
 variable {z : Site d} {m : ℕ} {w : Site d → ℝ} {s : Site d → ℤ} {ε lam β κ χ ζ C E : ℝ}
 
-/-- **Lower bound at the centre.** Let `ε = ±1` with `ε (t - λ) = β`, `D = D_m(z)` with `z ∈ D`,
-and `w` a real function with phase `r` on `D` and its stencil whose Laplacian is an integer,
-stable and burnable function on `D`. If `ε (w(y) - w(z)) ≤ -ε t m² / (2 d κ) + E` on the stencil
+/-- **Lower bound at the center.** Let `ε = ±1` with `ε (t - λ) = β`, `D = D_m(z)` with `z ∈ D`,
+and `w` a real function with fractional parts `r` on `D ∪ ∂D` such that `-Δ w` is an integer
+stable sandpile with no forbidden subconfiguration on `D`. If
+`ε (w(y) - w(z)) ≤ -ε t m² / (2 d κ) + E` on the boundary
 and `|τ_D(z) - m² / (2 d κ)| ≤ χ m²`, then
 `ε (v_D(r)(z) - λ τ_D(z)) ≥ β m² / (2 d κ) - (E + 1 + |λ| χ m²)`. -/
 theorem le_mul_phasePotential_sub_mul_torsion {r : Site d → UnitAddCircle} (hε : |ε| = 1)
@@ -322,7 +310,7 @@ theorem le_mul_phasePotential_sub_mul_torsion {r : Site d → UnitAddCircle} (h�
     ring
   linarith
 
-/-- **Lower bound at the centre, constant form.** Under the hypotheses of
+/-- **Lower bound at the center, constant form.** Under the hypotheses of
 `le_mul_phasePotential_sub_mul_torsion` with error `E = C ((χ + ζ) m² + m)`, `C, ζ ≥ 0`:
 `ε (v_D(r)(z) - λ τ_D(z)) ≥ β m² / (2 d κ) - (C + |λ| + 1) ((χ + ζ) m² + m + 1)`. -/
 theorem le_mul_phasePotential_sub_mul_torsion_of_stencil_bound {r : Site d → UnitAddCircle}
@@ -353,8 +341,8 @@ theorem le_mul_phasePotential_sub_mul_torsion_of_stencil_bound {r : Site d → U
   nlinarith [mul_nonneg hl (mul_nonneg hζ hm2.le), mul_nonneg hl hm0,
     mul_nonneg (add_nonneg hχ hζ) hm2.le]
 
-/-- A lower bound `η m² < ε (v_D(r)(z) - λ τ_D(z))` at the centre, with `ε = ±1`, places the phase
-`r` in the test event `B_z(η)`. -/
+/-- A lower bound `η m² < ε (v_D(r)(z) - λ τ_D(z))` at the center, with `ε = ±1`, places `r`
+in the set `B_z(η)`. -/
 theorem mem_testEvent_of_lt_mul {r : cubeSites ω z (m + 1) → UnitAddCircle} {η : ℝ}
     (hε : |ε| = 1) (hz : z ∈ clusterBall ω z m)
     (h : η * m ^ 2 < ε * (phasePotential ω (clusterBall ω z m) (extendPhase r) z -
@@ -364,9 +352,10 @@ theorem mem_testEvent_of_lt_mul {r : cubeSites ω z (m + 1) → UnitAddCircle} {
   refine (le_abs_self _).trans_eq ?_
   rw [abs_mul, hε, one_mul]
 
-/-- **Membership in the test event.** Let `ε = ±1` with `ε (t - λ) = β`, `z` a site of the
-infinite cluster, `D = D_m(z)`, and `w` a real function with phase `r` on `D` and its stencil
-whose Laplacian is an integer, stable and burnable function on `D`. Suppose that on the stencil
+/-- **Membership in `B_z(η)`.** Let `ε = ±1` with `ε (t - λ) = β`, `z` a site of the
+infinite cluster, `D = D_m(z)`, and `w` a real function with fractional parts `r` on `D ∪ ∂D`
+such that `-Δ w` is an integer stable sandpile with no forbidden subconfiguration on `D`. Suppose
+that on the boundary
 `ε (w(y) - w(z)) ≤ -ε t m² / (2 d κ) + C ((χ + ζ) m² + m)`, with `C, ζ ≥ 0`, and that
 `|τ_D(z) - m² / (2 d κ)| ≤ χ m²`. If `(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and
 `8 d κ (C + |λ| + 1) < β m`, then `r ∈ B_z(η)` with `η = β / (8 d κ)`. -/
@@ -419,22 +408,22 @@ theorem mem_testEvent_of_stencil_bound {r : cubeSites ω z (m + 1) → UnitAddCi
 
 end Comparison
 
-/-! ### Membership of the actual phases -/
+/-! ### Membership of `r_z` -/
 
 section Actual
 
 variable {v H T : Site d → ℝ} {Φ : Site d → Space d} {b bz : Space d} {s : Site d → ℤ}
   {ε t lam β κ χ ζ K ρ : ℝ} {m : ℕ} {z : Site d}
 
-/-- **Membership of the actual phase in the test event.** Let `ε = ±1` with `ε (t - λ) = β`,
-`z` a site of the infinite cluster and `D = D_m(z)`. Let `v` be an integer function on `D` and
-its stencil whose Laplacian is a stable and burnable function `s` on `D`, and let `L H = t`,
-`L Φ = 0`, `L T = 1` on `D`. Suppose that `z` maximizes `ε (v - H) - ⟪b, Φ⟫` against the stencil,
-that `‖b - ε b_z‖ ≤ √d ζ m`, that `‖Φ y - Φ z‖ ≤ K m` on the stencil (`K ≥ 0`), that `T` is
-within `χ m²` of the parabola `(ρ² - |· - z|²) / (2 d κ)` on `D` and its stencil, and that
-`|τ_D(z) - m² / (2 d κ)| ≤ χ m²`. Put `C = √d K + 2 |t| + 3 |t| / (2 d κ)`. If
-`(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and `8 d κ (C + |λ| + 1) < β m`, then the phase
-`r_z = {-H - ⟪b_z, Φ⟫ + t T}` on `S_z = V ∩ Q_{m+1}(z)` lies in the test event `B_z(η)` with
+/-- **Membership of `r_z` in `B_z(η)`.** Let `ε = ±1` with `ε (t - λ) = β`,
+`z` a site of the infinite cluster and `D = D_m(z)`. Let `v` be an integer function on
+`D ∪ ∂D` such that `-Δ v` is a stable sandpile `s` with no forbidden subconfiguration on `D`, and
+let `-Δ H = t`, `Δ Φ = 0`, `-Δ T = 1` on `D`. Suppose that `z` maximizes `ε (v - H) - ⟪b, Φ⟫`
+over the boundary, that `‖b - ε b_z‖ ≤ √d ζ m`, that `‖Φ y - Φ z‖ ≤ K m` on the boundary
+(`K ≥ 0`), that `T` is within `χ m²` of the parabola `(ρ² - |· - z|²) / (2 d κ)` on
+`D ∪ ∂D`, and that `|τ_D(z) - m² / (2 d κ)| ≤ χ m²`. Put `C = √d K + 2 |t| + 3 |t| / (2 d κ)`. If
+`(C + |λ| + 1) (χ + ζ) ≤ β / (8 d κ)` and `8 d κ (C + |λ| + 1) < β m`, then
+`r_z = {-H - ⟪b_z, Φ⟫ + t T}` on `S_z = V ∩ Q_{m+1}(z)` lies in `B_z(η)` with
 `η = β / (8 d κ)`. -/
 theorem mem_testEvent_of_support (hε : |ε| = 1) (hβ : ε * (t - lam) = β) (hd : 0 < d)
     (hκ : 0 < κ) (hK : 0 ≤ K) (hz : z ∈ infiniteCluster ω)

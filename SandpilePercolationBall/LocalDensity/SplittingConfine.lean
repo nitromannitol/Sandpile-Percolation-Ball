@@ -4,27 +4,26 @@ import SandpilePercolationBall.LocalDensity.SplittingProjection
 /-!
 # Confinement of the components of a row of cubes
 
-Tiles of side `l` are indexed by `ℤ^d`, `d ≥ 2`. Let `Y` be a row of tile indices (they agree in
-every coordinate but the first) at mutual distance at least `100 D₀ M` in the first coordinate,
-and mark the index cubes `Q_M(y)`, `y ∈ Y`, as allowed tiles. Let `w` vanish outside a finite
-set of sites of the infinite cluster, with `L w ≠ 0` only on tiles of the cubes. If (perim)
-holds at every `y ∈ Y` with threshold `M`, constants `C₁ > 0`, `C₂ ≥ 0` and range factor
-`C_* ≥ 2`, and `D₀` is large (`9 C₂ < 2 c₀^d D₀` with `c₀ = 2 / (C₁ 3^d)`), then the component of
-the marked tiles containing `y` stays in `Q_{6 D₀ M}(y)` (`markedComponent_subset_boxFinsetAt`).
-In particular it contains no other cube.
+Tiles of side `l` are indexed by `ℤ^d`, `d ≥ 2`. Let `Y` be a row of tile indices at mutual
+distance at least `100 D₀ M` in the first coordinate, let `𝒞` be the union of the index cubes
+`Q_M(y)`, `y ∈ Y`, and let `w` vanish outside a finite set of sites of the infinite cluster, with
+`Δ w ≠ 0` only on tiles of `𝒞`. Suppose `PerimAt`, a form of the event of Definition 4.16, holds
+at every `y ∈ Y` with threshold `M`, constants `C₁ > 0`, `C₂ ≥ 0` and range factor `C_* ≥ 2`, and
+`D₀` is large (`9 C₂ < 2 c₀^d D₀` with `c₀ = 2 / (C₁ 3^d)`). Then the component of `𝒴(w, 𝒞)`
+containing `y` stays in `Q_{6 D₀ M}(y)` (`markedComponent_subset_boxFinsetAt`). In particular it
+contains no other cube.
 
 ## Proof
 
 Write `t = D₀ M` and let `Γ` be the component of `y₀`, which escapes `Q_{6t}(y₀)`. Let `J` be the
-set of centres of the row lying in `Γ`. From each `y ∈ J` a chain in `Γ` reaches sup distance
-`6t` (for `y ≠ y₀` it reaches `y₀`, at distance `≥ 100t`), so `Γ` contains a tile `x_y` at sup
-distance between `6t` and `6t + 1` from `y`. It is far from all cubes, hence a nonzero tile, and
-`L w` vanishes on the tiles of `Q_{4t}(x_y)`. The growth of thin extensions with radii
-`2t ≤ r ≤ 4t` (first line of (perim) at the root `y`) gives at least `((t + 1) c₀)^d` nonzero
-tiles of `Γ` in `Q_{4t}(x_y)`. Projecting these along the second coordinate gives
-`2 #J ((t + 1) c₀)^d ≤ (8t + 1) N` for the filled thickening of `Γ` with `N` boundary bonds,
-since the slabs about the `x_y` are disjoint in the first coordinate. The second line of (perim)
-at the root `y₀` gives `N ≤ C₂ #J M^(d-1)`, and `D₀` large contradicts these two bounds.
+set of centers of the row lying in `Γ`. From each `y ∈ J` a chain in `Γ` reaches sup distance
+`6t`, and for `y ≠ y₀` it reaches `y₀`, at distance at least `100t`. So `Γ` contains a tile `x_y`
+at sup distance between `6t` and `6t + 1` from `y`. It is far from all cubes, hence it belongs to
+`𝒮(w)`, and `Δ w = 0` on the tiles of `Q_{4t}(x_y)`. A form of Lemma 4.18 with radii
+`2t ≤ r ≤ 4t` gives at least `((t + 1) c₀)^d` tiles of `𝒮(w)` in `Γ ∩ Q_{4t}(x_y)`. Projecting
+these along the second coordinate gives `2 #J ((t + 1) c₀)^d ≤ (8t + 1) N` for `N = N(Γ)`, since
+the slabs about the `x_y` are disjoint in the first coordinate. Definition 4.16(b) at the root
+`y₀` gives `N ≤ C₂ #J M^(d-1)`, and `D₀` large contradicts these two bounds.
 -/
 
 namespace SandpileBall
@@ -57,13 +56,13 @@ private theorem confine_arith_split {e : ℕ} (he : 1 ≤ e) {c₀ C₂ : ℝ} (
 
 variable {ω : Config d} {l : ℕ} {w : Site d → ℝ} {S : Finset (Site d)}
 
-/-- **Confinement of the components** (the splitting step of G5.2). Let `d ≥ 2`, let `w` vanish
+/-- **Confinement of the components.** Let `d ≥ 2`, let `w` vanish
 outside a finite set `S` of sites of the infinite cluster, and let `Y` be tile indices on a row
 (agreeing in every coordinate but the first) at mutual distance at least `100 D₀ M` in the first
-coordinate, `M ≥ 1`, `D₀ ≥ 1`, with `L w ≠ 0` only on tiles of the cubes `Q_M(y)`, `y ∈ Y`.
-Suppose (perim) holds at every `y ∈ Y` with threshold `M`, constants `C₁ > 0`, `C₂ ≥ 0`, range
-factor `C_* ≥ 2`, and `9 C₂ < 2 (2 / (C₁ 3^d))^d D₀`. Then the component of `y₀ ∈ Y` among the
-marked tiles (nonzero tiles of `w` and all tiles of the cubes) lies in `Q_{6 D₀ M}(y₀)`. -/
+coordinate, `M ≥ 1`, `D₀ ≥ 1`, with `Δ w ≠ 0` only on tiles of the cubes `Q_M(y)`, `y ∈ Y`.
+Suppose `PerimAt` holds at every `y ∈ Y` with threshold `M`, constants `C₁ > 0`, `C₂ ≥ 0`, range
+factor `C_* ≥ 2`, and `9 C₂ < 2 (2 / (C₁ 3^d))^d D₀`. Then the component of `y₀ ∈ Y` in
+`𝒴(w, 𝒞)` lies in `Q_{6 D₀ M}(y₀)`, where `𝒞` is the set of tiles of the cubes. -/
 theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
     (hSV : (S : Set (Site d)) ⊆ infiniteCluster ω) (hS : ∀ y ∉ S, w y = 0)
     {Y : Finset (Site d)} {M D₀ : ℕ} (hM : 1 ≤ M) (hD₀1 : 1 ≤ D₀)
@@ -88,7 +87,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
   have hΓc : IsConnectedFor (supAdj 2) Γ := isConnectedFor_componentFor fun _ _ h => h.symm
   set J := {y ∈ Y | y ∈ Γ} with hJ
   have hy₀J : y₀ ∈ J := mem_filter.2 ⟨hy₀, hy₀Γ⟩
-  -- Points near the layer at distance `6t` from a centre are far from all cubes.
+  -- Points near the layer at distance `6t` from a center are far from all cubes.
   have hfar : ∀ y ∈ Y, ∀ y' ∈ Y, ∀ x v : Site d, (∃ i, ((6 * t : ℕ) : ℤ) ≤ |x i - y i|) →
       (∀ i, |x i - y i| ≤ ((6 * t : ℕ) : ℤ) + 1) → (∀ i, |v i - x i| ≤ ((4 * t : ℕ) : ℤ)) →
       ¬∀ i, |v i - y' i| ≤ (M : ℤ) := by
@@ -113,7 +112,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
       push_cast at h₀ h₁ h₃
       have : (M : ℤ) ≤ t := by exact_mod_cast htM
       linarith
-  -- Each centre of `Γ` has a point of `Γ` in the layer at distance `6t`.
+  -- Each center of `Γ` has a point of `Γ` in the layer at distance `6t`.
   have hlayer : ∀ y ∈ J, ∃ x ∈ Γ, (∃ i, ((6 * t : ℕ) : ℤ) ≤ |x i - y i|) ∧
       ∀ i, |x i - y i| ≤ ((6 * t : ℕ) : ℤ) + 1 := by
     intro y hyJ
@@ -147,7 +146,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
     exact hfar y (mem_filter.1 hyJ).1 y' hy' (x y) (tileIndex l v) (hxfar y hyJ) (hxnear y hyJ)
       (mem_boxFinsetAt.1 hv) hy'v
   set c₀ : ℝ := 2 / (C₁ * 3 ^ d) with hc₀
-  -- Growth of thin extensions about each `x y`.
+  -- A form of Lemma 4.18 about each `x y`.
   have hgrowth : ∀ y ∈ J, (((t + 1 : ℕ) : ℝ) * c₀) ^ d ≤
       #(chainComponent l w S (x y) (4 * t)) := by
     intro y hyJ
@@ -188,7 +187,7 @@ theorem markedComponent_subset_boxFinsetAt (hd : 2 ≤ d)
       rw [abs_sub_comm] at h₁
       push_cast at h₀ h₁ h₂ ⊢
       linarith)
-  -- The second line of (perim) at `y₀`.
+  -- Definition 4.16(b) at `y₀`.
   obtain ⟨i₁, hi₁⟩ := hxfar y₀ hy₀J
   have hFconn := isConnectedFor_supAdj_filledThickening (by omega) hΓc
   have hNlow := hFconn.two_mul_abs_sub_add_one_le hd (subset_filledThickening Γ (hxΓ y₀ hy₀J))

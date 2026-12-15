@@ -3,30 +3,18 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
-# Slope volume: counting the sets of a covering of a ball
+# Counting the sets of a covering of a ball
 
 Let `F` be a function on a finite set `A` and `Φ : A → ℝ^d`. For every slope `b ∈ ℝ^d` some
-`x ∈ A` maximizes `F - ⟪b, Φ⟫` over `A`, so the *slope sets*
+`x ∈ A` maximizes `F - ⟪b, Φ⟫` over `A`, so the sets
 `𝒮(x) = {b ∈ 𝔅 | x maximizes F - ⟪b, Φ⟫ over A}`
-cover any set of slopes `𝔅`. If two slopes supported at the same site `x` are at distance at most
-`K T(x)`, then `𝒮(x)` lies in a closed ball of radius `K T(x)`, and comparing volumes gives,
-for `𝔅` a closed ball of radius `r`,
+cover any set of slopes `𝔅`. If any two slopes of `𝒮(x)` are at distance at most `K T(x)`, then
+comparing volumes gives, for `𝔅` a closed ball of radius `r`,
 `r ^ d ≤ ∑_{x ∈ A, 𝒮(x) ≠ ∅} (K T(x)) ^ d`.
-Splitting the sum according to whether `T(x)` exceeds a cutoff `T₀`,
+Splitting the sum according to whether `T(x)` exceeds `T₀`,
 `r ^ d ≤ K ^ d ∑_{x ∈ A, T(x) > T₀} T(x) ^ d + #{x ∈ A | 𝒮(x) ≠ ∅, T(x) ≤ T₀} (K T₀) ^ d`.
-Hence, if the sites with a large threshold carry a small part of `r ^ d`, many distinct sites
-with a bounded threshold support slopes.
-
-The statements only use the covering and the diameter bounds, not the way the sets `𝒮(x)` arise.
-
-## Main results
-
-* `volume_le_volume_closedBall_of_forall_dist_le`: a set of diameter at most `δ` has volume at
-  most that of a closed ball of radius `δ`.
-* `volume_le_sum_volume_closedBall_of_subset_biUnion`: the volume comparison for a covering.
-* `pow_le_sum_pow_of_subset_biUnion`: the same for a covering of a closed ball, in terms of radii.
-* `pow_le_sum_add_card_mul`: the same, split at a threshold cutoff.
-* `subset_biUnion_setOf_isMaxOn`: the slope sets of the maximizers cover every set of slopes.
+Hence, if the sites with `T(x) > T₀` carry a small part of `r ^ d`, many distinct sites with
+`T(x) ≤ T₀` support slopes. The statements use only the covering and the diameter bounds.
 -/
 
 open MeasureTheory Metric Finset
@@ -57,7 +45,7 @@ theorem volume_le_volume_closedBall_of_forall_dist_le {S : Set (Space d)} {δ : 
 /-! ### Coverings of a ball by sets of bounded diameter -/
 
 open scoped Classical in
-/-- **Slope volume.** Let a set `U ⊆ ℝ^d` be covered by sets `𝒮 x`, `x ∈ A`, such that any two
+/-- Let a set `U ⊆ ℝ^d` be covered by sets `𝒮 x`, `x ∈ A`, such that any two
 points of `𝒮 x` are at distance at most `δ x`. Then the volume of `U` is at most the sum of the
 volumes of the closed balls of radius `δ x` over the `x ∈ A` with `𝒮 x ≠ ∅`. -/
 theorem volume_le_sum_volume_closedBall_of_subset_biUnion {ι : Type*} {A : Finset ι}
@@ -72,7 +60,7 @@ theorem volume_le_sum_volume_closedBall_of_subset_biUnion {ι : Type*} {A : Fins
       volume_le_volume_closedBall_of_forall_dist_le (hdiam x (mem_filter.1 hx).1)
 
 open scoped Classical in
-/-- **Slope volume for a ball.** Let the closed ball of radius `r ≥ 0` about `b₀` be covered by
+/-- Let the closed ball of radius `r ≥ 0` about `b₀` be covered by
 sets `𝒮 x`, `x ∈ A`, such that any two points of `𝒮 x` are at distance at most `δ x`. Then
 `r ^ d ≤ ∑_{x ∈ A, 𝒮 x ≠ ∅} δ x ^ d`. -/
 theorem pow_le_sum_pow_of_subset_biUnion {ι : Type*} {A : Finset ι} {𝒮 : ι → Set (Space d)}
@@ -95,9 +83,8 @@ theorem pow_le_sum_pow_of_subset_biUnion {ι : Type*} {A : Finset ι} {𝒮 : ι
     ((ENNReal.mul_le_mul_iff_left hV₀ hV).1 key)
 
 open scoped Classical in
-/-- **Slope volume, split at a cutoff.** Let the closed ball of radius `r ≥ 0` about `b₀` be
-covered by sets `𝒮 x`, `x ∈ A`, such that any two points of `𝒮 x` are at distance at most
-`K T x`, where `K ≥ 0`. For every cutoff `T₀ ≥ 0`,
+/-- Let the closed ball of radius `r ≥ 0` about `b₀` be covered by sets `𝒮 x`, `x ∈ A`, such that
+any two points of `𝒮 x` are at distance at most `K T x`, where `K ≥ 0`. For every `T₀ ≥ 0`,
 `r ^ d ≤ K ^ d ∑_{x ∈ A, T x > T₀} T x ^ d + #{x ∈ A | 𝒮 x ≠ ∅, T x ≤ T₀} (K T₀) ^ d`. -/
 theorem pow_le_sum_add_card_mul {ι : Type*} {A : Finset ι} {𝒮 : ι → Set (Space d)}
     {T : ι → ℝ} {K T₀ : ℝ} {b₀ : Space d} {r : ℝ} (hr : 0 ≤ r) (hK : 0 ≤ K) (hT₀ : 0 ≤ T₀)
@@ -121,7 +108,7 @@ theorem pow_le_sum_add_card_mul {ι : Type*} {A : Finset ι} {𝒮 : ι → Set 
     exact pow_le_pow_left₀ ((dist_self b).symm.le.trans (hdiam x hxA b hb b hb))
       (mul_le_mul_of_nonneg_left hxT hK) d
 
-/-! ### Slope sets of maximizers -/
+/-! ### Sets of slopes with a given maximizer -/
 
 /-- Over a nonempty finite set `A`, every slope `b` has a maximizer of `F - ⟪b, Φ⟫`. -/
 theorem exists_isMaxOn_sub_inner {ι : Type*} {A : Finset ι} (hA : A.Nonempty) (F : ι → ℝ)

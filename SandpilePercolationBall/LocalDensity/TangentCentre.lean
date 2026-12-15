@@ -3,29 +3,27 @@ import SandpilePercolationBall.Lifts.TangentRate
 import SandpilePercolationBall.Lifts.TangentRateShift
 
 /-!
-# The tangent solution on balls with any centre, values at a power rate
+# The solution `H` on balls with any center, values at a power rate
 
-The values in display `(tangent)` of the linear estimates, for the tangent solution `H_R`
-(`tangentSolution`) on `D_R = V ∩ B_{R ρ}(R X₀)` (`clusterBallAt`), whose centre `R X₀` need not
-be a site. If every scale `s ≥ T₀` is good at every site within `R (ρ + 1)` of `R X₀`, with
+The values estimate in the proof of Lemma 5.9, for the solution `H_R` (`tangentSolution`) of
+Section 3.4 on `D_R = V ∩ B_{R ρ}(R X₀)` (`clusterBallAt`), whose center `R X₀` need not be a site.
+If `IsGoodScale` holds at every site within `R (ρ + 1)` of `R X₀` for every scale `s ≥ T₀`, with
 `T₀ ≤ R^μ`, `μ = 1/(256 d²)`, then `|H_R - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}` on `D_R`.
 
 ## Proof
 
 Let `z₀` be a site with `|z₀ - R X₀| ≤ d`, let `k = 2 d + 2` and `S = R + k / ρ`, so that
-`S ρ = R ρ + k`. The ball `D₁ = V ∩ B_{S ρ}(z₀)` contains `D_R` and its exit set, and
-`|z₀ - S X₀|` is bounded. Let `H₁` solve `L H₁ = t` on `D₁` with `H₁ = S² P(· / S)` off `D₁`. The
-values estimate at the lattice centre `z₀` and scale `S` (`exists_abs_sub_sq_mul_tangentProfile_le`)
+`S ρ = R ρ + k`. The ball `D₁ = V ∩ B_{S ρ}(z₀)` contains `D_R` and its boundary, and
+`|z₀ - S X₀|` is bounded. Let `H₁` solve `-Δ H₁ = t` on `D₁` with `H₁ = S² P(· / S)` off `D₁`. The
+values estimate at the site `z₀` and scale `S` (`exists_abs_sub_sq_mul_tangentProfile_le`)
 gives `H₁ = S² P_t(· / S) + O(R^{2 - 1/(16 d)})` on `D₁`, and moving the scale from `S` to `R`
-costs `O(R)` (`exists_abs_sq_mul_tangentProfile_shift_le`). On the exit set of `D_R`, where
+costs `O(R)` (`exists_abs_sq_mul_tangentProfile_shift_le`). On the boundary of `D_R`, where
 `R ρ ≤ |y - R X₀| < R ρ + 1`, `H_R(y) = R² P(y / R)` is within `O(R)` of `R² P_t(y / R)`. So
-`H_R - H₁`, harmonic on `D_R`, is `O(R^{2 - 1/(16 d)})` on the exit set, hence on `D_R` by the
-comparison principle.
+`H_R - H₁`, harmonic on `D_R`, is `O(R^{2 - 1/(16 d)})` on the boundary, hence on `D_R` by the
+maximum principle.
 
-## Main results
-
-* `abs_sub_le_of_laplacian_eq_of_exitSet`: the comparison principle for differences.
-* `exists_abs_tangentSolution_sub_le_rpow`: the values of the tangent solution.
+* `abs_sub_le_of_laplacian_eq_of_exitSet`: the maximum principle for differences.
+* `exists_abs_tangentSolution_sub_le_rpow`: the values of `H_R`.
 -/
 
 open Metric
@@ -35,7 +33,7 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **Comparison of two solutions.** Let `D` be a finite set of sites of the infinite cluster. If
-`u` and `v` have the same Laplacian on `D` and differ by at most `E` on the exit set of `D`, then
+`u` and `v` have the same Laplacian on `D` and differ by at most `E` on the boundary of `D`, then
 they differ by at most `E` on `D`. -/
 theorem abs_sub_le_of_laplacian_eq_of_exitSet {ω : Config d} {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {u v : Site d → ℝ} {E : ℝ}
@@ -50,13 +48,14 @@ theorem abs_sub_le_of_laplacian_eq_of_exitSet {ω : Config d} {D : Finset (Site 
   rw [abs_le]
   constructor <;> linarith
 
-/-- **`(tangent)`, values, for balls with any centre.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be a
+/-- **Values of `H` for balls with any center.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be a
 harmonic quadratic, `X₀ ∈ ℝ^d`, `ρ > 0` and `t` real. There are `C ≥ 0`, `R₁ ≥ 1` and `T₁`,
 depending only on these data and on `C₀`, `C_g`, with the following property. Let `g` be the
-normalized Green function for the conductivity `θ κ` with `(dg)` beyond the thresholds `T`. Let
-`R ≥ R₁` and `T₁ ≤ T₀ ≤ R^μ`, `μ = 1/(256 d²)`, and suppose that at every site within `R (ρ + 1)`
-of `R X₀` all scales `s ≥ T₀` are good. Then on `V ∩ B_{R ρ}(R X₀)` the tangent solution `H`
-satisfies `|H - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}`, where `P_t = tangentProfile d κ t ρ X₀ P`. -/
+Green function normalized at infinity for the conductivity `θ κ` with (2.4) beyond the minimal
+scales `T`. Let `R ≥ R₁` and `T₁ ≤ T₀ ≤ R^μ`, `μ = 1/(256 d²)`, and suppose that at every site
+within `R (ρ + 1)` of `R X₀` all scales `s ≥ T₀` are good. Then on `V ∩ B_{R ρ}(R X₀)` the
+solution `H` satisfies `|H - R² P_t(· / R)| ≤ C R^{2 - 1/(16 d)}`, where
+`P_t = tangentProfile d κ t ρ X₀ P`. -/
 theorem exists_abs_tangentSolution_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) (C₀ Cg : ℝ) {P : Space d → ℝ} (hP : IsHarmonicQuadratic P) (X₀ : Space d)
     {ρ : ℝ} (hρ : 0 < ρ) (t : ℝ) :
@@ -154,7 +153,7 @@ theorem exists_abs_tangentSolution_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} (hθ
   have hRpow : R ≤ R ^ (2 - ε) := by
     conv_lhs => rw [← Real.rpow_one R]
     exact Real.rpow_le_rpow_of_exponent_le hR (by linarith)
-  -- the lattice centre `z₀` and the enlarged ball `D₁`
+  -- the site `z₀` and the enlarged ball `D₁`
   obtain ⟨z₀, hz₀⟩ := exists_dist_toEuclidean_le (R • X₀)
   have hdR : (d : ℝ) ≤ R := by linarith
   have hz₀S : dist (toEuclidean z₀) (S • X₀) ≤ Cz := by
@@ -192,7 +191,7 @@ theorem exists_abs_tangentSolution_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} (hθ
       (fun y hy => by
         rw [hH₁, dirichletSolution_of_notMem _ _ (notMem_of_mem_exitSet hy)]
         simp)
-  -- the shift of the scale and the exterior values
+  -- the shift of the scale and the values on the boundary
   have hnorm : ∀ y : Site d, dist (toEuclidean y) (R • X₀) < R * ρ + 1 →
       ‖toEuclidean y‖ ≤ (‖X₀‖ + ρ + 1) * R := fun y hy => by
     have h₁ := norm_le_norm_add_norm_sub' (toEuclidean y) (R • X₀)
@@ -251,7 +250,7 @@ theorem exists_abs_tangentSolution_sub_le_rpow (hd : 2 ≤ d) {θ κ : ℝ} (hθ
       _ ≤ Ce * R + Cs * R + 4 * Cv * R ^ (2 - ε) := by
           have := mul_le_mul_of_nonneg_left hSpow hCv
           linarith
-  -- the comparison principle on `D`
+  -- the maximum principle on `D`
   have hwV : w ∈ infiniteCluster ω := hDV hw
   have hwd : dist (toEuclidean w) (R • X₀) < R * ρ := (mem_clusterBallAt.1 hw).1
   have hcmp := abs_sub_le_of_laplacian_eq_of_exitSet hDV (u := H) (v := H₁)

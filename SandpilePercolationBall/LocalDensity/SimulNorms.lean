@@ -2,40 +2,21 @@ import SandpilePercolationBall.Probability.NormDoubling
 import SandpilePercolationBall.Green.KilledComparison
 
 /-!
-# The norms of a finite family of poles and a common comparable scale
+# Norms on charges carried by a finite set
 
 Let `S` be a finite set of sites, `g` a Green function, `κ > 0`, and for a charge `f` carried by
 `S` write `G f = ∑_{y ∈ S} g(·, y) f(y)` and `‖f‖_∞ = max_{y ∈ S} |f y|`. For a finite set `E` of
-bonds put
-`N_E(f) = max (κ ‖f‖_∞) (max_{e ∈ E} |D_e G f|)`,
-a seminorm on functions on the sites (an empty maximum is zero).
+bonds put `N_E(f) = max (κ ‖f‖_∞) (max_{e ∈ E} |D_e G f|)`, a seminorm on functions on the sites.
+It is a norm on the functions vanishing off `S`.
 
-* `N_E` is monotone in `E`, `κ ‖f‖_∞ ≤ N_E(f)` and `|D_e G f| ≤ N_E(f)` for `e ∈ E`; in
-  particular `N_E` is a norm on the functions vanishing off `S`.
-* *Unit current bound.* If `S` lies in the infinite cluster `V` and the endpoints of every
-  `e ∈ E` are joined by an open walk of length at most `B` from a site of `V`, then
-  `N_E(f) ≤ (κ + B #S) ‖f‖_∞`; for open bonds `B = 1`.
-* *The comparable scale `(simul)`.* Let `𝒱` be a real vector space of charges carried by `S`,
-  `finrank 𝒱 ≤ r`, and `E_0 ⊇ E_1 ⊇ ⋯ ⊇ E_I` with `E_0` made of open bonds of `V`. Then
-  `N_{E_0} ≤ c N_{E_I}` on `𝒱` with `c = (κ + #S) / κ`, so if `r log₂ c < I`, some `i < I`
-  satisfies `N_{E_i}(f) ≤ 32 (r + 1) N_{E_{i+1}}(f)` for every `f ∈ 𝒱`
-  (`exists_simul_index_of_finrank_le`).
-* *Attainment.* If the floor is dominated, `κ ‖f‖_∞ < N_E(f)`, then `N_E(f) = |D_{e₀} G f|` for
-  some `e₀ ∈ E`.
+If `S` lies in the infinite cluster `V` and the endpoints of every `e ∈ E` are joined by an open
+walk of length at most `B` from a site of `V`, then `N_E(f) ≤ (κ + B #S) ‖f‖_∞` by the bound
+`|D_e g| ≤ 1` of Lemma 2.3. For open bonds `B = 1`.
 
-## Main definitions
-
-* `siteSupSeminorm S`: `f ↦ max_{y ∈ S} |f y|`.
-* `bondDropSeminorm S g e`: `f ↦ |D_e G f|`.
-* `simulNorm S g κ E`: `N_E`.
-
-## Main statements
-
-* `simulNorm_le_of_walk`, `simulNorm_le_of_open`: the unit current bound for `N_E`.
-* `finiteDimensional_of_forall_notMem_eq_zero`, `finrank_le_card_of_forall_notMem_eq_zero`:
-  charges carried by `S` form a space of dimension at most `#S`.
-* `exists_simul_index_simulNorm`: the comparable scale `(simul)`.
-* `exists_bond_abs_bondDiff_eq_simulNorm`: attainment of `N_E` at a bond.
+`exists_simul_index_simulNorm` is a form of Lemma 6.10. Let `𝒱` be a real vector space of charges
+carried by `S` with `finrank 𝒱 ≤ r`, and `E_0 ⊇ E_1 ⊇ ⋯ ⊇ E_I` with `E_0` made of open bonds of
+`V`. Then `N_{E_0} ≤ c N_{E_I}` on `𝒱` with `c = (κ + #S) / κ`, so if `r log₂ c < I`, some `i < I`
+satisfies `N_{E_i}(f) ≤ 32 (r + 1) N_{E_{i+1}}(f)` for every `f ∈ 𝒱`.
 -/
 
 open Module
@@ -103,7 +84,7 @@ theorem simulNorm_apply (f : Site d → ℝ) :
     simulNorm S g κ E f = max (κ * siteSupSeminorm S f) (E.sup (bondDropSeminorm S g) f) :=
   rfl
 
-/-- The floor: `κ ‖f‖_∞ ≤ N_E f`. -/
+/-- The lower bound `κ ‖f‖_∞ ≤ N_E f`. -/
 theorem mul_siteSupSeminorm_le_simulNorm : κ * siteSupSeminorm S f ≤ simulNorm S g κ E f := by
   rw [simulNorm_apply]
   exact le_max_left _ _
@@ -142,7 +123,7 @@ theorem eq_zero_of_simulNorm_eq_zero (hκ : 0 < κ) (hf : ∀ y ∉ S, f y = 0)
   · exact abs_nonpos_iff.1 ((abs_le_siteSupSeminorm hy).trans h₂)
   · exact hf y hy
 
-/-- **Attainment.** If `κ ‖f‖_∞ < N_E f`, then `N_E f = |D_{e₀} G f|` for some `e₀ ∈ E`. -/
+/-- If `κ ‖f‖_∞ < N_E f`, then `N_E f = |D_{e₀} G f|` for some `e₀ ∈ E`. -/
 theorem exists_bond_abs_bondDiff_eq_simulNorm
     (hf : κ * siteSupSeminorm S f < simulNorm S g κ E f) :
     ∃ e₀ ∈ E, |bondDiff (fun x => ∑ y ∈ S, g x y * f y) e₀| = simulNorm S g κ E f := by
@@ -163,16 +144,16 @@ theorem exists_bond_abs_bondDiff_eq_simulNorm
 
 end Seminorms
 
-/-! ### The unit current bound -/
+/-! ### The bound on drops of the Green function -/
 
 section Current
 
 variable {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {S : Finset (Site d)} {κ : ℝ≥0}
   {E : Finset (Bond d)}
 
-/-- **The unit current bound for `N_E`.** For `d ≥ 2`, `a > 0`, the normalized Green function
-`g`, `S ⊆ V` and `B ≥ 0`: if the endpoints of every bond of `E` are joined by an open walk of
-length at most `B` from a site of `V`, then `N_E f ≤ (κ + B #S) ‖f‖_∞`. -/
+/-- If `d ≥ 2`, `g` is the Green function normalized at infinity, `S ⊆ V` and `B ≥ 0`, and the
+endpoints of every bond of `E` are joined by an open walk of length at most `B` from a site of
+`V`, then `N_E f ≤ (κ + B #S) ‖f‖_∞`. -/
 theorem simulNorm_le_of_walk (hd : 2 ≤ d) (ha : 0 < a) (hg : IsNormalizedGreenFunction d a ω g)
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {B : ℝ} (hB : 0 ≤ B)
     (hE : ∀ e ∈ E, e.1 ∈ infiniteCluster ω ∧
@@ -190,8 +171,8 @@ theorem simulNorm_le_of_walk (hd : 2 ≤ d) (ha : 0 < a) (hg : IsNormalizedGreen
     have : 0 ≤ (κ : ℝ) * siteSupSeminorm S f := by positivity
     linarith [add_mul (κ : ℝ) (B * S.card) (siteSupSeminorm S f)]
 
-/-- **The unit current bound at open bonds.** If every bond of `E` is open with initial site in
-`V`, then `N_E f ≤ (κ + #S) ‖f‖_∞`. -/
+/-- If every bond of `E` is open with initial site in `V`, then
+`N_E f ≤ (κ + #S) ‖f‖_∞`. -/
 theorem simulNorm_le_of_open (hd : 2 ≤ d) (ha : 0 < a) (hg : IsNormalizedGreenFunction d a ω g)
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
     (hE : ∀ e ∈ E, ω e = true ∧ e.1 ∈ infiniteCluster ω) (f : Site d → ℝ) :
@@ -234,13 +215,13 @@ theorem finrank_le_card_of_forall_notMem_eq_zero (h𝒱 : ∀ f ∈ 𝒱, ∀ y 
 
 end Charges
 
-/-! ### The comparable scale -/
+/-! ### A scale where the norms are comparable -/
 
 section Simul
 
 variable {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {S : Finset (Site d)} {κ : ℝ≥0}
 
-/-- **The comparable scale `(simul)`.** Let `d ≥ 2`, `a > 0`, `g` the normalized Green function,
+/-- **A form of Lemma 6.10.** Let `d ≥ 2`, let `g` be the Green function normalized at infinity,
 `S` a finite set of sites of the infinite cluster `V`, `𝒱` a real vector space of charges
 vanishing off `S` with `finrank 𝒱 ≤ r`, and `κ > 0`. Let `E_0 ⊇ E_1 ⊇ ⋯ ⊇ E_I` be finite sets
 of bonds, those of `E_0` open with initial site in `V`. If `r log₂ ((κ + #S) / κ) < I`, then some

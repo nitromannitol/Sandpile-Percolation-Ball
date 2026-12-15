@@ -1,53 +1,36 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
-# The doubling search and dyadic rounding
+# Iterating a doubling step, and dyadic rounding
 
-*The doubling search.* Let `δ` be a real weight on a type `α` and `R` a relation on `α`
-(`R e e'`: `e'` is near `e`). Starting from `e₀`, the doubling search moves from the current
-point `e` to a near point `e'` with `δ e' > 2 δ e` whenever there is one, and stops otherwise.
-After `k` moves the weight is at least `2^k δ e₀`. Let `P k` be a property of the points reached
-after `k` moves, propagated along `R` (for instance "within distance `ρ k` of `e₀`"), and assume
-that `δ ≤ M` at the points with `P k` for `k ≤ n`, where `M < 2^n δ e₀`. Then the search stops
-after `k < n` moves, at a point `e_*` with `P k e_*`, `δ e_* ≥ 2^k δ e₀`, and `δ e' ≤ 2 δ e_*`
-for every `e'` near `e_*`: otherwise `n` moves would reach weight more than `2^n δ e₀ > M`. In
-particular, if `0 < a ≤ δ e₀` and the bound holds for `k ≤ ⌈log₂ (M / a)⌉ + 1`, the search
-stops after at most `⌈log₂ (M / a)⌉` moves.
-
-The bound is needed one move beyond the number of moves: if `δ e₀ = M`, the bound at `e₀` alone
-does not prevent a move from `e₀` to a near point of weight larger than `2 M`.
+*Doubling step.* Let `δ` be a real weight on a type `α` and `R` a relation on `α`, where
+`R e e'` means that `e'` is near `e`. From the current point `e`, `doublingStep` moves to a near
+point `e'` with `δ e' > 2 δ e` whenever there is one, and stays at `e` otherwise. After `k` moves
+from `e₀` the weight is at least `2^k δ e₀`. Let `P k` be a property of the points reached after
+`k` moves, such as "within distance `ρ k` of `e₀`", and assume that `δ ≤ M` at the points with
+`P k` for `k ≤ n`, where `M < 2^n δ e₀`. Then after some `k < n` moves the iteration reaches a
+point `e_*` with `P k e_*`, `δ e_* ≥ 2^k δ e₀`, and `δ e' ≤ 2 δ e_*` for every `e'` near `e_*`.
+If `0 < a ≤ δ e₀` and the bound holds for `k ≤ ⌈log₂ (M / a)⌉ + 1`, then `k ≤ ⌈log₂ (M / a)⌉`.
 
 *Dyadic rounding.* For `Δ > 0`, `W = 2^{⌊log₂ Δ⌋}` satisfies `0 < W ≤ Δ < 2 W`. Hence for
 `P ≥ 4`, `W / P ≤ Δ`, and every `x ≤ 2 Δ` satisfies `x < 4 W ≤ P W`.
-
-## Main definitions
-
-* `doublingStep R δ`: one move of the doubling search.
-* `dyadicFloor Δ = 2^{⌊log₂ Δ⌋}`.
-
-## Main statements
-
-* `exists_iterate_doublingStep_stop`: the doubling search stops after fewer than `n` moves when
-  `δ ≤ M < 2^n δ e₀` along the search region.
-* `exists_iterate_doublingStep_stop_logb`: it stops after at most `⌈log₂ (M / a)⌉` moves.
-* `dyadicFloor_le`, `lt_two_mul_dyadicFloor`, `dyadicFloor_signal`: the dyadic rounding.
 -/
 
 namespace SandpileBall
 
-/-! ### The doubling search -/
+/-! ### The doubling step -/
 
 section Doubling
 
 variable {α : Type*} {R : α → α → Prop} {δ : α → ℝ} {e e₀ : α}
 
 open Classical in
-/-- One move of the doubling search: from `e`, move to some `e'` with `R e e'` and
+/-- One move: from `e`, go to some `e'` with `R e e'` and
 `δ e' > 2 δ e` when there is one, and stay at `e` otherwise. -/
 noncomputable def doublingStep (R : α → α → Prop) (δ : α → ℝ) (e : α) : α :=
   if h : ∃ e', R e e' ∧ 2 * δ e < δ e' then h.choose else e
 
-/-- When a move is possible, the doubling search moves to a near point of more than twice the
+/-- When a move is possible, `doublingStep` moves to a near point of more than twice the
 weight. -/
 theorem doublingStep_spec (h : ∃ e', R e e' ∧ 2 * δ e < δ e') :
     R e (doublingStep R δ e) ∧ 2 * δ e < δ (doublingStep R δ e) := by
@@ -55,8 +38,8 @@ theorem doublingStep_spec (h : ∃ e', R e e' ∧ 2 * δ e < δ e') :
   simp only [doublingStep, h, ↓reduceDIte]
   exact h.choose_spec
 
-/-- **Growth along the doubling search.** Let `P k` be a property propagated along `R` from
-`P 0 e₀`. If each of the first `k` moves of the doubling search from `e₀` is possible, then the
+/-- **Growth along the iteration.** Let `P k` be a property propagated along `R` from
+`P 0 e₀`. If each of the first `k` moves from `e₀` is possible, then the
 point `e_k` reached after `k` moves satisfies `P k e_k` and `2^k δ e₀ ≤ δ e_k`. -/
 theorem iterate_doublingStep_of_forall_lt (P : ℕ → α → Prop) (hP₀ : P 0 e₀)
     (hPR : ∀ k e e', P k e → R e e' → P (k + 1) e') :
@@ -73,9 +56,9 @@ theorem iterate_doublingStep_of_forall_lt (P : ℕ → α → Prop) (hP₀ : P 0
       _ ≤ 2 * δ ((doublingStep R δ)^[k] e₀) := by linarith
       _ ≤ _ := hlt.le
 
-/-- **The doubling search stops.** Let `P k` be a property propagated along `R` from `P 0 e₀`
-(the region reached after `k` moves). Assume `δ ≤ M` at the points with `P k`, `k ≤ n`, where
-`M < 2^n δ e₀`. Then after some number `k < n` of moves the doubling search from `e₀` stops at a
+/-- **The iteration reaches a point where no move is possible.** Let `P k` be a property
+propagated along `R` from `P 0 e₀`. Assume `δ ≤ M` at the points with `P k`, `k ≤ n`, where
+`M < 2^n δ e₀`. Then after some number `k < n` of moves the iteration from `e₀` reaches a
 point `e_*` with `P k e_*`, `2^k δ e₀ ≤ δ e_*`, and `δ e' ≤ 2 δ e_*` for every `e'` near
 `e_*`. -/
 theorem exists_iterate_doublingStep_stop (P : ℕ → α → Prop) (hP₀ : P 0 e₀)
@@ -86,7 +69,7 @@ theorem exists_iterate_doublingStep_stop (P : ℕ → α → Prop) (hP₀ : P 0 
       ∀ e, R ((doublingStep R δ)^[k] e₀) e → δ e ≤ 2 * δ ((doublingStep R δ)^[k] e₀) := by
   by_contra hcon
   push Not at hcon
-  -- Every one of the first `n` moves is possible.
+  -- The first `n` moves are all possible.
   have hmove : ∀ k ≤ n, ∀ j < k, ∃ e', R ((doublingStep R δ)^[j] e₀) e' ∧
       2 * δ ((doublingStep R δ)^[j] e₀) < δ e' := by
     intro k
@@ -102,10 +85,10 @@ theorem exists_iterate_doublingStep_stop (P : ℕ → α → Prop) (hP₀ : P 0 
   obtain ⟨hPn, hgrow⟩ := iterate_doublingStep_of_forall_lt P hP₀ hPR n (hmove n le_rfl)
   linarith [hbd n le_rfl _ hPn]
 
-/-- **The doubling search stops after at most `⌈log₂ (M / a)⌉` moves.** Let `P k` be a property
+/-- **The same with at most `⌈log₂ (M / a)⌉` moves.** Let `P k` be a property
 propagated along `R` from `P 0 e₀`, let `0 < a ≤ δ e₀`, and assume `δ ≤ M` at the points with
 `P k` for `k ≤ ⌈log₂ (M / a)⌉ + 1`. Then after some number `k ≤ ⌈log₂ (M / a)⌉` of moves the
-doubling search from `e₀` stops at a point `e_*` with `P k e_*`, `δ e₀ ≤ δ e_*`, and
+iteration from `e₀` reaches a point `e_*` with `P k e_*`, `δ e₀ ≤ δ e_*`, and
 `δ e' ≤ 2 δ e_*` for every `e'` near `e_*`. -/
 theorem exists_iterate_doublingStep_stop_logb (P : ℕ → α → Prop) (hP₀ : P 0 e₀)
     (hPR : ∀ k e e', P k e → R e e' → P (k + 1) e') {a M : ℝ} (ha : 0 < a) (hae : a ≤ δ e₀)
@@ -142,8 +125,8 @@ section Dyadic
 
 variable {Δ : ℝ}
 
-/-- The dyadic rounding `2^{⌊log₂ Δ⌋}` of a real number `Δ > 0`: the largest power of two (with
-integer exponent) not exceeding `Δ`. -/
+/-- The dyadic rounding `2^{⌊log₂ Δ⌋}` of a real number `Δ > 0`: the largest power of two not
+exceeding `Δ`. -/
 noncomputable def dyadicFloor (Δ : ℝ) : ℝ := (2 : ℝ) ^ Int.log 2 Δ
 
 theorem dyadicFloor_pos (Δ : ℝ) : 0 < dyadicFloor Δ :=
@@ -160,9 +143,8 @@ theorem lt_two_mul_dyadicFloor (Δ : ℝ) : Δ < 2 * dyadicFloor Δ := by
   rw [zpow_add_one₀ (by norm_num)] at this
   simpa [dyadicFloor, mul_comm] using this
 
-/-- **Dyadic signal bounds.** For `Δ > 0` and `P ≥ 4`, the dyadic rounding
-`W = 2^{⌊log₂ Δ⌋}` satisfies `0 < W ≤ Δ < 2 W`, `W / P ≤ Δ`, and every `x ≤ 2 Δ` satisfies
-`x ≤ P W`. -/
+/-- **Dyadic rounding.** For `Δ > 0` and `P ≥ 4`, the number `W = 2^{⌊log₂ Δ⌋}` satisfies
+`0 < W ≤ Δ < 2 W`, `W / P ≤ Δ`, and every `x ≤ 2 Δ` satisfies `x ≤ P W`. -/
 theorem dyadicFloor_signal (hΔ : 0 < Δ) {P : ℝ} (hP : 4 ≤ P) :
     0 < dyadicFloor Δ ∧ dyadicFloor Δ ≤ Δ ∧ Δ < 2 * dyadicFloor Δ ∧ dyadicFloor Δ / P ≤ Δ ∧
       ∀ x, x ≤ 2 * Δ → x ≤ P * dyadicFloor Δ := by

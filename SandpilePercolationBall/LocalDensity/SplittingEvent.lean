@@ -5,11 +5,11 @@ import SandpilePercolationBall.LocalDensity.SplittingMeasurable
 /-!
 # The good event of the splitting has probability tending to one
 
-The good event `E_m(0)` (`goodRowEvent`) asks for (perim) at the tile of the origin for every
-shift `s` of the tiling. By the translation covariance of (perim), the condition for `s` only
+The good event `E_m(0)` (`goodRowEvent`) asks for `PerimAt` at the tile of the origin for every
+shift `s` of the tiling. By the translation covariance of `PerimAt`, the condition for `s` only
 depends on the residue `s mod l ∈ {0, …, l - 1}^d` (`perimAt_shiftConfig_iff_tileResidue`),
-and each of these `l^d` conditions has the probability of (perim) at the root `0`, by
-stationarity. Hence `E_m(0)` is measurable (`measurableSet_goodRowEvent`), and if (perim) at the
+and each of these `l^d` conditions has the probability of `PerimAt` at the root `0`, by
+stationarity. Hence `E_m(0)` is measurable (`measurableSet_goodRowEvent`), and if `PerimAt` at the
 root `0` with threshold `n` has probability tending to one as `n → ∞`, then so does `E_m(0)` as
 `m → ∞` (`tendsto_measure_goodRowEvent`), since its threshold `M = ⌈(m + 1) / l⌉ + 1` tends to
 infinity.
@@ -39,7 +39,7 @@ theorem tileResidue_mem_tileResidues (hl : 0 < l) (s : Site d) :
   · exact Int.emod_nonneg _ (by exact_mod_cast hl.ne')
   · exact Int.emod_lt_of_pos _ (by exact_mod_cast hl)
 
-/-- (perim) at the tile of the origin for the tiling shifted by `s` only depends on the residue
+/-- `PerimAt` at the tile of the origin for the tiling shifted by `s` only depends on the residue
 of `s` modulo `l`. -/
 theorem perimAt_shiftConfig_iff_tileResidue (hd : 2 ≤ d) (hl : 0 < l) (ω : Config d)
     (s : Site d) (n : ℕ) (C₁ C₂ Cstar : ℝ) :
@@ -69,7 +69,7 @@ theorem measurableSet_goodRowEvent (l : ℕ) (C₁ C₂ Cstar : ℝ) (m : ℕ) :
   exact (MeasurableSet.const _).inter (MeasurableSet.iInter fun s =>
     (measurableSet_perimAt _ _ _ _ _ _).preimage (measurable_shiftConfig s))
 
-/-- By stationarity and covariance, the failure of (perim) at any root for any shifted
+/-- By stationarity and covariance, the failure of `PerimAt` at any root for any shifted
 configuration has the probability of its failure at the root `0`. -/
 theorem measure_not_perimAt_shiftConfig (hd : 2 ≤ d) (hl : 0 < l) (p : unitInterval)
     (v ρ : Site d) (n : ℕ) (C₁ C₂ Cstar : ℝ) :
@@ -89,7 +89,7 @@ theorem measure_not_perimAt_shiftConfig (hd : 2 ≤ d) (hl : 0 < l) (p : unitInt
     (measurableSet_perimAt _ _ _ _ _ _).compl.nullMeasurableSet
 
 /-- The complement of `E_m(0)` has probability at most `l^d` times the probability that
-(perim) fails at the root `0` with threshold `M = ⌈(m + 1) / l⌉ + 1`. -/
+`PerimAt` fails at the root `0` with threshold `M = ⌈(m + 1) / l⌉ + 1`. -/
 theorem measure_compl_goodRowEvent_le (hd : 2 ≤ d) (hl : 0 < l) (p : unitInterval)
     (C₁ C₂ Cstar : ℝ) {m : ℕ} (hm : 0 < m) :
     percolation d p (goodRowEvent l C₁ C₂ Cstar m)ᶜ ≤
@@ -119,7 +119,7 @@ theorem tendsto_splitRadius_atTop (hl : 0 < l) : Tendsto (splitRadius l) atTop a
   have : b ≤ (m + l) / l := (Nat.le_div_iff_mul_le hl).2 (by omega)
   omega
 
-/-- **The good event has probability tending to one.** Let `d ≥ 2` and `l ≥ 1`. If (perim) at
+/-- **The good event has probability tending to one.** Let `d ≥ 2` and `l ≥ 1`. If `PerimAt` at
 the root `0`, with threshold `n` and constants `C₁, C₂, C_*`, has probability tending to one as
 `n → ∞`, then the good event `E_m(0)` has probability tending to one as `m → ∞`. -/
 theorem tendsto_measure_goodRowEvent (hd : 2 ≤ d) (hl : 0 < l) (p : unitInterval)

@@ -2,38 +2,28 @@ import SandpilePercolationBall.LocalDensity.HeavyPathDrop
 import SandpilePercolationBall.LocalDensity.SignalWitness
 
 /-!
-# The doubling search in a passing layer
+# A bond with a large drop in a layer
 
-Let `V = infiniteCluster ω`, `u` the potential of a neutral charge `f` carried by a finite set
-`S ⊆ V ∩ Q_r(z)` (`L u = f` on `V`, `u → 0` at infinity along `V`), and
-`M(s) = sup_{V ∖ Q_s(z)} |u|`. Fix radii `r < t ≤ b`, a search radius `ρ` and a number of moves
-`n`, and assume the connectivity thresholds on the lattice shell `{|c - z|_∞ = t}` are at most
-`P`.
+Let `V = infiniteCluster ω` and let `u` be the potential of a neutral charge `f` carried by a
+finite set `S ⊆ V ∩ Q_r(z)`, so that `-Δ u = f` on `V` and `u → 0` at infinity along `V`. Write
+`M(s) = sup_{V ∖ Q_s(z)} |u|`. Fix radii `r < t ≤ b`, a radius `ρ` and a number of moves `n`, and
+assume that the minimal scale is at most `P` on the lattice shell `{|c - z|_∞ = t}`.
 
-* *A large drop near the shell.* The oscillation of `u` on the shell `S_t(z)` is at least
-  `M(t) ≥ M(b)` (`shell_osc_ge`), so some open bond `e₀ = (x₀, y₀)` of `V` within sup distance
-  `2 (P + 1)` of the lattice shell carries a drop `|u x₀ - u y₀| ≥ M(b) / K`, where
-  `K = (2 (t + 2 (P + 1)) + 1)^d` (`exists_openAdj_le_sub_of_mem_shellSites`).
-* *The doubling search.* Edges are ordered pairs `(x, y)` of open neighbours with `x ∈ V` (the
-  initial site), weighted by their drop `|u x - u y|`; `e'` is near `e` when the initial site of
-  `e'` lies in the cube of sup radius `ρ` about that of `e`. After `k` moves the initial site lies
-  in `Q_{ρ k}(x₀)`. If `r + 2 (P + 1) + ρ n + 1 < t`, every edge reached within `n` moves has both
-  endpoints in `V ∖ Q_r(z)`, so its drop is at most `2 M(r)`. If moreover
-  `2 K M(r) < 2^n M(b)` (which follows from the passing condition `M(b) ≥ D^{-J} M(r)` for
-  `n ≍ log D`), the search stops after fewer than `n` moves at an edge `e_* = (x_*, y_*)` such
-  that every open bond of `V` with an endpoint in `Q_ρ(x_*)` has drop at most
-  `2 |u x_* - u y_*|`.
-* *Location.* `Q_ρ(x_*) ⊆ Q_{ρ n}(x₀)`, so `Q_ρ(x_*)` avoids `Q_r(z)`, hence `L u = 0` on
-  `V ∩ Q_ρ(x_*)`, and lies in `Q_b(z)` when `t + 2 (P + 1) + ρ n ≤ b`.
-* *Bypasses.* If a site `x ∈ V` is joined to `y` by an open path of length at most `B` inside
-  `Q_ρ(x_*)`, then `|u x - u y| ≤ 2 B |u x_* - u y_*|`.
+* The oscillation of `u` on the shell is at least `M(t) ≥ M(b)` (`shell_osc_ge`), so some open
+  bond `e₀ = (x₀, y₀)` of `V` within sup distance `2 (P + 1)` of the shell has drop
+  `|u x₀ - u y₀| ≥ M(b) / K`, where `K = (2 (t + 2 (P + 1)) + 1)^d`
+  (`exists_openAdj_le_sub_of_mem_shellSites`).
+* Iterate `doublingStep` from `e₀` on ordered pairs `(x, y)` of open neighbors with `x ∈ V`,
+  weighted by the drop `|u x - u y|`, where `e'` is near `e` when the first point of `e'` lies in
+  `Q_ρ` of that of `e`. If `r + 2 (P + 1) + ρ n + 1 < t`, every pair reached within `n` moves lies
+  in `V ∖ Q_r(z)`, so its drop is at most `2 M(r)`. If moreover `2 K M(r) < 2^n M(b)`, the
+  iteration stops after fewer than `n` moves at a pair `e_* = (x_*, y_*)` such that every open
+  bond of `V` with an endpoint in `Q_ρ(x_*)` has drop at most `2 |u x_* - u y_*|`.
+* `Q_ρ(x_*) ⊆ Q_{ρ n}(x₀)` avoids `Q_r(z)`, so `Δ u = 0` on `V ∩ Q_ρ(x_*)`, and it lies in
+  `Q_b(z)` when `t + 2 (P + 1) + ρ n ≤ b`.
 
-## Main statements
-
-* `latticeCube_subset_latticeCube_add`, `OpenAdj.mem_latticeCube_one`,
-  `shellNeighbourhood_subset_add`: cubes about points of cubes and shell neighbourhoods.
-* `abs_sub_le_of_walk`: drops along open paths are at most the length times the bond bound.
-* `exists_doubling_witness`: the witness edge of the doubling search in a passing layer.
+The main statement is `exists_doubling_witness`, with `abs_sub_le_of_walk` bounding the drop
+along an open path by its length times the bound on the bonds.
 -/
 
 open Filter Topology
@@ -58,7 +48,7 @@ theorem latticeCube_subset_latticeCube_add (hy : y ∈ latticeCube z N) :
   push_cast
   constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
 
-/-- An open neighbour of `x` lies in `Q_1(x)`. -/
+/-- An open neighbor of `x` lies in `Q_1(x)`. -/
 theorem OpenAdj.mem_latticeCube_one (h : OpenAdj ω x y) : y ∈ latticeCube x 1 := fun i => by
   exact_mod_cast h.abs_sub_apply_le_one i
 
@@ -74,7 +64,7 @@ end Cube
 /-! ### Drops along open paths -/
 
 /-- **Drops along open paths.** Let `Q` be a set of sites and `K ≥ 0` such that every open bond
-`(x, y)` of the infinite cluster with `x ∈ Q` carries a drop `|u x - u y| ≤ K`. If a site `x` of
+`(x, y)` of the infinite cluster with `x ∈ Q` has drop `|u x - u y| ≤ K`. If a site `x` of
 the infinite cluster is joined to `y` by an open path of length at most `B` with all its sites in
 `Q`, then `|u x - u y| ≤ B K`. -/
 theorem abs_sub_le_of_walk {Q : Set (Site d)} {u : Site d → ℝ} {K : ℝ} (hK₀ : 0 ≤ K)
@@ -96,25 +86,22 @@ theorem abs_sub_le_of_walk {Q : Set (Site d)} {u : Site d → ℝ} {K : ℝ} (hK
   rw [abs_le]
   constructor <;> linarith
 
-/-! ### The witness edge in a passing layer -/
+/-! ### The bond in a layer -/
 
 variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **The doubling search in a passing layer.** In dimension `d ≥ 2`, let `g` be the normalized
-Green function with `a > 0` satisfying `(dg)`, and `u` the potential of a neutral charge `f`
-carried by a finite set `S` of sites of the infinite cluster in `Q_r(z)`: `L u = f` on the
-infinite cluster and `u → 0` at infinity along it. Let `M(s) = sup_{V ∖ Q_s(z)} |u|`, assume the
-infinite cluster meets `Q_t(z)`, and that at every site `c` of the lattice shell
-`{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be pre-good and `T(c) ≤ P`. Let
-`ρ, n` be natural numbers, `K = (2 (t + 2 (P + 1)) + 1)^d`, and assume
-* `r + 2 (P + 1) + ρ n + 1 < t` and `t + 2 (P + 1) + ρ n ≤ b` (room for `n` moves of size `ρ`
-  between the shell and the boundaries of the layer);
-* `M(b) > 0` and `2 K M(r) < 2^n M(b)` (the passing condition with the budget of moves).
+/-- **A bond with a large drop.** Let `d ≥ 2`, let `g` be the Green function normalized at
+infinity, and let `u` be the potential of a neutral charge carried by a finite set `S` of sites of
+the infinite cluster in `Q_r(z)`, so that `-Δ u = f` on the infinite cluster and `u → 0` at
+infinity along it. Write `M(s) = sup_{V ∖ Q_s(z)} |u|`, and let `K = (2 (t + 2 (P + 1)) + 1)^d`.
+Assume that the minimal scale is at most `P` at every site of the lattice shell `{|c - z|_∞ = t}`,
+that `r + 2 (P + 1) + ρ n + 1 < t` and `t + 2 (P + 1) + ρ n ≤ b`, that `M(b) > 0`, and that
+`2 K M(r) < 2^n M(b)`.
 
 Then there is an open bond `(x_*, y_*)` of the infinite cluster such that `Q_ρ(x_*)` lies in
-`Q_b(z) ∖ Q_r(z)`, `L u = 0` on the infinite cluster in `Q_ρ(x_*)`,
+`Q_b(z) ∖ Q_r(z)`, `Δ u = 0` on the infinite cluster in `Q_ρ(x_*)`,
 `|u x_* - u y_*| ≥ M(b) / K`, and every open bond of the infinite cluster with an endpoint in
-`Q_ρ(x_*)` carries a drop at most `2 |u x_* - u y_*|`. -/
+`Q_ρ(x_*)` has drop at most `2 |u x_* - u y_*|`. -/
 theorem exists_doubling_witness (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hasym : HasGreenAsymptotics d a C ω g T)
     {S : Finset (Site d)} (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f u : Site d → ℝ}
@@ -150,7 +137,7 @@ theorem exists_doubling_witness (hd : 2 ≤ d) (ha : 0 < a)
   have hfar : ∀ y ∈ latticeCube x₀ (m + 1), y ∉ latticeCube z r := fun y hy =>
     notMem_latticeCube_of_mem_shellNeighbourhood (shellNeighbourhood_subset_add hx₀Q hy)
       (by omega)
-  -- The doubling search on the open bonds of the infinite cluster.
+  -- The iteration of `doublingStep` on the open bonds of the infinite cluster.
   let R : Site d × Site d → Site d × Site d → Prop := fun e e' =>
     e'.1 ∈ infiniteCluster ω ∧ OpenAdj ω e'.1 e'.2 ∧ e'.1 ∈ latticeCube e.1 ρ
   let δ : Site d × Site d → ℝ := fun e => |u e.1 - u e.2|
@@ -196,13 +183,13 @@ theorem exists_doubling_witness (hd : 2 ≤ d) (ha : 0 < a)
   · -- `Q_ρ(x_*) ⊆ Q_b(z)`.
     have h₁ := shellNeighbourhood_subset_add hx₀Q (hloc 0 (Nat.zero_le 1) y hy)
     exact latticeCube_mono htb (shellNeighbourhood_subset_latticeCube z t _ h₁)
-  · -- `L u = 0` on the infinite cluster in `Q_ρ(x_*)`.
+  · -- `Δ u = 0` on the infinite cluster in `Q_ρ(x_*)`.
     rw [hu x hx, hf x hx fun hxS => hout x hxQ (hSr x hxS)]
-  · -- The drop at the witness edge.
+  · -- The drop at `(x_*, y_*)`.
     have h1 : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
     have h0 : 0 ≤ δ (x₀, y₀') := abs_nonneg _
     exact hδ₀.trans (le_trans (by nlinarith) hgrow)
-  · -- Drops near the witness edge.
+  · -- Drops near `(x_*, y_*)`.
     rintro x y hxy hxV (hxQ | hyQ)
     · exact hstop (x, y) ⟨hxV, hxy, hxQ⟩
     · rw [abs_sub_comm]

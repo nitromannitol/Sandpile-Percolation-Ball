@@ -3,16 +3,16 @@ import SandpilePercolationBall.LocalDensity.TaylorPointForcing
 import SandpilePercolationBall.Continuum.CriticalSet
 
 /-!
-# The Taylor point: a strict interior gap with rational data
+# A strict maximum on a sphere with rational data
 
 Let `d ≥ 2`, `κ > 0`, let `O ⊆ ℝ^d` be open, and let `W` be `C¹` on `O` with `-κ ΔW = g` weakly on
 `O`, where `g` is measurable and bounded on `O` and the critical set `{X ∈ O : ∇W(X) = 0}` is
 null. Fix `lam`.
 
-**Theorem** (`exists_gap_point`). If `g ≠ lam` on a subset of `O` of positive measure, there are
-rational data `D : GapData d` — a sign `ε ∈ {1, -1}`, `β > 0`, a centre `X₀ ∈ ℚ^d`, a radius
-`ρ > 0`, a harmonic quadratic `P` with rational coefficients and `c_* > 0` — such that
-`B̄_ρ(X₀) ⊆ O`, `|∇W| ≥ 2 c_*` on `B̄_ρ(X₀)`, and, with `t = lam + ε β` and
+`exists_gap_point` is a form of Step 2 of Section 7.3. If `g ≠ lam` on a subset of `O` of positive
+measure, there are rational data `D : GapData d`: a sign `ε ∈ {1, -1}`, `β > 0`, a center
+`X₀ ∈ ℚ^d`, a radius `ρ > 0`, a harmonic quadratic `P` with rational coefficients and `c_* > 0`,
+such that `B̄_ρ(X₀) ⊆ O`, `|∇W| ≥ 2 c_*` on `B̄_ρ(X₀)`, and, with `t = lam + ε β` and
 `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)`,
 ```
   ε (W(Y) - P_t(Y)) + β ρ² / (8 d κ) ≤ ε (W(X₀) - P_t(X₀))   for all |Y - X₀| = ρ.
@@ -20,22 +20,21 @@ rational data `D : GapData d` — a sign `ε ∈ {1, -1}`, `β > 0`, a centre `X
 The data range over the countable type `GapData d`, so that almost sure statements about them
 can be made simultaneously for all data.
 
-**Corollary** (`exists_gap_point_of_not_isWeakPoissonSolution`). Under the hypotheses of the local
-density theorem (with the Green function and density inputs), if `W` does not solve
-`-κ ΔW = lam` weakly on `O`, then such data exist, for the density `g` of
-`exists_forcing_density`: indeed `g = lam` almost everywhere on `O` would make `W` a weak
-solution (`IsWeakLaplacianEqOn.isWeakPoissonSolution_of_ae_eq`).
+`exists_gap_point_of_not_isWeakPoissonSolution`: under the hypotheses of Theorem 3.3 (with the
+Green function and density inputs), if `W` does not solve `-κ ΔW = lam` weakly on `O`, then such
+data exist for the density `g` of `exists_forcing_density`. Indeed `g = lam` almost everywhere on
+`O` would make `W` a weak solution (`IsWeakLaplacianEqOn.isWeakPoissonSolution_of_ae_eq`).
 
 ## Proof
 
 Almost every point of `O` is a Lebesgue point of `g` (`ae_tendsto_average_abs_sub_ball`) and,
 the critical set being null, has `∇W ≠ 0`. Hence some such point `X̂ ∈ O` has `g(X̂) ≠ lam`. Let
 `ε` be the sign of `g(X̂) - lam`, `β` rational with `0 < 2β < |g(X̂) - lam|`, and `c_*` rational
-with `0 < 4 c_* < |∇W(X̂)|`; by continuity of `∇W`, `|∇W| > 2 c_*` on a ball `B_{r₀}(X̂)`.
+with `0 < 4 c_* < |∇W(X̂)|`. By continuity of `∇W`, `|∇W| > 2 c_*` on a ball `B_{r₀}(X̂)`.
 
 The second-order expansion at Lebesgue points (`exists_harmonic_quadratic_approx`) gives, for
 some `r < r₀`, a harmonic quadratic `Q` with `|W - Q + g(X̂) |X - X̂|² / (2dκ)| ≤ δ r²` on
-`B_r(X̂)`, `δ = β / (64 d κ)`. Choose a rational radius `ρ ∈ (r/2, 3r/4)`, a rational centre
+`B_r(X̂)`, `δ = β / (64 d κ)`. Choose a rational radius `ρ ∈ (r/2, 3r/4)`, a rational center
 `X₀` with `η = |X₀ - X̂|` small, and a rational harmonic quadratic `P` uniformly close to `Q` on
 `B_r(X̂)` (`IsHarmonicQuadratic.exists_ratQuadratic_abs_sub_le`). For `|Y - X₀| = ρ`, writing
 `|Y - X̂|² = ρ² + 2⟨Y - X₀, X₀ - X̂⟩ + η²`, the difference `ε (W - P_t)(X₀) - ε (W - P_t)(Y)` is
@@ -49,7 +48,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Rational data of a gap point: a sign `ε`, a rational `β`, the rational coordinates of a centre,
+/-- Rational data of a gap point: a sign `ε`, a rational `β`, the rational coordinates of a center,
 a rational radius, a harmonic quadratic with rational coefficients and a rational gradient
 bound `c_*`. -/
 structure GapData (d : ℕ) where
@@ -57,7 +56,7 @@ structure GapData (d : ℕ) where
   ε : ℤ
   /-- The gap parameter `β > 0`. -/
   β : ℚ
-  /-- The rational coordinates of the centre `X₀`. -/
+  /-- The rational coordinates of the center `X₀`. -/
   center : Fin d → ℚ
   /-- The radius `ρ`. -/
   radius : ℚ
@@ -78,7 +77,7 @@ namespace GapData
 
 variable (D : GapData d)
 
-/-- The centre `X₀ ∈ ℚ^d ⊆ ℝ^d`. -/
+/-- The center `X₀ ∈ ℚ^d ⊆ ℝ^d`. -/
 noncomputable def X₀ : Space d := ratPoint D.center
 
 /-- The radius `ρ`. -/
@@ -93,9 +92,9 @@ noncomputable def Pt (lam κ : ℝ) (X : Space d) : ℝ :=
 
 end GapData
 
-/-- The arithmetic of the gap. With `A = 2 d κ`, errors `a₁, a₂` (expansion) and `b₁, b₂`
-(approximation) at most `β r² / (32 A)`, a cross term `|I| ≤ ρ η` with `η (|g₀| + 1) ≤ β r / 16`,
-`r < 2ρ` and `2β < ε (g₀ - lam)`, the gap `β ρ² / (4A)` survives. -/
+/-- The arithmetic of the gap. With `A = 2 d κ`, errors `a₁, a₂` from the expansion and `b₁, b₂`
+from the approximation, each at most `β r² / (32 A)`, a cross term `|I| ≤ ρ η` with
+`η (|g₀| + 1) ≤ β r / 16`, `r < 2ρ` and `2β < ε (g₀ - lam)`, the gap `β ρ² / (4A)` survives. -/
 private lemma gap_arith {ε g₀ lam β A ρ r η I a₁ a₂ b₁ b₂ : ℝ}
     (hε : ε = 1 ∨ ε = -1) (hA : 0 < A) (hβ : 0 < β) (hρ : 0 < ρ) (hr0 : 0 < r)
     (hr : r < 2 * ρ) (hgap : 2 * β < ε * (g₀ - lam))
@@ -141,9 +140,9 @@ private lemma gap_arith {ε g₀ lam β A ρ r η I a₁ a₂ b₁ b₂ : ℝ}
       ring
     linarith
 
-/-- **The Taylor point.** Let `d ≥ 2`, `κ > 0`, `O` open, `W` of class `C¹` on `O` with
-`-κ ΔW = g` weakly on `O`, `g` measurable and bounded on `O`, and `{X ∈ O : ∇W(X) = 0}` null. If
-`g ≠ lam` on a subset of `O` of positive measure, then there are rational data `D` with
+/-- **A strict maximum on a sphere.** Let `d ≥ 2`, `κ > 0`, `O` open, `W` of class `C¹` on `O`
+with `-κ ΔW = g` weakly on `O`, `g` measurable and bounded on `O`, and `{X ∈ O : ∇W(X) = 0}`
+null. If `g ≠ lam` on a subset of `O` of positive measure, then there are rational data `D` with
 `ε ∈ {1, -1}`, `β, ρ, c_* > 0`, `B̄_ρ(X₀) ⊆ O`, the strict gap
 `ε (W - P_t)(Y) + β ρ² / (8 d κ) ≤ ε (W - P_t)(X₀)` on the sphere `|Y - X₀| = ρ`, where
 `t = lam + ε β` and `P_t(X) = P(X) + t (ρ² - |X - X₀|²) / (2 d κ)`, and `|∇W| ≥ 2 c_*` on
@@ -218,7 +217,7 @@ theorem exists_gap_point (hd : 2 ≤ d) {κ lam M : ℝ} (hκ : 0 < κ) {O : Set
     ((exists_harmonic_quadratic_approx hd hκ hO hW hc hgm hg hZO hleb δ hδ).and
       (Ioo_mem_nhdsGT hr₀)).exists
   obtain ⟨hr0, hrr₀⟩ := hr
-  -- rational radius, centre and polynomial
+  -- rational radius, center and polynomial
   obtain ⟨ρq, hρ₁, hρ₂⟩ := exists_rat_btwn (show r / 2 < 3 * r / 4 by linarith)
   set η₀ := min (r / 8) (β * r / (16 * (|g₀| + 1)))
   have hη₀ : 0 < η₀ := lt_min (by linarith) (by positivity)
@@ -305,9 +304,9 @@ theorem IsWeakLaplacianEqOn.isWeakPoissonSolution_of_ae_eq {κ lam : ℝ} {O : S
   · simp only [hφX, mul_zero]
   · rw [hX (hφO (subset_tsupport _ hφX))]
 
-/-- **The Taylor point under the hypotheses of the local density theorem.** Let the Green function
+/-- **A strict maximum on a sphere under the hypotheses of Theorem 3.3.** Let the Green function
 input hold with the conductivity `θ κ` and the density input with the density `θ`, `θ, κ > 0`,
-and let `v_k`, `W` satisfy the hypotheses of the local density theorem on the open set `O`. If
+and let `v_k`, `W` satisfy the hypotheses of Theorem 3.3 on the open set `O`. If
 `W` does not solve `-κ ΔW = lam` weakly on `O`, then there are rational data `D` with the strict
 gap and the gradient bound of `exists_gap_point`. -/
 theorem exists_gap_point_of_not_isWeakPoissonSolution (hd : 2 ≤ d) {θ κ lam : ℝ} (hθ : 0 < θ)

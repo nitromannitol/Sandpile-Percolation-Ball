@@ -3,44 +3,30 @@ import SandpilePercolationBall.LocalDensity.SimulNorms
 import SandpilePercolationBall.Green.LocalGradientChain
 
 /-!
-# The signal witness from the comparable scale
+# A bond with a drop comparable to all nearby drops
 
 Let `A_i` be the unions of annuli about the starts `Z`, with radii `D + i L₀ ≤ |x - z|_∞ ≤
 2 D - i L₀`, and `E_i` the finite set of open bonds of the infinite cluster `V` with an endpoint
-within sup distance `K` of `A_i` (`annulusBonds`); for a finite set `S ⊆ V`, a Green function `g`
+within sup distance `K` of `A_i` (`annulusBonds`). For a finite set `S ⊆ V`, a Green function `g`
 and `κ > 0`, let `N_i = N_{E_i}` be the norms `max (κ ‖f‖_∞) (max_{e ∈ E_i} |D_e G f|)`.
 
-* *The comparable scale.* Since `E_{i+1} ⊆ E_i` and the bonds of `E_0` are open bonds of `V`,
-  `(simul)` holds at some `i < I` for all charges of a space `𝒱` of dimension at most `r`
-  carried by `S`, provided `r log₂ ((κ + #S) / κ) < I`.
-* *The witness.* Let `N_i f ≤ c N_{i+1} f` and suppose the floor is dominated,
-  `κ ‖f‖_∞ < N_I f`, with `i < I`. Then `W = N_{i+1} f ≥ N_I f > κ ‖f‖_∞ ≥ 0`, so `W` is attained
-  by a bond `e₀ ∈ E_{i+1}`: `|D_{e₀} G f| = W`. Every open bond of `V` meeting the
-  `K`-neighbourhood of `A_i` is in `E_i` and carries a drop `|D_e G f| ≤ N_i f ≤ c W`. If
-  `ρ + K + 1 ≤ L₀`, the cube `Q_ρ` about the initial site `x₀` of `e₀` lies in `A_i`, since `x₀`
-  is within `K + 1` of `A_{i+1}`.
-* *Bypasses.* The `j`-th site of an open walk from `x` lies in `Q_j(x)`. Hence if `x ∈ A_i` and
-  the walk has length at most `B ≤ K`, all its bonds meet the `K`-neighbourhood of `A_i`, and the
-  potential changes along it by at most `B c W`.
-* *Bonds off the cluster.* The potential `G f` is only meaningful on `V`. Its restriction
-  `u = 1_V G f` has the same drops across open bonds of `V`, and zero drop across open bonds off
-  `V` (both endpoints of an open bond are in `V` or both are not), so the bounds hold for all
-  open bonds.
-* *The form of `(signal)`.* With `c = 32 (r + 1)`, `1 ≤ B ≤ K` and `P = 32 B (r + 1)`: the
-  witness drop is `W ≥ W / P`; every open bond with both endpoints at Euclidean distance less
-  than `ρ' ≤ ρ` from `x₀` has drop at most `P W` (a site at Euclidean distance `< ρ'` lies in
-  `Q_ρ(x₀)`); bypasses of length at most `B` from sites of `A_i` carry drops at most `P W`.
+By `exists_simul_index_simulNorm`, some `i < I` satisfies `N_i f ≤ c N_{i+1} f` for all charges
+`f` of a space `𝒱` of dimension at most `r` carried by `S`, with `c = 32 (r + 1)`, provided
+`r log₂ ((κ + #S) / κ) < I`. Let `κ ‖f‖_∞ < N_I f`. Then `W = N_{i+1} f ≥ N_I f > 0` is attained
+by a bond `e₀ ∈ E_{i+1}`: `|D_{e₀} G f| = W`. Every open bond of `V` meeting the
+`K`-neighborhood of `A_i` is in `E_i` and has drop `|D_e G f| ≤ N_i f ≤ c W`. If `ρ + K + 1 ≤ L₀`,
+the cube `Q_ρ` about the initial site `x₀` of `e₀` lies in `A_i`, since `x₀` is within `K + 1` of
+`A_{i+1}`. If `x ∈ A_i` is joined to `y` by an open walk of length at most `B ≤ K`, then
+`|u x - u y| ≤ B c W`, because the `j`-th site of the walk lies in `Q_j(x)`.
 
-## Main statements
+The potential `G f` is only meaningful on `V`. Its restriction `u = 1_V G f` has the same drops
+across open bonds of `V` and zero drop across open bonds off `V`, since both endpoints of an open
+bond are in `V` or both are not. So the bounds hold for all open bonds.
 
-* `exists_simul_index_annulusBonds`: the comparable scale for the norms of the annuli.
-* `bondDiff_indicator_infiniteCluster`, `abs_bondDiff_indicator_infiniteCluster_le`: drops of the
-  restriction to the infinite cluster.
-* `abs_sub_le_length_mul_of_walk_latticeCube`, `abs_sub_le_of_walk_of_mem_annulusUnion`: drops
-  along short open walks.
-* `exists_witness_of_simulNorm_le`: the witness bond and the drops near it.
-* `exists_signal_of_simul`: the upper bound in `(signal)` and the witness drop, in the form used
-  by `exists_abs_bondDiff_sub_inner_le_rpow`.
+`exists_signal_of_simul` states the result with `P = 32 B (r + 1)` for `1 ≤ B ≤ K`: the drop of
+`e₀` is `W ≥ W / P`, every open bond with both endpoints at Euclidean distance less than `ρ' ≤ ρ`
+from `x₀` has drop at most `P W`, and `u` changes by at most `P W` along every open walk of
+length at most `B` from a site of `A_i`. It is used by `exists_abs_bondDiff_sub_inner_le_rpow`.
 -/
 
 open Module
@@ -85,18 +71,18 @@ theorem abs_bondDiff_indicator_infiniteCluster_le {M : ℝ} (hM : 0 ≤ M) (he :
 
 end Indicator
 
-/-! ### The comparable scale for the annuli -/
+/-! ### The norms of the annuli -/
 
 section Simul
 
 variable {a : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {S : Finset (Site d)} {κ : ℝ≥0}
   {Z : Finset (Site d)} {D L₀ K : ℕ}
 
-/-- **The comparable scale for the annuli.** Let `d ≥ 2`, `a > 0`, `g` the normalized Green
-function, `S` a finite set of sites of the infinite cluster, `𝒱` a real vector space of charges
-vanishing off `S` with `finrank 𝒱 ≤ r`, and `κ > 0`. Let `E_i` be the open bonds of the infinite
-cluster meeting the `K`-neighbourhood of the annuli `A_i`. If `r log₂ ((κ + #S) / κ) < I`, then
-some `i < I` satisfies `N_{E_i} f ≤ 32 (r + 1) N_{E_{i+1}} f` for every `f ∈ 𝒱`. -/
+/-- Let `d ≥ 2`, let `g` be the Green function normalized at infinity, `S` a finite set of sites
+of the infinite cluster, `𝒱` a real vector space of charges vanishing off `S` with
+`finrank 𝒱 ≤ r`, and `κ > 0`. Let `E_i` be the open bonds of the infinite cluster meeting the
+`K`-neighborhood of the annuli `A_i`. If `r log₂ ((κ + #S) / κ) < I`, then some `i < I` satisfies
+`N_{E_i} f ≤ 32 (r + 1) N_{E_{i+1}} f` for every `f ∈ 𝒱`. -/
 theorem exists_simul_index_annulusBonds (hd : 2 ≤ d) (ha : 0 < a)
     (hg : IsNormalizedGreenFunction d a ω g) (hS : (S : Set (Site d)) ⊆ infiniteCluster ω)
     {𝒱 : Submodule ℝ (Site d → ℝ)} (h𝒱 : ∀ f ∈ 𝒱, ∀ y ∉ S, f y = 0) (hκ : 0 < κ) {I r : ℕ}
@@ -178,14 +164,14 @@ theorem abs_bondDiff_indicator_le_simulNorm {i : ℕ} {f : Site d → ℝ} {e : 
   abs_bondDiff_indicator_infiniteCluster_le (apply_nonneg _ _) he fun heV =>
     abs_bondDiff_le_simulNorm (mem_annulusBonds.2 ⟨he, heV, hx⟩)
 
-/-- **The witness bond.** Let `N_i = N_{E_i}` be the norms of the annuli, `i < I`, and `f` a
-charge with `N_i f ≤ c N_{i+1} f` whose floor is dominated, `κ ‖f‖_∞ < N_I f`. Put
-`W = N_{i+1} f` and `u = 1_V G f`. If `ρ + K + 1 ≤ L₀` and `B ≤ K`, there is a bond
+/-- **A bond with a large drop.** Let `N_i = N_{E_i}` be the norms of the annuli, `i < I`, and `f`
+a charge with `N_i f ≤ c N_{i+1} f` and `κ ‖f‖_∞ < N_I f`. Put `W = N_{i+1} f` and
+`u = 1_V G f`. If `ρ + K + 1 ≤ L₀` and `B ≤ K`, there is a bond
 `e₀ ∈ E_{i+1}` (open, with initial site `x₀` in `V`) such that
 * `Q_ρ(x₀) ⊆ A_i`;
 * `W > 0` and `|D_{e₀} u| = W`;
-* every open bond with an endpoint within sup distance `K` of `A_i` has `|D_e u| ≤ c W`;
-* in particular every open bond with an endpoint in `Q_ρ(x₀)` has `|D_e u| ≤ c W`;
+* every open bond with an endpoint within sup distance `K` of `A_i` has `|D_e u| ≤ c W`, in
+  particular every open bond with an endpoint in `Q_ρ(x₀)`;
 * if `x ∈ A_i` is joined to `y` by an open walk of length at most `B`, then
   `|u x - u y| ≤ B c W`. -/
 theorem exists_witness_of_simulNorm_le {i I ρ B : ℕ} {c W : ℝ} {f u : Site d → ℝ}
@@ -239,15 +225,15 @@ theorem mem_latticeCube_of_dist_lt {x x₀ : Site d} {ρ : ℕ} {ρ' : ℝ} (hρ
   have h := (abs_sub_apply_le_dist x x₀ k).trans (hx.le.trans hρ)
   exact_mod_cast h
 
-/-- **`(signal)` from the comparable scale.** Let `N_i = N_{E_i}` be the norms of the annuli,
-`𝒱` a space of charges with `N_i f ≤ 32 (r + 1) N_{i+1} f` for all `f ∈ 𝒱`, `i < I`, and let
-`f ∈ 𝒱` have its floor dominated, `κ ‖f‖_∞ < N_I f`. Put `W = N_{i+1} f`, `u = 1_V G f`, and
+/-- **A bond with a drop comparable to nearby drops.** Let `N_i = N_{E_i}` be the norms of the
+annuli, `𝒱` a space of charges with `N_i f ≤ 32 (r + 1) N_{i+1} f` for all `f ∈ 𝒱`, `i < I`, and
+let `f ∈ 𝒱` satisfy `κ ‖f‖_∞ < N_I f`. Put `W = N_{i+1} f`, `u = 1_V G f`, and
 `P = 32 B (r + 1)` with `1 ≤ B ≤ K`. If `ρ + K + 1 ≤ L₀` and `ρ' ≤ ρ`, there is an open bond
 `e₀` of `V` with initial site `x₀`, such that `Q_ρ(x₀) ⊆ A_i`, `W > 0`,
-* the witness drop is `|D_{e₀} u| = W ≥ W / P`;
+* the drop of `e₀` is `|D_{e₀} u| = W ≥ W / P`;
 * every open bond with both endpoints at Euclidean distance less than `ρ'` from `x₀` has
   `|D_e u| ≤ P W`;
-* if `x ∈ A_i` is joined to `y` by an open walk of length at most `B` (a bypass), then
+* if `x ∈ A_i` is joined to `y` by an open walk of length at most `B`, then
   `|u x - u y| ≤ P W`. -/
 theorem exists_signal_of_simul {𝒱 : Submodule ℝ (Site d → ℝ)} {i I r ρ B : ℕ} {ρ' W : ℝ}
     {f u : Site d → ℝ} (hiI : i < I) (hρ : ρ + K + 1 ≤ L₀) (hρ' : ρ' ≤ ρ) (hB : 1 ≤ B)

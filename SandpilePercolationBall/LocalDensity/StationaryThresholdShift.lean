@@ -4,7 +4,7 @@ import SandpilePercolationBall.Sandpile.Torsion
 import SandpilePercolationBall.Percolation.ErgodicLocal
 
 /-!
-# Translation covariance of the Laplacian, the torsion function and coordinate lifts
+# Translation covariance of the Laplacian, the torsion function and harmonic coordinates
 
 The shifted configuration `shiftConfig v ω` reads the bond at the site `x` from the bond of `ω`
 at the site `x + v`. The objects attached to the open graph are therefore transported along the
@@ -12,17 +12,15 @@ translation `x ↦ x + v`: a function `h` on the sites of `ω` corresponds to th
 `y ↦ h (y + v)` on the sites of `shiftConfig v ω`, and the ball about `z` for the shifted
 configuration corresponds to the ball about `z + v` for `ω`.
 
-## Main statements
-
 * `laplacian_shiftConfig`: the Laplacian of the shifted configuration applied to the translated
   function is the translated Laplacian.
 * `mem_clusterBall_shiftConfig`: membership in the cluster balls of the shifted configuration.
 * `torsion_shiftConfig`: the torsion function of the cluster ball of the shifted configuration
   about `z` is the translate of the torsion function of the cluster ball of `ω` about `z + v`.
 * `ballSup_shiftConfig`: the suprema `N_s` over cluster balls are translation covariant.
-* `isCoordinateLift_shiftConfig_iff`: `y ↦ Φ (y + v)` is a coordinate lift of the shifted
-  configuration at the center `z` if and only if `Φ` is a coordinate lift of `ω` at the center
-  `z + v`.
+* `isCoordinateLift_shiftConfig_iff`: `y ↦ Φ (y + v)` is a harmonic coordinate of the shifted
+  configuration at the center `z` if and only if `Φ` is a harmonic coordinate of `ω` at the
+  center `z + v`.
 -/
 
 open Asymptotics Filter
@@ -83,9 +81,9 @@ theorem ballSup_coord_sub_shiftConfig (v z : Site d) (ω : Config d) (Φ : Site 
   funext y
   rw [toEuclidean_add, toEuclidean_add, add_sub_add_right_eq_sub]
 
-/-- **Translation covariance of coordinate lifts.** The translate `y ↦ Φ (y + v)` is a coordinate
-lift of the shifted configuration `shiftConfig v ω` at the center `z` if and only if `Φ` is a
-coordinate lift of `ω` at the center `z + v`. -/
+/-- **Translation covariance of harmonic coordinates.** The translate `y ↦ Φ (y + v)` is a
+harmonic coordinate of the shifted configuration `shiftConfig v ω` at the center `z` if and only
+if `Φ` is a harmonic coordinate of `ω` at the center `z + v`. -/
 theorem isCoordinateLift_shiftConfig_iff {v z : Site d} {ω : Config d}
     {Φ : Site d → Space d} :
     IsCoordinateLift (shiftConfig v ω) z (fun y => Φ (y + v)) ↔ IsCoordinateLift ω (z + v) Φ := by

@@ -10,7 +10,7 @@ closure lies in `O` satisfies `a |B| ≤ ∫_B σ ≤ b |B|`, then `a ≤ σ ≤
 `σ` over the balls `B_r(X)` tend to `σ(X)`, and they lie in `[a, b]` for small `r`.
 
 The file also records the volume of balls, `|B_r(c)| = r^d |B_1(0)|` (`measureReal_ball_eq`), and
-a Lipschitz cut-off equal to one on `B̄_r(c)` and vanishing outside `B_s(c)`
+a Lipschitz cutoff equal to one on `B̄_r(c)` and vanishing outside `B_s(c)`
 (`exists_lipschitzWith_cutoff`).
 -/
 
@@ -30,7 +30,7 @@ theorem measureReal_ball_eq (c : Space d) {r : ℝ} (hr : 0 < r) :
 theorem measureReal_ball_pos (c : Space d) {r : ℝ} (hr : 0 < r) : 0 < volume.real (ball c r) :=
   ENNReal.toReal_pos (measure_ball_pos volume c hr).ne' measure_ball_lt_top.ne
 
-/-- **A Lipschitz cut-off.** For `0 ≤ r < s` there is a Lipschitz function with values in
+/-- **A Lipschitz cutoff.** For `0 ≤ r < s` there is a Lipschitz function with values in
 `[0, 1]`, equal to one on `B̄_r(c)` and vanishing outside `B_s(c)`. -/
 theorem exists_lipschitzWith_cutoff (c : Space d) {r s : ℝ} (hrs : r < s) :
     ∃ (φ : Space d → ℝ) (L : NNReal), LipschitzWith L φ ∧ (∀ X, 0 ≤ φ X ∧ φ X ≤ 1) ∧

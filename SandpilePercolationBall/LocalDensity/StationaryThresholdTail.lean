@@ -5,25 +5,23 @@ import SandpilePercolationBall.Percolation.DensityThreshold
 /-!
 # Tails of the local failures at the origin
 
-The stationary thresholds of the local density argument are built from two local inputs at the
+The stationary minimal scale of the local density argument is built from two local inputs at the
 origin, tested at every scale `s` beyond a dyadic level `2^k`:
 
-* the density estimate (ii) at scale `s` for tests supported in the scaled ball of radius `10`
-  (`HasDensityAt`);
-* the Green thresholds `T(y) = max (M(y), 1)` of the estimate `(dg)` are at most `s^μ` at the
-  sites `y` within distance `10 (s + 1)` of the origin, for a fixed exponent `μ > 0`.
+* the density estimate of Lemma 2.1(c) at scale `s` for tests supported in the scaled ball of
+  radius `10` (`HasDensityAt`);
+* the minimal scales `T(y) = max (M(y), 1)` of the estimate (2.4) are at most `s^μ` at the sites
+  `y` within distance `10 (s + 1)` of the origin, for a fixed exponent `μ > 0`.
 
 Both failures have stretched exponential tails in `2^k`, so their (outer) probabilities are at
-most `A 2^{-m k}` for every fixed `m`. For the Green thresholds this is a union bound over the
+most `A 2^{-m k}` for every fixed `m`. For the minimal scales this is a union bound over the
 dyadic levels `j ≥ k` and over the `O(2^{d j})` sites of the ball of radius `10 (2^{j+1} + 1)`,
 using the tail `ℙ(M(y) ≥ R) ≤ C exp(-R^c / C)` of Dario and Gu at each site. The scales `M(y)`
-are not asserted to be measurable: all bounds are for the outer measure.
-
-## Main results
+are not asserted to be measurable, and all bounds are for the outer measure.
 
 * `exists_greenThreshold`: the Green function estimate of Dario and Gu, with the random scales
-  `M(y)` and their tails made explicit: almost surely a normalized Green function exists, and
-  every normalized Green function satisfies `(dg)` beyond the thresholds `max (M(y), 1)`.
+  `M(y)` and their tails made explicit: almost surely a Green function normalized at infinity
+  exists, and every such Green function satisfies (2.4) beyond the scales `max (M(y), 1)`.
 * `exists_pow_mul_exp_neg_rpow_le`: `x^m exp(-x^c / A)` is bounded on `[1, ∞)`.
 * `exists_measure_densityFailure_le`, `exists_measure_greenFailure_le`: the outer probabilities
   of the two failures beyond the scale `2^k` are at most `A (2^{-(m+1)})^k`.
@@ -35,13 +33,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The Green thresholds -/
+/-! ### The minimal scales of the Green function -/
 
-/-- **Green thresholds with tails.** Given the Green function estimate of Dario and Gu in
-dimension `d ≥ 2`, there are constants `Cg, c > 0` and random scales `M(y)` with
+/-- **Minimal scales of the Green function, with tails.** Given the Green function estimate of
+Dario and Gu in dimension `d ≥ 2`, there are constants `Cg, c > 0` and random scales `M(y)` with
 `ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)`, such that almost surely a Green function of the infinite
 cluster normalized at infinity by `Γ` exists (for the conductivity `a = θ κ`), and every such
-Green function satisfies `(dg)` with constant `Cg` beyond the thresholds `max (M(y), 1)`. -/
+Green function satisfies (2.4) with constant `Cg` beyond the scales `max (M(y), 1)`. -/
 theorem exists_greenThreshold (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hgreen : GreenFunctionEstimate d p κ) :
     ∃ (Cg c : ℝ) (M : Site d → Config d → ℝ), 0 < Cg ∧ 0 < c ∧
@@ -201,7 +199,7 @@ private lemma ncard_ball_level_le (j : ℕ) :
   rw [pow_succ]
   linarith
 
-/-- **Tail of the Green threshold failures.** Let `M(y)` be random scales with
+/-- **Tail of the failures of the minimal scales.** Let `M(y)` be random scales with
 `ℙ(M(y) ≥ R) ≤ Cg exp(-R^c / Cg)` and `μ > 0`. The outer probability that
 `s^μ < max (M(y), 1)` for some scale `s ≥ 2^k` and some site `y` within distance `10 (s + 1)` of
 the origin is at most `A (2^{-(m+1)})^k`. -/

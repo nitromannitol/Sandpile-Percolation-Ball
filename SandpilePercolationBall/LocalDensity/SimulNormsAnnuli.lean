@@ -3,37 +3,17 @@ import SandpilePercolationBall.Percolation.Uniqueness
 /-!
 # Nested annuli about the starts of a list
 
-Let `Z` be a finite set of sites (the starts), `D, L₀` positive integers and `i` an integer.
+Let `Z` be a finite set of sites, the starts, let `D, L₀` be positive integers and `i` an integer.
 The set `A_i` is the union over `z ∈ Z` of the sup-norm annuli
-`{x : D + i L₀ ≤ |x - z|_∞ ≤ 2 D - i L₀}`.
+`{x : D + i L₀ ≤ |x - z|_∞ ≤ 2 D - i L₀}`. Then `A_{i+1} ⊆ A_i`, and the cube `Q_{L₀}(x)` of every
+`x ∈ A_{i+1}` lies in `A_i`. A site `x` within sup distance `ρ` of a start `z₀`, with `ρ + K < D`,
+is at sup distance more than `K` from every `A_i` if every other start is at sup distance more
+than `2 D + K + ρ` from `z₀`.
 
-* *Nesting.* `A_{i+1} ⊆ A_i`; more precisely, the cube `Q_{L₀}(x)` of every `x ∈ A_{i+1}` lies
-  in `A_i`, since moving by at most `L₀` in sup norm changes `|x - z|_∞` by at most `L₀`.
-* *Avoidance.* If `x` lies within sup distance `ρ` of a start `z₀`, with `ρ + K < D`, and every
-  other start is at sup distance more than `2 D + K + ρ` from `z₀`, then `x` is at sup distance
-  more than `K` from every `A_i`. Indeed the annuli about `z₀` have inner radius at least `D`,
-  and those about the other starts lie in their cubes of radius `2 D`.
-* *Bonds.* `E_i` is the set of open bonds with initial site in the infinite cluster `V` and an
-  endpoint within sup distance `K` of `A_i`. It is finite, since `A_i` lies in the cubes of
-  radius `2 D` about the starts, and decreasing in `i`. If `e₀ ∈ E_{i+1}`, then its initial site
-  `x₀` lies within `K + 1` of `A_{i+1}`, so `Q_ρ(x₀) ⊆ A_i` when `ρ + K + 1 ≤ L₀`, and every
-  open bond of `V` with an endpoint in `Q_ρ(x₀)` belongs to `E_i`.
-
-## Main definitions
-
-* `annulusUnion Z D L₀ i`: the union `A_i` of the annuli about the starts.
-* `annulusNbhd Z D L₀ K i`: the sites within sup distance `K` of `A_i`.
-* `annulusBonds ω Z D L₀ K i`: the finite set `E_i` of open bonds of `V` meeting
-  `annulusNbhd Z D L₀ K i`.
-
-## Main statements
-
-* `annulusUnion_succ_subset`, `annulusUnion_anti`: the annuli decrease.
-* `latticeCube_subset_annulusUnion`: `Q_{L₀}(x) ⊆ A_i` for `x ∈ A_{i+1}`.
-* `notMem_annulusNbhd`: sites near a start avoid the neighbourhoods of all annuli.
-* `annulusBonds_succ_subset`, `annulusBonds_anti`: the bonds decrease.
-* `latticeCube_subset_annulusUnion_of_mem_annulusBonds`,
-  `mem_annulusBonds_of_mem_annulusBonds_succ`: the neighbourhood of a bond of `E_{i+1}`.
+Let `E_i` be the set of open bonds with initial site in the infinite cluster `V` and an endpoint
+within sup distance `K` of `A_i`. It is finite and decreasing in `i`. If `e₀ ∈ E_{i+1}`, then
+`Q_ρ(x₀) ⊆ A_i` for its initial site `x₀` when `ρ + K + 1 ≤ L₀`, and every open bond of `V` with
+an endpoint in `Q_ρ(x₀)` belongs to `E_i`.
 -/
 
 namespace SandpileBall
@@ -87,12 +67,12 @@ theorem annulusUnion_subset_annulusNbhd (i : ℕ) :
     annulusUnion Z D L₀ i ⊆ annulusNbhd Z D L₀ K i :=
   fun x hx => ⟨x, hx, center_mem_latticeCube x K⟩
 
-/-- The neighbourhoods decrease: `annulusNbhd … (i + 1) ⊆ annulusNbhd … i`. -/
+/-- The neighborhoods decrease: `annulusNbhd … (i + 1) ⊆ annulusNbhd … i`. -/
 theorem annulusNbhd_succ_subset (i : ℕ) :
     annulusNbhd Z D L₀ K (i + 1) ⊆ annulusNbhd Z D L₀ K i :=
   fun _ ⟨a, ha, hxa⟩ => ⟨a, annulusUnion_succ_subset i ha, hxa⟩
 
-/-- The `K`-neighbourhood of `A_i` lies in the cubes of radius `2 D + K` about the starts. -/
+/-- The `K`-neighborhood of `A_i` lies in the cubes of radius `2 D + K` about the starts. -/
 theorem annulusNbhd_subset (i : ℕ) :
     annulusNbhd Z D L₀ K i ⊆ ⋃ z ∈ Z, latticeCube z (2 * D + K) := by
   rintro x ⟨a, ⟨z, hz, hle, -⟩, hxa⟩
@@ -132,7 +112,7 @@ theorem notMem_annulusNbhd {z₀ x : Site d} {ρ : ℕ} (hρK : ρ + K < D)
 
 end Annuli
 
-/-! ### The bonds meeting the neighbourhoods of the annuli -/
+/-! ### The bonds meeting the neighborhoods of the annuli -/
 
 section Bonds
 
@@ -144,7 +124,7 @@ def annulusBondSet (ω : Config d) (Z : Finset (Site d)) (D L₀ K i : ℕ) : Se
   {e | ω e = true ∧ e.1 ∈ infiniteCluster ω ∧
     (e.1 ∈ annulusNbhd Z D L₀ K i ∨ e.1 + unitVec e.2 ∈ annulusNbhd Z D L₀ K i)}
 
-/-- The bonds meeting the `K`-neighbourhood of `A_i` form a finite set. -/
+/-- The bonds meeting the `K`-neighborhood of `A_i` form a finite set. -/
 theorem annulusBondSet_finite (ω : Config d) (Z : Finset (Site d)) (D L₀ K i : ℕ) :
     (annulusBondSet ω Z D L₀ K i).Finite := by
   refine ((Set.Finite.biUnion Z.finite_toSet fun z _ => finite_latticeCube z (2 * D + K + 1)).prod
@@ -187,7 +167,7 @@ theorem annulusBonds_succ_subset (i : ℕ) :
 theorem annulusBonds_anti : Antitone (annulusBonds ω Z D L₀ K) :=
   antitone_nat_of_succ_le annulusBonds_succ_subset
 
-/-- **The neighbourhood of a bond of `E_{i+1}` lies in `A_i`.** If `e₀ ∈ E_{i+1}` and
+/-- **The neighborhood of a bond of `E_{i+1}` lies in `A_i`.** If `e₀ ∈ E_{i+1}` and
 `ρ + K + 1 ≤ L₀`, then the cube `Q_ρ` about the initial site of `e₀` lies in `A_i`. -/
 theorem latticeCube_subset_annulusUnion_of_mem_annulusBonds {i ρ : ℕ} {e₀ : Bond d}
     (he₀ : e₀ ∈ annulusBonds ω Z D L₀ K (i + 1)) (hρ : ρ + K + 1 ≤ L₀) :

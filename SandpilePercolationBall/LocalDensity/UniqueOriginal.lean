@@ -2,33 +2,27 @@ import SandpilePercolationBall.Green.JetsLift
 import SandpilePercolationBall.LocalDensity.UniqueOriginalJets
 
 /-!
-# Uniqueness of the original after deleting one chosen bond
+# Two configurations with the same graph after closing a chosen bond
 
-Section 6 of the proof: after deleting one chosen bond, given the class and the resulting graph,
-there cannot be two originals. If there were two, with killed solutions `w` (the reference, with
-the smaller `A`) and `w'`, then on the reference cluster
+After closing one chosen bond, given the class and the resulting graph, there cannot be two
+configurations (compare Lemmas 4.11 and 4.13). If there were two, with potentials `w` (the
+reference, with the smaller `A`) and `w'`, then on the reference cluster
 
-  `L (w' - w) = c₁ b_{e₁} + c₂ b_{e₂} + h`,   `h = h'_out - h_out`,   `|c₂| ≥ D^{-3d} A'`,
+  `-Δ (w' - w) = c₁ b_{e₁} + c₂ b_{e₂} + h`,   `h = h'_out - h_out`,   `|c₂| ≥ D^{-3d} A'`,
 
-with `w' - w` finitely supported (`IsDipoleRelation`), and `|h| ≤ 16 d D^{-J} A'` on the exit
-sets of the cube `Q_b`, which have at most `C D^{d - 1} ≤ C D^d` sites. Pair the relation with the
-reference linear lift minus its value at `x₁` and with the trace-free quadratic lifts `Q_H`
-centred at `x₁`, divided by `D` and `D²` respectively (`IsDipoleRelation.false_of_jets_le`).
-The left side gives zero, the dipoles together give at least `c D^{-3d-3} A'` by `(jets)`
-(`jets_equiv_of_isLift`), and the exterior terms at most `C D^{d - J} A'`. This is impossible for
-`J ≥ 4 d + 4` and `D` large.
+with `w' - w` finitely supported (`IsDipoleRelation`), and `|h| ≤ 16 d D^{-J} A'` on the
+boundaries of the cube `Q_b`, which have at most `C D^{d - 1} ≤ C D^d` sites. Pair the relation
+with the harmonic coordinates minus their value at `x₁` and with the lifts `Q_H` of the trace-free
+quadratics centered at `x₁`, divided by `D` and `D²` respectively
+(`IsDipoleRelation.false_of_jets_le`). The left side gives zero, the two charges together give at
+least `c D^{-3d-3} A'` by Definition 4.2 (`jets_equiv_of_isLift`), and the terms on the boundary
+at most `C D^{d - J} A'`. This is impossible for `J ≥ 4 d + 4` and `D` large.
 
-The normalized lifts are bounded by the lift approximation on a ball `B_R(x₁)` containing the
-support of `h`, with `T₀ ≤ R ≤ K₃ D`: `|Φ - Φ(x₁)| ≤ (1 + 2 C) R` for the coordinate lift `Φ`
+The normalized lifts are bounded by the approximation on a ball `B_R(x₁)` containing the
+support of `h`, with `T₀ ≤ R ≤ K₃ D`: `|Φ - Φ(x₁)| ≤ (1 + 2 C) R` for the harmonic coordinates `Φ`
 (`IsLift.norm_coordinateLift_sub_le_mul`) and `|Q_H| ≤ (1 + C) R² / 2`
-(`IsHomLift.abs_quadraticPoly_le_mul_sq`).
-
-## Main results
-
-* `IsLift.norm_coordinateLift_sub_le_mul`, `IsHomLift.abs_quadraticPoly_le_mul_sq`: bounded
-  normalized lifts.
-* `unique_original_of_deletion`: two dipoles with `|c₂| ≥ D^{-3d} A'` cannot balance an exterior
-  term of size `D^{-J} A'`.
+(`IsHomLift.abs_quadraticPoly_le_mul_sq`). The main result is `unique_original_of_deletion`: two
+charges with `|c₂| ≥ D^{-3d} A'` cannot balance a term of size `D^{-J} A'` on the boundary.
 -/
 
 open InnerProductSpace
@@ -37,9 +31,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Bounded normalized lifts -/
+/-! ### Bounded lifts -/
 
-/-- **Normalized linear lifts are bounded.** If `Φ` is the coordinate lift built from lifts at the
+/-- **Linear lifts are bounded.** If `Φ` are the harmonic coordinates built from lifts at the
 center `z` (`IsLift ω z T₀ C 1 L`), `1 ≤ R`, `T₀ ≤ R` and `x ∈ V ∩ B_R(z)`, then
 `|Φ(x) - Φ(z)| ≤ (1 + 2 C) R`. -/
 theorem IsLift.norm_coordinateLift_sub_le_mul {ω : Config d} {z x : Site d} {T₀ C R : ℝ}
@@ -78,8 +72,8 @@ theorem IsLift.norm_coordinateLift_sub_le_mul {ω : Config d} {z x : Site d} {T�
   · rw [sq] at key
     exact le_of_mul_le_mul_left key hpos
 
-/-- **Normalized quadratic lifts are bounded.** If `Q_H` is the lift of `X ↦ ⟪X, H X⟫ / 2`
-centred at `z` (`IsHomLift ω z T₀ C (1/8) 2 L₂`), `H` trace-free symmetric of operator norm at
+/-- **Quadratic lifts are bounded.** If `Q_H` is the lift of `X ↦ ⟪X, H X⟫ / 2`
+centered at `z` (`IsHomLift ω z T₀ C (1/8) 2 L₂`), `H` trace-free symmetric of operator norm at
 most one, `C ≥ 0`, `1 ≤ R`, `T₀ ≤ R` and `x ∈ V ∩ B_R(z)`, then `|Q_H(x)| ≤ (1 + C) R² / 2`. -/
 theorem IsHomLift.abs_quadraticPoly_le_mul_sq {ω : Config d} {z x : Site d} {T₀ C R : ℝ}
     {L₂ : homHarmonicPolys d 2 →ₗ[ℝ] (Site d → ℝ)} (hQ : IsHomLift ω z T₀ C (1 / 8) 2 L₂)
@@ -115,13 +109,13 @@ private theorem dist_toEuclidean_add_unitVec_le (x : Site d) (i : Fin d) :
   rw [dist_eq_norm, toEuclidean_add, add_sub_cancel_left, h]
   simp
 
-/-! ### Uniqueness of the original -/
+/-! ### Two configurations with the same graph -/
 
-/-- **Uniqueness of the original after deleting one chosen bond.** Let `d ≥ 2` and
-`L v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing off a set `A` of sites of the
+/-- **Two configurations cannot give the same graph after closing a chosen bond.** Let `d ≥ 2` and
+`-Δ v = c₁ b_{e₁} + c₂ b_{e₂} + h` on `B`, with `v` vanishing off a set `A` of sites of the
 infinite cluster `V`, and the endpoints `x_i, y_i = x_i + e` of the bonds `e_i` in `V`. At `x₁`
-let `IsLift ω x₁ T₀ C 1 L` with coordinate lift `Φ`, and let `Q_H` be the lifts of
-`X ↦ ⟪X, H X⟫ / 2` centred at `x₁` (`IsHomLift ω x₁ T₀ C (1/8) 2 L₂`); at `x₂` let
+let `IsLift ω x₁ T₀ C 1 L` with harmonic coordinates `Φ`, and let `Q_H` be the lifts of
+`X ↦ ⟪X, H X⟫ / 2` centered at `x₁` (`IsHomLift ω x₁ T₀ C (1/8) 2 L₂`); at `x₂` let
 `IsLift ω x₂ T₀ C 1 L'` and `IsHomLift ω x₂ T₀ C (1/8) 2 L₂'`, with `T₀ > 1`. Let
 `ξ_i = Φ(x_i) - Φ(y_i)`, `s = |x₂ - x₁|` with `T₀ ≤ s ≤ K D`, and with `K₀ = 4 C³ + 8 C² + C + 1`
 suppose `12 K₀ T₀² ≤ s |ξ₁|` and `12 K₀ (|ξ₂| s^{1 - 1/8} + T₀²) ≤ s |ξ₂|`. Suppose that `h` is

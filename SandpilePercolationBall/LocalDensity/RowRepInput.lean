@@ -2,40 +2,23 @@ import SandpilePercolationBall.LocalDensity.DetLower
 import SandpilePercolationBall.LocalDensity.ProtectMoment
 
 /-!
-# The estimate (massmoment)
+# Integer charges with a compact potential
 
-Let `V = infiniteCluster ω` and `L = laplacian ω`. An integer charge `f : ℤ^d → ℤ` is *compactly
-representable* (`IsCompactCharge ω f`) if `f = L w` at every site for a finitely supported real
-`w` vanishing off `V`. For a charge vanishing off a finite set `S` this is membership of its
-restriction in `compactLattice ω S`. For a neutral charge carried by a finite set `S ⊆ V` and the
-Green function `g` of `V` normalized at infinity, it is finiteness of the support on `V` of the
-Green potential `G f = ∑_{y ∈ S} g(·, y) f(y)`: a decaying solution of `L u = f` on `V` is unique,
-so `G f` is a compact representation when one exists.
+Let `V = infiniteCluster ω`. An integer charge `f : ℤ^d → ℤ` has a compact potential
+(`IsCompactCharge ω f`) if `-Δ w = f` at every site for a finitely supported real `w` vanishing
+off `V`. For a charge vanishing off a finite set `S` this is membership of its restriction in
+`compactLattice ω S`. For a neutral charge carried by a finite set `S ⊆ V`, it holds if and only
+if the potential `G f = ∑_{y ∈ S} g(·, y) f(y)` has finite support on `V`, where `g` is the Green
+function of `V` normalized at infinity. A decaying solution of `-Δ u = f` on `V` is unique.
 
-The estimate (massmoment) of Section 6 says that there are `C, c > 0` and `D₀` such that, for
-`D ≥ D₀` and every neutral integer charge `f` vanishing off `Q_{D/4}(0)` with
+`MassMomentInput` is a quantitative form of Proposition 3.4. There are `C, c > 0` and `D₀` such
+that, for `D ≥ D₀` and every neutral integer charge `f` vanishing off `Q_{D/4}(0)` with
 `‖f‖₁ ≤ D^{2d}`,
-`ℙ{f is carried by V, G f is not finitely supported, |β(f)| ≤ exp(-C D^d)} ≤ exp(-c (log D)^{1.8})`,
-where `β(f) = ∑_x f(x) Φ(x)_2` is the moment of `f` against the second coordinate of a coordinate
-lift `Φ`. We state it with the noncompactness written as `¬ IsCompactCharge ω f` and the moment
-taken against some coordinate lift at the origin (`MassMomentInput`). Coordinate lifts are almost
-surely unique up to constants, so for a neutral charge carried by `V` the moment does not depend
-on the lift; accordingly the estimate follows from the same bound for the moment against the
-chosen lift (`massMomentInput_of_liftMoment`).
-
-## Main definitions
-
-* `IsCompactCharge ω f`: `f = L w` for a finitely supported `w` vanishing off `V`.
-* `MassMomentInput d p`: the estimate (massmoment).
-
-## Main statements
-
-* `isCompactCharge_iff_mem_compactLattice`, `isCompactCharge_extendByZero_iff`: compact
-  representability is membership in `compactLattice ω S`.
-* `IsNormalizedGreenFunction.isCompactCharge_iff`: a neutral charge carried by `V` is compactly
-  representable if and only if its Green potential is finitely supported on `V`.
-* `massMomentInput_of_liftMoment`: (massmoment) for the moment against the chosen coordinate lift
-  gives `MassMomentInput`, when coordinate lifts are almost surely unique up to constants.
+`ℙ{f is carried by V, has no compact potential, |⟨f, Φ_2⟩| ≤ exp(-C D^d)} ≤ exp(-c (log D)^{1.8})`.
+Here `Φ` is a harmonic coordinate at the origin. Since harmonic coordinates are almost surely
+unique up to constants, for a neutral charge carried by `V` the pairing does not depend on the
+choice, and `massMomentInput_of_liftMoment` deduces `MassMomentInput` from the bound for the
+chosen `Φ`.
 -/
 
 open MeasureTheory Filter Topology
@@ -44,21 +27,21 @@ namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Compactly representable charges -/
+/-! ### Compact potentials -/
 
-/-- The integer charge `f` is *compactly representable* on the infinite cluster `V`: `f = L w` at
-every site for a finitely supported real function `w` vanishing off `V`. -/
+/-- The integer charge `f` has a compact potential: `-Δ w = f` at every site for a finitely
+supported real function `w` vanishing off `V`. -/
 def IsCompactCharge (ω : Config d) (f : Site d → ℤ) : Prop :=
   ∃ w : Site d → ℝ, (Function.support w).Finite ∧ (∀ x, x ∉ infiniteCluster ω → w x = 0) ∧
     ∀ x, laplacian ω w x = f x
 
 /-- A charge on a finite set `S` lies in `compactLattice ω S` if and only if its extension by zero
-is compactly representable. -/
+has a compact potential. -/
 theorem isCompactCharge_extendByZero_iff {S : Finset (Site d)} {f : S → ℤ} :
     IsCompactCharge ω (extendByZero S f) ↔ f ∈ compactLattice ω S :=
   mem_compactLattice.symm
 
-/-- A charge `F` vanishing off a finite set `S` is compactly representable if and only if its
+/-- A charge `F` vanishing off a finite set `S` has a compact potential if and only if its
 restriction to `S` lies in `compactLattice ω S`. -/
 theorem isCompactCharge_iff_mem_compactLattice {S : Finset (Site d)} {F : Site d → ℤ}
     (hF : ∀ x, x ∉ S → F x = 0) :
@@ -70,14 +53,14 @@ theorem isCompactCharge_iff_mem_compactLattice {S : Finset (Site d)} {F : Site d
     · rw [extendByZero_of_notMem _ hx, hF x hx]
   rw [← isCompactCharge_extendByZero_iff, hext]
 
-/-- **Compact representations through the Green potential.** Let `d ≥ 2`, `g` the Green function
-of `V` normalized at infinity, and `f` a neutral integer charge carried by a finite set `S ⊆ V`.
-Then `f` is compactly representable if and only if its Green potential
-`G f = ∑_{y ∈ S} g(·, y) f(y)` vanishes at all but finitely many sites of `V`.
+/-- **Compact potentials through the Green function.** Let `g` be the Green function of `V`
+normalized at infinity, and `f` a neutral integer charge carried by a finite set `S ⊆ V`. Then `f`
+has a compact potential if and only if `G f = ∑_{y ∈ S} g(·, y) f(y)` vanishes at all but finitely
+many sites of `V`.
 
 If `G f` is finitely supported on `V`, then `G f` on `V`, extended by zero, is a compact
-representation. Conversely `G f` solves `L u = f` on `V` and tends to zero at infinity, and a
-decaying potential with infinite support is not compactly representable. -/
+potential. Conversely `G f` solves `-Δ u = f` on `V` and tends to zero at infinity, and a
+decaying solution with infinite support is not a compact potential. -/
 theorem IsNormalizedGreenFunction.isCompactCharge_iff (hd : 2 ≤ d) {a : ℝ}
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {S : Finset (Site d)}
     (hS : (S : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℤ} (hf : ∀ x, x ∉ S → f x = 0)
@@ -120,15 +103,13 @@ theorem IsNormalizedGreenFunction.isCompactCharge_iff (hd : 2 ≤ d) {a : ℝ}
         rw [h0, laplacian_zero, hfx, Int.cast_zero]
         rfl
 
-/-! ### The estimate (massmoment) -/
+/-! ### The pairing bound -/
 
-/-- **The estimate (massmoment).** There are constants `C, c > 0` and `D₀` with the following
-property. Let `D ≥ D₀` and let `f` be an integer charge vanishing off the cube `Q_{D/4}(0)`, with
-`∑_x f(x) = 0` and `∑_x |f(x)| ≤ D^{2d}`, and let `i` be the second coordinate. Then the
-probability that `f` vanishes off the infinite cluster `V`, is not compactly representable on `V`
-(equivalently, its Green potential is not finitely supported), and has moment
-`β(f) = ∑_x f(x) Φ(x)_i` of absolute value at most `exp(-C D^d)` against some coordinate lift `Φ`
-at the origin, is at most `exp(-c (log D)^{1.8})`. -/
+/-- **Lower bound for the pairing.** There are constants `C, c > 0` and `D₀` with the following
+property. Let `D ≥ D₀` and let `f` be an integer charge vanishing off `Q_{D/4}(0)`, with
+`∑_x f(x) = 0` and `∑_x |f(x)| ≤ D^{2d}`. The probability that `f` vanishes off `V`, has no
+compact potential, and has pairing `|⟨f, Φ_i⟩| ≤ exp(-C D^d)` against some harmonic coordinate `Φ`
+at the origin, for the second coordinate `i`, is at most `exp(-c (log D)^{1.8})`. -/
 def MassMomentInput (d : ℕ) (p : unitInterval) : Prop :=
   ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ f : Site d → ℤ,
     (∀ x, x ∉ latticeCube 0 (D / 4) → f x = 0) → ∑ x ∈ siteCubeAt 0 (D / 4), f x = 0 →
@@ -138,11 +119,10 @@ def MassMomentInput (d : ℕ) (p : unitInterval) : Prop :=
         |∑ x ∈ siteCubeAt 0 (D / 4), (f x : ℝ) * Φ x i| ≤ Real.exp (-(C * (D : ℝ) ^ d))} ≤
       Real.exp (-(c * Real.log D ^ (1.8 : ℝ)))
 
-/-- **(massmoment) through the chosen lift.** Suppose coordinate lifts are almost surely unique up
-to constants. If the bound of (massmoment) holds for the moment `β(f)` against the chosen
-coordinate lift at the origin, on the event that a coordinate lift at the origin exists, then
-`MassMomentInput` holds: for a neutral charge carried by `V` the moment does not depend on the
-lift. -/
+/-- **The pairing bound through the chosen harmonic coordinates.** Suppose harmonic coordinates
+are almost surely unique up to constants. If the bound of `MassMomentInput` holds with the pairing
+taken against the chosen harmonic coordinate at the origin, on the event that one exists, then
+`MassMomentInput` holds. -/
 theorem massMomentInput_of_liftMoment {p : unitInterval}
     (hU : ∀ᵐ ω ∂percolation d p, CoordinateLiftsUnique ω)
     (h : ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D → ∀ f : Site d → ℤ,

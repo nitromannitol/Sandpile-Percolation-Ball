@@ -3,21 +3,19 @@ import SandpilePercolationBall.Sandpile.Burning
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 
 /-!
-# The local density theorem: statement
+# Theorem 3.3: the statement
 
-The heart of the proof is a local statement about integer potentials. Let `v_R` be integer
-valued on the infinite cluster with `L v_R` stable and burnable on every relatively compact
-ball at scale `R`. If `v_R / R²` converges locally uniformly in the coordinates `x / R` to a
-continuous `W`, then `-κ ΔW = lam`, for a single deterministic `lam > 0` that does not depend on
-`v_R`, on `W`, or on the open set.
+Theorem 3.3 is a local statement about integer potentials. Let `v_R` be integer valued on the
+infinite cluster with `-Δ v_R` a stable sandpile with no forbidden subconfiguration on every
+relatively compact ball at scale `R`. If `v_R / R²` converges locally uniformly in the coordinates
+`x / R` to a continuous `W`, then `-κ ΔW = lam`, for a single deterministic `lam > 0` that does
+not depend on `v_R`, on `W`, or on the open set.
 
-This file contains the definitions entering that statement.
-
-* `IsStableOn ω s D`: `0 ≤ s < degree` on `D`.
-* `IsWeakPoissonSolution κ lam W O`: `-κ ΔW = lam` in the sense of distributions on `O`.
-
-Burnability is `IsBurnable` (`Sandpile/Burning.lean`): every nonempty finite `E ⊆ D` contains a
-site `x` with `s x` at least the number of open neighbours of `x` in `E`.
+This file contains the definitions entering that statement. `IsStableOn ω s D` says that
+`0 ≤ s < degree` on `D`, and `IsWeakPoissonSolution κ lam W O` says that `-κ ΔW = lam` in the
+sense of distributions on `O`. The absence of a forbidden subconfiguration is `IsBurnable`
+(`Sandpile/Burning.lean`): every nonempty finite `E ⊆ D` contains a site `x` with `s x` at least
+the number of open neighbors of `x` in `E`.
 -/
 
 open MeasureTheory Filter Topology Laplacian

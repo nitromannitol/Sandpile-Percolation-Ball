@@ -3,13 +3,13 @@ import SandpilePercolationBall.Combinatorics.ThinExtensionDefs
 import SandpilePercolationBall.LocalDensity.StationaryThresholdShift
 
 /-!
-# Translation covariance of the perimeter bound
+# Translation covariance of the perimeter event
 
 Shifting the configuration by a multiple `l k` of the tile side translates every tile index by
-`-k`: the infinite cluster, the Laplacian, the marked tiles, their components, filled
-thickenings and boundaries are all translated, while the numbers of boundary bonds, of allowed
-tiles and of cubes are unchanged. Hence (perim) at the root `ρ` for `shiftConfig (l k) ω` is
-(perim) at the root `ρ + k` for `ω` (`perimAt_shiftConfig_smul_iff`). The covariance of the
+`-k`: the infinite cluster, the Laplacian, the sets `𝒴(w, 𝒞)`, their components, the sets `F(𝒳)`
+and the boundaries are all translated, while the numbers of boundary bonds, of tiles of `𝒞`
+and of cubes are unchanged. Hence `PerimAt` at the root `ρ` for `shiftConfig (l k) ω` is
+`PerimAt` at the root `ρ + k` for `ω` (`perimAt_shiftConfig_smul_iff`). The covariance of the
 Laplacian is `laplacian_shiftConfig`.
 
 ## Main statements
@@ -172,7 +172,7 @@ private theorem perimAt_of_shiftConfig_smul (hd : 2 ≤ d) (hl : 0 < l) {ρ k : 
     PerimAt ω l (ρ + k) n C₁ C₂ Cstar :=
   ⟨perimLineOne_of_shiftConfig hd hl H.lineOne, perimLineTwo_of_shiftConfig hd hl H.lineTwo⟩
 
-/-- **Translation covariance of (perim).** For `d ≥ 2` and `l ≥ 1`, (perim) holds at the root
+/-- **Translation covariance of `PerimAt`.** For `d ≥ 2` and `l ≥ 1`, `PerimAt` holds at the root
 `ρ` for the configuration shifted by `l k` exactly when it holds at the root `ρ + k` for the
 original configuration. -/
 theorem perimAt_shiftConfig_smul_iff (hd : 2 ≤ d) (hl : 0 < l) (ρ k : Site d) (n : ℕ)

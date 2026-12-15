@@ -2,31 +2,28 @@ import SandpilePercolationBall.LocalDensity.SplittingConfine
 import SandpilePercolationBall.LocalDensity.Interface
 
 /-!
-# The splitting of compactly representable poles along a row
+# Splitting a compact potential along a row
 
-Fix the tile side `l ≥ 1` and the constants `C₁ > 0`, `C₂ ≥ 0` of (perim) and a range factor
-`C_* ≥ 2`. For a radius `m ≥ 1` enclose `S_z = V ∩ Q_{m+1}(z)` in the index cube of radius
-`M = ⌈(m + 1) / l⌉ + 1` about the tile of `z` (`splitRadius`). Choose `D₀` large
-(`splitFactor`, so that `9 C₂ < 2 (2 / (C₁ 3^d))^d D₀`), then `A = 6 D₀ (2l + 1) + l` (`splitA`)
-and `K = 200 D₀ (l + 1) + 4l + 17` (`splitK`), so that `4 (A + 4) < K` and centres at spacing
-`K m` have tiles at index distance at least `100 D₀ M`.
+A form of Proposition 3.5. Fix the tile side `l ≥ 1`, the constants `C₁ > 0`, `C₂ ≥ 0` of
+Definition 4.16 and a range factor `C_* ≥ 2`. For `m ≥ 1` the set `S_z = V ∩ Q_{m+1}(z)` lies in
+the cube of tile indices of radius `M = ⌈(m + 1) / l⌉ + 1` about the tile of `z` (`splitRadius`).
+Choose `D₀` large (`splitFactor`, with `9 C₂ < 2 (2 / (C₁ 3^d))^d D₀`), `A = 6 D₀ (2l + 1) + l`
+(`splitA`) and `K = 200 D₀ (l + 1) + 4l + 17` (`splitK`). Then `4 (A + 4) < K`, and centers at
+spacing `K m` have tiles at index distance at least `100 D₀ M`.
+`split_of_perimAt`: let `Z` be a row of centers at spacing `K m` such that `PerimAt`, a form of
+the event of Definition 4.16, holds at the tile of every `z ∈ Z` with threshold `M`. Let `f` be an
+integer charge on `⋃ S_z` with a compact potential `w`, so `-Δ w = f`. Let `𝒞` be the set of tiles
+integer charge on `⋃ S_z` with a compact potential `w`, so `-Δ w = f`. Let `𝒞` be the set of tiles
+of the cubes. By `markedComponent_subset_boxFinsetAt` the component `Γ_z` of `𝒴(w, 𝒞)` that
+contains the tile of `z` stays within index distance `6 D₀ M`, so `w_z = w · 1_{tiles of Γ_z}` is
+supported in `Q_{Am}(z)`. Since `Γ_z` contains the cube of `z` and meets no other cube,
+`-Δ w_z = f|_{S_z}`. Hence `f|_{S_z}` lies in `localLattice ω z m A`.
 
-**Splitting** (`split_of_perimAt`). Let `Z` be a row of centres at spacing `K m` such that
-(perim) holds at the tile of every `z ∈ Z` with threshold `M`. Let `f` be an integer charge on
-`⋃ S_z` which is compactly representable, `f = L w`. By the confinement of the components
-(`markedComponent_subset_boxFinsetAt`), the component `Γ_z` of the tile of `z` among the marked
-tiles (nonzero tiles of `w` and the cubes) stays within index distance `6 D₀ M`, so
-`w_z = w · 1_{tiles of Γ_z}` is supported in `Q_{Am}(z)`, and `L w_z = f|_{S_z}`, since `Γ_z`
-contains the cube of `z` and meets no other cube. Hence `f|_{S_z}` lies in the local lattice
-`localLattice ω z m A`.
-
-**The good event** (`goodRowEvent`). `E_m(0)` requires `m ≥ 1` and (perim) at the tile of the
-origin for every shift of the tiling; the tiling shifted by `s` is the standard tiling of the
-configuration `shiftConfig s ω`, in which the origin is the site `-s`. Then
-`shiftConfig z ω ∈ E_m(0)` gives (perim) at the tile of `z` for `ω`
-(`perimAt_of_shiftConfig_mem_goodRowEvent`), and the splitting holds for every configuration
-on every row where these events hold (`split_goodRowEvent`), which is the field `split` of
-`RowProperty`.
+`goodRowEvent` is the event `E_m(0)`: `m ≥ 1` and `PerimAt` holds at the tile of the origin for
+every shift of the tiling. The tiling shifted by `s` is the standard tiling of `shiftConfig s ω`,
+in which the origin is the site `-s`. Then `shiftConfig z ω ∈ E_m(0)` gives `PerimAt` at the tile
+of `z` (`perimAt_of_shiftConfig_mem_goodRowEvent`), and the splitting holds on every row where
+these events hold (`split_goodRowEvent`). This is the field `split` of `RowProperty`.
 -/
 
 namespace SandpileBall
@@ -37,8 +34,8 @@ variable {d : ℕ}
 
 /-! ### Constants -/
 
-/-- The radius `M = ⌈(m + 1) / l⌉ + 1`, in index units, of the cube of tiles enclosing
-`Q_{m+1}(z)` about the tile of `z`. -/
+/-- The radius `M = ⌈(m + 1) / l⌉ + 1`, in index units, of the cube of tiles that contains
+`Q_{m+1}(z)`, about the tile of `z`. -/
 def splitRadius (l m : ℕ) : ℕ := (m + l) / l + 1
 
 /-- The factor `D₀ = ⌈9 C₂ / (2 c₀^d)⌉ + 1`, `c₀ = 2 / (C₁ 3^d)`, of the confinement radius. -/
@@ -92,7 +89,7 @@ private theorem splitA_mul_ge (l D₀ : ℕ) {m : ℕ} (hm : 1 ≤ m) :
   nlinarith [Nat.zero_le (D₀ * l * m'), Nat.zero_le (D₀ * m'), Nat.zero_le (l * m'),
     Nat.zero_le (D₀ * l)]
 
-/-! ### Tiles of the cubes and of the centres -/
+/-! ### Tiles of the cubes and of the centers -/
 
 section Tiles
 
@@ -110,7 +107,7 @@ theorem tileIndex_mem_boxFinsetAt_splitRadius (hl : 0 < l) {m : ℕ} {x z : Site
   unfold splitRadius
   exact_mod_cast Nat.le_succ _
 
-/-- Centres at distance at least `K m` in the first coordinate have tiles at index distance at
+/-- Centers at distance at least `K m` in the first coordinate have tiles at index distance at
 least `100 D₀ M`. -/
 theorem le_abs_tileIndex_sub_of_le_abs_sub (hl : 0 < l) {D₀ m : ℕ} (hm : 1 ≤ m)
     {z z' : Site d} (i : Fin d) (h : ((splitK l D₀ * m : ℕ) : ℤ) ≤ |z i - z' i|) :
@@ -155,11 +152,11 @@ end Tiles
 
 variable {ω : Config d} {l : ℕ}
 
-/-- **Splitting along a row** (G5.2). Let `d ≥ 2`, `l ≥ 1`, `C₁ > 0`, `C₂ ≥ 0`, `C_* ≥ 2` and
-`m ≥ 1`, and let `Z` be a row of centres at spacing `K m` such that (perim) holds at the tile of
-every `z ∈ Z` with threshold `M = ⌈(m + 1) / l⌉ + 1`. Then for every compactly representable
-integer charge `f` on `⋃_{z ∈ Z} S_z`, `S_z = V ∩ Q_{m+1}(z)`, each restriction `f|_{S_z}` is
-`L w_z` for a real `w_z` supported in `V ∩ Q_{A m}(z)`. -/
+/-- **Splitting along a row.** Let `d ≥ 2`, `l ≥ 1`, `C₁ > 0`, `C₂ ≥ 0`, `C_* ≥ 2` and
+`m ≥ 1`, and let `Z` be a row of centers at spacing `K m` such that `PerimAt` holds at the tile of
+every `z ∈ Z` with `M = ⌈(m + 1) / l⌉ + 1`. Then for every integer charge `f` on
+`⋃_{z ∈ Z} S_z`, `S_z = V ∩ Q_{m+1}(z)`, with a compact potential, each restriction `f|_{S_z}` is
+`-Δ w_z` for a real `w_z` supported in `V ∩ Q_{A m}(z)`. -/
 theorem split_of_perimAt (hd : 2 ≤ d) (hl : 0 < l) {C₁ C₂ Cstar : ℝ} (hC₁ : 0 < C₁)
     (hC₂ : 0 ≤ C₂) (hCstar : 2 ≤ Cstar) {m : ℕ} (hm : 0 < m) {Z : Finset (Site d)}
     (hZ : IsRow Z (splitK l (splitFactor d C₁ C₂) * m))
@@ -261,15 +258,15 @@ theorem split_of_perimAt (hd : 2 ≤ d) (hl : 0 < l) {C₁ C₂ Cstar : ℝ} (hC
 
 /-! ### The good event -/
 
-/-- **The good event `E_m(0)`**: `m ≥ 1`, and (perim) holds at the tile of the origin, with
-threshold `M = ⌈(m + 1) / l⌉ + 1` and constants `C₁, C₂, C_*`, for every shift of the tiling.
+/-- **The good event `E_m(0)`**: `m ≥ 1`, and `PerimAt` holds at the tile of the origin, with
+`M = ⌈(m + 1) / l⌉ + 1` and constants `C₁, C₂, C_*`, for every shift of the tiling.
 The tiling shifted by `s` is the standard tiling of the configuration `shiftConfig s ω`, in which
-the origin is the site `-s`. The event at a centre `z` is `shiftConfig z ω ∈ goodRowEvent`. -/
+the origin is the site `-s`. The event at a center `z` is `shiftConfig z ω ∈ goodRowEvent`. -/
 def goodRowEvent (l : ℕ) (C₁ C₂ Cstar : ℝ) (m : ℕ) : Set (Config d) :=
   {ω | 0 < m ∧
     ∀ s : Site d, PerimAt (shiftConfig s ω) l (tileIndex l (-s)) (splitRadius l m) C₁ C₂ Cstar}
 
-/-- On the event at the centre `z`, (perim) holds at the tile of `z`. -/
+/-- On the event at the center `z`, `PerimAt` holds at the tile of `z`. -/
 theorem perimAt_of_shiftConfig_mem_goodRowEvent {C₁ C₂ Cstar : ℝ} {m : ℕ} {z : Site d}
     (h : shiftConfig z ω ∈ goodRowEvent l C₁ C₂ Cstar m) :
     PerimAt ω l (tileIndex l z) (splitRadius l m) C₁ C₂ Cstar := by
@@ -279,10 +276,10 @@ theorem perimAt_of_shiftConfig_mem_goodRowEvent {C₁ C₂ Cstar : ℝ} {m : ℕ
     simp only [shiftConfig, neg_add_cancel_right]
   rwa [hω, neg_neg] at h'
 
-/-- **The splitting on good rows**, for every configuration: on a row of centres at spacing
-`K m` where the events `E_m(z)` hold, every compactly representable integer charge on
-`⋃_{z ∈ Z} S_z` restricts on each `S_z` to an element of the local lattice with support factor
-`A`. This is the field `split` of `RowProperty`, with `E = goodRowEvent l C₁ C₂ C_*`. -/
+/-- **The splitting on good rows**, for every configuration: on a row of centers at spacing
+`K m` where the events `E_m(z)` hold, every integer charge on `⋃_{z ∈ Z} S_z` with a compact
+potential restricts on each `S_z` to an element of the local lattice with support factor `A`.
+This is the field `split` of `RowProperty`, with `E = goodRowEvent l C₁ C₂ C_*`. -/
 theorem split_goodRowEvent (hd : 2 ≤ d) (hl : 0 < l) {C₁ C₂ Cstar : ℝ} (hC₁ : 0 < C₁)
     (hC₂ : 0 ≤ C₂) (hCstar : 2 ≤ Cstar) (ω : Config d) (m : ℕ) (Z : Finset (Site d))
     (hZ : IsRow Z (splitK l (splitFactor d C₁ C₂) * m))

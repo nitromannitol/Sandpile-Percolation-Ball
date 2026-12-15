@@ -2,34 +2,24 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdShift
 import SandpilePercolationBall.Sandpile.HarmonicMeasureBall
 
 /-!
-# The local lift properties at a site and a radius
+# The local properties at a site and a radius
 
-The Lipschitz bound for supporting slopes (`norm_sub_le_of_isMaxOn`) uses three local facts at
-a site `x` of the infinite cluster `V` and a radius `s`, with a small relative error `ε`:
+The Lipschitz bound for the slopes of maximizers (`norm_sub_le_of_isMaxOn`) uses three local facts
+at a site `x` of the infinite cluster `V` and a radius `s`, with a small relative error `ε`:
 
 * the torsion function of the cluster ball `D = V ∩ B_s(x)` satisfies `τ_D(x) ≤ C s²`;
-* every coordinate lift `Φ` is close to the identity: `|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for the
-  sites `y` of `V` with `|y - x| ≤ s + 1`, a range which contains `D` and its exit set;
-* for every unit vector `v` there is a function `Q` harmonic on `V` (a quadratic lift) with
-  `|Q(x)| ≤ ε s²` and `|Q(y) - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` for the same sites `y`.
+* every harmonic coordinate `Φ` is close to the identity: `|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for the
+  sites `y` of `V` with `|y - x| ≤ s + 1`, a range which contains `D` and its boundary;
+* for every unit vector `v` there is a function `Q` harmonic on `V` with `|Q(x)| ≤ ε s²` and
+  `|Q(y) - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` for the same sites `y`.
 
-`LocalLiftProps ω x s ε C` bundles these properties, together with the existence of a coordinate
-lift. The definition does not refer to a Green function or to random thresholds, so it is
-canonical, and it is covariant under translations of the configuration
-(`LocalLiftProps.shiftConfig_iff`): the properties at the origin of `shiftConfig x ω` are the
-properties at `x` of `ω`.
-
-## Main definitions
-
-* `LocalLiftProps ω x s ε C`: the local properties above.
-
-## Main results
-
-* `LocalLiftProps.shiftConfig_iff`: translation covariance.
-* `LocalLiftProps.norm_sub_le_of_mem_exitSet`, `LocalLiftProps.exists_quadratic_exitSet`: the
-  linear and quadratic approximations in the form used on the exit set of `D`.
-* `LocalLiftProps.norm_sub_le_of_isCoordinateLift`: the linear approximation for coordinate lifts
-  with an arbitrary center.
+`LocalLiftProps ω x s ε C` bundles these properties, together with the existence of harmonic
+coordinates. It does not refer to a Green function or to minimal scales, and it is covariant under
+translations of the configuration (`LocalLiftProps.shiftConfig_iff`): the properties at the origin
+of `shiftConfig x ω` are the properties at `x` of `ω`. The linear and quadratic approximations
+are also stated in the form used on the boundary of `D`
+(`LocalLiftProps.norm_sub_le_of_mem_exitSet`, `LocalLiftProps.exists_quadratic_exitSet`) and for
+harmonic coordinates with an arbitrary center (`LocalLiftProps.norm_sub_le_of_isCoordinateLift`).
 -/
 
 open scoped InnerProductSpace
@@ -39,10 +29,11 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- The local properties at the site `x` and the radius `s`, with relative error `ε` and torsion
-constant `C`: the torsion function of `V ∩ B_s(x)` is at most `C s²` at `x`; a coordinate lift
-exists, and every coordinate lift `Φ` at `x` satisfies `|Φ(y) - Φ(x) - (y - x)| ≤ ε s` at the
-sites `y` of `V` with `|y - x| ≤ s + 1`; for every unit vector `v`, some `Q` harmonic on `V` has
-`|Q(x)| ≤ ε s²` and `|Q(y) - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` at these sites. -/
+constant `C`: the torsion function of `V ∩ B_s(x)` is at most `C s²` at `x`; harmonic
+coordinates exist, and every harmonic coordinate `Φ` at `x` satisfies
+`|Φ(y) - Φ(x) - (y - x)| ≤ ε s` at the sites `y` of `V` with `|y - x| ≤ s + 1`; for every unit
+vector `v`, some `Q` harmonic on `V` has `|Q(x)| ≤ ε s²` and
+`|Q(y) - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` at these sites. -/
 structure LocalLiftProps (ω : Config d) (x : Site d) (s ε C : ℝ) : Prop where
   torsion_le : torsion ω (clusterBall ω x s) x ≤ C * s ^ 2
   exists_isCoordinateLift : ∃ Φ : Site d → Space d, IsCoordinateLift ω x Φ
@@ -59,21 +50,21 @@ namespace LocalLiftProps
 
 variable {ω : Config d} {x : Site d} {s ε C : ℝ}
 
-/-- The linear approximation holds for coordinate lifts with any center. -/
+/-- The linear approximation holds for harmonic coordinates with any center. -/
 theorem norm_sub_le_of_isCoordinateLift (h : LocalLiftProps ω x s ε C) {z : Site d}
     {Φ : Site d → Space d} (hΦ : IsCoordinateLift ω z Φ) {y : Site d}
     (hy : y ∈ infiniteCluster ω) (hyx : dist (toEuclidean y) (toEuclidean x) ≤ s + 1) :
     ‖Φ y - Φ x - (toEuclidean y - toEuclidean x)‖ ≤ ε * s :=
   h.norm_sub_le Φ hΦ.of_center y hy hyx
 
-/-- The linear approximation on the exit set of `V ∩ B_s(x)`. -/
+/-- The linear approximation on the boundary of `V ∩ B_s(x)`. -/
 theorem norm_sub_le_of_mem_exitSet (h : LocalLiftProps ω x s ε C) {Φ : Site d → Space d}
     (hΦ : IsCoordinateLift ω x Φ) {y : Site d} (hy : y ∈ exitSet ω (clusterBall ω x s)) :
     ‖Φ y - Φ x - (toEuclidean y - toEuclidean x)‖ ≤ ε * s :=
   h.norm_sub_le Φ hΦ y (coe_exitSet_subset_infiniteCluster (coe_clusterBall_subset x s) hy)
     (dist_lt_of_mem_exitSet_clusterBall hy).le
 
-/-- The quadratic lifts in the form used on the exit set of `V ∩ B_s(x)`. -/
+/-- The quadratic approximation in the form used on the boundary of `V ∩ B_s(x)`. -/
 theorem exists_quadratic_exitSet (h : LocalLiftProps ω x s ε C) (v : Space d) (hv : ‖v‖ = 1) :
     ∃ Q : Site d → ℝ, (∀ z ∈ clusterBall ω x s, laplacian ω Q z = 0) ∧ |Q x| ≤ ε * s ^ 2 ∧
       ∀ y ∈ exitSet ω (clusterBall ω x s),

@@ -4,24 +4,20 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
 /-!
-# A measurable majorant of a threshold
+# A measurable majorant
 
 Let `(B k)` be a sequence of arbitrary, possibly non-measurable, subsets of a finite measure
-space, to be thought of as the events `{τ > 2^k}` for some threshold `τ` whose
-measurability is not known. If the outer measures decay fast enough that
+space, to be thought of as the events `{τ > 2^k}` for a function `τ`, such as a minimal scale,
+whose measurability is not known. If the outer measures decay fast enough that
 `∑ₖ 2^((k+1) n) μ(B k) < ∞`, then `τ` admits a measurable majorant `T ≥ 1` with finite
 `n`-th moment, valid off a null set.
 
 The construction replaces each `B k` by a measurable hull `A k ⊇ B k` of the same measure and
 takes `T = max 1 (supₖ 2^(k+1) 𝟙_{A k})`. The first Borel–Cantelli lemma shows that `T` is
 finite almost everywhere, and the pointwise bound `T^n ≤ 1 + ∑ₖ 2^((k+1) n) 𝟙_{A k}` controls
-its `n`-th moment.
-
-## Main statements
-
-* `SandpileBall.exists_measurable_majorant`: the measurable majorant.
-* `SandpileBall.tsum_two_pow_mul_measure_ne_top`: geometric decay
-  `μ(B k) ≤ A 2^(-(n+1) k)` implies the summability hypothesis of the majorant.
+its `n`-th moment. `SandpileBall.exists_measurable_majorant` is the majorant, and
+`SandpileBall.tsum_two_pow_mul_measure_ne_top` shows that geometric decay
+`μ(B k) ≤ A 2^(-(n+1) k)` implies the summability hypothesis.
 -/
 
 open MeasureTheory Filter
@@ -29,7 +25,7 @@ open scoped ENNReal
 
 namespace SandpileBall
 
-/-- **A measurable majorant of a threshold.** Let `B k` be arbitrary (possibly non-measurable)
+/-- **A measurable majorant.** Let `B k` be arbitrary (possibly non-measurable)
 sets with `∑ₖ 2^((k+1) n) μ(B k) < ∞` (outer measure). There is a measurable `T ≥ 1` with
 `𝔼[T^n] < ∞` and a null measurable set `N` such that `T ≥ 2^(k+1)` on `B k \ N` for every `k`. -/
 theorem exists_measurable_majorant {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}

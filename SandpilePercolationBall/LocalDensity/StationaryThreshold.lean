@@ -3,38 +3,33 @@ import SandpilePercolationBall.LocalDensity.StationaryThresholdTail
 import SandpilePercolationBall.LocalDensity.StationaryThresholdMajorant
 
 /-!
-# Stationary thresholds
+# Stationary minimal scales
 
-The Lipschitz bound for supporting slopes uses, at a site `x` of the infinite cluster `V` and at
-every radius `s` beyond a threshold `T(x)`, the torsion bound and the linear and quadratic lift
-approximations with a small fixed relative error `ε` (`LocalLiftProps ω x s ε C`). The counting
-argument for the maximizers needs these thresholds to be stationary, `T(x) = T(θ_x ω)` with
+A form of the Lipschitz bound (7.6) for the slopes of maximizers uses, at a site `x` of the
+infinite cluster `V` and at every radius `s` beyond a scale `T(x)`, the torsion bound and the
+linear and quadratic approximations of the harmonic coordinates and of the lifts of harmonic
+polynomials of degree two, with a small relative error `ε` (`LocalLiftProps ω x s ε C`). The
+counting argument for the maximizers needs `T` to be stationary, `T(x) = T(θ_x ω)` with
 `θ_x = shiftConfig x`, and to have a finite moment of order `d`.
 
-## Construction
-
-The properties are canonical (they do not refer to the Green function or to the random scales of
-Dario and Gu), and they are translation covariant (`LocalLiftProps.shiftConfig_iff`). So the
-threshold is built at the origin only. Let `localFailure ε C k` be the event that the origin lies
-in `V` and the properties at the origin fail at some radius `s ≥ 2^k`. Beyond a deterministic
-level, this event is contained, up to a null set, in the union of two failures of the local
-inputs at scales `s ≥ 2^k` (`exists_localLiftProps`): the density estimate at the origin, and
-the bound `T_G ≤ s^{1/(4d)}` on the Green thresholds within distance `10 (s + 1)`. Both have
-stretched exponential tails, so the outer probability of `localFailure ε C k` is at most
-`A 2^{-(d+1) k}` (`exists_measure_localFailure_le`). The events need not be measurable; the
-measurable majorant `exists_measurable_majorant` produces a measurable `T ≥ 1` with
+These properties do not refer to the Green function or to the random scales of Dario and Gu, and
+they are translation covariant (`LocalLiftProps.shiftConfig_iff`), so `T` is built at the origin
+only. Let `localFailure ε C k` be the event that the origin lies in `V` and the properties at the
+origin fail at some radius `s ≥ 2^k`. Beyond a deterministic level, this event is contained, up to
+a null set, in the union of two failures at scales `s ≥ 2^k` (`exists_localLiftProps`): the
+density estimate at the origin, and the bound `T_G ≤ s^{1/(4d)}` on the minimal scales within
+distance `10 (s + 1)`. Both have stretched exponential tails, so the outer probability of
+`localFailure ε C k` is at most `A 2^{-(d+1) k}` (`exists_measure_localFailure_le`). The events
+need not be measurable, and `exists_measurable_majorant` produces a measurable `T ≥ 1` with
 `𝔼[T^d] < ∞` and `T ≥ 2^{k+1}` on `localFailure ε C k` outside a null set. If `s ≥ T(θ_x ω)` and
 `2^k ≤ s < 2^{k+1}`, then `θ_x ω ∉ localFailure ε C k`, so the properties hold at the origin of
 `θ_x ω` at the radius `s`, hence at `x` for `ω`.
 
-The torsion constant `C` depends only on `d`, `p` and `κ` (through the conductivity and the
-constant of the Green function estimate), and not on `ε`; the threshold `T` depends on `ε`.
+The torsion constant `C` depends only on `d`, `p` and `κ`, and not on `ε`. The scale `T` depends
+on `ε`.
 
-## Main results
-
-* `exists_measure_localFailure_le`: the tail of the failures at the origin.
-* `exists_stationaryThreshold`: the stationary threshold.
-* `ae_exists_isCoordinateLift`: almost surely a coordinate lift exists.
+`exists_stationaryThreshold` gives the stationary scale, and `ae_exists_isCoordinateLift` says
+that almost surely harmonic coordinates exist.
 -/
 
 open MeasureTheory Filter
@@ -144,14 +139,15 @@ theorem exists_measure_localFailure_le (hd : 2 ≤ d) {p : unitInterval} {κ : �
       _ = ENNReal.ofReal 1 := ENNReal.ofReal_one.symm
       _ ≤ ENNReal.ofReal ((A₁ + A₂ + A₃) * r ^ k) := ENNReal.ofReal_le_ofReal h₂
 
-/-- **Stationary thresholds.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density tail and
-the Green function estimate of Dario and Gu. There is a constant `C > 0`, depending only on `d`,
-`p` and `κ`, such that for every `ε > 0` there is a measurable threshold `T ≥ 1` at the origin
+/-- **Stationary minimal scale.** Let `d ≥ 2`, `θ(p) > 0`, `κ > 0`, and assume the density tail
+and the Green function estimate of Dario and Gu. There is a constant `C > 0`, depending only on
+`d`, `p` and `κ`, such that for every `ε > 0` there is a measurable `T ≥ 1` at the origin
 with `𝔼[T^d] < ∞` such that almost surely, for every site `x` of the infinite cluster and every
-radius `s ≥ T(shiftConfig x ω)`, the local properties `LocalLiftProps ω x s ε C` hold: the
-torsion bound `τ_{V ∩ B_s(x)}(x) ≤ C s²`, the linear approximation
-`|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for every coordinate lift `Φ` and the quadratic lifts with error
-`ε s²`, at the sites of the infinite cluster within distance `s + 1` of `x`. -/
+radius `s ≥ T(shiftConfig x ω)`, the properties `LocalLiftProps ω x s ε C` hold: the torsion
+bound `τ_{V ∩ B_s(x)}(x) ≤ C s²`, the linear approximation
+`|Φ(y) - Φ(x) - (y - x)| ≤ ε s` for every harmonic coordinate `Φ`, and the quadratic
+approximation with error `ε s²`, at the sites of the infinite cluster within distance `s + 1`
+of `x`. -/
 theorem exists_stationaryThreshold (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :
@@ -184,8 +180,8 @@ theorem exists_stationaryThreshold (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     linarith
   simpa only [zero_add] using LocalLiftProps.shiftConfig_iff.1 hloc
 
-/-- **Coordinate lifts exist.** Under the hypotheses of `exists_stationaryThreshold`, almost
-surely there is a coordinate lift at every site of the infinite cluster. -/
+/-- **Harmonic coordinates exist.** Under the hypotheses of `exists_stationaryThreshold`, almost
+surely there are harmonic coordinates at every site of the infinite cluster. -/
 theorem ae_exists_isCoordinateLift (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ}
     (hθ : 0 < percolationProbability d p) (hκ : 0 < κ)
     (hdens : DensityTail d p) (hgreen : GreenFunctionEstimate d p κ) :

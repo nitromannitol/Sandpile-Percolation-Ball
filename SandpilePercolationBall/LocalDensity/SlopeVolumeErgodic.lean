@@ -2,39 +2,22 @@ import SandpilePercolationBall.LocalDensity.SlopeVolume
 import SandpilePercolationBall.Percolation.Ergodic
 
 /-!
-# Slope volume: many maximizers with a bounded threshold
+# Many maximizers with a bounded minimal scale
 
-Let `T : Config d → ℝ` be a threshold at the origin, with `𝔼[T ^ d] < ∞`, and let the threshold at
-a site `x` be `T(θ_x ω)`, where `θ_x = shiftConfig x` is the translation by `x`. Suppose that a
-closed ball of slopes of radius `c R` is covered by sets `𝒮 x` indexed by sites `x` of a set `A`
-contained in the box `[-ρ R, ρ R]^d`, and that any two slopes of `𝒮 x` are at distance at most
-`K T(θ_x ω)`. Comparing volumes (`pow_le_sum_add_card_mul`),
+Let `T : Config d → ℝ` be a function with `𝔼[T ^ d] < ∞`, such as the minimal scale at the
+origin, and let `T(θ_x ω)` be its value at a site `x`, where `θ_x = shiftConfig x` is the
+translation by `x`. Suppose that a closed ball of slopes of radius `c R` is covered by sets `𝒮 x`
+indexed by sites `x` of a set `A` contained in the box `[-ρ R, ρ R]^d`, and that any two slopes of
+`𝒮 x` are at distance at most `K T(θ_x ω)`. Comparing volumes (`pow_le_sum_add_card_mul`),
 `(c R) ^ d ≤ K ^ d ∑_{x ∈ A, T(θ_x ω) > T₀} T(θ_x ω) ^ d + n (K T₀) ^ d`,
 where `n = #{x ∈ A | 𝒮 x ≠ ∅, T(θ_x ω) ≤ T₀}`.
 The first sum is at most the sum of the nonnegative stationary field
 `T(θ_x ω) ^ d 1_{T(θ_x ω) > T₀}` over the cube `[-N, N]^d` about the origin, `N = ⌈ρ R⌉`, and by
 the ergodic theorem on such cubes it is eventually at most
 `(2 ρ + 1) ^ d R ^ d 𝔼[T ^ d 1_{T > T₀}]` up to a small error. Since `𝔼[T ^ d 1_{T > T₀}] → 0` as
-`T₀ → ∞`, for a large cutoff the first term is at most half of `(c R) ^ d`, and so at least
+`T₀ → ∞`, for a large `T₀` the first term is at most half of `(c R) ^ d`, and so at least
 `c ^ d R ^ d / (2 (K T₀) ^ d)` distinct sites `x ∈ A` with `𝒮 x ≠ ∅` have `T(θ_x ω) ≤ T₀`.
-
-Only an upper bound on a sum of nonnegative terms is used, so the enclosing cube centred at the
-origin suffices, and the almost sure event does not depend on `A` or on the sets `𝒮 x`, which may
-depend on the configuration in an arbitrary way.
-
-## Main definitions
-
-* `tailPow T t`: the truncated power `ω ↦ T(ω) ^ d 1_{T(ω) > t}`.
-
-## Main results
-
-* `tendsto_integral_tailPow`: `𝔼[T ^ d 1_{T > t}] → 0` as `t → ∞`.
-* `ae_tendsto_cubeAverage_tailPow`, `ae_eventually_sum_tailPow_le`: the ergodic theorem for the
-  truncated powers, for all integer cutoffs simultaneously.
-* `ae_eventually_exists_card_le`: the counting bound, almost surely for all data at once.
-* `eventually_ae_eventually_exists_card_le`: the counting bound for every large cutoff `T₀`.
-* `eventually_ae_eventually_exists_card_le_isMaxOn`: the same for the slope sets of the maximizers
-  of `F - ⟪b, Φ⟫`.
+The almost sure event does not depend on `A` or on the sets `𝒮 x`.
 -/
 
 open MeasureTheory Filter Topology Metric Finset
@@ -44,9 +27,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Truncated powers of a threshold -/
+/-! ### Truncated powers -/
 
-/-- The part of `T ^ d` where the threshold `T` exceeds `t`: `ω ↦ T(ω) ^ d 1_{T(ω) > t}`. -/
+/-- The part of `T ^ d` where `T` exceeds `t`: `ω ↦ T(ω) ^ d 1_{T(ω) > t}`. -/
 noncomputable def tailPow (T : Config d → ℝ) (t : ℝ) : Config d → ℝ :=
   {ω | t < T ω}.indicator fun ω => T ω ^ d
 
@@ -80,7 +63,7 @@ theorem tendsto_integral_tailPow {μ : Measure (Config d)} {T : Config d → ℝ
 
 /-! ### The ergodic theorem for the truncated powers -/
 
-/-- **Ergodic theorem for the truncated powers.** Almost surely, for every integer cutoff `t`, the
+/-- **Ergodic theorem for the truncated powers.** Almost surely, for every integer `t`, the
 averages of `T(θ_x ω) ^ d 1_{T(θ_x ω) > t}` over the cube `[-N, N]^d` converge to
 `𝔼[T ^ d 1_{T > t}]` as `N → ∞`. -/
 theorem ae_tendsto_cubeAverage_tailPow (p : unitInterval) {T : Config d → ℝ}
@@ -92,7 +75,7 @@ theorem ae_tendsto_cubeAverage_tailPow (p : unitInterval) {T : Config d → ℝ}
       atTop (𝓝 (∫ ω, tailPow T t ω ∂(percolation d p))) :=
   ae_all_iff.2 fun t => ae_tendsto_cubeAverage p (integrable_tailPow hT hTd t)
 
-/-- Almost surely, for every integer cutoff `t` and every `ε > 0`, eventually in `N`
+/-- Almost surely, for every integer `t` and every `ε > 0`, eventually in `N`
 `∑_{x ∈ [-N, N]^d} T(θ_x ω) ^ d 1_{T(θ_x ω) > t} ≤ (2 N + 1) ^ d (𝔼[T ^ d 1_{T > t}] + ε)`. -/
 theorem ae_eventually_sum_tailPow_le (p : unitInterval) {T : Config d → ℝ}
     (hT : AEMeasurable T (percolation d p))
@@ -112,10 +95,10 @@ theorem ae_eventually_sum_tailPow_le (p : unitInterval) {T : Config d → ℝ}
         push_cast
         ring
 
-/-! ### Counting sites with a bounded threshold -/
+/-! ### Counting sites with a bounded minimal scale -/
 
-/-- **Many supports with a bounded threshold.** Let `T` be a threshold at the origin with
-`𝔼[T ^ d] < ∞`. Almost surely the following holds for every integer cutoff `T₀` and all
+/-- **Many sites with a bounded minimal scale.** Let `T` be a function with
+`𝔼[T ^ d] < ∞`. Almost surely the following holds for every integer `T₀` and all
 `c, ρ > 0`, `K ≥ 0` with `(2 ρ + 1) ^ d K ^ d 𝔼[T ^ d 1_{T > T₀}] < c ^ d / 2`. For all large `R`,
 whenever sets `𝒮 x` indexed by a finite set `A ⊆ [-ρ R, ρ R]^d` cover the closed ball of radius
 `c R` about the origin, and any two points of `𝒮 x` are at distance at most `K T(θ_x ω)`, there are
@@ -158,7 +141,7 @@ theorem ae_eventually_exists_card_le (p : unitInterval) {T : Config d → ℝ}
     have h₁ : (⌈ρ * R⌉₊ : ℝ) < ρ * R + 1 := Nat.ceil_lt_add_one hρR
     have h₂ : (2 * ρ + 1) * R = 2 * (ρ * R) + R := by ring
     exact pow_le_pow_left₀ (by positivity) (by linarith) d
-  -- The sum over the sites of `A` with a large threshold.
+  -- The sum over the sites of `A` with a large minimal scale.
   have hsum : ∑ x ∈ A with (T₀ : ℝ) < T (shiftConfig x ω), T (shiftConfig x ω) ^ d ≤
       ((2 * ρ + 1) * R) ^ d * (((siteCube (d := d) ⌈ρ * R⌉₊).card : ℝ)⁻¹ *
         ∑ x ∈ siteCube ⌈ρ * R⌉₊, tailPow T T₀ (shiftConfig x ω)) := by
@@ -199,12 +182,11 @@ theorem ae_eventually_exists_card_le (p : unitInterval) {T : Config d → ℝ}
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     linarith
 
-/-- **Many supports with a bounded threshold, for every large cutoff.** Let `T` be a threshold at
-the origin with `𝔼[T ^ d] < ∞`, and let `c, ρ > 0` and `K ≥ 0`. For every large integer cutoff
-`T₀`, almost surely, for all large `R`: whenever sets `𝒮 x` indexed by a finite set
-`A ⊆ [-ρ R, ρ R]^d` cover the closed ball of radius `c R` about the origin, and any two points of
-`𝒮 x` are at distance at most `K T(θ_x ω)`, there are at least `c ^ d R ^ d / (2 (K T₀) ^ d)`
-sites `x ∈ A` with `𝒮 x ≠ ∅` and `T(θ_x ω) ≤ T₀`. -/
+/-- **The same for every large `T₀`.** Let `T` be a function with `𝔼[T ^ d] < ∞`, and let
+`c, ρ > 0` and `K ≥ 0`. For every large integer `T₀`, almost surely, for all large `R`: whenever
+sets `𝒮 x` indexed by a finite set `A ⊆ [-ρ R, ρ R]^d` cover the closed ball of radius `c R`
+about the origin, and any two points of `𝒮 x` are at distance at most `K T(θ_x ω)`, there are
+at least `c ^ d R ^ d / (2 (K T₀) ^ d)` sites `x ∈ A` with `𝒮 x ≠ ∅` and `T(θ_x ω) ≤ T₀`. -/
 theorem eventually_ae_eventually_exists_card_le (p : unitInterval) {T : Config d → ℝ}
     (hT : AEMeasurable T (percolation d p))
     (hTd : Integrable (fun ω => T ω ^ d) (percolation d p)) {c ρ K : ℝ} (hc : 0 < c)
@@ -224,8 +206,8 @@ theorem eventually_ae_eventually_exists_card_le (p : unitInterval) {T : Config d
   filter_upwards [ae_eventually_exists_card_le p hT hTd] with ω hω
   exact hω T₀ c ρ K hc hρ hK hT₀
 
-/-- **Many maximizers with a bounded threshold.** Let `T` be a threshold at the origin with
-`𝔼[T ^ d] < ∞`, and let `c, ρ > 0` and `K ≥ 0`. For every large integer cutoff `T₀`, almost
+/-- **Many maximizers with a bounded minimal scale.** Let `T` be a function with
+`𝔼[T ^ d] < ∞`, and let `c, ρ > 0` and `K ≥ 0`. For every large integer `T₀`, almost
 surely, for all large `R` the following holds. Let `A ⊆ [-ρ R, ρ R]^d` be a nonempty finite set of
 sites, `F : Site d → ℝ` and `Φ : Site d → ℝ^d`, and suppose that any two slopes `b, b'` with
 `|b|, |b'| ≤ c R` for which the same site `x ∈ A` maximizes `F - ⟪b, Φ⟫` and `F - ⟪b', Φ⟫` over

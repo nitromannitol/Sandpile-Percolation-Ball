@@ -1,48 +1,32 @@
 import SandpilePercolationBall.LocalDensity.SupportLipschitzMoment
 
 /-!
-# Support inequalities and the Lipschitz bound for supporting slopes
+# Tilted differences and the Lipschitz bound for the slopes of maximizers
 
-Let `g : Site d → ℝ` be a function on the lattice and `Φ : Site d → ℝ^d` a coordinate lift (in
-the application, the harmonic coordinates of the infinite cluster). A site `x` *supports* `g`
-with slope `b ∈ ℝ^d` on a set `A` when it maximizes `g - ⟪b, Φ⟫` over `A`. Equivalently, the
-*support gap*
+Let `g : Site d → ℝ` be a function on the lattice and `Φ : Site d → ℝ^d` harmonic coordinates of
+the infinite cluster. A site `x` maximizes `g - ⟪b, Φ⟫` over `A` with slope `b ∈ ℝ^d` exactly when
+the tilted difference
 `G_x(y) = g x + ⟪b, Φ y - Φ x⟫ - g y`
-is nonnegative on `A`; it vanishes at `y = x`. If `Φ` is harmonic at `z`, then
-`L G_x(z) = -L g(z)`. For two supports `(x, b)` and `(x', b')` the support gaps are related by
+is nonnegative on `A`. It vanishes at `y = x`. If `Φ` is harmonic at `z`, then
+`Δ G_x(z) = -Δ g(z)`. For two maximizers `(x, b)` and `(x', b')` the tilted differences are
+related by
 `G_x(y) = G'_{x'}(y) + G_x(x') + ⟪b - b', Φ y - Φ x'⟫`,
-so that `G_x(y) ≥ ⟪b - b', Φ y - Φ x'⟫₊` wherever both support inequalities hold.
+so that `G_x(y) ≥ ⟪b - b', Φ y - Φ x'⟫₊` wherever both are nonnegative.
 
 ## The Lipschitz bound
 
-Let `D = clusterBall ω x s` with `s ≥ 1`, and let `ν` be its harmonic measure seen from `x`.
-Since `G_x(x) = 0` and `|L G_x| ≤ M` on `D`, the harmonic mean of `G_x` is at most
-`M τ_D(x)`, where `τ_D` is the torsion function of `D`. On the other hand, with
+This is a form of (7.6). Let `D = clusterBall ω x s` with `s ≥ 1`, and let `ν` be its harmonic
+measure seen from `x`. Since `G_x(x) = 0` and `|Δ G_x| ≤ M` on `D`, the harmonic mean of `G_x` is
+at most `M τ_D(x)`, where `τ_D` is the torsion function of `D`. On the other hand, with
 `v = (b - b') / |b - b'|`, the lower bound above and the approximation
-`|Φ y - Φ x - (y - x)| ≤ ε s` on the exit set give
+`|Φ y - Φ x - (y - x)| ≤ ε s` on the boundary of `D` give
 `G_x(y) ≥ |b - b'| (⟪v, y - x⟫₊ - ε s - |Φ x - Φ x'|)`,
-and the harmonic mean of `⟪v, y - x⟫₊` is at least `(1 / (4 d) - ε) s` when a quadratic lift in
-the direction `v` is available (`le_sum_harmonicMeasure_mul_max_inner`). Hence
+and the harmonic mean of `⟪v, y - x⟫₊` is at least `(1 / (4 d) - ε) s` when a harmonic function
+approximating `⟪v, ·⟫² - ‖·‖² / d` is available (`le_sum_harmonicMeasure_mul_max_inner`). Hence
 `|b - b'| ((1 / (4 d) - 2 ε) s - |Φ x - Φ x'|) ≤ M τ_D(x)`,
 and `|b - b'| ≤ 8 d M C s` once `τ_D(x) ≤ C s²`, `ε ≤ 1 / (24 d)` and
-`|Φ x - Φ x'| ≤ s / (24 d)`.
-
-## Main definitions
-
-* `supportGap g Φ b x`: the support gap `y ↦ g x + ⟪b, Φ y - Φ x⟫ - g y`.
-
-## Main results
-
-* `laplacian_inner_apply`, `sum_harmonicMeasure_mul_inner`: the Laplacian commutes with a fixed
-  inner product, and a harmonic lift satisfies the mean value identity in every direction.
-* `isMaxOn_iff_forall_supportGap_nonneg`, `supportGap_self`, `supportGap_eq_add`,
-  `max_inner_le_supportGap`: the support inequality and the decomposition of support gaps.
-* `laplacian_supportGap`, `abs_laplacian_supportGap`: the Laplacian of a support gap.
-* `sum_harmonicMeasure_mul_supportGap_le`: the harmonic mean of a support gap is at most
-  `M τ_D(x)`.
-* `norm_sub_mul_le_torsion`: the Lipschitz bound with explicit error terms.
-* `norm_sub_le_of_isMaxOn`, `norm_sub_le_of_isMaxOn_of_dist_le`: the Lipschitz bound
-  `|b - b'| ≤ 8 d M C s` for two maximizers.
+`|Φ x - Φ x'| ≤ s / (24 d)`. The results are `norm_sub_mul_le_torsion` with explicit error
+terms, and `norm_sub_le_of_isMaxOn`, `norm_sub_le_of_isMaxOn_of_dist_le`.
 -/
 
 namespace SandpileBall
@@ -52,7 +36,7 @@ open scoped InnerProductSpace
 
 variable {d : ℕ} {ω : Config d}
 
-/-! ### Harmonic lifts -/
+/-! ### Harmonic coordinates -/
 
 section Lift
 
@@ -64,9 +48,9 @@ theorem laplacian_inner_apply (ω : Config d) (b : Space d) (Φ : Site d → Spa
   refine sum_congr rfl fun i _ => ?_
   split_ifs <;> simp only [inner_add_right, inner_sub_right, inner_zero_right]
 
-/-- **Mean value identity for a harmonic lift.** Let `D` be a finite set of sites of the infinite
+/-- **Mean value identity.** Let `D` be a finite set of sites of the infinite
 cluster and `Φ : Site d → ℝ^d` harmonic on `D`. For every vector `b` and every `x ∈ D`, the
-harmonic mean of `⟪b, Φ⟫` over the exit set of `D` is `⟪b, Φ x⟫`. -/
+harmonic mean of `⟪b, Φ⟫` over the boundary of `D` is `⟪b, Φ x⟫`. -/
 theorem sum_harmonicMeasure_mul_inner {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {Φ : Site d → Space d}
     (hΦ : ∀ z ∈ D, laplacian ω Φ z = 0) (b : Space d) {x : Site d} (hx : x ∈ D) :
@@ -76,31 +60,31 @@ theorem sum_harmonicMeasure_mul_inner {D : Finset (Site d)}
 
 end Lift
 
-/-! ### Support gaps -/
+/-! ### Tilted differences -/
 
 section SupportGap
 
 variable {g : Site d → ℝ} {Φ : Site d → Space d} {b b' : Space d} {x x' y : Site d}
 
-/-- The *support gap* at `x` with slope `b`: `y ↦ g x + ⟪b, Φ y - Φ x⟫ - g y`, the amount by
-which the function `g` lies below its supporting function `g x + ⟪b, Φ · - Φ x⟫`. -/
+/-- The tilted difference at `x` with slope `b`: `y ↦ g x + ⟪b, Φ y - Φ x⟫ - g y`, the amount by
+which `g` lies below `g x + ⟪b, Φ · - Φ x⟫`. -/
 noncomputable def supportGap (g : Site d → ℝ) (Φ : Site d → Space d) (b : Space d) (x : Site d) :
     Site d → ℝ :=
   fun y => g x + ⟪b, Φ y - Φ x⟫_ℝ - g y
 
-/-- The value of the support gap at a site. -/
+/-- The value of the tilted difference at a site. -/
 theorem supportGap_apply (g : Site d → ℝ) (Φ : Site d → Space d) (b : Space d) (x y : Site d) :
     supportGap g Φ b x y = g x + ⟪b, Φ y - Φ x⟫_ℝ - g y :=
   rfl
 
-/-- The support gap vanishes at the support point. -/
+/-- The tilted difference vanishes at `x`. -/
 @[simp]
 theorem supportGap_self (g : Site d → ℝ) (Φ : Site d → Space d) (b : Space d) (x : Site d) :
     supportGap g Φ b x x = 0 := by
   simp [supportGap]
 
-/-- **The support inequality.** A site `x` maximizes `g - ⟪b, Φ⟫` over a set `A` if and only if
-the support gap at `x` with slope `b` is nonnegative on `A`. -/
+/-- A site `x` maximizes `g - ⟪b, Φ⟫` over a set `A` if and only if
+the tilted difference at `x` with slope `b` is nonnegative on `A`. -/
 theorem isMaxOn_iff_forall_supportGap_nonneg {A : Set (Site d)} :
     IsMaxOn (fun y => g y - ⟪b, Φ y⟫_ℝ) A x ↔ ∀ y ∈ A, 0 ≤ supportGap g Φ b x y := by
   rw [isMaxOn_iff]
@@ -108,13 +92,13 @@ theorem isMaxOn_iff_forall_supportGap_nonneg {A : Set (Site d)} :
   rw [supportGap_apply, inner_sub_right]
   constructor <;> intro h <;> linarith
 
-/-- **The support inequality.** If `x` maximizes `g - ⟪b, Φ⟫` over `A`, the support gap at `x`
+/-- If `x` maximizes `g - ⟪b, Φ⟫` over `A`, the tilted difference at `x`
 with slope `b` is nonnegative on `A`. -/
 theorem supportGap_nonneg_of_isMaxOn {A : Set (Site d)}
     (h : IsMaxOn (fun y => g y - ⟪b, Φ y⟫_ℝ) A x) (hy : y ∈ A) : 0 ≤ supportGap g Φ b x y :=
   isMaxOn_iff_forall_supportGap_nonneg.1 h y hy
 
-/-- **Decomposition of a support gap** along a second support `(x', b')`:
+/-- **Decomposition** along a second maximizer `(x', b')`:
 `G_x(y) = G'_{x'}(y) + G_x(x') + ⟪b - b', Φ y - Φ x'⟫`. -/
 theorem supportGap_eq_add (g : Site d → ℝ) (Φ : Site d → Space d) (b b' : Space d)
     (x x' y : Site d) :
@@ -123,7 +107,7 @@ theorem supportGap_eq_add (g : Site d → ℝ) (Φ : Site d → Space d) (b b' :
   simp only [supportGap_apply, inner_sub_left, inner_sub_right]
   ring
 
-/-- **Lower bound by a second support.** If `G_x(y) ≥ 0`, `G'_{x'}(y) ≥ 0` and `G_x(x') ≥ 0`,
+/-- **Lower bound by a second maximizer.** If `G_x(y) ≥ 0`, `G'_{x'}(y) ≥ 0` and `G_x(x') ≥ 0`,
 then `G_x(y) ≥ ⟪b - b', Φ y - Φ x'⟫₊`. -/
 theorem max_inner_le_supportGap (hy : 0 ≤ supportGap g Φ b x y)
     (hy' : 0 ≤ supportGap g Φ b' x' y) (hx' : 0 ≤ supportGap g Φ b x x') :
@@ -132,7 +116,7 @@ theorem max_inner_le_supportGap (hy : 0 ≤ supportGap g Φ b x y)
   refine max_le ?_ hy
   linarith
 
-/-- The Laplacian of a support gap: `L G_x = ⟪b, L Φ⟫ - L g`. -/
+/-- The Laplacian of a tilted difference: `Δ G_x = ⟪b, ΔΦ⟫ - Δ g`. -/
 theorem laplacian_supportGap (ω : Config d) (g : Site d → ℝ) (Φ : Site d → Space d)
     (b : Space d) (x z : Site d) :
     laplacian ω (supportGap g Φ b x) z = ⟪b, laplacian ω Φ z⟫_ℝ - laplacian ω g z := by
@@ -144,15 +128,15 @@ theorem laplacian_supportGap (ω : Config d) (g : Site d → ℝ) (Φ : Site d �
   rw [h, laplacian_sub_apply, laplacian_add_apply, laplacian_const, laplacian_inner_apply,
     zero_add]
 
-/-- Where the lift `Φ` is harmonic, the Laplacian of a support gap has the same absolute value
+/-- Where `Φ` is harmonic, the Laplacian of a tilted difference has the same absolute value
 as the Laplacian of `g`. -/
 theorem abs_laplacian_supportGap {z : Site d} (hΦ : laplacian ω Φ z = 0) :
     |laplacian ω (supportGap g Φ b x) z| = |laplacian ω g z| := by
   rw [laplacian_supportGap, hΦ, inner_zero_right, zero_sub, abs_neg]
 
-/-- **Upper bound for the harmonic mean of a support gap.** Let `D` be a finite set of sites of
-the infinite cluster containing `x`. If `Φ` is harmonic on `D` and `|L g| ≤ M` there, then the
-harmonic mean from `x` of the support gap at `x` is at most `M τ_D(x)`. -/
+/-- **Upper bound for the harmonic mean of a tilted difference.** Let `D` be a finite set of sites
+of the infinite cluster containing `x`. If `Φ` is harmonic on `D` and `|Δ g| ≤ M` there, then the
+harmonic mean from `x` of the tilted difference at `x` is at most `M τ_D(x)`. -/
 theorem sum_harmonicMeasure_mul_supportGap_le {D : Finset (Site d)}
     (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (hx : x ∈ D)
     (hΦ : ∀ z ∈ D, laplacian ω Φ z = 0) {M : ℝ} (hg : ∀ z ∈ D, |laplacian ω g z| ≤ M) :
@@ -170,8 +154,8 @@ section Lipschitz
 variable {g : Site d → ℝ} {Φ : Site d → Space d} {b b' : Space d} {x x' : Site d}
   {s ε M : ℝ}
 
-/-- Pointwise lower bound for a support gap on the exit set: with `v = (b - b') / |b - b'|`,
-`G_x(y) ≥ |b - b'| (⟪v, y - x⟫₊ - ε s - |Φ x - Φ x'|)` wherever both support inequalities hold
+/-- Pointwise lower bound for a tilted difference on the boundary: with `v = (b - b') / |b - b'|`,
+`G_x(y) ≥ |b - b'| (⟪v, y - x⟫₊ - ε s - |Φ x - Φ x'|)` wherever both are nonnegative
 and `|Φ y - Φ x - (y - x)| ≤ ε s`. -/
 private theorem norm_mul_sub_le_supportGap {y : Site d} {v : Space d}
     (hv : v = ‖b - b'‖⁻¹ • (b - b')) (hy : 0 ≤ supportGap g Φ b x y)
@@ -220,13 +204,13 @@ private theorem norm_mul_sub_le_supportGap {y : Site d} {v : Space d}
   · rw [max_eq_left hZ, ← mul_sub]
     exact h₄
 
-/-- **The Lipschitz bound for supporting slopes, with error terms.** Let `x` be a site of the
+/-- **The Lipschitz bound with error terms.** Let `x` be a site of the
 infinite cluster, `s ≥ 1` and `D = clusterBall ω x s`. Let `(x, b)` and `(x', b')` be two
-supports: the support gaps `G_x` (slope `b`) and `G'_{x'}` (slope `b'`) are nonnegative on the
-exit set of `D`, and `G_x(x') ≥ 0`. Suppose that on `D` the lift `Φ` is harmonic and
-`|L g| ≤ M`, that `|Φ y - Φ x - (y - x)| ≤ ε s` on the exit set, and that for every unit vector
-`v` there is a quadratic lift: a function `Q` harmonic on `D` with `|Q x| ≤ ε s²` and
-`|Q y - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` on the exit set. Then
+maximizers: the tilted differences `G_x` (slope `b`) and `G'_{x'}` (slope `b'`) are nonnegative on
+the boundary of `D`, and `G_x(x') ≥ 0`. Suppose that on `D` the function `Φ` is harmonic and
+`|Δ g| ≤ M`, that `|Φ y - Φ x - (y - x)| ≤ ε s` on the boundary, and that for every unit vector
+`v` there is a function `Q` harmonic on `D` with `|Q x| ≤ ε s²` and
+`|Q y - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²` on the boundary. Then
 `|b - b'| ((1 / (4 d) - 2 ε) s - |Φ x - Φ x'|) ≤ M τ_D(x)`. -/
 theorem norm_sub_mul_le_torsion (hx : x ∈ infiniteCluster ω) (hs : 1 ≤ s)
     (hG : ∀ y ∈ exitSet ω (clusterBall ω x s), 0 ≤ supportGap g Φ b x y)
@@ -256,7 +240,7 @@ theorem norm_sub_mul_le_torsion (hx : x ∈ infiniteCluster ω) (hs : 1 ≤ s)
   set v : Space d := ‖b - b'‖⁻¹ • (b - b') with hv
   have hv1 : ‖v‖ = 1 := norm_smul_inv_norm h0
   obtain ⟨Q, hQ, hQx, hQE⟩ := hquad v hv1
-  -- The linear lift in the direction `v`.
+  -- The harmonic function `⟪v, Φ⟫`.
   have hℓ : ∀ z ∈ D, laplacian ω (fun y => ⟪v, Φ y⟫_ℝ) z = 0 := fun z hz => by
     rw [laplacian_inner_apply, hΦ z hz, inner_zero_right]
   have hℓE : ∀ y ∈ E, |⟪v, Φ y⟫_ℝ - ⟪v, Φ x⟫_ℝ - ⟪v, toEuclidean y - toEuclidean x⟫_ℝ| ≤
@@ -266,7 +250,7 @@ theorem norm_sub_mul_le_torsion (hx : x ∈ infiniteCluster ω) (hs : 1 ≤ s)
         ≤ ‖v‖ * ‖Φ y - Φ x - (toEuclidean y - toEuclidean x)‖ := abs_real_inner_le_norm _ _
       _ ≤ ε * s := by rw [hv1, one_mul]; exact hlin y hy
   have hmoment := le_sum_harmonicMeasure_mul_max_inner hx hs hv1 hℓ hℓE hQ hQx hQE
-  -- The lower bound for the harmonic mean of the support gap.
+  -- The lower bound for the harmonic mean of the tilted difference.
   have hlower : ‖b - b'‖ * ∑ y ∈ E, harmonicMeasure ω D x y *
         max ⟪v, toEuclidean y - toEuclidean x⟫_ℝ 0 - ‖b - b'‖ * (ε * s + ‖Φ x - Φ x'‖) ≤
       ∑ y ∈ E, harmonicMeasure ω D x y * supportGap g Φ b x y := by
@@ -288,13 +272,13 @@ theorem norm_sub_mul_le_torsion (hx : x ∈ infiniteCluster ω) (hs : 1 ≤ s)
       ‖b - b'‖ * ((1 / (4 * d) - ε) * s) - ‖b - b'‖ * (ε * s + ‖Φ x - Φ x'‖) := by ring
   linarith
 
-/-- **The Lipschitz bound for supporting slopes.** Let `x` be a site of the infinite cluster,
-`s ≥ 1`, `D = clusterBall ω x s`, and let `x` and `x'` maximize `g - ⟪b, Φ⟫` and `g - ⟪b', Φ⟫`
-over a set `A` containing `x'` and the exit set of `D`. Suppose that on `D` the lift `Φ` is
-harmonic and `|L g| ≤ M`, that the torsion function satisfies `τ_D(x) ≤ C s²`, that
-`|Φ y - Φ x - (y - x)| ≤ ε s` on the exit set, and that for every unit vector `v` there is a
+/-- **The Lipschitz bound for the slopes of maximizers.** Let `x` be a site of the infinite
+cluster, `s ≥ 1`, `D = clusterBall ω x s`, and let `x` and `x'` maximize `g - ⟪b, Φ⟫` and
+`g - ⟪b', Φ⟫` over a set `A` containing `x'` and the boundary of `D`. Suppose that on `D` the
+function `Φ` is harmonic and `|Δ g| ≤ M`, that the torsion function satisfies `τ_D(x) ≤ C s²`,
+that `|Φ y - Φ x - (y - x)| ≤ ε s` on the boundary, and that for every unit vector `v` there is a
 function `Q` harmonic on `D` with `|Q x| ≤ ε s²` and `|Q y - (⟪v, y - x⟫² - |y - x|² / d)| ≤ ε s²`
-on the exit set. If `ε ≤ 1 / (24 d)` and `|Φ x - Φ x'| ≤ s / (24 d)`, then
+on the boundary. If `ε ≤ 1 / (24 d)` and `|Φ x - Φ x'| ≤ s / (24 d)`, then
 `|b - b'| ≤ 8 d M C s`. -/
 theorem norm_sub_le_of_isMaxOn {A : Set (Site d)} {C : ℝ} (hx : x ∈ infiniteCluster ω)
     (hs : 1 ≤ s) (hmax : IsMaxOn (fun y => g y - ⟪b, Φ y⟫_ℝ) A x)
@@ -345,9 +329,9 @@ theorem norm_sub_le_of_isMaxOn {A : Set (Site d)} {C : ℝ} (hx : x ∈ infinite
     exact mul_le_mul_of_nonneg_left h₂ (by positivity)
   exact le_of_mul_le_mul_right h₃ hs0
 
-/-- **The Lipschitz bound for supporting slopes**, with the smallness of `|Φ x - Φ x'|` derived
-from the distance `|x - x'|` and the linear approximation `|Φ x' - Φ x - (x' - x)| ≤ ε s` at
-`x'`: under the hypotheses of `norm_sub_le_of_isMaxOn`, if `ε ≤ 1 / (48 d)` and
+/-- **The Lipschitz bound for the slopes of maximizers**, with the smallness of `|Φ x - Φ x'|`
+derived from the distance `|x - x'|` and the linear approximation `|Φ x' - Φ x - (x' - x)| ≤ ε s`
+at `x'`: under the hypotheses of `norm_sub_le_of_isMaxOn`, if `ε ≤ 1 / (48 d)` and
 `|x - x'| ≤ s / (48 d)`, then `|b - b'| ≤ 8 d M C s`. -/
 theorem norm_sub_le_of_isMaxOn_of_dist_le {A : Set (Site d)} {C : ℝ}
     (hx : x ∈ infiniteCluster ω) (hs : 1 ≤ s) (hmax : IsMaxOn (fun y => g y - ⟪b, Φ y⟫_ℝ) A x)

@@ -6,32 +6,26 @@ import SandpilePercolationBall.Percolation.BondSupplyEnvironment
 import SandpilePercolationBall.Green.MixedKernelGradient
 
 /-!
-# The tangent estimate, almost surely for all large scales
+# The estimate of Lemma 5.9 almost surely for all large scales
 
-The differences in display `(tangent)` of the linear estimates (LE7) for the tangent solution
-`H_R` on `D_R = V ∩ B_{R ρ}(R X₀)`, and its almost sure form `TangentEventually`.
+A form of (5.3) for the solution `H_R` (`tangentSolution`) of Section 3.4 on
+`D_R = V ∩ B_{R ρ}(R X₀)`, and its almost sure form `TangentEventually`.
 
-* **Deterministic form** (`exists_abs_tangentSolution_sub_sub_fderiv_le`). If all scales
-  `s ≥ T₀` are good at every site within `R (ρ + 1)` of `R X₀`, with `T₀ ≤ R^μ`,
-  `μ = 1/(256 d²)`, then at every site `x ∈ V` with `|x - R X₀| < R (ρ - η)`, for a coordinate
-  lift `Φ` and `y ∈ V` with `|y - x| ≤ 1`,
+* `exists_abs_tangentSolution_sub_sub_fderiv_le` is deterministic. If `IsGoodScale` holds at
+  every site within `R (ρ + 1)` of `R X₀` for every scale `s ≥ T₀`, with `T₀ ≤ R^μ`,
+  `μ = 1/(256 d²)`, then at every site `x ∈ V` with `|x - R X₀| < R (ρ - η)`, for harmonic
+  coordinates `Φ` and `y ∈ V` with `|y - x| ≤ 1`,
   `|H_R(x) - H_R(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`. The window
   `V ∩ B_{R η}(x)` lies in `D_R`, where the values estimate
-  (`exists_abs_tangentSolution_sub_le_rpow`) holds; the differences follow from the values on the
-  window (`exists_abs_sub_sub_fderiv_le_of_window`). The Green thresholds on the window are at
-  most `T₀ / 10` since the scale `T₀` is good at each of its sites.
-* **Almost sure form** (`tangentEventually`). Almost every configuration is a lift environment
-  (`ae_isLiftEnvironment`): for all large `l`, all scales `s ≥ (log (l + 2))^{C₁ + 1}` are good at
-  every site of the box of radius `l`. With `R = n^{1/d}` and `l = ⌈R (|X₀| + ρ + 1)⌉`, the box
-  contains the sites within `R (ρ + 1)` of `R X₀`, and the polylogarithmic threshold is at most
-  `R^μ` for all large `n`. The exponent `γ = 1/(64 d)` does not depend on the margin `δ`; the
-  constant does, through `η = δ / 2`.
-
-## Main results
-
-* `exists_abs_tangentSolution_sub_sub_fderiv_le`: the differences, deterministically.
-* `tangentEventually`: `TangentEventually d p κ` from the good-cube and Green function estimates
-  and the density tail.
+  (`exists_abs_tangentSolution_sub_le_rpow`) holds, and the differences follow from the values on
+  the window (`exists_abs_sub_sub_fderiv_le_of_window`). The minimal scales of the Green function
+  on the window are at most `T₀ / 10`, since the scale `T₀` is good at each of its sites.
+* `tangentEventually` is the almost sure form. Almost surely (`ae_isLiftEnvironment`), for all
+  large `l`, all scales `s ≥ (log (l + 2))^{C₁ + 1}` are good at every site of the box of radius
+  `l`. With `R = n^{1/d}` and `l = ⌈R (|X₀| + ρ + 1)⌉`, the box contains the sites within
+  `R (ρ + 1)` of `R X₀`, and the polylogarithmic scale is at most `R^μ` for all large `n`. The
+  exponent `γ = 1/(64 d)` does not depend on the margin `δ`, and the constant does, through
+  `η = δ / 2`. It uses the good cube estimate, the Green function estimate and the density tail.
 -/
 
 open MeasureTheory Filter Topology
@@ -41,13 +35,14 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **`(tangent)`, differences, for balls with any centre.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be
+/-- **Differences of `H` for balls with any center.** Let `d ≥ 2`, `θ, κ > 0`, let `P` be
 a harmonic quadratic, `X₀ ∈ ℝ^d`, `ρ, η > 0` and `t` real. There are `C ≥ 0`, `R₁ ≥ 1` and `T₁`,
 depending only on these data and on `C₀`, `C_g`, with the following property. Let `g` be the
-normalized Green function for the conductivity `θ κ` with `(dg)` beyond the thresholds `T`. Let
-`R ≥ R₁` and `T₁ ≤ T₀ ≤ R^μ`, `μ = 1/(256 d²)`, and suppose that at every site within `R (ρ + 1)`
-of `R X₀` all scales `s ≥ T₀` are good. Let `x ∈ V` with `|x - R X₀| < R (ρ - η)`, let `Φ` be a
-coordinate lift at `x` and `y ∈ V` with `|y - x| ≤ 1`. Then the tangent solution `H` satisfies
+Green function normalized at infinity for the conductivity `θ κ` with (2.4) beyond the minimal
+scales `T`. Let `R ≥ R₁` and `T₁ ≤ T₀ ≤ R^μ`, `μ = 1/(256 d²)`, and suppose that at every site
+within `R (ρ + 1)` of `R X₀` all scales `s ≥ T₀` are good. Let `x ∈ V` with
+`|x - R X₀| < R (ρ - η)`, let `Φ` be harmonic coordinates at `x` and `y ∈ V` with `|y - x| ≤ 1`.
+Then the solution `H` satisfies
 `|H(x) - H(y) - R DP_t(x / R) (Φ(x) - Φ(y))| ≤ C R^{1 - 1/(64 d)}`, where
 `P_t = tangentProfile d κ t ρ X₀ P`. -/
 theorem exists_abs_tangentSolution_sub_sub_fderiv_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
@@ -107,7 +102,7 @@ theorem exists_abs_tangentSolution_sub_sub_fderiv_le (hd : 2 ≤ d) {θ κ : ℝ
     (fun w hw => laplacian_dirichletSolution (clusterBallAt_subset ω _ _) _ _ (hsub w hw))
     (fun w hw => hval' w (hsub w hw)) Φ hΦ y hyV hxy
 
-/-- The threshold `(log (l + 2))^{C₁ + 1}` of the box of radius `l = ⌈R A⌉` is at most `R^μ` once
+/-- The scale `(log (l + 2))^{C₁ + 1}` for the box of radius `l = ⌈R A⌉` is at most `R^μ` once
 it is at most `l^{μ / 2}` and `R ≥ 2 A ≥ 2`. -/
 private lemma goodScaleThreshold_ceil_le_rpow {C₁ R A μ : ℝ} (hA : 1 ≤ A) (hRA : 2 * A ≤ R)
     (hμ : 0 < μ)
@@ -137,8 +132,8 @@ private lemma goodScaleThreshold_ceil_le_rpow {C₁ R A μ : ℝ} (hA : 1 ≤ A)
         push_cast
         ring
 
-/-- **The tangent estimate, almost surely for all large scales** (LE7). Let `d ≥ 2`, `κ > 0`, and
-assume the good-cube estimate, the density tail, and the Green function estimate for the
+/-- **The estimate almost surely for all large scales.** Let `d ≥ 2`, `κ > 0`, and
+assume the good cube estimate, the density tail, and the Green function estimate for the
 diffusivity `κ`. Then `TangentEventually d p κ` holds, with the exponent
 `γ = 1/(64 d)`. -/
 theorem tangentEventually (hd : 2 ≤ d) {p : unitInterval} {κ : ℝ} (hκ : 0 < κ)

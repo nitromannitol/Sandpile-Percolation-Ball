@@ -8,43 +8,43 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.Floor
 
 /-!
-# The forcing density of a scaled limit
+# The right side of the equation for a scaled limit
 
-Let `V` be the infinite cluster of `ω`, and let `θ, κ > 0` be such that the Green function input
-holds with the conductivity `θ κ` and the density input with the density `θ` (both hold in a good
-environment, with `θ = θ(p)`; the local density hypothesis of a good environment is not used). Let
-`R_k = n_k^{1/d} → ∞`, `O ⊆ ℝ^d` open, and `v_k` integer valued with `L v_k` stable and burnable
-on `{x ∈ V : x / R_k ∈ B}` for all large `k`, for every ball `B` with `B̄ ⊆ O`, and with
-`v_k(x) / R_k² → W(x / R_k)` locally uniformly on `O`, `W` continuous on `O` (the hypotheses of
-the local density theorem).
+A form of Step 1 of Section 7.3. Let `V` be the infinite cluster of `ω`, and let `θ, κ > 0` be such
+that the Green function input holds with the conductivity `θ κ` and the density input with the
+density `θ`. Let `R_k = n_k^{1/d} → ∞`, `O ⊆ ℝ^d` open, and `v_k` integer valued with `-Δ v_k` a
+stable sandpile with no forbidden subconfiguration on `{x ∈ V : x / R_k ∈ B}` for all large `k`,
+for every ball `B` with `B̄ ⊆ O`, and with `v_k(x) / R_k² → W(x / R_k)` locally uniformly on `O`,
+`W` continuous on `O`. These are the hypotheses of Theorem 3.3.
 
-**Theorem** (`exists_forcing_density`, `IsGoodEnvironment.exists_forcing_density`). There is a
+`exists_forcing_density` and `IsGoodEnvironment.exists_forcing_density` say that there is a
 measurable `g` with `-κ ΔW = g` weakly on `O` and `1 / 2 ≤ g ≤ 2d - 1` almost everywhere on `O`.
 Moreover `W` is `C¹` on `O` and its critical set `{X ∈ O : ∇W(X) = 0}` is a null set.
 
 ## Proof
 
-Fix `J ∈ ℕ` and `U = O ∩ B_J(0)`. The charges `F_k = 1_{x ∈ V, |x| ≤ J R_k} · min(max(L v_k, 0),
-2d - 1)` are bounded and supported in the balls of radius `J R_k`, so along a subsequence their
-scaled pairings converge to `∫ φ σ` for a measurable `0 ≤ σ ≤ 2d - 1`
-(`exists_subseq_tendsto_scaledPairing`). Stability bounds `0 ≤ L v_k ≤ 2d - 1` uniformly on
-compact subsets of `O` (`eventually_forall_mem_Icc_of_isStableOn`), so for test functions
-supported in `U` the truncation is eventually invisible, and the weak forcing limit theorem
+Fix `J ∈ ℕ` and `U = O ∩ B_J(0)`. The charges
+`F_k = 1_{x ∈ V, |x| ≤ J R_k} · min(max(-Δ v_k, 0), 2d - 1)` are bounded and supported in the balls
+of radius `J R_k`, so along a subsequence their scaled pairings converge to `∫ φ σ` for a
+measurable `0 ≤ σ ≤ 2d - 1` (`exists_subseq_tendsto_scaledPairing`). Stability bounds
+`0 ≤ -Δ v_k ≤ 2d - 1` uniformly on compact subsets of `O`
+(`eventually_forall_mem_Icc_of_isStableOn`), so for test functions supported in `U` the truncation
+is eventually invisible, and the weak limit theorem
 (`isWeakLaplacianEqOn_of_tendsto_of_hasGreenInput`) gives `θ κ ΔW = -σ` weakly on `U`.
 
-Testing with Lipschitz cut-offs of balls:
+Testing with Lipschitz cutoffs of balls:
 * `F_k ≤ (2d - 1) 1_V` and the density of the cluster give `∫_{B_r(c)} σ ≤ (2d - 1) θ |B_s(c)|`
   for `r < s`;
-* for `B̄_r(c) ⊆ U` and `r' < r < s`, the burnable lower bound (`eventually_sum_ge_of_isBurnable`)
-  gives `∫_{B_s(c)} σ ≥ θ (2d |B_{r'}(c)| - (2d - 1) |B_r(c)|) / 2`.
+* for `B̄_r(c) ⊆ U` and `r' < r < s`, the lower bound from the absence of forbidden
+  subconfigurations (`eventually_sum_ge_of_isBurnable`) gives
+  `∫_{B_s(c)} σ ≥ θ (2d |B_{r'}(c)| - (2d - 1) |B_r(c)|) / 2`.
 Letting the radii merge, `θ / 2 ≤ ⨍_B σ ≤ (2d - 1) θ` on every ball `B` with `B̄ ⊆ U`, hence
 `θ / 2 ≤ σ ≤ (2d - 1) θ` almost everywhere on `U` (`ae_mem_Icc_of_forall_setIntegral_ball`).
 Put `g_J = σ / θ`, so that `-κ ΔW = g_J` weakly on `U` (`IsWeakLaplacianEqOn.div_const`).
 
 The functions `g_J` agree almost everywhere on their common domains, since a distribution
-determines its density (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`); gluing them gives
-`g` (`exists_isWeakLaplacianEqOn_of_inter_ball`). No diagonal subsequence is needed, as the
-conclusion does not refer to the sequence. Regularity follows from
+determines its density (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), and gluing them
+gives `g` (`exists_isWeakLaplacianEqOn_of_inter_ball`). Regularity follows from
 `IsWeakLaplacianEqOn.contDiffOn_one` and `volume_fderiv_eq_zero_of_ge`.
 -/
 
@@ -146,11 +146,11 @@ theorem exists_isWeakLaplacianEqOn_of_inter_ball {κ a b B : ℝ} {W : Space d �
   · filter_upwards [ae_all_iff.2 hGb] with X hX hXO
     exact hX (j X) ⟨hXO, hj X⟩
 
-/-! ### The forcing density on a bounded piece -/
+/-! ### The right side on a bounded piece -/
 
-/-- **The forcing density on `O ∩ B_J(0)`.** Let the Green function input hold with the
+/-- **The right side on `O ∩ B_J(0)`.** Let the Green function input hold with the
 conductivity `θ κ` and the density input with the density `θ`, where `θ, κ > 0`. Under the
-hypotheses of the local density theorem along scales `R_k → ∞`, for every `J ∈ ℕ` there is a
+hypotheses of Theorem 3.3 along scales `R_k → ∞`, for every `J ∈ ℕ` there is a
 measurable `σ` with `|σ| ≤ 2d - 1`, `θ κ ΔW = -σ` weakly on `O ∩ B_J(0)` and
 `θ / 2 ≤ σ ≤ (2d - 1) θ` almost everywhere there. -/
 theorem exists_forcing_density_inter_ball (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ)
@@ -453,16 +453,16 @@ theorem exists_forcing_density_inter_ball (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 
     (M := M) (ae_of_all _ fun X _ => hσabs X) hballs
   exact ⟨σ, hσm, hσabs, hweq, hae⟩
 
-/-! ### The forcing density -/
+/-! ### The right side -/
 
-/-- **The forcing density of a scaled limit.** Let the Green function input hold with the
-conductivity `θ κ` and the density input with the density `θ`, where `θ, κ > 0`. Let
+/-- **The right side of the equation for a scaled limit.** Let the Green function input hold
+with the conductivity `θ κ` and the density input with the density `θ`, where `θ, κ > 0`. Let
 `N k → ∞`, `R_k = n_k^{1/d}`, and let `O` be open. Let `v_k` be integer valued
-with `L v_k` stable and burnable on the cluster sites `x` with `x / R_k ∈ B`, for all large `k`
-and every ball `B` with `B̄ ⊆ O`, and let `v_k / R_k² → W` locally uniformly on `O` in the
-coordinates `x / R_k`, with `W` continuous on `O`. Then there is a measurable `g` with
-`-κ ΔW = g` weakly on `O` and `1 / 2 ≤ g ≤ 2d - 1` almost everywhere on `O`; moreover `W` is
-`C¹` on `O` and `{X ∈ O : ∇W(X) = 0}` is a null set. -/
+with `-Δ v_k` a stable sandpile with no forbidden subconfiguration on the vertices `x` of `V` with
+`x / R_k ∈ B`, for all large `k` and every ball `B` with `B̄ ⊆ O`, and let `v_k / R_k² → W`
+locally uniformly on `O` in the coordinates `x / R_k`, with `W` continuous on `O`. Then there is a
+measurable `g` with `-κ ΔW = g` weakly on `O` and `1 / 2 ≤ g ≤ 2d - 1` almost everywhere on `O`;
+moreover `W` is `C¹` on `O` and `{X ∈ O : ∇W(X) = 0}` is a null set. -/
 theorem exists_forcing_density (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ)
     {ω : Config d} (hgreen : HasGreenInput d (θ * κ) ω) (hdens : HasDensityInput d θ ω)
     {N : ℕ → ℕ} (hN : Tendsto N atTop atTop)
@@ -505,8 +505,8 @@ theorem exists_forcing_density (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ) (hκ 
     volume_fderiv_eq_zero_of_ge hd hκ hO hgeq hW hgm.aestronglyMeasurable hgabs
       (hgb.mono fun X h hX => (h hX).1)⟩
 
-/-- **The forcing density of a scaled limit in a good environment.** See
-`exists_forcing_density`; here `θ = θ(p)` and the conductivity is `θ(p) κ`. -/
+/-- **The right side of the equation under `IsGoodEnvironment`.** See
+`exists_forcing_density`. Here `θ = θ(p)` and the conductivity is `θ(p) κ`. -/
 theorem IsGoodEnvironment.exists_forcing_density (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop)

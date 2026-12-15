@@ -2,39 +2,24 @@ import SandpilePercolationBall.LocalDensity.SignalWitnessLayer
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# The signal witness in a passing layer at scale `D`
+# A bond with a large drop at scale `D`
 
-Let `V = infiniteCluster ω`, `u` the potential of a neutral charge carried by `V ∩ Q_r(z)`, and
-`M(s) = sup_{V ∖ Q_s(z)} |u|`. Consider a layer at scale `D ≥ 1` with radii `r < t ≤ b ≤ 2 D`,
-the shell at `t`, satisfying the passing condition `(pass)`: `M(b) ≥ D^{-J} M(r)`, with
-`M(b) > 0`.
+Let `V = infiniteCluster ω`, let `u` be the potential of a neutral charge carried by
+`V ∩ Q_r(z)`, and write `M(s) = sup_{V ∖ Q_s(z)} |u|`. Consider a layer at scale `D ≥ 1` with
+radii `r < t ≤ b ≤ 2 D` such that `M(b) > 0` and `M(b) ≥ D^{-J} M(r)`. Then
+`exists_signal_witness_of_pass` gives an open bond `(x_*, y_*)` with drop
+`Δ = |u x_* - u y_*| ≥ 5^{-d} D^{-d} M(b)` such that `Q_ρ(x_*)` lies in `Q_b(z) ∖ Q_r(z)`,
+`Δ u = 0` there, every open bond of `V` with an endpoint in `Q_ρ(x_*)` has drop at most `2 Δ`, and
+drops along open paths of length `B` in `Q_ρ(x_*)` are at
+most `2 B Δ`. With `W = 2^{⌊log₂ Δ⌋}` one has `0 < W ≤ Δ < 2 W`, and for `P_D ≥ 4` also
+`Δ ≥ W / P_D` and drops near `x_*` at most `P_D W`. Moreover
+`W ≥ M(r) / (2 · 5^d · D^{d + J})`.
 
-* *Budget of moves.* The drop of the starting edge near the shell is at least `M(b) / K` with
-  `K = (2 (t + 2 (P + 1)) + 1)^d ≤ (5 D)^d`, and drops outside `Q_r(z)` are at most `2 M(r)`.
-  Since `2 · 5^d · D^{d + J} < 2^n` for `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J) = O(log D)`
-  (`signalMoves`), the passing condition gives `2 K M(r) < 2^n M(b)`, so the doubling search
-  stops after fewer than `n` moves.
-* *The witness.* The final edge `(x_*, y_*)` carries `Δ = |u x_* - u y_*| ≥ 5^{-d} D^{-d} M(b)`,
-  `Q_ρ(x_*)` lies in `Q_b(z) ∖ Q_r(z)` and `L u = 0` there, every open bond of `V` with an
-  endpoint in `Q_ρ(x_*)` has drop at most `2 Δ`, and drops along open paths of length `B` in
-  `Q_ρ(x_*)` are at most `2 B Δ`. With `W = 2^{⌊log₂ Δ⌋}`: `0 < W ≤ Δ < 2 W`, and for
-  `P_D ≥ 4`, `Δ ≥ W / P_D` and the drops near `x_*` are at most `P_D W`. Moreover
-  `W > Δ / 2 ≥ M(r) / (2 · 5^d · D^{d + J})`.
-* *Room in the layer.* The search needs `r + 2 (P + 1) + ρ n + 1 < t` and
-  `t + 2 (P + 1) + ρ n ≤ b`. For the layer `(a, b]`, `r = ⌊(a + b) / 2⌋`,
-  `t = a + ⌊3 (b - a) / 4⌋`, `ρ = ⌈4 D^{0.84}⌉`, this holds when the width is at least
-  `4 (2 (P + 1) + ρ n + 1) + 8`. For widths `b - a ≥ c₀ D / log D` and `P ≤ (log D)^{C₁}` this
-  holds for all large `D`, since `(log D)^{C} D^{0.84} = o(D)`.
-
-## Main definitions
-
-* `signalMoves d J D = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)`: the budget of moves.
-
-## Main statements
-
-* `two_mul_five_pow_mul_pow_lt_two_pow_signalMoves`: `2 · 5^d · D^{d + J} < 2^n`.
-* `exists_signal_witness_of_pass`: the signal witness in a passing layer.
-* `eventually_mul_log_lt`, `eventually_layer_width`: the room in the layer for large `D`.
+The bond comes from `exists_doubling_witness` with `n = signalMoves d J D = O(log D)` moves,
+for which `2 · 5^d · D^{d + J} < 2^n`. The layers `(a, b]` of width at least `c₀ D / log D` leave
+room for these moves when `r = ⌊(a + b) / 2⌋`, `t = a + ⌊3 (b - a) / 4⌋`, `ρ = ⌈4 D^{0.84}⌉`
+and `P ≤ (log D)^{C₁}`, for all large `D` (`eventually_layer_width`), since
+`(log D)^{C} D^{0.84} = o(D)`.
 -/
 
 open Filter Topology Asymptotics
@@ -45,8 +30,7 @@ variable {d : ℕ} {ω : Config d}
 
 /-! ### The budget of moves -/
 
-/-- The budget of moves of the doubling search at scale `D`:
-`3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)`. -/
+/-- The number `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)` of moves at scale `D`. -/
 def signalMoves (d J D : ℕ) : ℕ := 3 * d + 1 + (Nat.log 2 D + 1) * (d + J)
 
 /-- `2 · 5^d · D^{d + J} < 2^n` for `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)`, when `d + J ≠ 0`. -/
@@ -65,23 +49,22 @@ theorem two_mul_five_pow_mul_pow_lt_two_pow_signalMoves {J : ℕ} (hdJ : d + J �
       rw [signalMoves, pow_add, pow_add, pow_one]
       ring
 
-/-! ### The signal witness -/
+/-! ### The bond with a large drop -/
 
 variable {a C : ℝ} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
 
-/-- **The signal witness in a passing layer.** In dimension `d ≥ 2`, let `g` be the normalized
-Green function with `a > 0` satisfying `(dg)`, and `u` the potential of a neutral charge `f`
-carried by a finite set `S` of sites of the infinite cluster in `Q_r(z)`: `L u = f` on the
-infinite cluster and `u → 0` at infinity along it. Let `M(s) = sup_{V ∖ Q_s(z)} |u|`, assume the
-infinite cluster meets `Q_t(z)` and that at every site `c` of the lattice shell
-`{|c - z|_∞ = t}` only finitely many cubes of center `c` fail to be pre-good and `T(c) ≤ P`. Let
-`D ≥ 1`, `b ≤ 2 D`, `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)`, and assume
-* `r + 2 (P + 1) + ρ n + 1 < t` and `t + 2 (P + 1) + ρ n ≤ b`;
-* `M(b) > 0` and the passing condition `D^{-J} M(r) ≤ M(b)`.
+/-- **A bond with a large drop in a layer.** Let `d ≥ 2`, let `g` be the Green function
+normalized at infinity with the estimate (2.4), and let `u` be the potential of a neutral charge
+carried by a finite set `S` of sites of the infinite cluster in `Q_r(z)`, so that `-Δ u = f` on
+the infinite cluster and `u → 0` at infinity along it. Write `M(s) = sup_{V ∖ Q_s(z)} |u|`. Let
+`D ≥ 1`, `b ≤ 2 D`, `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)`, and assume that the minimal scale is at
+most `P` on the lattice shell `{|c - z|_∞ = t}`,
+`r + 2 (P + 1) + ρ n + 1 < t`, `t + 2 (P + 1) + ρ n ≤ b`, `M(b) > 0` and
+`D^{-J} M(r) ≤ M(b)`.
 
 Let `P_D ≥ 4`. Then there is an open bond `(x_*, y_*)` of the infinite cluster, with drop
-`Δ = |u x_* - u y_*|` and dyadic rounding `W = 2^{⌊log₂ Δ⌋}`, such that
-* `Q_ρ(x_*)` lies in `Q_b(z) ∖ Q_r(z)`, and `L u = 0` on the infinite cluster in `Q_ρ(x_*)`;
+`Δ = |u x_* - u y_*|` and `W = 2^{⌊log₂ Δ⌋}`, such that
+* `Q_ρ(x_*)` lies in `Q_b(z) ∖ Q_r(z)`, and `Δ u = 0` on the infinite cluster in `Q_ρ(x_*)`;
 * `0 < W ≤ Δ < 2 W` and `W / P_D ≤ Δ`;
 * every open bond of the infinite cluster with an endpoint in `Q_ρ(x_*)` has drop at most
   `P_D W`;
@@ -126,7 +109,7 @@ theorem exists_signal_witness_of_pass (hd : 2 ≤ d) (ha : 0 < a)
     exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast this) d
   have hMr : Mr ≤ D ^ J * Mb := by
     rwa [inv_mul_le_iff₀ (by positivity)] at hpass
-  -- The budget of moves.
+  -- The number of moves.
   have hbud : (2 : ℝ) * 5 ^ d * D ^ (d + J) < 2 ^ signalMoves d J D := by
     exact_mod_cast two_mul_five_pow_mul_pow_lt_two_pow_signalMoves (by omega) D
   have hn : 2 * (2 * (t + 2 * (P + 1)) + 1 : ℝ) ^ d * Mr < 2 ^ signalMoves d J D * Mb := by
@@ -220,8 +203,8 @@ theorem eventually_mul_log_lt {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (C₁ : 
 
 /-- **Room in the layer for large `D`.** Let `c₀ > 0` and `C₁` be constants. For all large `D`,
 every layer `(a, b]` of width `b - a ≥ c₀ D / log D` and every `P ≤ (log D)^{C₁}` leave room for
-the doubling search with `ρ = ⌈4 D^{0.84}⌉` and `n = 3 d + 1 + (⌊log₂ D⌋ + 1)(d + J)` moves about
-the shell at `t = a + ⌊3 (b - a) / 4⌋`: with `r = ⌊(a + b) / 2⌋`,
+`n = signalMoves d J D` moves of size `ρ = ⌈4 D^{0.84}⌉` about the shell at
+`t = a + ⌊3 (b - a) / 4⌋`: with `r = ⌊(a + b) / 2⌋`,
 `r + 2 (P + 1) + ρ n + 1 < t` and `t + 2 (P + 1) + ρ n ≤ b`. -/
 theorem eventually_layer_width (d J : ℕ) {c₀ : ℝ} (hc₀ : 0 < c₀) (C₁ : ℝ) :
     ∀ᶠ D : ℕ in atTop, ∀ a b P : ℕ, c₀ * D / Real.log D ≤ ((b - a : ℕ) : ℝ) →

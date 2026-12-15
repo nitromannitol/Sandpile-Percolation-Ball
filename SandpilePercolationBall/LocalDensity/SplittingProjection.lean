@@ -4,7 +4,7 @@ import SandpilePercolationBall.Combinatorics.Isoperimetry
 # Transverse exits of separated slabs
 
 Let `T j ⊆ F` be finite sets of sites of `ℤ^d`, `d ≥ 2`, each contained in a box of radius `h`,
-with the centres of the boxes separated by more than `2h` in the first coordinate. Then the
+with the centers of the boxes separated by more than `2h` in the first coordinate. Then the
 edge boundary of `F` has at least `2 ∑ⱼ |T j| / (2h + 1)` bonds.
 
 ## Main statements
@@ -14,7 +14,7 @@ edge boundary of `F` has at least `2 ∑ⱼ |T j| / (2h + 1)` bonds.
 
 ## Proof
 
-Let `π` be the projection along the second direction `e₁`. Each fibre of `π` on `T j` lies on
+Let `π` be the projection along the second direction `e₁`. Each fiber of `π` on `T j` lies on
 a line parallel to `e₁` inside a box of radius `h`, so it has at most `2h + 1` points and
 `|T j| ≤ (2h + 1) |π(T j)|`. The projection keeps the first coordinate, so the images
 `π(T j)` are pairwise disjoint subsets of `π(F)`. Finally each line parallel to `e₁` meeting
@@ -27,7 +27,7 @@ open Finset
 
 variable {d : ℕ}
 
-/-- A fibre of the projection along `e_{i₁}` inside a box of radius `h` has at most `2h + 1`
+/-- A fiber of the projection along `e_{i₁}` inside a box of radius `h` has at most `2h + 1`
 points. -/
 private theorem card_le_mul_card_image_update_of_subset_box {i₁ : Fin d} {T : Finset (Site d)}
     {z : Site d} {h : ℕ} (hT : T ⊆ boxFinsetAt z h) :
@@ -89,7 +89,7 @@ private theorem two_mul_sum_card_le_mul_card_edgeBoundary_aux {i₀ i₁ : Fin d
         omega
 
 /-- **Transverse exits of separated slabs.** For `d ≥ 2`, let `T j ⊆ F` (`j ∈ J`) be finite sets
-of sites with `T j` in the box of radius `h` about `c j`, the centres being separated in the
+of sites with `T j` in the box of radius `h` about `c j`, the centers being separated in the
 first coordinate by more than `2h`. Then `2 ∑_{j ∈ J} #(T j) ≤ (2h + 1) #(∂F)`. -/
 theorem two_mul_sum_card_le_mul_card_edgeBoundary (hd : 2 ≤ d) {ι : Type*} {J : Finset ι}
     {T : ι → Finset (Site d)} {c : ι → Site d} {h : ℕ} {F : Finset (Site d)}

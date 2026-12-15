@@ -4,34 +4,28 @@ import SandpilePercolationBall.Lifts.LiftExistence
 import SandpilePercolationBall.Green.TorsionUpper
 
 /-!
-# The local lift properties beyond the good scales
+# The local properties beyond the good scales
 
-Let `g` be the Green function of the infinite cluster `V` normalized at infinity, with the bound
-`(dg)` beyond thresholds `T ≥ 1`, and let `z ∈ V` be a center such that, at every scale
-`s ≥ S`,
+Let `g` be the Green function of the infinite cluster `V` normalized at infinity, with the
+estimate (2.4) beyond minimal scales `T ≥ 1`, and let `z ∈ V` be a center such that, at every
+scale `s ≥ S`, the density estimate of Lemma 2.1(c) holds at `z` and scale `s` for tests supported
+in the scaled ball of radius `10`, and the minimal scales are at most `s^μ`, `μ = 1 / (4 d)`, at
+the sites of `V` within distance `10 (s + 1)` of `z`.
 
-* the density estimate (ii) holds at `z` and scale `s` (tests supported in the scaled ball of
-  radius `10`), and
-* the thresholds are at most `s^μ`, `μ = 1 / (4 d)`, at the sites of `V` within distance
-  `10 (s + 1)` of `z`.
-
-Then `LocalLiftProps ω z s ε C` holds at every radius `s ≥ max S S₁`, where `C` only depends on
-`d`, the conductivity `a` and the constant of `(dg)`, and `S₁` only depends on these, on the
-density `θ` and constant `C₀` of (ii), and on `ε` (`exists_localLiftProps`).
+Then `LocalLiftProps ω z s ε C` holds at every radius `s ≥ max S S₁` (`exists_localLiftProps`),
+where `C` only depends on `d`, the conductivity `a` and the constant of (2.4), and `S₁` only
+depends on these, on the density `θ` and the constant `C₀` of Lemma 2.1(c), and on `ε`. This
+gives the three properties below.
 
 * Torsion: `exists_torsion_clusterBall_le_mul_sq`.
-* For `s ≥ 100` the threshold bound `s^μ ≤ s / 10` makes every scale beyond `max S S₁` good in
-  the sense of `IsGoodScale`, so lifts of the harmonic polynomials of degree one and two exist
-  beyond `T₀ = max S S₁` (`exists_isLift`), with errors `C₁ ‖P‖ r^{k - 1/8}` on `V ∩ B_r(z)`.
-* Linear: every coordinate lift differs from the lift of the coordinates by a constant
+* For `s ≥ 100` the bound `s^μ ≤ s / 10` makes every scale beyond `T₀ = max S S₁` good in the
+  sense of `IsGoodScale`, so lifts of the harmonic polynomials of degree one and two exist
+  beyond `T₀` (`exists_isLift`), with errors `C₁ ‖P‖ r^{k - 1/8}` on `V ∩ B_r(z)`.
+* Linear: every harmonic coordinate differs from the lift of the coordinates by a constant
   (`IsLift.exists_eq_add`), so `|Φ(y) - Φ(z) - (y - z)| ≤ 2 d C₁ (s + 2)^{7/8} ≤ ε s` at the
   sites of `V ∩ B_{s+2}(z)`.
 * Quadratic: the lift `Q` of `X ↦ ⟪v, X⟫² - ‖X‖² / d` has
   `|Q(y) - (⟪v, y - z⟫² - |y - z|² / d)| ≤ 2 C₂ (s + 2)^{15/8} ≤ ε s²` on `V ∩ B_{s+2}(z)`.
-
-## Main result
-
-* `exists_localLiftProps`.
 -/
 
 open scoped InnerProductSpace
@@ -97,7 +91,7 @@ lemma mul_rpow_add_two_le {A ε s q : ℝ} (hA : 0 ≤ A) (hε : 0 < ε) (hs : 1
 
 /-! ### The local lift properties -/
 
-/-- The coordinate lift built from lifts of degree one is close to the identity:
+/-- The harmonic coordinates built from lifts of degree one are close to the identity:
 `|Φ(w) - (w - z)| ≤ d C r^{7/8}` on `V ∩ B_r(z)` for `r ≥ T₀`. -/
 lemma IsLift.norm_coordinateLift_sub_le {ω : Config d} {z : Site d} {T₀ C : ℝ}
     {L : ∀ k, homHarmonicPolys d k →ₗ[ℝ] (Site d → ℝ)} (hL : IsLift ω z T₀ C 1 L) {r : ℝ}
@@ -124,12 +118,12 @@ lemma IsLift.norm_coordinateLift_sub_le {ω : Config d} {z : Site d} {T₀ C : �
     _ = d * C * r ^ (7 / 8 : ℝ) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
 
-/-- **The local lift properties beyond the good scales.** In dimension `d ≥ 2`, with `a, θ > 0`,
-there is a constant `C > 0`, depending only on `d`, `a` and `Cg`, such that for every `ε > 0`
-there is `S₁ ≥ 1`, depending only on `d`, `a`, `θ`, `C₀`, `Cg` and `ε`, with the following
-property. Let `g` be a normalized Green function satisfying `(dg)` with constant `Cg` beyond
-thresholds `T ≥ 1`, and `z` a site of the infinite cluster such that at every scale `s ≥ S` the
-density estimate holds at `z` (radius `10`, constant `C₀`) and `T ≤ s^{1/(4d)}` at the sites of
+/-- **The local properties beyond the good scales.** Let `d ≥ 2` and `a, θ > 0`. There is a
+constant `C > 0`, depending only on `d`, `a` and `Cg`, such that for every `ε > 0` there is
+`S₁ ≥ 1`, depending only on `d`, `a`, `θ`, `C₀`, `Cg` and `ε`, with the following property.
+Let `g` be a Green function normalized at infinity satisfying (2.4) with constant `Cg` beyond
+minimal scales `T ≥ 1`, and `z` a site of the infinite cluster such that at every scale `s ≥ S`
+the density estimate holds at `z` (radius `10`, constant `C₀`) and `T ≤ s^{1/(4d)}` at the sites of
 the infinite cluster within distance `10 (s + 1)` of `z`. Then `LocalLiftProps ω z s ε C` holds
 for every `s ≥ max S S₁`. -/
 theorem exists_localLiftProps (hd : 2 ≤ d) {a θ : ℝ} (ha : 0 < a) (hθ : 0 < θ) (C₀ Cg : ℝ) :

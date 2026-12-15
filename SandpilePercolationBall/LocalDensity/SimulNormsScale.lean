@@ -2,30 +2,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
-# Scale bookkeeping for the comparable scale
+# Asymptotics of the parameters
 
-Parameters as `R → ∞`: `L = log R`, `log D ≥ c₁ L^α` (`α = 0.612` in the application),
-`N ≤ 2 L`, `r, s ≤ C N` (dimension and number of poles), `I = ⌊D^β⌋` (`β = 0.02`).
+The parameters are as `R → ∞`: `L = log R`, `log D ≥ c₁ L^α` (`α = 0.612` in the application),
+`N ≤ 2 L`, `r, s ≤ C N` and `I = ⌊D^β⌋` (`β = 0.02`).
 
-* *Room for the witness.* For large `D`, `⌈D^{0.84}⌉ + B + 6 ≤ ⌈4 D^{0.85}⌉ = L₀`, since
-  `⌈D^{0.84}⌉ < D^{0.85} + 1` and `B + 7 ≤ 3 D^{0.85}` eventually.
-* *The condition of `(simul)`.* With `κ = R^{-2}`, `(κ + s) / κ = 1 + s R²`, so
-  `log (1 + s R²) ≤ log (1 + s) + 2 L ≤ s + 2 L ≤ (2 C + 2) L`, and
-  `r log₂ ((κ + s) / κ) ≤ K L²` with `K = 4 C (C + 1) / log 2`. On the other hand
-  `D^β ≥ exp (β c₁ L^α)`, and `K L² + 1 = o(exp (β c₁ L^α))` since `L² = (L^α)^{2/α}` is
-  `o(exp (b t))` in `t = L^α`. Hence `r log₂ ((κ + s) / κ) < ⌊D^β⌋` for large `R`.
-* *The size of the signal.* If `D^{-C} exp (-Q) ≤ W ≤ K L^k` with `1 ≤ D`,
-  `log D ≤ C₁ L^α`, `α < 1` and `Q = o(L)`, then
-  `-C log D - Q ≤ log W ≤ log K + k log L`, and both bounds are `o(L)`
-  (`L^α = o(L)` for `α < 1`, `log L = o(L)`). Hence `log W = o(log R)`.
-
-## Main statements
-
-* `eventually_ceil_rpow_add_le_ceil`: `⌈D^{0.84}⌉ + B + 6 ≤ ⌈4 D^{0.85}⌉` for large `D`.
-* `eventually_simul_condition`: `r log₂ ((R^{-2} + s) / R^{-2}) < ⌊D^β⌋` for large `R`.
-* `isLittleO_log_of_le_of_le`: a function squeezed between two `o(log R)` functions is
-  `o(log R)`.
-* `isLittleO_log_signal`: `log W = o(log R)`.
+* For large `D`, `⌈D^{0.84}⌉ + B + 6 ≤ ⌈4 D^{0.85}⌉`.
+* With `κ = R^{-2}` one has `(κ + s) / κ = 1 + s R²`, so `r log₂ ((κ + s) / κ) ≤ K L²` for a
+  constant `K`. Since `D^β ≥ exp (β c₁ L^α)` and `K L² + 1 = o(exp (β c₁ L^α))`, we get
+  `r log₂ ((κ + s) / κ) < ⌊D^β⌋` for large `R`. This is the condition of
+  `exists_simul_index_simulNorm`.
+* If `D^{-C} exp (-Q) ≤ W ≤ K L^k` with `1 ≤ D`, `log D ≤ C₁ L^α`, `α < 1` and `Q = o(L)`, then
+  `log W = o(log R)`.
 -/
 
 open Filter Asymptotics
@@ -53,7 +41,7 @@ theorem eventually_ceil_rpow_add_le_ceil (B : ℕ) :
     linarith
   exact_mod_cast h
 
-/-! ### The condition of `(simul)` -/
+/-! ### The condition for `exists_simul_index_simulNorm` -/
 
 /-- For `b, α > 0` and every `K`, `K L² + 1 < exp (b L^α)` for large `L`. -/
 theorem eventually_mul_sq_add_one_lt_exp {α b : ℝ} (hα : 0 < α) (hb : 0 < b) (K : ℝ) :
@@ -76,7 +64,7 @@ theorem eventually_mul_sq_add_one_lt_exp {α b : ℝ} (hα : 0 < α) (hb : 0 < b
   have := Real.exp_pos (b * L ^ α)
   linarith [le_abs_self (K * L ^ 2 + 1)]
 
-/-- **The condition of `(simul)`.** Let `α, β, c₁ > 0`, `C ≥ 0`, and as `R → ∞` let `D > 0`,
+/-- Let `α, β, c₁ > 0`, `C ≥ 0`, and as `R → ∞` let `D > 0`,
 `log D ≥ c₁ (log R)^α`, `N ≤ 2 log R`, `0 ≤ r ≤ C N` and `0 ≤ s ≤ C N`. Then for large `R`,
 `r log₂ ((R^{-2} + s) / R^{-2}) < ⌊D^β⌋`. -/
 theorem eventually_simul_condition {α β c₁ C : ℝ} (hα : 0 < α) (hβ : 0 < β) (hc₁ : 0 < c₁)
@@ -127,7 +115,7 @@ theorem eventually_simul_condition {α β c₁ C : ℝ} (hα : 0 < α) (hβ : 0 
   have hfloor := Nat.lt_floor_add_one (D R ^ β)
   linarith
 
-/-! ### The size of the signal -/
+/-! ### The size of `W` -/
 
 /-- A function squeezed between two `o(log R)` functions is `o(log R)`. -/
 theorem isLittleO_log_of_le_of_le {a b w : ℝ → ℝ} (ha : a =o[atTop] Real.log)
@@ -154,7 +142,7 @@ theorem isLittleO_log_rpow_log {α : ℝ} (hα : α < 1) :
       rw [neg_sub, Real.rpow_sub_one hL.ne', id]
   exact h.comp_tendsto Real.tendsto_log_atTop
 
-/-- **The size of the signal.** Let `α < 1`, `K > 0`, and as `R → ∞` let `1 ≤ D`,
+/-- Let `α < 1`, `K > 0`, and as `R → ∞` let `1 ≤ D`,
 `log D ≤ C₁ (log R)^α`, `Q = o(log R)`, and `D^{-C} exp (-Q) ≤ W ≤ K (log R)^k`. Then
 `log W = o(log R)`. -/
 theorem isLittleO_log_signal {α C C₁ K : ℝ} {k : ℕ} (hα : α < 1) (hK : 0 < K)

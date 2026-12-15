@@ -3,41 +3,26 @@ import SandpilePercolationBall.Percolation.LayerSwitching
 import SandpilePercolationBall.Probability.SincMajorant
 
 /-!
-# The small-interval bound `(sinc)`
+# A small-ball bound for the pairing
 
-Section 6 of the proof, display `(sinc)`. Take the reveal of Section 5 with a regular reference
-completion `ω₀` and the display `(signal)` for a neutral pole `f` on `V` at level `W`, and let
-`β(f) = ∑_{y ∈ S} f(y) Φ(y)_i` be the moment of `f` against the `i`-th coordinate of a family `Φ`
-of coordinate lifts of the completions. Then for `b ≤ (log D)^{1.9}`,
-`ℙ{|β(f)| ≤ W / (2 e^b) | reveal} ≤ (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`.
+Take a `RevealData` with a regular reference configuration `ω₀`, and a real charge `f` on `V`
+carried by `S` with `rd.SignalWitness CP g S f W xs`, a bond with a large drop at level `W`. Let
+`β(f) = ∑_{y ∈ S} f(y) Φ(y)_i` be the pairing of `f` with the `i`-th harmonic coordinate. Then for
+`b ≤ (log D)^{1.9}`, conditionally on the bonds outside `S`,
+`ℙ{|β(f)| ≤ W / (2 e^b)} ≤ (π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})` (`sinc_bound`).
 
-The conditional probability is the average over the unrevealed bits, which are independent
-Bernoulli bits with parameter `p`: it is the probability under the law `bitsMeasure p S` of these
-bits on the finite set `S` of unrevealed bonds. Use the majorant `(π² / 4) sinc(π t x)²` of the
-indicator of `|x| ≤ 1 / (2t)`, `t = e^b / W`, whose Fourier transform is supported on `[-t, t]`
+The conditional probability is the average over the unrevealed bonds, which are independent
+Bernoulli variables with parameter `p`: the probability under the law `bitsMeasure p S` on the
+finite set `S` of these bonds. The proof uses the majorant `(π² / 4) sinc(π t x)²` of the indicator
+of `|x| ≤ 1 / (2t)`, with `t = e^b / W`, whose Fourier transform is supported on `[-t, t]`
 (`prob_abs_le_of_char_bound`). The frequencies `|τ| < τ₀ = D^{100 d} / W` contribute at most
-`τ₀ / t = D^{100 d} e^{-b}`. The frequencies `τ₀ ≤ |τ| ≤ t` lie in the band
-`D^{100 d} ≤ |τ| W ≤ e^b ≤ exp ((log D)^{1.9})`, so the estimate `(cancel)` with `T = |τ|` and the
-direction `v = ± eᵢ` bounds the conditional characteristic function of `τ β(f)` by
-`e^{-D^{0.1}}`.
+`τ₀ / t = D^{100 d} e^{-b}`. For `τ₀ ≤ |τ| ≤ t` we have `D^{100 d} ≤ |τ| W ≤ exp ((log D)^{1.9})`,
+and `cancel_linear` bounds the conditional characteristic function of `τ β(f)` by `e^{-D^{0.1}}`.
+This is a form of the cancellation in Step 4 of Section 6.9.
 
-Conditional bounds integrate: if on a set `A` of configurations (not necessarily measurable) the
-average over the unrevealed bits of the indicator of a measurable event `T` is at most `ε`, then
-`ℙ(A ∩ T) ≤ ε`. Indeed the configurations with this property form a measurable event determined
-by the reveal.
-
-## Main definitions
-
-* `bitsMeasure p S`: the law of independent Bernoulli bits with parameter `p` on `S`.
-
-## Main statements
-
-* `revealAverage_indicator_eq_measureReal`, `condChar_eq_integral_bitsMeasure`: the average over
-  the unrevealed bits and the conditional characteristic function as integrals.
-* `revealAverage_abs_le_of_condChar`: the small-interval bound from the conditional
-  characteristic function.
-* `sinc_bound`: the estimate `(sinc)`.
-* `measureReal_inter_le_of_forall_revealAverage_le`: conditional bounds integrate.
+If on a set `A` of configurations the average over the unrevealed bonds of the indicator of a
+measurable event `T` is at most `ε`, then `ℙ(A ∩ T) ≤ ε`, since the configurations with this
+property form a measurable event determined by the revealed bonds.
 -/
 
 open MeasureTheory Finset Real
@@ -47,10 +32,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### The law of the unrevealed bits -/
+/-! ### The law of the unrevealed bonds -/
 
-/-- The law of independent Bernoulli bits with parameter `p` on a finite set `S` of bonds: the
-bits `x` have weight `∏_{b ∈ S} p^{x_b} (1 - p)^{1 - x_b}`. -/
+/-- The law of independent Bernoulli variables with parameter `p` on a finite set `S` of bonds:
+the bonds `x` have weight `∏_{b ∈ S} p^{x_b} (1 - p)^{1 - x_b}`. -/
 noncomputable def bitsMeasure (p : ℝ) (S : Finset (Bond d)) : Measure (S → Bool) :=
   ∑ x : S → Bool, ENNReal.ofReal (∏ b, bitWeight p (x b)) • Measure.dirac x
 
@@ -84,7 +69,7 @@ lemma measureReal_bitsMeasure_singleton (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x :
   rw [measureReal_def, bitsMeasure_singleton,
     ENNReal.toReal_ofReal (prod_bitWeight_nonneg (fun _ => hp₀) (fun _ => hp₁) x)]
 
-/-- Integrals against the law of the bits are weighted sums. -/
+/-- Integrals against this law are weighted sums. -/
 lemma integral_bitsMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (F : (S → Bool) → E) :
     ∫ x, F x ∂(bitsMeasure p S) = ∑ x, (∏ b, bitWeight p (x b)) • F x := by
@@ -107,8 +92,8 @@ theorem revealAverage_indicator_eq_measureReal (hp₀ : 0 ≤ p) (hp₁ : p ≤ 
   · rw [Set.indicator_of_notMem hx,
       Set.indicator_of_notMem (show x ∉ {x | overwrite ω S x ∈ T} from hx)]
 
-/-- The conditional characteristic function is the characteristic function under the law of the
-bits. -/
+/-- The conditional characteristic function is the characteristic function under the law
+`bitsMeasure`. -/
 theorem condChar_eq_integral_bitsMeasure (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (ω : Config d)
     (F : Config d → ℝ) :
     condChar p ω S F =
@@ -116,7 +101,7 @@ theorem condChar_eq_integral_bitsMeasure (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (ω
   rw [integral_bitsMeasure hp₀ hp₁, condChar]
   simp only [Complex.real_smul]
 
-/-- **Small-interval bound from the conditional characteristic function.** Let `0 < t`,
+/-- **Small-ball bound from the conditional characteristic function.** Let `0 < t`,
 `0 ≤ τ₀`, `0 ≤ η`, and suppose that the conditional characteristic function of `τ X` given the
 states off `S` has modulus at most `η` for all `τ₀ ≤ |τ| ≤ t`. Then the conditional probability
 that `|X| ≤ 1 / (2t)` is at most `(π² / 2) (τ₀ / t + η)`. -/
@@ -136,9 +121,9 @@ theorem revealAverage_abs_le_of_condChar (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (ω
 
 end Bits
 
-/-! ### The estimate `(sinc)` -/
+/-! ### The bound for the pairing -/
 
-/-- The phase `T ⟨f, v · Φ⟩` with `T = |τ|` and `v = sign(τ) eᵢ` is `τ ∑_{y ∈ S} f(y) Φ(y)_i`. -/
+/-- For `T = |τ|` and `v = sign(τ) eᵢ`, `T ⟨f, v · Φ⟩` is `τ ∑_{y ∈ S} f(y) Φ(y)_i`. -/
 lemma linearPhase_abs_smul_single (τ : ℝ) (i : Fin d) (S : Finset (Site d)) (f : Site d → ℝ)
     (Φ : Site d → Space d) :
     linearPhase |τ| ((if 0 ≤ τ then 1 else -1 : ℝ) • EuclideanSpace.single i (1 : ℝ)) S f Φ =
@@ -156,14 +141,12 @@ lemma norm_sign_smul_single (τ : ℝ) (i : Fin d) :
   rw [norm_smul]
   split_ifs <;> simp
 
-/-- **The estimate `(sinc)`.** Let `d ≥ 2`, `0 < p < 1`, and fix the constants of the regularity,
-the supply data and the bypass length `B`. For all large `D` the following holds. Take a reveal
-of scale `D` with bypass length `B` whose reference `ω₀` is regular with the normalized Green
-function `g`, a neutral pole `f` carried by `S` with the display `(signal)` at level `W`, a real
-`b ≤ (log D)^{1.9}`, a family `Φ` of coordinate lifts at the origin of the completions, and a
-coordinate `i`. Then the conditional probability given the reveal that the moment
-`β(f) = ∑_{y ∈ S} f(y) Φ(y)_i` satisfies `|β(f)| ≤ W / (2 e^b)` is at most
-`(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. -/
+/-- **Small-ball bound for the pairing.** Let `d ≥ 2` and `0 < p < 1`. For all large `D`, take
+a `RevealData` of scale `D` with bypass length `B` whose reference `ω₀` is regular with the
+Green function `g`, a charge `f` carried by `S` with `rd.SignalWitness CP g S f W xs`, a real
+`b ≤ (log D)^{1.9}`, harmonic coordinates `Φ` at the origin of the completions, and a coordinate
+`i`. Then the conditional probability that the pairing `β(f) = ∑_{y ∈ S} f(y) Φ(y)_i` satisfies
+`|β(f)| ≤ W / (2 e^b)` is at most `(π² / 2) (D^{100 d} e^{-b} + e^{-D^{0.1}})`. -/
 theorem sinc_bound (hd : 2 ≤ d) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1)
     {a θ C₀ Cg CP : ℝ} (ha : 0 < a) (hθ : 0 < θ) (hCP : 0 < CP) (sd : SupplyData d) (B : ℕ) :
     ∃ D₀ : ℕ, ∀ rd : RevealData d, D₀ ≤ rd.D → rd.B = B →

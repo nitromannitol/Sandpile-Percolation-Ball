@@ -6,23 +6,24 @@ import SandpilePercolationBall.Green.Normalized
 import SandpilePercolationBall.Sandpile.Growth
 
 /-!
-# Counting cluster sites and heights in scaled balls
+# Counting vertices and heights in scaled balls
 
 Let `V` be the infinite cluster of `ω` and `R_k → ∞` scales. For a ball `B = B_ρ(c)` of `ℝ^d`
 write `V_k(B) = {x ∈ V : x / R_k ∈ B}`.
 
 * `finite_setOf_mem_infiniteCluster_smul_mem_ball`: `V_k(B)` is finite.
-* `HasDensityInput.tendsto_card_ball`: under the density input with density `θ`,
-  `R_k^{-d} #V_k(B) → θ |B|`. The density input at the origin and the scale `R_k` is tested with
-  a Lipschitz cut-off equal to one on `B`.
+* `HasDensityInput.tendsto_card_ball`: under the density input with density `θ`, a form of
+  Lemma 2.1(c), `R_k^{-d} #V_k(B) → θ |B|`. The density input at the origin and the scale `R_k`
+  is tested with a Lipschitz cutoff equal to one on `B`.
 * `eventually_forall_mem_Icc_of_isStableOn`: if the heights `s_k` are stable on `V_k(B)` for all
   large `k` and every ball `B` with `B̄ ⊆ O`, then, uniformly on the sites `x ∈ V` with `x / R_k`
   in a compact subset of `O`, eventually `0 ≤ s_k(x) ≤ 2d - 1`.
-* `eventually_sum_ge_of_isBurnable`: if `s_k` is burnable on `V_k(B_r(c))` and `r' < r`, then
-  eventually `2 R_k^{-d} ∑_{V_k(B_r(c))} s_k ≥ θ (2d |B_{r'}| - (2d - 1) |B_r|) - ε`. This is
-  the inequality `#E - 2d #B ≤ 2 ∑_E s` of `sum_heights_ge_of_isBurnable` with
+* `eventually_sum_ge_of_isBurnable`: if `s_k` has no forbidden subconfiguration on `V_k(B_r(c))`
+  and `r' < r`, then eventually
+  `2 R_k^{-d} ∑_{V_k(B_r(c))} s_k ≥ θ (2d |B_{r'}| - (2d - 1) |B_r|) - ε`. This is
+  a form of (3.1), `#E - 2d #B ≤ 2 ∑_E s` (`sum_heights_ge_of_isBurnable`), with
   `E = V_k(B_r(c))` and `B = E \ V_k(B_{r'}(c))`: once `R_k⁻¹ < r - r'`, a site of `E` with an
-  open neighbour outside `E` is not in `V_k(B_{r'}(c))`.
+  open neighbor outside `E` is not in `V_k(B_{r'}(c))`.
 -/
 
 open MeasureTheory Set Filter Topology Metric
@@ -31,7 +32,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The sites of the infinite cluster whose position rescaled by `R > 0` lies in a given ball
+/-- The vertices of `V` whose position rescaled by `R > 0` lies in a given ball
 form a finite set. -/
 theorem finite_setOf_mem_infiniteCluster_smul_mem_ball (ω : Config d) {R : ℝ} (hR : 0 < R)
     (c : Space d) (ρ : ℝ) :
@@ -46,7 +47,7 @@ theorem finite_setOf_mem_infiniteCluster_smul_mem_ball (ω : Config d) {R : ℝ}
   rw [mem_ofPred_eq, toEuclidean_zero, dist_zero_right]
   exact h₁
 
-/-- **Counting cluster sites in scaled balls.** Under the density input with density `θ`, the
+/-- **Counting vertices in scaled balls.** Under the density input with density `θ`, the
 number of sites `x` of the infinite cluster with `x / R_k ∈ B_ρ(c)` is `θ |B_ρ(c)| R_k^d` up to
 `o(R_k^d)`. -/
 theorem HasDensityInput.tendsto_card_ball {θ : ℝ} {ω : Config d} (hdens : HasDensityInput d θ ω)
@@ -90,7 +91,7 @@ theorem HasDensityInput.tendsto_card_ball {θ : ℝ} {ω : Config d} (hdens : Ha
   exact h
 
 /-- **Stable heights are bounded on compact sets.** If the heights `s_k` are stable on the
-cluster sites `x` with `x / R_k ∈ B` for all large `k`, for every ball `B` whose closure lies in
+vertices `x` of `V` with `x / R_k ∈ B` for all large `k`, for every ball `B` whose closure lies in
 the open set `O`, then for every compact `K ⊆ O`, eventually `0 ≤ s_k(x) ≤ 2d - 1` at every site
 `x` of the infinite cluster with `x / R_k ∈ K`. -/
 theorem eventually_forall_mem_Icc_of_isStableOn {ω : Config d} {O : Set (Space d)}
@@ -113,9 +114,9 @@ theorem eventually_forall_mem_Icc_of_isStableOn {ω : Config d} {O : Set (Space 
   have h2 : (degree ω x : ℤ) ≤ 2 * d := by exact_mod_cast degree_le_two_mul ω x
   exact ⟨h0, by omega⟩
 
-/-- **Lower bound for burnable heights in scaled balls.** Under the density input with density
-`θ`, if the heights `s_k` are eventually burnable on the cluster sites `x` with
-`x / R_k ∈ B_r(c)` and `r' < r`, then for every `ε > 0`, eventually
+/-- **Lower bound for heights with no forbidden subconfiguration.** Under the density input with
+density `θ`, if the heights `s_k` eventually have no forbidden subconfiguration on the
+vertices `x` of `V` with `x / R_k ∈ B_r(c)` and `r' < r`, then for every `ε > 0`, eventually
 `2 R_k^{-d} ∑ s_k ≥ θ (2d |B_{r'}(c)| - (2d - 1) |B_r(c)|) - ε`, the sum running over these
 sites. -/
 theorem eventually_sum_ge_of_isBurnable {θ : ℝ} {ω : Config d} (hdens : HasDensityInput d θ ω)
