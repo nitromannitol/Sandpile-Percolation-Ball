@@ -4,18 +4,8 @@ import SandpilePercolationBall.Sandpile.Growth
 /-!
 # Harmonic measure of a ball of the infinite cluster
 
-For the ball `D = clusterBall ω y r` of the infinite cluster, the exit set lies in the shell of
-Euclidean radii `r ≤ |z - y| < r + 1` about `y`: an exit site belongs to the infinite cluster but
-not to the ball, and it is at distance one from a site of the ball. So the harmonic measure of
-the ball seen from any of its sites is carried by this shell.
-
-## Main results
-
-* `le_dist_of_mem_exitSet_clusterBall`, `dist_lt_of_mem_exitSet_clusterBall`: the exit set of
-  `clusterBall ω y r` lies in the shell `r ≤ |z - y| < r + 1`.
-* `harmonicMeasure_clusterBall_eq_zero_of_dist_lt`,
-  `harmonicMeasure_clusterBall_eq_zero_of_le_dist`: the harmonic measure of the ball vanishes
-  off this shell.
+For the ball `D = clusterBall ω y r` of the infinite cluster, the boundary `∂D` lies in the
+shell `r ≤ |z - y| < r + 1`. So the harmonic measure of `D` is carried by this shell.
 -/
 
 namespace SandpileBall
@@ -41,15 +31,15 @@ theorem dist_lt_of_mem_exitSet_clusterBall {y z : Site d} {r : ℝ}
         exact add_lt_add_right (mem_clusterBall.1 hw).2 1
     _ = r + 1 := add_comm 1 r
 
-/-- The harmonic measure of `clusterBall ω y r` vanishes at sites at distance less than `r` from
-`y`. -/
+/-- The harmonic measure of `clusterBall ω y r` vanishes at vertices at distance less than `r`
+from `y`. -/
 theorem harmonicMeasure_clusterBall_eq_zero_of_dist_lt {x y z : Site d} {r : ℝ}
     (hz : dist (toEuclidean z) (toEuclidean y) < r) :
     harmonicMeasure ω (clusterBall ω y r) x z = 0 :=
   harmonicMeasure_of_notMem_exitSet fun h =>
     (not_le.2 hz) (le_dist_of_mem_exitSet_clusterBall h)
 
-/-- The harmonic measure of `clusterBall ω y r` vanishes at sites at distance at least `r + 1`
+/-- The harmonic measure of `clusterBall ω y r` vanishes at vertices at distance at least `r + 1`
 from `y`. -/
 theorem harmonicMeasure_clusterBall_eq_zero_of_le_dist {x y z : Site d} {r : ℝ}
     (hz : r + 1 ≤ dist (toEuclidean z) (toEuclidean y)) :

@@ -5,29 +5,22 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # A scale at which a decreasing chain of norms is comparable
 
-Let `N 0 ≥ N 1 ≥ ⋯ ≥ N I` be seminorms on a real vector space `E` of finite dimension `r`, with
-`N I` definite and `N 0 ≤ c • N I`. If `c ^ r < 3 ^ I` (in particular if `r * log₂ c < I`), then
-some index `i < I` satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for every `f ∈ E`.
+The abstract form of the argument in the proof of Lemma 8.10. Let `N 0 ≥ N 1 ≥ ⋯ ≥ N I` be
+seminorms on a real vector space `E` of finite dimension `r`, with `N I` definite and
+`N 0 ≤ c • N I`. If `c ^ r < 3 ^ I`, which holds if `r * log₂ c < I`, then some index `i < I`
+satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for every `f ∈ E`.
 
-The proof compares volumes of unit balls. Write `B_i` for the closed unit ball of `N i` in
-coordinates `E ≃ ℝ ^ r`; then `B_0 ⊆ B_1 ⊆ ⋯ ⊆ B_I ⊆ c • B_0`, so `vol B_I ≤ c ^ r vol B_0`.
+The proof compares volumes of unit balls. Let `B_i` be the closed unit ball of `N i` in
+coordinates `E ≃ ℝ ^ r`. Then `B_0 ⊆ B_1 ⊆ ⋯ ⊆ B_I ⊆ c • B_0`, so `vol B_I ≤ c ^ r vol B_0`.
 If the comparison fails at `i`, pick `v` with `N (i + 1) v ≤ 1 < N i v / (32 (r + 1))`. The nine
-balls of `N i` of radius `t = r / (r + 1)` centred at `j v / (8 (r + 1))`, `j = 0, …, 8`, lie in
+balls of `N i` of radius `t = r / (r + 1)` centered at `j v / (8 (r + 1))`, `j = 0, …, 8`, lie in
 `B_{i + 1}` and are pairwise disjoint, and each has volume `t ^ r vol B_i ≥ vol B_i / 3`, because
 `(1 + 1 / r) ^ r ≤ e < 3`. Hence `vol B_{i + 1} ≥ 3 vol B_i`, and the comparison cannot fail at
 every `i < I`.
 
-## Main statements
-
-* `SandpileBall.three_mul_volume_closedBall_le`: the volume-tripling step in `Fin r → ℝ`.
-* `SandpileBall.exists_simul_index_pi`: the statement for seminorms on `Fin r → ℝ`.
-* `SandpileBall.exists_simul_index_of_pow_lt`: the statement on a finite-dimensional real vector
-  space, under `c ^ r < 3 ^ I`.
-* `SandpileBall.exists_simul_index`: the same under `r * log₂ c < I`.
-* `SandpileBall.exists_simul_index_of_finrank_le`: the same with `r` only an upper bound for the
-  dimension, for `c ≥ 1`.
-* `SandpileBall.exists_simul_index_of_norm`: the same on a normed space, for
-  `a ‖f‖ ≤ N I f` and `N 0 f ≤ b ‖f‖`, under `r * log₂ (b / a) < I`.
+The statement is given for `Fin r → ℝ` (`exists_simul_index_pi`), for a real vector space under
+`c ^ r < 3 ^ I` (`exists_simul_index_of_pow_lt`) or `r * log₂ c < I` (`exists_simul_index`), and
+for a normed space with `a ‖f‖ ≤ N I f` and `N 0 f ≤ b ‖f‖` (`exists_simul_index_of_norm`).
 -/
 
 open MeasureTheory Module Set Pointwise
@@ -158,10 +151,10 @@ lemma inv_three_le_div_add_one_pow (r : ℕ) : (3 : ℝ)⁻¹ ≤ ((r : ℝ) / (
   rw [h4]
   exact inv_anti₀ (by positivity) (h1.trans h3.le)
 
-/-- **Volume tripling.** Let `q ≤ p` be seminorms on `Fin r → ℝ`. If some `v` satisfies
+/-- Let `q ≤ p` be seminorms on `Fin r → ℝ`. If some `v` satisfies
 `q v ≤ 1` and `p v > 32 (r + 1)`, then the closed unit ball of `q` has at least three times the
 volume of the closed unit ball of `p`: it contains the nine pairwise disjoint balls of `p` of
-radius `r / (r + 1)` centred at `j v / (8 (r + 1))`, `j = 0, …, 8`. -/
+radius `r / (r + 1)` centered at `j v / (8 (r + 1))`, `j = 0, …, 8`. -/
 theorem three_mul_volume_closedBall_le {r : ℕ} {p q : Seminorm ℝ (Fin r → ℝ)}
     (hqp : ∀ x, q x ≤ p x) {v : Fin r → ℝ} (hqv : q v ≤ 1) (hpv : 32 * (r + 1) < p v) :
     3 * volume (p.closedBall 0 1) ≤ volume (q.closedBall 0 1) := by
@@ -283,9 +276,9 @@ lemma pos_of_seminorm_le_mul [Nontrivial E] {I : ℕ} (N : ℕ → Seminorm ℝ 
 
 end Chain
 
-/-- **Comparable consecutive norms, coordinate version.** Let `N 0, N 1, …` be seminorms on
-`Fin r → ℝ`, decreasing up to index `I`, with `N I` definite and `N 0 ≤ c • N I`. If
-`c ^ r < 3 ^ I`, then some `i < I` satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for all `f`. -/
+/-- The statement for seminorms on `Fin r → ℝ`: if `N 0, N 1, …` decrease up to index `I`,
+`N I` is definite, `N 0 ≤ c • N I` and `c ^ r < 3 ^ I`, then some `i < I` satisfies
+`N i f ≤ 32 (r + 1) N (i + 1) f` for all `f`. -/
 theorem exists_simul_index_pi {r I : ℕ} (N : ℕ → Seminorm ℝ (Fin r → ℝ))
     (hmono : ∀ i < I, ∀ f, N (i + 1) f ≤ N i f) (hdef : ∀ f, N I f = 0 → f = 0) {c : ℝ}
     (hc : ∀ f, N 0 f ≤ c * N I f) (hI : c ^ r < 3 ^ I) :
@@ -349,9 +342,9 @@ section General
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
 
-/-- **Comparable consecutive norms.** Let `N 0, N 1, …` be seminorms on a real vector space `E`
-of finite dimension `r`, decreasing up to index `I`, with `N I` definite and `N 0 ≤ c • N I`. If
-`c ^ r < 3 ^ I`, then some `i < I` satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for all `f ∈ E`. -/
+/-- Let `N 0, N 1, …` be seminorms on a real vector space `E` of finite dimension `r`, decreasing
+up to index `I`, with `N I` definite and `N 0 ≤ c • N I`. If `c ^ r < 3 ^ I`, then some `i < I`
+satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for all `f ∈ E`. -/
 theorem exists_simul_index_of_pow_lt {I : ℕ} (N : ℕ → Seminorm ℝ E)
     (hmono : ∀ i < I, ∀ f, N (i + 1) f ≤ N i f) (hdef : ∀ f, N I f = 0 → f = 0) {c : ℝ}
     (hc : ∀ f, N 0 f ≤ c * N I f) (hI : c ^ finrank ℝ E < 3 ^ I) :
@@ -366,10 +359,7 @@ theorem exists_simul_index_of_pow_lt {I : ℕ} (N : ℕ → Seminorm ℝ E)
   refine ⟨i, hi, fun f ↦ ?_⟩
   simpa only [hN', LinearEquiv.symm_apply_apply] using h (e f)
 
-/-- **Comparable consecutive norms**, under the logarithmic condition `r * log₂ c < I`. Let
-`N 0, N 1, …` be seminorms on a real vector space `E` of finite dimension `r`, decreasing up to
-index `I`, with `N I` definite and `N 0 ≤ c • N I`. Then some `i < I` satisfies
-`N i f ≤ 32 (r + 1) N (i + 1) f` for all `f ∈ E`. -/
+/-- The same under the condition `r * log₂ c < I` in place of `c ^ r < 3 ^ I`. -/
 theorem exists_simul_index {I : ℕ} (N : ℕ → Seminorm ℝ E)
     (hmono : ∀ i < I, ∀ f, N (i + 1) f ≤ N i f) (hdef : ∀ f, N I f = 0 → f = 0) {c : ℝ}
     (hc : ∀ f, N 0 f ≤ c * N I f) (hI : finrank ℝ E * Real.logb 2 c < I) :
@@ -388,10 +378,7 @@ theorem exists_simul_index {I : ℕ} (N : ℕ → Seminorm ℝ E)
     exact hI
   exact h2.trans_le (pow_le_pow_left₀ (by norm_num) (by norm_num) I)
 
-/-- **Comparable consecutive norms**, with an upper bound `r` for the dimension. Let
-`N 0, N 1, …` be seminorms on a real vector space `E` with `finrank ℝ E ≤ r`, decreasing up to
-index `I`, with `N I` definite and `N 0 ≤ c • N I` for some `c ≥ 1`. If `r * log₂ c < I`, then
-some `i < I` satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for all `f ∈ E`. -/
+/-- The same when `r` is only an upper bound for the dimension of `E`, and `c ≥ 1`. -/
 theorem exists_simul_index_of_finrank_le {I r : ℕ} (N : ℕ → Seminorm ℝ E)
     (hmono : ∀ i < I, ∀ f, N (i + 1) f ≤ N i f) (hdef : ∀ f, N I f = 0 → f = 0) {c : ℝ}
     (hc1 : 1 ≤ c) (hc : ∀ f, N 0 f ≤ c * N I f) (hr : finrank ℝ E ≤ r)
@@ -406,10 +393,8 @@ theorem exists_simul_index_of_finrank_le {I r : ℕ} (N : ℕ → Seminorm ℝ E
 
 end General
 
-/-- **Comparable consecutive norms**, with the comparison to a reference norm. Let `N 0, N 1, …`
-be seminorms on a finite-dimensional real normed space `E` of dimension `r`, decreasing up to
-index `I`, with `a ‖f‖ ≤ N I f` and `N 0 f ≤ b ‖f‖` for some `a > 0`. If `r * log₂ (b / a) < I`,
-then some `i < I` satisfies `N i f ≤ 32 (r + 1) N (i + 1) f` for all `f ∈ E`. -/
+/-- The same on a finite-dimensional real normed space of dimension `r`, with
+`a ‖f‖ ≤ N I f` and `N 0 f ≤ b ‖f‖` for some `a > 0`, if `r * log₂ (b / a) < I`. -/
 theorem exists_simul_index_of_norm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {I : ℕ} (N : ℕ → Seminorm ℝ E)
     (hmono : ∀ i < I, ∀ f, N (i + 1) f ≤ N i f) {a b : ℝ} (ha : 0 < a)

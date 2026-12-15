@@ -6,24 +6,17 @@ import SandpilePercolationBall.Percolation.Local
 Assume the good-cube estimate of Dario and Gu. Almost surely the cubes `Q_N` of center `0` and
 size `N` are pre-good for all large `N` (`ae_eventually_isGoodCube`).
 
-* Uniqueness. Let `x` be a site of the infinite cluster with `10 |x|_∞ ≤ 9N`. An open path from
-  `x` leaves the finite cube `Q_N`; its part before the exit is a path of open edges of `Q_N`
-  from `x` to a site `w` with some coordinate `±N`, so `|x - w| ≥ N / 10`. Hence the cluster of
-  `x` in `Q_N` is the crossing cluster. Two sites of the infinite cluster thus both lie in the
+* Uniqueness. Let `x` be a vertex of the infinite cluster with `10 |x|_∞ ≤ 9N`. An open path from
+  `x` leaves the finite cube `Q_N`, and its part before the exit is a path of open bonds of `Q_N`
+  from `x` to a vertex `w` with some coordinate `±N`, so `|x - w| ≥ N / 10`. Hence the cluster of
+  `x` in `Q_N` is the crossing cluster. Two vertices of the infinite cluster thus both lie in the
   crossing cluster of `Q_N` for `N` large, and are joined by an open path.
-* Existence. If `Q_N` and `Q_{N+1}` are pre-good with `N ≥ 1`, the crossing cluster of `Q_N`
-  meets two opposite faces, so it has diameter `≥ 2N ≥ (N + 1) / 10` and lies in the crossing
-  cluster of `Q_{N+1}`. The crossing witnesses of all large cubes are therefore in one open
+* Existence. If `Q_N` and `Q_{N+1}` are pre-good with `N ≥ 1`, the crossing cluster of `Q_N` meets
+  two opposite faces, so it has diameter at least `2N ≥ (N + 1) / 10` and lies in the crossing
+  cluster of `Q_{N+1}`. The crossing clusters of all large cubes are therefore in one open
   cluster, which reaches every face of every large cube and is infinite.
-* Positivity. By translation invariance `ℙ_p(x ∈ C∞) = θ(p)` for every `x`; if `θ(p) = 0`, the
+* Positivity. By translation invariance `ℙ_p(x ∈ C∞) = θ(p)` for every `x`. If `θ(p) = 0`, the
   countable union `{C∞ ≠ ∅} = ⋃ₓ {x ∈ C∞}` would be null.
-
-## Main statements
-
-* `ae_reachable_of_mem_infiniteCluster`: almost surely any two sites of the infinite cluster are
-  joined by an open path.
-* `ae_infiniteCluster_nonempty`: almost surely the infinite cluster is nonempty.
-* `percolationProbability_pos`: `0 < θ(p)`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -46,7 +39,7 @@ lemma abs_sub_apply_le_dist (x y : Site d) (k : Fin d) :
     |(x k : ℝ) - y k| ≤ dist (toEuclidean x) (toEuclidean y) := by
   simpa [Real.dist_eq] using PiLp.dist_apply_le (toEuclidean x) (toEuclidean y) k
 
-/-- An open path from a site of `Q` to a site outside `Q` first exits `Q` through an open bond
+/-- An open path from a vertex of `Q` to a vertex outside `Q` first exits `Q` through an open bond
 `w ∼ w'` with `w ∈ Q`, `w' ∉ Q`, and `w` is joined to the starting point inside `Q`. -/
 lemma exists_exit_of_reachable {ω : Config d} {Q : Set (Site d)} {x u : Site d} (hx : x ∈ Q)
     (hu : u ∉ Q) (h : (openGraph ω).Reachable x u) :
@@ -61,8 +54,8 @@ lemma exists_exit_of_reachable {ω : Config d} {Q : Set (Site d)} {x u : Site d}
         hw'⟩
     · exact ⟨a, hx, .refl a, b, hb, hab⟩
 
-/-- Let `c` be a site of the cube of center `z` and size `N` such that every cluster of open
-edges of the cube not containing `c` has diameter `< N / 10`. Then every site `x` of the infinite
+/-- Let `c` be a vertex of the cube of center `z` and size `N` such that every cluster of open
+edges of the cube not containing `c` has diameter `< N / 10`. Then every vertex `x` of the infinite
 cluster with `10 |x - z|_∞ ≤ 9N` is in the cluster of `c`. -/
 lemma reachable_of_mem_infiniteCluster {ω : Config d} {z c x : Site d} {N : ℕ}
     (hsmall : ∀ x ∈ latticeCube z N, ¬ (openGraphIn ω (latticeCube z N)).Reachable c x →
@@ -88,7 +81,7 @@ lemma reachable_of_mem_infiniteCluster {ω : Config d} {z c x : Site d} {N : ℕ
   have hN' : (N : ℝ) ≤ 10 * |(x k : ℝ) - w k| := by exact_mod_cast hN
   linarith [abs_sub_apply_le_dist x w k]
 
-/-- For each site `x` and center `z`, eventually `10 |x - z|_∞ ≤ 9N`. -/
+/-- For each vertex `x` and center `z`, eventually `10 |x - z|_∞ ≤ 9N`. -/
 lemma eventually_forall_ten_mul_abs_le (x z : Site d) :
     ∀ᶠ N : ℕ in atTop, ∀ k, 10 * |x k - z k| ≤ 9 * (N : ℤ) := by
   rw [eventually_all]
@@ -98,8 +91,8 @@ lemma eventually_forall_ten_mul_abs_le (x z : Site d) :
   have h₂ : ((10 * |x k - z k|).toNat : ℤ) ≤ N := by exact_mod_cast hN
   omega
 
-/-- **Uniqueness of the infinite cluster.** Under the good-cube estimate, almost surely any two
-sites of the infinite cluster are joined by an open path. -/
+/-- Under the good-cube estimate, almost surely any two
+vertices of the infinite cluster are joined by an open path. -/
 theorem ae_reachable_of_mem_infiniteCluster {p : unitInterval} (hp : GoodCubeEstimate d p) :
     ∀ᵐ ω ∂(percolation d p), ∀ x ∈ infiniteCluster ω, ∀ y ∈ infiniteCluster ω,
       (openGraph ω).Reachable x y := by
@@ -111,7 +104,7 @@ theorem ae_reachable_of_mem_infiniteCluster {p : unitInterval} (hp : GoodCubeEst
   have hcy := reachable_of_mem_infiniteCluster hsmall hy hyN
   exact (hcx.symm.trans hcy).mono (openGraphIn_le_openGraph ω _)
 
-/-- If the cubes of center `0` and sizes `n + M` are pre-good for all `n`, with `M ≥ 1`, then the
+/-- If the cubes of center `0` and sizes `n + M` are good for all `n`, with `M ≥ 1`, then the
 infinite cluster is nonempty. -/
 lemma infiniteCluster_nonempty_of_isPreGoodCube {ω : Config d} (hd : 1 ≤ d) {M : ℕ}
     (hM : 1 ≤ M) (h : ∀ n : ℕ, IsPreGoodCube ω 0 (n + M)) : (infiniteCluster ω).Nonempty := by
@@ -153,7 +146,7 @@ lemma infiniteCluster_nonempty_of_isPreGoodCube {ω : Config d} (hd : 1 ≤ d) {
   simp only [Pi.zero_apply, one_mul, zero_add] at hy
   omega
 
-/-- **Existence of the infinite cluster.** Under the good-cube estimate, almost surely the
+/-- Under the good-cube estimate, almost surely the
 infinite cluster is nonempty. -/
 theorem ae_infiniteCluster_nonempty {p : unitInterval} (hd : 1 ≤ d)
     (hp : GoodCubeEstimate d p) :

@@ -3,20 +3,12 @@ import SandpilePercolationBall.Lattice.Animals
 /-!
 # Counting subsets of lattice animals, and greedy separated selections
 
-We bound the number of `h`-point subsets of connected sets of sites (lattice animals) that meet a
-box, and we prove a greedy selection lemma for well-separated points.
-
-## Main statements
-
-* `SandpileBall.pathTravel`: the `ℓ¹` length of the path through a list of sites.
-* `SandpileBall.exists_nodup_pathTravel_le`: a subset of the points visited by a walk can be
-  listed, without repetition, along a path no longer than the walk.
-* `SandpileBall.card_le_of_pathTravel_le`: counting finite sets listed by short paths.
-* `SandpileBall.card_subsets_isConnectedFor_le` and
-  `SandpileBall.card_subsets_isConnectedFor_le_exp`: counting `h`-point subsets of connected
-  sets of `N` sites meeting a box of radius `R`.
-* `SandpileBall.exists_subset_pairwise_supSeparated`: every finite set contains a pairwise
-  separated subset that captures a fixed proportion of its points.
+The number of `h`-point subsets of connected sets of vertices (lattice animals) that meet a box is
+bounded in `card_subsets_isConnectedFor_le` and `card_subsets_isConnectedFor_le_exp`, by listing
+the points of the subset along a path of bounded `ℓ¹` length (`pathTravel`,
+`exists_nodup_pathTravel_le`, `card_le_of_pathTravel_le`). Every finite set also contains a
+pairwise separated subset that captures a fixed proportion of its points
+(`exists_subset_pairwise_supSeparated`).
 -/
 
 namespace SandpileBall
@@ -59,7 +51,7 @@ theorem pathTravel_le_l1Norm_add (z w : Site d) (ys : List (Site d)) :
     rw [show w - z + (y - w) = y - z by abel] at h
     omega
 
-/-- **Visiting a subset along a walk.** Any subset `T` of the points visited by a walk from `z`
+/-- Any subset `T` of the points visited by a walk from `z`
 can be listed without repetition in an order whose path from `z` is no longer than the walk. -/
 theorem exists_nodup_pathTravel_le (z : Site d) (steps : List (Site d)) {T : Finset (Site d)}
     (hT : T ⊆ walkSupport z steps) :
@@ -96,7 +88,7 @@ theorem exists_nodup_pathTravel_le (z : Site d) (steps : List (Site d)) {T : Fin
     · refine ⟨ys, hnd, ?_, by omega⟩
       rw [hys, erase_eq_of_notMem hz]
 
-/-- The sites `y 0, …, y h` of the path that starts at `z` and visits the points of `ys`. -/
+/-- The vertices `y 0, …, y h` of the path that starts at `z` and visits the points of `ys`. -/
 private def pathFn (z : Site d) (ys : List (Site d)) (h : ℕ) (j : Fin (h + 1)) : Site d :=
   (z :: ys).getD j z
 
@@ -131,9 +123,8 @@ private theorem image_pathFn (z : Site d) (ys : List (Site d)) (h : ℕ) (hlen :
   · rintro ⟨i, hi, rfl⟩
     exact ⟨⟨i, hi⟩, by simp [pathFn, List.getElem?_eq_getElem hi]⟩
 
-/-- **Counting sets listed by short paths.** A family of finite sets, each listed by `h` sites
-whose path from `z` has `ℓ¹` length at most `L`, has at most `2^(dh) binom(L + dh, dh)`
-members. -/
+/-- A family of finite sets, each listed by `h` vertices whose path from `z` has `ℓ¹` length at
+most `L`, has at most `2^(dh) binom(L + dh, dh)` members. -/
 theorem card_le_of_pathTravel_le {z : Site d} {h L : ℕ} {𝒯 : Finset (Finset (Site d))}
     (h𝒯 : ∀ T ∈ 𝒯, ∃ ys : List (Site d), ys.length = h ∧ ys.toFinset = T ∧
       pathTravel z ys ≤ L) :
@@ -167,9 +158,9 @@ theorem l1Norm_le_of_mem_boxFinset {k : ℕ} {x : Site d} (hx : x ∈ boxFinset 
         exact_mod_cast this
     _ = d * k := by simp
 
-/-- **Subsets of lattice animals.** At most
+/-- At most
 `(2 R + 1)^d * 2^(dh) * binom(2 (N - 1) d k + dh, dh)` subsets of `h` points are contained in
-`supAdj k`-connected sets of `N` sites that meet the box of radius `R`. -/
+`supAdj k`-connected sets of `N` vertices that meet the box of radius `R`. -/
 theorem card_subsets_isConnectedFor_le {k N h R : ℕ} {𝒯 : Finset (Finset (Site d))}
     (h𝒯 : ∀ T ∈ 𝒯, #T = h ∧ ∃ A : Finset (Site d), IsConnectedFor (supAdj k) A ∧ #A = N ∧
       T ⊆ A ∧ ∃ z ∈ A, z ∈ boxFinset R) :
@@ -201,9 +192,9 @@ theorem card_subsets_isConnectedFor_le {k N h R : ℕ} {𝒯 : Finset (Finset (S
           card_le_of_pathTravel_le fun T hT => (mem_filter.1 hT).2
     _ = _ := by rw [card_boxFinset]
 
-/-- **Subsets of lattice animals, exponential form.** For `h > 0`, at most
+/-- For `h > 0`, at most
 `(2R + 1)^d (2e (1 + 2kN/h))^(dh)` subsets of `h` points are contained in `supAdj k`-connected
-sets of `N` sites that meet the box of radius `R`. -/
+sets of `N` vertices that meet the box of radius `R`. -/
 theorem card_subsets_isConnectedFor_le_exp {k N h R : ℕ} {𝒯 : Finset (Finset (Site d))}
     (hh : 0 < h)
     (h𝒯 : ∀ T ∈ 𝒯, #T = h ∧ ∃ A : Finset (Site d), IsConnectedFor (supAdj k) A ∧ #A = N ∧
@@ -244,7 +235,7 @@ theorem card_subsets_isConnectedFor_le_exp {k N h R : ℕ} {𝒯 : Finset (Finse
             = 2 * Real.exp 1 * ((L + ((d * h : ℕ) : ℝ)) / ((d * h : ℕ) : ℝ)) := by ring
           _ ≤ 2 * Real.exp 1 * (1 + 2 * k * N / h) := by gcongr
 
-/-- Two sites are `D`-separated if some coordinate differs by more than `D`. -/
+/-- Two vertices are `D`-separated if some coordinate differs by more than `D`. -/
 def SupSeparated (D : ℕ) (x y : Site d) : Prop := ∃ i, (D : ℤ) < |x i - y i|
 
 theorem SupSeparated.symm {D : ℕ} {x y : Site d} (h : SupSeparated D x y) :
@@ -257,8 +248,8 @@ private theorem card_boxFinsetAt (z : Site d) (r : ℕ) : #(boxFinsetAt z r) = (
   rw [prod_congr rfl (g := fun _ => 2 * r + 1) fun i _ => by rw [Int.card_Icc]; omega]
   simp
 
-/-- **Greedy selection of separated points.** Every finite set `F` of sites contains a subset `S`
-of pairwise `D`-separated points with `#F ≤ #S * (2 D + 1)^d`. -/
+/-- Every finite set `F` of vertices contains a subset `S` of pairwise `D`-separated points with
+`#F ≤ #S * (2 D + 1)^d`. -/
 theorem exists_subset_pairwise_supSeparated (D : ℕ) (F : Finset (Site d)) :
     ∃ S ⊆ F, (S : Set (Site d)).Pairwise (SupSeparated D) ∧ #F ≤ #S * (2 * D + 1) ^ d := by
   classical

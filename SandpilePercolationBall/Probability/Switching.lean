@@ -11,25 +11,12 @@ weight of `x` is at most `ρ` times the weight of each of its choices, then
 of `x`, once by `x` and once by `y`,
 `N₁ ∑_{x ∈ E} w x ≤ ∑_{x ∈ E} ∑_{y ∈ choices x} w x ≤ ρ ∑_{y ∈ B} #{x ∈ E | y ∈ choices x} w y`.
 
-We apply this to the Bernoulli product weights `∏ i, p ^ x i * (1 - p) ^ (1 - x i)` on
+The inequality is applied to the Bernoulli product weights `∏ i, p ^ x i * (1 - p) ^ (1 - x i)` on
 `ι → Bool`, `ι` finite. Changing `k` coordinates changes the weight by a factor at most
 `(max p (1 - p) / min p (1 - p)) ^ k`, and closing `k` open coordinates multiplies it by
-`((1 - p) / p) ^ k`. Finally, the law of the restriction of an infinite Bernoulli product
-(in particular of bond percolation) to a finite set of coordinates is the finite Bernoulli
-product, so the inequality applies to cylinder events of percolation.
-
-## Main statements
-
-* `SandpileBall.mul_sum_le_of_switching`: the switching inequality for nonnegative weights.
-* `SandpileBall.bernoulliWeight`, `SandpileBall.bernoulliProb`: finite Bernoulli products.
-* `SandpileBall.bernoulliWeight_le_of_card_ne_le`, `SandpileBall.bernoulliWeight_mul_eq_of_close`:
-  the probability ratio of switched outcomes.
-* `SandpileBall.mul_bernoulliProb_le_of_switching`, `SandpileBall.prob_le_of_switching`,
-  `SandpileBall.bernoulliProb_le_of_map`: the switching inequality for Bernoulli products.
-* `SandpileBall.infinitePi_real_restrict_mem`, `SandpileBall.percolation_real_restrict_mem`: the
-  probability of a cylinder event is a finite Bernoulli probability.
-* `SandpileBall.mul_percolation_le_of_switching`: the switching inequality for cylinder events of
-  bond percolation.
+`((1 - p) / p) ^ k`. The law of the restriction of an infinite Bernoulli product, in particular of
+bond percolation, to a finite set of coordinates is the finite Bernoulli product, so the
+inequality applies to cylinder events of percolation.
 -/
 
 namespace SandpileBall
@@ -177,8 +164,8 @@ theorem bernoulliWeight_le_of_card_ne_le {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 
     _ ≤ (M / m) ^ k * bernoulliWeight p y :=
         mul_le_mul_of_nonneg_left hy (by positivity)
 
-/-- **Probability ratio for closing coordinates.** If `y` is obtained from `x` by closing `k`
-open coordinates (that is, `y ≤ x` and they differ in `k` coordinates), then
+/-- **Probability ratio for closing coordinates.** If `y ≤ x` and `x`, `y` differ in `k`
+coordinates, then
 `bernoulliWeight p x * (1 - p) ^ k = p ^ k * bernoulliWeight p y`. -/
 theorem bernoulliWeight_mul_eq_of_close (p : ℝ) {x y : ι → Bool} (hyx : ∀ i, y i → x i)
     {k : ℕ} (hk : #(univ.filter fun i => x i ≠ y i) = k) :

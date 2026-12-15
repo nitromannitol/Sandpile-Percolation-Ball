@@ -4,31 +4,13 @@ import SandpilePercolationBall.Percolation.Laplacian
 /-!
 # The Dirichlet problem and the torsion function on a finite set
 
-Let `D` be a finite set of sites of the infinite cluster `V`. The Laplacian with zero exterior
-values is injective on functions on `D` (`eq_zero_of_laplacian_eq_zero`), hence bijective, since
-these functions form a finite-dimensional real vector space. So for every real `g` there is
-exactly one real function vanishing off `D` whose Laplacian equals `g` on `D`.
+Let `D` be a finite set of vertices of the infinite cluster `V`. For every function `g` there is
+exactly one function vanishing off `D` whose Laplacian equals `g` on `D`
+(`exists_laplacian_eq`, `eq_of_laplacian_eq`). The torsion function `τ_D = torsion ω D` is the
+solution for `g = 1`: it vanishes off `D` and `-Δ τ_D = 1` on `D`. It is positive on `D`.
 
-The *torsion function* `τ_D = torsion ω D` is the solution for `g = 1`: it vanishes off `D` and
-`laplacian ω τ_D = 1` on `D`. By the minimum principle `τ_D ≥ 0`, and `τ_D > 0` on `D`, since a
-zero of a nonnegative function is a minimum, where the Laplacian is nonpositive.
-
-We also record the maximum principle in the form used for comparison arguments: a subharmonic
-function on a finite set `A ⊆ V` is bounded on `A` by its bounds at the open neighbours of `A`
-outside `A`.
-
-## Main definitions
-
-* `torsion ω D`: the torsion function of `D`.
-
-## Main results
-
-* `exists_laplacian_eq`, `eq_of_laplacian_eq`: existence and uniqueness for the Dirichlet
-  problem with zero exterior values.
-* `torsion_eq_zero_of_notMem`, `laplacian_torsion`, `eq_torsion`: characterization of `τ_D`.
-* `torsion_nonneg`, `torsion_pos`, `torsion_mono`: `0 ≤ τ_D`, `0 < τ_D` on `D`, and `τ_D` is
-  monotone in `D`.
-* `le_of_laplacian_nonpos`: the maximum principle on a finite set with boundary bound.
+The file also contains the maximum principle `le_of_laplacian_nonpos`, which bounds a function
+with `Δ f ≥ 0` on a finite set `A ⊆ V` by its bound on the open neighbors of `A` outside `A`.
 -/
 
 namespace SandpileBall
@@ -43,8 +25,7 @@ section Extremum
 
 variable {G : Type*} [AddCommGroup G] [PartialOrder G] [IsOrderedAddMonoid G]
 
-/-- At a site `x` where `f` is at most its values at the open neighbours, the Laplacian of `f`
-is nonpositive. -/
+/-- At a vertex `x` where `f` is at most its values at the open neighbors, `Δ f x ≥ 0`. -/
 theorem laplacian_apply_nonpos_of_le {f : Site d → G} {x : Site d}
     (h : ∀ y, OpenAdj ω x y → f x ≤ f y) : laplacian ω f x ≤ 0 := by
   unfold laplacian
@@ -56,8 +37,7 @@ theorem laplacian_apply_nonpos_of_le {f : Site d → G} {x : Site d}
     · exact sub_nonpos.2 (h _ (openAdj_sub_unitVec hω))
     · exact le_rfl
 
-/-- At a site `x` where `f` is at least its values at the open neighbours, the Laplacian of `f`
-is nonnegative. -/
+/-- At a vertex `x` where `f` is at least its values at the open neighbors, `Δ f x ≤ 0`. -/
 theorem laplacian_apply_nonneg_of_le {f : Site d → G} {x : Site d}
     (h : ∀ y, OpenAdj ω x y → f y ≤ f x) : 0 ≤ laplacian ω f x := by
   unfold laplacian
@@ -71,18 +51,15 @@ theorem laplacian_apply_nonneg_of_le {f : Site d → G} {x : Site d}
 
 end Extremum
 
-/-! ### The maximum principle with boundary values -/
+/-! ### The maximum principle -/
 
 section MaximumPrinciple
 
 variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
 
-/-- **Maximum principle.** Let `A` be a finite set of sites of the infinite cluster and `f` a
-function with `laplacian ω f ≤ 0` on `A`. If `f ≤ M` at every open neighbour of `A` outside `A`,
-then `f ≤ M` on `A`.
-
-The function equal to `f - M` on `A` and to `min (f - M) 0` off `A` is nonpositive off `A`, and
-has the Laplacian of `f` on `A`, so it is nonpositive by `nonpos_of_laplacian_nonpos`. -/
+/-- **Maximum principle.** Let `A` be a finite set of vertices of the infinite cluster and `f` a
+function with `Δ f ≥ 0` on `A`. If `f ≤ M` at every open neighbor of `A` outside `A`, then
+`f ≤ M` on `A`. -/
 theorem le_of_laplacian_nonpos {A : Finset (Site d)}
     (hA : (A : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → G} {M : G}
     (hL : ∀ x ∈ A, laplacian ω f x ≤ 0) (hbd : ∀ x ∈ A, ∀ y, OpenAdj ω x y → y ∉ A → f y ≤ M)
@@ -106,7 +83,7 @@ theorem le_of_laplacian_nonpos {A : Finset (Site d)}
 
 end MaximumPrinciple
 
-/-! ### The Dirichlet problem with zero exterior values -/
+/-! ### The Dirichlet problem with zero boundary values -/
 
 section Dirichlet
 
@@ -122,7 +99,7 @@ private theorem extendByZeroReal_of_notMem (g : D → ℝ) {x : Site d} (hx : x 
     extendByZeroReal D g x = 0 := by
   simp [extendByZeroReal, hx]
 
-/-- The zero-exterior Laplacian on `D`, as a real-linear map on real functions on `D`. -/
+/-- The Laplacian on `D` of functions vanishing off `D`, as a linear map on functions on `D`. -/
 private noncomputable def dirichletLaplacianReal (ω : Config d) (D : Finset (Site d)) :
     (D → ℝ) →ₗ[ℝ] D → ℝ where
   toFun g x := laplacian ω (extendByZeroReal D g) x
@@ -142,8 +119,8 @@ private noncomputable def dirichletLaplacianReal (ω : Config d) (D : Finset (Si
     funext x
     simp only [this, laplacian_const_mul_apply, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
 
-/-- **Uniqueness for the Dirichlet problem.** Let `D` be a finite set of sites of the infinite
-cluster. Two real functions vanishing off `D` whose Laplacians agree on `D` are equal. -/
+/-- **Uniqueness for the Dirichlet problem.** Two real functions vanishing off `D` whose
+Laplacians agree on `D` are equal. -/
 theorem eq_of_laplacian_eq (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f f' : Site d → ℝ}
     (hf : ∀ x, x ∉ D → f x = 0) (hf' : ∀ x, x ∉ D → f' x = 0)
     (hL : ∀ x ∈ D, laplacian ω f x = laplacian ω f' x) : f = f' := by
@@ -153,10 +130,8 @@ theorem eq_of_laplacian_eq (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f f
   funext x
   exact sub_eq_zero.1 (congrFun h x)
 
-/-- **Existence for the Dirichlet problem.** Let `D` be a finite set of sites of the infinite
-cluster. For every real `g` there is a real function vanishing off `D` whose Laplacian equals
-`g` on `D`. The zero-exterior Laplacian is injective on the finite-dimensional space of real
-functions on `D`, hence surjective. -/
+/-- **Existence for the Dirichlet problem.** For every real `g` there is a real function
+vanishing off `D` whose Laplacian equals `g` on `D`. -/
 theorem exists_laplacian_eq (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) (g : Site d → ℝ) :
     ∃ f : Site d → ℝ, (∀ x, x ∉ D → f x = 0) ∧ ∀ x ∈ D, laplacian ω f x = g x := by
   have hinj : Function.Injective (dirichletLaplacianReal ω D) := by
@@ -179,9 +154,7 @@ section Torsion
 
 open Classical in
 /-- The torsion function of a finite set `D`: the real function vanishing off `D` whose
-Laplacian is `1` on `D`. When `D` is a set of sites of the infinite cluster, this function
-exists and is unique (`laplacian_torsion`, `eq_torsion`); otherwise the definition returns `0`
-if there is no such function. -/
+Laplacian is `1` on `D`, that is, `-Δ τ_D = 1`. -/
 noncomputable def torsion (ω : Config d) (D : Finset (Site d)) : Site d → ℝ :=
   if h : ∃ f : Site d → ℝ, (∀ x, x ∉ D → f x = 0) ∧ ∀ x ∈ D, laplacian ω f x = 1 then
     h.choose
@@ -194,7 +167,7 @@ theorem torsion_eq_zero_of_notMem {x : Site d} (hx : x ∉ D) : torsion ω D x =
   · exact h.choose_spec.1 x hx
   · rfl
 
-/-- The Laplacian of the torsion function of `D` is `1` on `D`. -/
+/-- The torsion function of `D` satisfies `-Δ τ_D = 1` on `D`. -/
 theorem laplacian_torsion (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {x : Site d}
     (hx : x ∈ D) : laplacian ω (torsion ω D) x = 1 := by
   have h : ∃ f : Site d → ℝ, (∀ x, x ∉ D → f x = 0) ∧ ∀ x ∈ D, laplacian ω f x = 1 :=
@@ -203,8 +176,8 @@ theorem laplacian_torsion (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {x : 
   split_ifs
   exact h.choose_spec.2 x hx
 
-/-- **Characterization of the torsion function.** A real function vanishing off `D` whose
-Laplacian is `1` on `D` is the torsion function of `D`. -/
+/-- A real function vanishing off `D` whose Laplacian is `1` on `D` is the torsion function of
+`D`. -/
 theorem eq_torsion (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {f : Site d → ℝ}
     (hf : ∀ x, x ∉ D → f x = 0) (hL : ∀ x ∈ D, laplacian ω f x = 1) : f = torsion ω D :=
   eq_of_laplacian_eq hD hf (fun _ hx => torsion_eq_zero_of_notMem hx)
@@ -225,8 +198,7 @@ theorem torsion_pos (hD : (D : Set (Site d)) ⊆ infiniteCluster ω) {x : Site d
   rw [laplacian_torsion hD hx] at this
   exact absurd this (not_le.2 zero_lt_one)
 
-/-- The torsion function is monotone in the set: if `D ⊆ D'` are finite sets of sites of the
-infinite cluster, then `τ_D ≤ τ_{D'}`. -/
+/-- If `D ⊆ D'` are finite sets of vertices of the infinite cluster, then `τ_D ≤ τ_{D'}`. -/
 theorem torsion_mono {D' : Finset (Site d)} (hD' : (D' : Set (Site d)) ⊆ infiniteCluster ω)
     (hDD' : D ⊆ D') : torsion ω D ≤ torsion ω D' := by
   have hD : (D : Set (Site d)) ⊆ infiniteCluster ω := (Finset.coe_subset.2 hDD').trans hD'

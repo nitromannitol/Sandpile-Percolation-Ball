@@ -3,22 +3,16 @@ import SandpilePercolationBall.Probability.MixedCancellation
 /-!
 # Conditioning outside the selected bits
 
-Let `x : ι → Bool` be independent Bernoulli bits with parameter `p`, and split the bits into
-*selected* bits, indexed by blocks and colours `Fin J × Fin k`, and the remaining bits, indexed
-by `κ`. Encode the selected bits as *flips* `X b c` of a reference configuration `x₀`: the bit
-`(b, c)` takes the value `xor (x₀ (b, c)) (X b c)`. Under the Bernoulli law, `X b c` is a
-Bernoulli bit with parameter `p` if the reference bit is `0` and `1 - p` if it is `1`.
+Let `x : ι → Bool` be independent Bernoulli bits with parameter `p`. Split the bits into the
+selected bits, indexed by blocks and colors `Fin J × Fin k`, and the remaining bits, indexed by
+`κ`. Write the selected bits as flips `X b c` of a reference configuration `x₀`: the bit `(b, c)`
+takes the value `xor (x₀ (b, c)) (X b c)`. Under the Bernoulli law, `X b c` is a Bernoulli bit
+with parameter `p` if the reference bit is `0` and `1 - p` if it is `1`.
 
-If the characteristic function of a phase `Φ` is bounded by `B` in the flips of the selected
-bits, for every value of the remaining bits, then it is bounded by `B` (averaging over the
-remaining bits). This turns a bound from `norm_expect_exp_le_of_mixed`, valid under every
-conditioning outside the selected blocks, into a bound on the full Bernoulli sum.
-
-## Main statements
-
-* `SandpileBall.flipConfig`: the configuration with given flips of the selected bits and given
-  remaining bits.
-* `SandpileBall.norm_sum_bitWeight_exp_le_of_forall_blockExpect`: the averaging bound.
+If the expectation of `e^{iΦ}` over the flips of the selected bits has modulus at most `B` for
+every value of the remaining bits, then the same holds for the full Bernoulli expectation.
+This turns the bound of `norm_expect_exp_le_of_mixed`, for fixed remaining bits, into a bound on
+the full Bernoulli sum.
 -/
 
 namespace SandpileBall
@@ -28,7 +22,7 @@ open Finset Complex
 variable {ι κ : Type*} {J k : ℕ}
 
 /-- The configuration whose selected bit `(b, c)` is the reference bit flipped by `X b c` and
-whose remaining bits are given by `v`. -/
+whose remaining bits are `v`. -/
 def flipConfig (σ : ι ≃ (Fin J × Fin k) ⊕ κ) (x₀ : ι → Bool) (X : Fin J → Fin k → Bool)
     (v : κ → Bool) : ι → Bool :=
   fun i => Sum.elim (fun bc => xor (x₀ i) (X bc.1 bc.2)) v (σ i)
@@ -56,9 +50,9 @@ theorem bitWeight_xor (p : ℝ) (r x : Bool) :
     bitWeight p (xor r x) = bitWeight (if r then 1 - p else p) x := by
   cases r <;> cases x <;> simp
 
-/-- **Conditioning outside the selected bits.** If, for every value `v` of the remaining bits,
-the expectation over the flips of the selected bits of `e^{iΦ}` has modulus at most `B`, then
-so does the expectation of `e^{iΦ}` under independent Bernoulli bits with parameter `p`. -/
+/-- If, for every value `v` of the remaining bits, the expectation of `e^{iΦ}` over the flips of
+the selected bits has modulus at most `B`, then so does its expectation under independent
+Bernoulli bits with parameter `p`. -/
 theorem norm_sum_bitWeight_exp_le_of_forall_blockExpect [Fintype ι] [DecidableEq ι] {p B : ℝ}
     (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (σ : ι ≃ (Fin J × Fin k) ⊕ κ) (x₀ : ι → Bool) (Φ : (ι → Bool) → ℝ)
     (h : ∀ v : κ → Bool, ‖blockExpect (fun b c => if x₀ (σ.symm (.inl (b, c))) then 1 - p else p)

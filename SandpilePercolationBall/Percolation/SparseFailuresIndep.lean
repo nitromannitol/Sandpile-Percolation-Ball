@@ -5,22 +5,9 @@ import SandpilePercolationBall.Percolation.FiniteEnergy
 
 Under bond percolation, events that depend on pairwise disjoint sets of bonds are independent:
 the probability that finitely many of them occur simultaneously is the product of their
-probabilities. This file records this product formula together with the bond sets
-`bondsNear z r` used to express that an event is determined by the bonds near a site `z`. Two
-such sets are disjoint when their centres are further apart than twice the radius, in some
-coordinate.
-
-## Main definitions
-
-* `bondsNear z r`: the bonds whose base point lies within sup-distance `r` of the site `z`.
-
-## Main statements
-
-* `disjoint_bondsNear`: bond sets near sites at distance more than `2 r` are disjoint.
-* `dependsOn_biInter`: a finite intersection of events depending on the sets `S i` depends on
-  the union of these sets.
-* `measure_biInter_eq_prod_of_dependsOn`: the product formula for finitely many measurable
-  events depending on pairwise disjoint sets of bonds.
+probabilities (`measure_biInter_eq_prod_of_dependsOn`). The set `bondsNear z r` of bonds near a
+vertex `z` expresses that an event is determined by the bonds near `z`. Two such sets are
+disjoint when their centers are further apart than twice the radius in some coordinate.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -29,9 +16,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Bonds near a site -/
+/-! ### Bonds near a vertex -/
 
-/-- The bonds whose base point lies within sup-distance `r` of the site `z`. -/
+/-- The bonds whose base point lies within sup-distance `r` of the vertex `z`. -/
 def bondsNear (z : Site d) (r : ℝ) : Set (Bond d) := {b | ∀ i, |(b.1 i : ℝ) - z i| ≤ r}
 
 theorem mem_bondsNear {z : Site d} {r : ℝ} {b : Bond d} :
@@ -40,8 +27,8 @@ theorem mem_bondsNear {z : Site d} {r : ℝ} {b : Bond d} :
 theorem bondsNear_mono {z : Site d} {r r' : ℝ} (h : r ≤ r') : bondsNear z r ⊆ bondsNear z r' :=
   fun _ hb i => (hb i).trans h
 
-/-- Bond sets near two sites are disjoint when some coordinate of the two sites differs by more
-than twice the radius. -/
+/-- Bond sets near two vertices are disjoint when some coordinate of the two vertices differs
+by more than twice the radius. -/
 theorem disjoint_bondsNear {z z' : Site d} {r : ℝ} {i : Fin d}
     (h : 2 * r < |(z i : ℝ) - z' i|) : Disjoint (bondsNear z r) (bondsNear z' r) := by
   refine Set.disjoint_left.2 fun b hb hb' => ?_
@@ -65,7 +52,7 @@ theorem dependsOn_biInter {ι : Type*} (I : Finset ι) {E : ι → Set (Config d
   have hω : ∀ b ∈ S i, ω b = ω' b := fun b hb => h b (Set.mem_biUnion hi hb)
   exact (hES i hi hω).to_iff
 
-/-- **Product formula.** Under bond percolation, the probability that finitely many measurable
+/-- Under bond percolation, the probability that finitely many measurable
 events depending on pairwise disjoint sets of bonds all occur is the product of their
 probabilities. -/
 theorem measure_biInter_eq_prod_of_dependsOn (p : unitInterval) {ι : Type*} (I : Finset ι)

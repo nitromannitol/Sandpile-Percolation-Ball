@@ -8,15 +8,9 @@ Let `S 0 ⊆ S 1 ⊆ ⋯` be finite sets whose cardinalities tend to infinity, a
 in their union, be pairwise independent real random variables with a common integrable law.
 Then almost surely the averages `|S n|⁻¹ ∑_{x ∈ S n} X x` converge to the common mean.
 
-To deduce this from the strong law of large numbers for sequences, the union is enumerated shell
-by shell: first the elements of `S 0`, then those of `S 1 \ S 0`, and so on. Each sum over `S n`
-is then a partial sum of the enumerated sequence, of length `|S n|`.
-
-## Main statements
-
-* `shellList S n`: a list without repetitions enumerating `S n` and extending `shellList S m`
-  for `m ≤ n`.
-* `ae_tendsto_average_of_monotone`: the strong law along `S`.
+This follows from the strong law of large numbers for sequences. The union is enumerated by
+listing first the elements of `S 0`, then those of `S 1 \ S 0`, and so on (`shellList`). Each sum
+over `S n` is then a partial sum of the enumerated sequence, of length `|S n|`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Finset
@@ -27,8 +21,8 @@ namespace SandpileBall
 
 variable {α : Type*} [DecidableEq α]
 
-/-- The shell-by-shell enumeration of an increasing sequence of finite sets: the list for `n + 1`
-extends the list for `n` by the elements of `S (n + 1) \ S n`. -/
+/-- The enumeration of an increasing sequence of finite sets: the list for `n + 1` extends the
+list for `n` by the elements of `S (n + 1) \ S n`. -/
 noncomputable def shellList (S : ℕ → Finset α) : ℕ → List α
   | 0 => (S 0).toList
   | n + 1 => shellList S n ++ (S (n + 1) \ S n).toList
@@ -92,7 +86,7 @@ lemma sum_eq_sum_range_shellList {M : Type*} [AddCommMonoid M] (hS : Monotone S)
     toFinset_shellList hS]
 
 omit [DecidableEq α] in
-/-- **Strong law of large numbers along an increasing family of finite sets.** If the finite
+/-- Strong law of large numbers along an increasing family of finite sets. If the finite
 sets `S n` increase, `|S n| → ∞`, and the random variables `X x`, `x ∈ ⋃ S n`, are pairwise
 independent with the law of an integrable `Y`, then almost surely the averages of `X x` over
 `S n` converge to `𝔼[Y]`. -/

@@ -24,23 +24,11 @@ For a real random variable `X` on a probability space `(Ω, P)`, the medians of 
 Finally, `exists_strictMono_forall_tendsto` is the diagonal extraction for sequences of medians:
 countably many eventually bounded real sequences converge simultaneously along one subsequence.
 
-## Main definitions
-
-* `IsMedian μ c`: `μ (Ioi c) ≤ 1/2` and `μ (Iio c) ≤ 1/2`.
-* `median μ`: the largest median of a probability measure `μ` on `ℝ`.
-
 ## Main statements
 
 * `isMedian_median`, `exists_isMedian`: existence of medians.
-* `isMedian_iff_le_measure`: for a probability measure, `c` is a median if and only if
-  `1/2 ≤ μ (Iic c)` and `1/2 ≤ μ (Ici c)`.
-* `IsMedian.measure_Ioi_le_of_le`, `IsMedian.measure_Iio_le_of_le`, ...: tail bounds beyond a
-  median.
-* `IsMedian.le_of_measure_Iio_lt`, `IsMedian.le_of_measure_Ioi_lt`, `IsMedian.mem_Icc`,
-  `IsMedian.mem_Icc_of_ae`, `IsMedian.abs_le`: location of medians.
-* `isMedian_map_iff`, `exists_isMedian_map`, `IsMedian.mem_Icc_of_map`: medians of the law of a
-  random variable.
-* `isMedian_bind_iff`, `exists_isMedian_bind`: medians of a mixture.
+* `IsMedian.mem_Icc`, `IsMedian.mem_Icc_of_ae`, `IsMedian.abs_le`: location of medians.
+* `isMedian_map_iff`, `isMedian_bind_iff`: medians of a random variable and of a mixture.
 * `exists_strictMono_forall_tendsto`: diagonal extraction.
 -/
 

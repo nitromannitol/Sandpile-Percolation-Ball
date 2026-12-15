@@ -4,45 +4,31 @@ import SandpilePercolationBall.Probability.MixedCancellationLast
 /-!
 # Cancellation from mixed differences
 
-Let `X = (X_{b,c})` be independent Bernoulli bits indexed by `J` *blocks* `b` and `k` *colours*
-(slots) `c`, with parameters `p` or `1 - p`, and let `Ψ(X) = ∑_S a_S X^S` be a real phase, written
-as a multilinear polynomial with `X^S = ∏_{(b,c) ∈ S} X_{b,c}`. Suppose that
+A bound on the character of a random series, of the kind of Lemma 8.8. Let `X = (X_{b,c})` be
+independent Bernoulli bits indexed by `J` blocks `b` and `k` colors `c`, with parameters `p` or
+`1 - p`, and let `Ψ(X) = ∑_S a_S X^S` be a real multilinear polynomial, where
+`X^S = ∏_{(b,c) ∈ S} X_{b,c}`. Suppose that
 
-* the *full mixed difference* `A_b = a_{{b} × [k]}` of each block is at distance at least `δ`
-  from `2πℤ`, and
-* the *interactions*, the monomials which meet at least two blocks and contain every colour,
+* the coefficient `A_b = a_{{b} × [k]}` of the full block `b` is at distance at least `δ` from
+  `2πℤ`, for every `b`, and
+* the monomials which meet at least two blocks and contain every color, the interactions,
   satisfy `∑_S |a_S| 2 ^ #S ≤ ε_int`.
 
 Then
 `|E e^{iΨ}| ≤ ((1 - b_p (1 - q')) ^ J e^{ε_int}) ^ (1 / 2 ^ (k - 1))`, where
 `b_p = (2 p (1 - p)) ^ (k - 1)` and `q' = max (1/2) (1 - 2 p (1 - p) δ² / π²)`.
 
-The proof takes independent twins of the colour vectors `1, …, k - 1` and applies the
-Cauchy–Schwarz inequality once for each of them (`norm_expect_exp_pow_le_twinDiff`):
-`|E e^{iΨ}| ^ 2 ^ (k - 1) ≤ E_twins |E_k exp (i Δ_1 ⋯ Δ_{k-1} Ψ)|`.
-Differencing a monomial in colour `c` multiplies it by `X^{S_c} - X'^{S_c} ∈ {-1, 0, 1}` and kills
-it unless it contains colour `c`. After differencing, the coefficient of the last bit of block `b`
-is `A_b ∏_{c<k} (X_{b,c} - X'_{b,c})`, which is `± A_b` when all twin bits of the block differ
-(*active* blocks, probability `b_p` each, independently); the monomials which contain the last
-colour, are not a full block and survive the differencing are interactions. The last average is
-then bounded by `q' ^ #(active) e^{ε_int}` (`norm_sum_prod_bitWeight_exp_le`), and
-`E q' ^ #(active) = (1 - b_p (1 - q')) ^ J` (`sum_twin_bitWeight_mul_pow_card`).
-
-The statement is about finite sums with explicit Bernoulli weights; the phase is a finite
-polynomial since there are finitely many monomials.
-
-## Main definitions
-
-* `SandpileBall.blockExpect`: expectation under independent Bernoulli bits `Fin J → Fin k → Bool`.
-* `SandpileBall.slotMonomial`: the monomial `X^S`.
-* `SandpileBall.fullBlock`: the set `{b} × [k]` of all bits of a block.
-* `SandpileBall.interactionSet`: monomials meeting two blocks and containing every colour.
-* `SandpileBall.bernoulliCharBound`: `q' = max (1/2) (1 - 2 p (1 - p) δ² / π²)`.
+For the proof, take an independent copy of the color vectors `1, …, k - 1` and apply the
+Cauchy–Schwarz inequality once for each of them (`norm_expect_exp_pow_le_twinDiff`). Differencing a
+monomial in color `c` multiplies it by `X^{S_c} - X'^{S_c} ∈ {-1, 0, 1}` and kills it unless it
+contains color `c`. After differencing, the coefficient of the last bit of block `b` is
+`A_b ∏_{c<k} (X_{b,c} - X'_{b,c})`, which is `± A_b` when all bits of the block differ from their
+copies. Each block is active in this sense with probability `b_p`, independently. The last average
+is then at most `q' ^ #(active blocks) e^{ε_int}` (`norm_sum_prod_bitWeight_exp_le`), and
+`E q' ^ #(active blocks) = (1 - b_p (1 - q')) ^ J` (`sum_twin_bitWeight_mul_pow_card`).
 
 ## Main statements
 
-* `SandpileBall.norm_blockExpect_exp_le_of_charBound`: the bound with `q'` replaced by any
-  `q ≥ 1/2` dominating the characteristic functions of the last bits at the `A_b`.
 * `SandpileBall.norm_expect_exp_le_of_mixed`: the bound above.
 * `SandpileBall.norm_expect_exp_le_exp_of_mixed`: the exponential form
   `|E e^{iΨ}| ≤ exp ((ε_int - J b_p min (1/2) (2 p (1 - p) δ² / π²)) / 2 ^ (k - 1))`.
@@ -70,7 +56,7 @@ noncomputable def slotMonomial (S : Finset (Fin J × Fin k)) (X : Fin J → Fin 
 def fullBlock (b : Fin J) : Finset (Fin J × Fin k) :=
   {b} ×ˢ univ
 
-/-- The *interactions*: sets of bits which meet at least two blocks and contain every colour. -/
+/-- The interactions: sets of bits which meet at least two blocks and contain every color. -/
 def interactionSet (J k : ℕ) : Finset (Finset (Fin J × Fin k)) :=
   univ.filter fun S => (∀ c, ∃ x ∈ S, x.2 = c) ∧ ∃ x ∈ S, ∃ y ∈ S, x.1 ≠ y.1
 
@@ -80,7 +66,7 @@ of a Bernoulli bit with parameter `p` or `1 - p` at a frequency at distance at l
 noncomputable def bernoulliCharBound (p δ : ℝ) : ℝ :=
   max (1 / 2) (1 - 2 * p * (1 - p) * δ ^ 2 / π ^ 2)
 
-/-- The factor of `X^S` contributed by the bits of colour `c`, as a function of the colour
+/-- The factor of `X^S` contributed by the bits of color `c`, as a function of the color
 vector `v = X · c`. -/
 noncomputable def colourFactor (S : Finset (Fin J × Fin k)) (c : Fin k) (v : Fin J → Bool) : ℝ :=
   ∏ b ∈ univ.filter (fun b => (b, c) ∈ S), if v b then 1 else 0
@@ -125,7 +111,7 @@ theorem fullBlock_injective (k : ℕ) [NeZero k] :
   have : ((b, 0) : Fin J × Fin k) ∈ fullBlock b' := h ▸ by simp [fullBlock]
   exact (by simpa [fullBlock] using this : b' = b).symm
 
-/-- A set of bits containing a bit of the last colour and bits of all other colours which is
+/-- A set of bits containing a bit of the last color and bits of all other colors which is
 neither an interaction nor a full block does not exist. -/
 theorem exists_not_colour_of_notMem {k : ℕ} {S : Finset (Fin J × Fin (k + 1))}
     (hI : S ∉ interactionSet J (k + 1)) (hB : S ∉ univ.image fullBlock) :
@@ -156,14 +142,14 @@ theorem exists_not_colour_of_notMem {k : ℕ} {S : Finset (Fin J × Fin (k + 1))
 
 end Defs
 
-/-! ### Splitting off the last colour -/
+/-! ### Splitting off the last color -/
 
 section Core
 
 variable {J k : ℕ}
 
-/-- Configurations of `J` blocks with `k + 1` colours, as the first `k` colour vectors and the
-last colour vector. -/
+/-- Configurations of `J` blocks with `k + 1` colors, as the first `k` color vectors and the
+last color vector. -/
 def snocColourEquiv (J k : ℕ) :
     (Fin k → Fin J → Bool) × (Fin J → Bool) ≃ (Fin J → Fin (k + 1) → Bool) where
   toFun y b := Fin.snoc (α := fun _ => Bool) (fun c => y.1 c b) (y.2 b)
@@ -184,7 +170,7 @@ theorem snocColourEquiv_last (y : Fin k → Fin J → Bool) (z : Fin J → Bool)
     snocColourEquiv J k (y, z) b (Fin.last k) = z b := by
   simp [snocColourEquiv]
 
-/-- The expectation over `k + 1` colours as an expectation over the first `k` colour vectors
+/-- The expectation over `k + 1` colors as an expectation over the first `k` color vectors
 followed by an expectation over the last one. -/
 theorem blockExpect_eq_sum_snoc (pr : Fin J → Fin (k + 1) → ℝ)
     (f : (Fin J → Fin (k + 1) → Bool) → ℂ) :
@@ -206,8 +192,8 @@ theorem blockExpect_eq_sum_snoc (pr : Fin J → Fin (k + 1) → ℝ)
   push_cast
   ring
 
-/-- The differenced factor `∏_{c < k} (X^{S_c} - X'^{S_c})` of the monomial `X^S` in the twins
-`y`, `y'` of the first `k` colour vectors. -/
+/-- The differenced factor `∏_{c < k} (X^{S_c} - X'^{S_c})` of the monomial `X^S` for a copy
+`y'` of the first `k` color vectors `y`. -/
 noncomputable def twinFactor (S : Finset (Fin J × Fin (k + 1))) (y y' : Fin k → Fin J → Bool) :
     ℝ :=
   ∏ c : Fin k, (colourFactor S c.castSucc (y c) - colourFactor S c.castSucc (y' c))
@@ -228,7 +214,8 @@ theorem abs_twinFactor_le_one (S : Finset (Fin J × Fin (k + 1)))
     colourFactor_le_one S c.castSucc (y c), colourFactor_nonneg S c.castSucc (y' c),
     colourFactor_le_one S c.castSucc (y' c)]
 
-/-- On an active block, all of whose twin bits differ, the differenced factor is `±1`. -/
+/-- On an active block, all of whose bits differ from their copies, the differenced factor is
+`±1`. -/
 theorem twinFactor_fullBlock {b : Fin J} {y y' : Fin k → Fin J → Bool}
     (hb : ∀ c, y c b ≠ y' c b) :
     twinFactor (fullBlock b) y y' = 1 ∨ twinFactor (fullBlock b) y y' = -1 := by
@@ -241,7 +228,8 @@ theorem twinFactor_fullBlock {b : Fin J} {y y' : Fin k → Fin J → Bool}
     cases y c b <;> cases y' c b <;> simp
   exact (abs_eq zero_le_one).1 h
 
-/-- The twin-differenced phase of a multilinear polynomial. -/
+/-- The phase of a multilinear polynomial, differenced against a copy of the first `k`
+colors. -/
 theorem twinDiff_phase (a : Finset (Fin J × Fin (k + 1)) → ℝ)
     (Ψ : (Fin J → Fin (k + 1) → Bool) → ℝ) (hΨ : ∀ X, Ψ X = ∑ S, a S * slotMonomial S X)
     (y y' : Fin k → Fin J → Bool) (z : Fin J → Bool) :
@@ -263,7 +251,7 @@ theorem twinDiff_phase (a : Finset (Fin J × Fin (k + 1)) → ℝ)
 
 /-- After differencing, the phase is a constant, plus `∑_b A_b d_b z_b` from the full blocks,
 plus the interactions. Here `d S` is any coefficient vanishing on monomials which miss one of the
-first `k` colours. -/
+first `k` colors. -/
 theorem sum_mul_colourFactor_last_eq (a d : Finset (Fin J × Fin (k + 1)) → ℝ)
     (hd : ∀ S : Finset (Fin J × Fin (k + 1)), (∃ c : Fin k, ∀ x ∈ S, x.2 ≠ c.castSucc) →
       d S = 0) (z : Fin J → Bool) :
@@ -322,11 +310,11 @@ theorem norm_one_sub_add_mul_exp_neg (ρ A : ℝ) :
 
 /-! ### The cancellation lemma -/
 
-/-- **Cancellation from mixed differences, with a characteristic-function bound.** Let the bits
-`X b c`, `b < J`, `c ≤ k`, be independent Bernoulli with parameters `p` or `1 - p`, and
-`Ψ X = ∑_S a_S X^S`. Suppose that the characteristic function of the last bit of each block at the
-full mixed difference `a (fullBlock b)` has modulus at most `q ≥ 1/2`, and that the interactions
-satisfy `∑_S |a_S| 2 ^ #S ≤ ε_int`. Then
+/-- **Cancellation from mixed differences, with a bound on the characteristic function.** Let the
+bits `X b c`, `b < J`, `c ≤ k`, be independent Bernoulli with parameters `p` or `1 - p`, and
+`Ψ X = ∑_S a_S X^S`. Suppose that the characteristic function of the last bit of each block at
+`a (fullBlock b)` has modulus at most `q ≥ 1/2`, and that the interactions satisfy
+`∑_S |a_S| 2 ^ #S ≤ ε_int`. Then
 `‖E e^{iΨ}‖ ≤ ((1 - (2 p (1 - p)) ^ k (1 - q)) ^ J e^{ε_int}) ^ (1 / 2 ^ k)`. -/
 theorem norm_blockExpect_exp_le_of_charBound {J k : ℕ} {p q εint : ℝ} (hp₀ : 0 ≤ p)
     (hp₁ : p ≤ 1) (pr : Fin J → Fin (k + 1) → ℝ) (hpr : ∀ b c, pr b c = p ∨ pr b c = 1 - p)
@@ -443,7 +431,7 @@ theorem one_sub_bernoulliCharBound (p δ : ℝ) :
 
 /-- **Cancellation from mixed differences.** Let the bits `X b c`, `b < J`, `c < k`, be
 independent Bernoulli with parameters `p` or `1 - p`, and `Ψ X = ∑_S a_S X^S`. Suppose that the
-full mixed difference `A_b = a (fullBlock b)` of each block is at distance at least `δ ≥ 0` from
+coefficient `A_b = a (fullBlock b)` of each full block is at distance at least `δ ≥ 0` from
 `2πℤ`, and that the interactions satisfy `∑_S |a_S| 2 ^ #S ≤ ε_int`. Then
 `‖E e^{iΨ}‖ ≤ ((1 - b_p (1 - q')) ^ J e^{ε_int}) ^ (1 / 2 ^ (k - 1))` with
 `b_p = (2 p (1 - p)) ^ (k - 1)` and `q' = bernoulliCharBound p δ`. -/
@@ -461,8 +449,7 @@ theorem norm_expect_exp_le_of_mixed {J k : ℕ} (hk : 0 < k) {p δ εint : ℝ} 
   exact norm_blockExpect_exp_le_of_charBound hp₀ hp₁ pr hpr (le_max_left _ _) Ψ a hΨ
     (fun b => norm_one_sub_add_mul_exp_le_bernoulliCharBound hp₀ hp₁ (hpr b _) hδ (hA b)) hint
 
-/-- **Cancellation from mixed differences, exponential form.** Under the hypotheses of
-`norm_expect_exp_le_of_mixed`,
+/-- **Cancellation from mixed differences, exponential form.** Under the same hypotheses,
 `‖E e^{iΨ}‖ ≤ exp ((ε_int - J (2 p (1 - p)) ^ (k - 1) min (1/2) (2 p (1 - p) δ² / π²)) /
 2 ^ (k - 1))`. -/
 theorem norm_expect_exp_le_exp_of_mixed {J k : ℕ} (hk : 0 < k) {p δ εint : ℝ} (hp₀ : 0 ≤ p)

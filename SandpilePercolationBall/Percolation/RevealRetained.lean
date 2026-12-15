@@ -3,37 +3,18 @@ import SandpilePercolationBall.Percolation.Density
 import Mathlib.Logic.Function.DependsOn
 
 /-!
-# Retained candidate bonds
+# Bonds with a short open path avoiding a finite set
 
-Fix a finite set `Cand` of *candidate* bonds and a length `B`. The bonds outside `Cand` are
-revealed. A candidate `b = (x, i)` is *retained* in `ω` when its endpoints `x` and `x + eᵢ` are
-joined by an open path of length at most `B` which uses no candidate bond; the other candidates
-are revealed. Whether a candidate is retained only depends on the bonds outside `Cand`.
+Fix a finite set `Cand` of candidate bonds and a length `B`. A candidate `b = (x, i)` is
+retained in `ω` (`retainedBonds Cand B ω`) when its endpoints `x` and `x + eᵢ` are joined by an
+open path of length at most `B` that uses no candidate bond. Whether a candidate is retained
+depends only on the bonds outside `Cand`.
 
-Changing the states of retained candidates changes no connectivity: the open path joining the
-endpoints of a retained bond uses only non-candidate bonds, which keep their states. Hence the
-open clusters, the infinite cluster `V`, and the set of retained candidates do not depend on the
-states of the retained candidates. Finally the retained candidates with an endpoint outside `V`
-are revealed too; the remaining ones, `retainedBondsInCluster`, have both endpoints in `V`, and
-again this set does not depend on their states.
-
-## Main definitions
-
-* `retainedBonds Cand B ω`: the candidates whose endpoints are joined by an open path of length
-  at most `B` avoiding `Cand`.
-* `retainedBondsInCluster Cand B ω`: the retained candidates with an endpoint in the infinite
-  cluster.
-
-## Main statements
-
-* `dependsOn_retainedBonds`: the retained candidates only depend on the non-candidate bonds.
-* `measurableSet_mem_retainedBonds`, `measurableSet_mem_retainedBondsInCluster`.
-* `infiniteCluster_overwrite_retainedBonds`, `retainedBonds_overwrite_retainedBonds`: the
-  infinite cluster and the retained candidates do not depend on the states of the retained
-  candidates.
-* `infiniteCluster_overwrite_retainedBondsInCluster`,
-  `retainedBondsInCluster_overwrite_retainedBondsInCluster`: the same for the retained candidates
-  with an endpoint in the infinite cluster.
+The open path joining the endpoints of a retained bond uses only bonds outside `Cand`, which keep
+their states. Hence the open clusters, the infinite cluster `V`, and the set of retained
+candidates do not depend on the states of the retained candidates. The same holds for
+`retainedBondsInCluster`, the retained candidates with an endpoint in `V`; both endpoints of such
+a bond lie in `V`.
 -/
 
 open MeasureTheory
@@ -71,7 +52,7 @@ lemma measurableSet_openAdj (x y : Site d) : MeasurableSet {ω : Config d | Open
     h _ ⟨Set.mem_insert_of_mem _ rfl, Set.mem_univ _⟩
   simp only [Set.mem_ofPred_eq, OpenAdj, hx, hy]
 
-/-- For a measurable family of configurations, joining two sites by an open path of length at
+/-- For a measurable family of configurations, joining two vertices by an open path of length at
 most `n` is a measurable event. -/
 lemma measurableSet_exists_walk_length_le {g : Config d → Config d} (hg : Measurable g)
     (n : ℕ) (x y : Site d) :
@@ -95,8 +76,8 @@ lemma measurableSet_exists_walk_length_le {g : Config d → Config d} (hg : Meas
 /-! ### Retained candidates -/
 
 open Classical in
-/-- The *retained* candidates: the bonds `b = (x, i)` of `Cand` whose endpoints `x` and
-`x + eᵢ` are joined by an open path of length at most `B` using no bond of `Cand`. -/
+/-- The candidates `b = (x, i)` in `Cand` whose endpoints `x` and `x + eᵢ` are joined by an open
+path of length at most `B` using no bond of `Cand`. -/
 noncomputable def retainedBonds (Cand : Finset (Bond d)) (B : ℕ) (ω : Config d) :
     Finset (Bond d) :=
   {b ∈ Cand | ∃ w : (openGraph (overwrite ω Cand fun _ => false)).Walk b.1 (b.1 + unitVec b.2),
@@ -131,7 +112,7 @@ lemma reachable_of_mem_retainedBonds {b : Bond d} (hb : b ∈ retainedBonds Cand
   let ⟨_, w, _⟩ := mem_retainedBonds.1 hb
   ⟨w⟩
 
-/-- **The retained candidates only depend on the non-candidate bonds.** -/
+/-- The retained candidates depend only on the bonds outside `Cand`. -/
 theorem dependsOn_retainedBonds :
     DependsOn (retainedBonds Cand B) ((Cand : Set (Bond d))ᶜ) := by
   intro ω ω' h
@@ -186,12 +167,12 @@ theorem infiniteCluster_overwrite_of_subset_retainedBonds :
 
 end Subset
 
-/-- **The infinite cluster does not depend on the states of the retained candidates.** -/
+/-- The infinite cluster does not depend on the states of the retained candidates. -/
 theorem infiniteCluster_overwrite_retainedBonds (x : retainedBonds Cand B ω → Bool) :
     infiniteCluster (overwrite ω (retainedBonds Cand B ω) x) = infiniteCluster ω :=
   infiniteCluster_overwrite_of_subset_retainedBonds subset_rfl x
 
-/-- **The retained candidates do not depend on their own states.** -/
+/-- The retained candidates do not depend on their own states. -/
 theorem retainedBonds_overwrite_retainedBonds (x : retainedBonds Cand B ω → Bool) :
     retainedBonds Cand B (overwrite ω (retainedBonds Cand B ω) x) = retainedBonds Cand B ω :=
   retainedBonds_overwrite_of_subset subset_rfl x
@@ -212,8 +193,7 @@ theorem mem_infiniteCluster_iff_of_mem_retainedBonds {b : Bond d}
 /-! ### Retained candidates in the infinite cluster -/
 
 open Classical in
-/-- The retained candidates with an endpoint in the infinite cluster. The retained candidates
-with no endpoint in the infinite cluster are revealed as well. -/
+/-- The retained candidates with an endpoint in the infinite cluster. -/
 noncomputable def retainedBondsInCluster (Cand : Finset (Bond d)) (B : ℕ) (ω : Config d) :
     Finset (Bond d) :=
   {b ∈ retainedBonds Cand B ω |
@@ -257,15 +237,15 @@ theorem retainedBondsInCluster_overwrite_of_subset {S : Finset (Bond d)}
   rw [mem_retainedBondsInCluster, mem_retainedBondsInCluster,
     retainedBonds_overwrite_of_subset hS x, infiniteCluster_overwrite_of_subset_retainedBonds hS x]
 
-/-- **The infinite cluster does not depend on the states of the retained candidates in the
-infinite cluster.** -/
+/-- The infinite cluster does not depend on the states of the retained candidates in the
+infinite cluster. -/
 theorem infiniteCluster_overwrite_retainedBondsInCluster
     (x : retainedBondsInCluster Cand B ω → Bool) :
     infiniteCluster (overwrite ω (retainedBondsInCluster Cand B ω) x) = infiniteCluster ω :=
   infiniteCluster_overwrite_of_subset_retainedBonds
     retainedBondsInCluster_subset_retainedBonds x
 
-/-- **The retained candidates in the infinite cluster do not depend on their own states.** -/
+/-- The retained candidates in the infinite cluster do not depend on their own states. -/
 theorem retainedBondsInCluster_overwrite_retainedBondsInCluster
     (x : retainedBondsInCluster Cand B ω → Bool) :
     retainedBondsInCluster Cand B (overwrite ω (retainedBondsInCluster Cand B ω) x) =

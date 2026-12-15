@@ -13,18 +13,6 @@ Since the linear span of the characters is dense in `C(𝕋^S, ℂ)` (Stone–We
 `UnitAddTorus.span_mFourier_closure_eq_top`), and since integration against a finite measure is a
 Lipschitz functional on `C(𝕋^S, ℂ)`, Fourier coefficients determine finite measures, and pointwise
 convergence of Fourier coefficients of probability measures is equivalent to weak convergence.
-
-## Main statements
-
-* `mFourier_apply_eq_toCircle`: `mFourier f r = e(∑_s f_s r_s)`.
-* `tendsto_integral_of_tendsto_integral_mFourier`: if the Fourier coefficients of a family of
-  finite measures of uniformly bounded mass converge to those of a finite measure, then so do the
-  integrals of every continuous function.
-* `ext_of_integral_mFourier_eq`: two finite measures on `𝕋^S` with the same Fourier coefficients
-  are equal.
-* `tendsto_iff_tendsto_integral_mFourier`: the Lévy continuity theorem on `𝕋^S`, i.e. a family of
-  probability measures converges weakly if and only if its Fourier coefficients converge
-  pointwise.
 -/
 
 open MeasureTheory Filter Topology Set UnitAddTorus

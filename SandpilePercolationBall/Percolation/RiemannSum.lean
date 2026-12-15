@@ -11,34 +11,14 @@ satisfies `|3^m k|_∞ ≤ K 9^m`, for every `K` (`HasTriadicDensity V θ`). The
 compactly supported `φ`, uniformly over centers `|c| ≤ C s`,
 `s^{-d} ∑_{x ∈ V} φ((x - c) / s) → θ ∫ φ` as `s → ∞`.
 
-The proof is deterministic. For a scale `s` choose `m` with `9^m ≤ s < 9^{m+1}`, so that the
-triadic cubes of level `m` have side `3^m ≤ s^{1/2}`. The triadic cubes `□_m(3^m k)`, `k ∈ ℤ^d`,
-tile `ℤ^d`, and the boxes `3^m k + [-3^m/2, 3^m/2)^d` tile `ℝ^d`; in both tilings the cell of
-index `k` has `3^{dm}` points, respectively volume `3^{dm}`. On the cell of index `k`:
-* replace `φ((x - c)/s)` by its value at the center `3^m k` (error `≤ η` per point, where `η` is
-  the oscillation of `φ` at scale `3^m / s ≤ 3^{-m}`);
-* replace the number of points of `V` in the cube by `θ 3^{dm}` (error `≤ 3^{dm} δ`);
-* replace `θ 3^{dm} φ((3^m k - c)/s)` by the integral of `θ φ((y - c)/s)` over the box.
-Only the cells with `|k|_∞ ≤ K 3^m` meet the support, and there are at most `(3K)^d s^d / 3^{dm}`
-of them, so the total error is at most `(3K)^d s^d (η + ‖φ‖_∞ δ + θ η)`
-(`abs_finsum_sub_integral_le`).
+For a scale `s` choose `m` with `9^m ≤ s < 9^{m+1}`, so that the triadic cubes of level `m` have
+side `3^m ≤ s^{1/2}`. On each cube, `φ((x - c)/s)` is replaced by its value at the center of the
+cube, the number of points of `V` in the cube by `θ 3^{dm}`, and the result by the integral of
+`θ φ((y - c)/s)` over the box of volume `3^{dm}` centered at the same point. The total error is
+controlled in `abs_finsum_sub_integral_le`.
 
-The core estimates are carried out in `Fin d → ℝ` with the sup norm, where the boxes are
-products of intervals, and transported to `Space d` at the end.
-
-For the number of points of `V` in a ball `B(X, r)` (rescaled), the indicator of the ball is
-squeezed between two continuous radial functions, equal to `1` on `B(X, r - τ)`, respectively
-`B(X, r)`, and to `0` outside `B(X, r)`, respectively `B(X, r + τ)`; their integrals are within
-`|B(X, r + τ)| - |B(X, r - τ)|` of each other, which is small for small `τ`.
-
-## Main statements
-
-* `abs_finsum_sub_integral_le`: the estimate at one scale.
-* `HasTriadicDensity`: the hypothesis on the densities in triadic cubes.
-* `HasTriadicDensity.eventually_abs_finsum_sub_integral_le`: the convergence of the rescaled
-  sums, uniformly over the centers in a ball of radius `C s`, in `Space d`.
-* `HasTriadicDensity.eventually_abs_ncard_ball_sub_le`: the same for the number of points of `V`
-  in rescaled balls.
+The same holds for the number of points of `V` in a ball `B(X, r)`, rescaled: the indicator of the
+ball is squeezed between two continuous radial functions whose integrals differ by little.
 -/
 
 open MeasureTheory Filter Topology
@@ -47,8 +27,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The point of `ℝ^d` with the same coordinates as a site, in the space `Fin d → ℝ` with the
-sup norm. -/
+/-- The point of `ℝ^d` with the same coordinates as a vertex `x`, in the space `Fin d → ℝ` with
+the sup norm. -/
 def siteVec (x : Site d) : Fin d → ℝ := fun i => (x i : ℝ)
 
 @[simp]
@@ -124,7 +104,7 @@ lemma exists_abs_sub_three_pow_mul_le (n : ℤ) (m : ℕ) :
   rw [abs_le]
   constructor <;> linarith
 
-/-- A site `x` with `|x|_∞ + 3^m ≤ N 3^m` lies in a triadic cube `□_m(3^m k)` with
+/-- A vertex `x` with `|x|_∞ + 3^m ≤ N 3^m` lies in a triadic cube `□_m(3^m k)` with
 `|k|_∞ ≤ N`. -/
 lemma exists_mem_triadicCube {m N : ℕ} {x : Site d}
     (hx : ∀ i, |x i| + 3 ^ m ≤ N * 3 ^ m) :
@@ -523,8 +503,8 @@ theorem HasTriadicDensity.eventually_abs_finsum_sub_integral_le {V : Set (Site d
 
 /-! ### Counting points in balls -/
 
-/-- The radial function equal to `1` on `closedBall X a`, to `0` outside `ball X b`, and affine
-in the distance to `X` in between (for `a < b`). -/
+/-- For `a < b`, the radial function equal to `1` on `closedBall X a`, to `0` outside `ball X b`,
+and affine in the distance to `X` in between. -/
 noncomputable def radialBump (X : Space d) (a b : ℝ) (Y : Space d) : ℝ :=
   max 0 (min 1 ((b - dist Y X) / (b - a)))
 
@@ -584,7 +564,7 @@ lemma le_integral_radialBump (X : Space d) {a b : ℝ} (hab : a < b) :
     _ ≤ ∫ Y, radialBump X a b Y :=
         setIntegral_le_integral hint (Eventually.of_forall fun Y => radialBump_nonneg X a b Y)
 
-/-- Only finitely many sites lie in a bounded region of `ℝ^d`. -/
+/-- Only finitely many vertices lie in a bounded region of `ℝ^d`. -/
 lemma finite_setOf_norm_toEuclidean_sub_le (c : Space d) (ρ : ℝ) :
     {x : Site d | ‖toEuclidean x - c‖ ≤ ρ}.Finite := by
   refine (finite_latticeCube 0 ⌈‖c‖ + ρ⌉₊).subset fun x hx i => ?_
@@ -606,8 +586,7 @@ lemma finsum_mem_eq_sum_indicator (V : Set (Site d)) {F : Site d → ℝ} {T : F
 
 /-- **Counting points in balls.** If the densities of `V` in triadic cubes converge to `θ ≥ 0`,
 then for every ball `B(X, r)` and every `C`, uniformly over the centers `c` with `|c| ≤ C s`,
-`s^{-d} |{x ∈ V : (x - c) / s ∈ B(X, r)}| → θ |B(X, r)|` as `s → ∞`. The indicator of the ball is
-squeezed between two continuous radial functions whose integrals differ by little. -/
+`s^{-d} |{x ∈ V : (x - c) / s ∈ B(X, r)}| → θ |B(X, r)|` as `s → ∞`. -/
 theorem HasTriadicDensity.eventually_abs_ncard_ball_sub_le {V : Set (Site d)} {θ : ℝ}
     (hV : HasTriadicDensity V θ) (hθ : 0 ≤ θ) (X : Space d) {r : ℝ} (hr : 0 < r) (C : ℝ)
     {ε : ℝ} (hε : 0 < ε) :
@@ -615,7 +594,7 @@ theorem HasTriadicDensity.eventually_abs_ncard_ball_sub_le {V : Set (Site d)} {�
       |s ^ (-(d : ℝ)) * {x ∈ V | s⁻¹ • (toEuclidean x - c) ∈ Metric.ball X r}.ncard -
         θ * (volume (Metric.ball X r)).toReal| ≤ ε := by
   classical
-  -- Choice of the width `τ` of the transition layer.
+  -- Choice of the width `τ` of the transition region.
   have hcont : ContinuousAt
       (fun t : ℝ => θ * (t ^ d * volume.real (Metric.ball (0 : Space d) 1))) r := by
     fun_prop
@@ -645,7 +624,7 @@ theorem HasTriadicDensity.eventually_abs_ncard_ball_sub_le {V : Set (Site d)} {�
     eventually_gt_atTop 0] with s hs₁ hs₂ hs0 c hc
   have h₁ := hs₁ c hc
   have h₂ := hs₂ c hc
-  -- All the functions of `x` below vanish outside a finite set `T` of sites.
+  -- All the functions of `x` below vanish outside a finite set `T` of vertices.
   set T := (finite_setOf_norm_toEuclidean_sub_le c (s * (‖X‖ + (r + τ)))).toFinset with hTdef
   have hT : ∀ x, dist (s⁻¹ • (toEuclidean x - c)) X ≤ r + τ → x ∈ T := by
     intro x hx

@@ -7,30 +7,16 @@ import SandpilePercolationBall.Probability.TorusFourier
 
 Let `S` be a finite set, `𝕋 = ℝ / ℤ`, and let `Λ ⊆ ℤ^S` be a subgroup. Its annihilator
 `Λ^⊥ = {r ∈ 𝕋^S | ∑_s f_s r_s = 0 for all f ∈ Λ}` is a closed, hence compact, subgroup of `𝕋^S`.
-We define `haarAnnihilator Λ` as the normalized Haar measure of `Λ^⊥`, viewed as a probability
-measure on `𝕋^S`, and compute its Fourier coefficients: the integral of the character
-`mFourier f` is `1` if `f ∈ Λ` and `0` otherwise.
-
-The key algebraic input is the duality `(Λ^⊥)^⊥ = Λ`: if `f ∉ Λ`, then some `r ∈ Λ^⊥` satisfies
-`∑_s f_s r_s ≠ 0`. This follows from the fact that the characters `A → ℚ / ℤ` of an abelian
-group `A` separate its points, applied to `A = ℤ^S / Λ`.
+This is the setting of Section 3.3. We define `haarAnnihilator Λ` as the Haar probability measure
+of `Λ^⊥`, viewed as a measure on `𝕋^S`, and compute its Fourier coefficients: the integral of the
+character `mFourier f` is `1` if `f ∈ Λ` and `0` otherwise. This uses the duality
+`(Λ^⊥)^⊥ = Λ`: if `f ∉ Λ`, then some `r ∈ Λ^⊥` satisfies `∑_s f_s r_s ≠ 0`, because the
+characters `A → ℚ / ℤ` of an abelian group `A` separate its points, for `A = ℤ^S / Λ`.
 
 By Fourier uniqueness, these Haar measures are consistent under restriction: the image of
 `haarAnnihilator Λ` under the restriction `𝕋^S → 𝕋^{S'}` along an injection `S' → S` is
 `haarAnnihilator Λ'`, where `Λ' ⊆ ℤ^{S'}` consists of the vectors whose extension by zero lies
 in `Λ`.
-
-## Main statements
-
-* `torusAnnihilator Λ`: the annihilator `Λ^⊥` of `Λ` in `𝕋^S`.
-* `mem_iff_forall_mem_torusAnnihilator`: the duality `(Λ^⊥)^⊥ = Λ`.
-* `haarAnnihilator Λ`: the Haar probability measure of `Λ^⊥`, as a measure on `𝕋^S`;
-  `haarAnnihilatorProbabilityMeasure Λ` is the same measure as a `ProbabilityMeasure`.
-* `ae_mem_torusAnnihilator`: `haarAnnihilator Λ` is supported on `Λ^⊥`.
-* `integral_mFourier_haarAnnihilator`: its Fourier coefficients are the indicator of `Λ`.
-* `eq_haarAnnihilator_of_integral_mFourier`: it is the unique finite measure with these Fourier
-  coefficients.
-* `map_restrict_haarAnnihilator`: consistency under restriction.
 -/
 
 open MeasureTheory Measure Set TopologicalSpace UnitAddTorus

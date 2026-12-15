@@ -1,23 +1,22 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# The last colour: characteristic functions of Bernoulli bits with weak interactions
+# Characters of Bernoulli bits with weak interactions
 
 Let `z = (z_b)` be independent bits with `P(z_b = 1) = ρ_b` and consider a phase
-`Φ(z) = θ₀ + ∑_b θ_b z_b + ∑_s c_s ∏_{b ∈ R_s} z_b`, linear apart from the *interactions*
-`c_s z^{R_s}`. If the characteristic function `1 - ρ_b + ρ_b e^{iθ_b}` of the linear part has
-modulus at most `q ≥ 1/2` for `b` in a set `N` of *active* bits, then
+`Φ(z) = θ₀ + ∑_b θ_b z_b + ∑_s c_s ∏_{b ∈ R_s} z_b`, linear apart from the interactions
+`c_s z^{R_s}`. If `1 - ρ_b + ρ_b e^{iθ_b}` has modulus at most `q ≥ 1/2` for `b` in a set `N`, then
 `|E e^{iΦ}| ≤ q ^ #N * exp (∑_s |c_s| 2 ^ #R_s)`.
-Indeed, since `z^R ∈ {0, 1}`, `e^{i c z^R} = 1 + (e^{ic} - 1) z^R`; expanding the product over the
-interactions, each term is a product of independent factors, untouched active bits keep a factor
-`q`, and each touched bit costs at most `1 ≤ 2q`, while `|e^{ic} - 1| ≤ |c|`.
+Indeed, since `z^R ∈ {0, 1}`, `e^{i c z^R} = 1 + (e^{ic} - 1) z^R`. Expanding the product over the
+interactions, each term is a product of independent factors. A bit of `N` that no interaction
+touches keeps a factor `q`, a touched bit costs at most `1 ≤ 2q`, and `|e^{ic} - 1| ≤ |c|`.
 
-We also compute the twin average of `q ^ #N` when `N` is the set of blocks all of whose twin bits
-differ, and bound `|1 - ρ + ρ e^{iθ}|` when `θ` is at distance at least `δ` from `2πℤ`.
+The file also computes the average of `q ^ #N` when `N` is the set of blocks all of whose bits
+differ from their copies, and bounds `|1 - ρ + ρ e^{iθ}|` when `θ` is at distance at least `δ`
+from `2πℤ`.
 
 ## Main statements
 
-* `SandpileBall.bitWeight`: the probability of the value of one Bernoulli bit.
 * `SandpileBall.norm_sum_prod_bitWeight_exp_le`: the bound on `|E e^{iΦ}|` above.
 * `SandpileBall.sum_twin_bitWeight_mul_pow_card`: `E q ^ #N = ∏_b (1 - P(b ∈ N) (1 - q))`.
 * `SandpileBall.norm_one_sub_add_mul_exp_le`:
@@ -58,7 +57,7 @@ theorem prod_bitWeight_nonneg {ι : Type*} [Fintype ι] {ρ : ι → ℝ} (h₀ 
     (h₁ : ∀ b, ρ b ≤ 1) (z : ι → Bool) : 0 ≤ ∏ b, bitWeight (ρ b) (z b) :=
   prod_nonneg fun b _ => bitWeight_nonneg (h₀ b) (h₁ b) (z b)
 
-/-! ### The last colour -/
+/-! ### The last color -/
 
 /-- A product of indicators of all bits of `R s` over `s ∈ T` is the indicator of all bits of
 the union. -/
@@ -134,7 +133,7 @@ theorem norm_sum_prod_bitWeight_exp_mul_le (ρ : ι → ℝ) (hρ₀ : ∀ b, 0 
     _ = q ^ N.card * 2 ^ U.card := by
         rw [prod_mul_distrib, Fintype.prod_ite_mem, Fintype.prod_ite_mem, prod_const, prod_const]
 
-/-- **The last colour.** If `Φ(z) = θ₀ + ∑_b θ_b z_b + ∑_{s ∈ K} c_s ∏_{b ∈ R_s} z_b` and the
+/-- If `Φ(z) = θ₀ + ∑_b θ_b z_b + ∑_{s ∈ K} c_s ∏_{b ∈ R_s} z_b` and the
 characteristic functions `1 - ρ_b + ρ_b e^{iθ_b}` of the bits `b ∈ N` have modulus at most
 `q ≥ 1/2`, then `|E e^{iΦ}| ≤ q ^ #N * exp (∑_{s ∈ K} |c_s| 2 ^ #R_s)`. -/
 theorem norm_sum_prod_bitWeight_exp_le {κ : Type*} (ρ : ι → ℝ) (hρ₀ : ∀ b, 0 ≤ ρ b)
@@ -149,7 +148,7 @@ theorem norm_sum_prod_bitWeight_exp_le {κ : Type*} (ρ : ι → ℝ) (hρ₀ : 
   set w : (ι → Bool) → ℂ := fun z => ((∏ b, bitWeight (ρ b) (z b) : ℝ) : ℂ) with hw
   set e : (ι → Bool) → ℂ := fun z => ∏ b, exp (((θ b * if z b then 1 else 0 : ℝ) : ℂ) * I)
     with he
-  -- expand the interactions
+  -- expand the product over the interactions
   have hexp : ∀ z, exp (Φ z * I) = exp (θ₀ * I) *
       ∑ T ∈ K.powerset, (∏ s ∈ T, u s) *
         (e z * ∏ b ∈ T.biUnion R, (if z b then (1 : ℂ) else 0)) := by
@@ -213,7 +212,7 @@ end Last
 
 /-! ### Twin averages -/
 
-/-- Pairs of twin configurations of bits indexed by colours and blocks, rearranged by blocks. -/
+/-- Pairs of configurations of bits indexed by colors and blocks, rearranged by blocks. -/
 def twinEquiv (β γ : Type*) :
     (β → γ → Bool × Bool) ≃ (γ → β → Bool) × (γ → β → Bool) where
   toFun x := (fun c b => (x b c).1, fun c b => (x b c).2)
@@ -234,8 +233,8 @@ theorem ite_forall_eq_one_sub_mul_prod {γ : Type*} [Fintype γ] (P : γ → Pro
     rw [h₁]
     simp [h]
 
-/-- **Twin average.** For independent Bernoulli bits `y c b` with parameters `pr b c` and an
-independent copy `y'`, call a block `b` *active* if `y c b ≠ y' c b` for every colour `c`. Then
+/-- For independent Bernoulli bits `y c b` with parameters `pr b c` and an independent copy `y'`,
+call a block `b` active if `y c b ≠ y' c b` for every color `c`. Then
 `E q ^ #(active blocks) = ∏_b (1 - (∏_c 2 pr_{b,c} (1 - pr_{b,c})) (1 - q))`. -/
 theorem sum_twin_bitWeight_mul_pow_card {β γ : Type*} [Fintype β] [DecidableEq β] [Fintype γ]
     [DecidableEq γ] (pr : β → γ → ℝ) (q : ℝ) :

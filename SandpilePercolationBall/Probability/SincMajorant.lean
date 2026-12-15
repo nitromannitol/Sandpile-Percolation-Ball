@@ -15,15 +15,6 @@ Taking expectations, the probability that a real random variable `X` lies in `[-
 is controlled by its characteristic function on the band `τ₀ ≤ |τ| ≤ t`: low frequencies
 `|τ| < τ₀` contribute at most `2 τ₀ / t`, and the remaining ones at most the uniform bound `η`
 on `‖E e^{2πiτX}‖`.
-
-## Main statements
-
-* `SandpileBall.sinc_sq_eq_integral`: the Fourier representation of `sinc (π t x) ^ 2`.
-* `SandpileBall.indicator_le_sinc_sq`: `1_{|x| ≤ 1/(2t)} ≤ (π ^ 2 / 4) sinc (π t x) ^ 2`.
-* `SandpileBall.integral_sinc_sq_le_of_char_bound`:
-  `E[sinc (π t X) ^ 2] ≤ 2 τ₀ / t + η`.
-* `SandpileBall.prob_abs_le_of_char_bound`:
-  `P(|X| ≤ 1/(2t)) ≤ (π ^ 2 / 2) (τ₀ / t + η)`, under `‖E e^{2πiτX}‖ ≤ η` for `τ₀ ≤ |τ| ≤ t`.
 -/
 
 open MeasureTheory Set Real

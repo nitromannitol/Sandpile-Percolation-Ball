@@ -8,16 +8,15 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Sparse failures of local tile tests
 
 Tile `ℤ^d` by cubes of side `l` and index the tiles by `ℤ^d`, the tile of index `τ` having
-centre `l • τ`. Suppose that each tile is subjected to a sequence of local tests, one at each
+center `l • τ`. Suppose that each tile is subjected to a sequence of local tests, one at each
 scale `s = 2^j l`, `j ≥ 0`, and that the failure `fail l j τ` of the test at scale `s` has
 probability at most `C exp (-s^c / C)` and is determined by the bonds within sup-distance
-`C s^C` of the centre (`IsSparseFailureFamily`). A tile is non-regular if some test fails.
+`C s^C` of the center (`IsSparseFailureFamily`). A tile is non-regular if some test fails.
 
-The main result (`tendsto_measure_sparseFailures`) states that non-regular tiles are sparse
-along large connected sets of tiles: for every fraction `ε > 0` there is `l₀` such that for
-`l ≥ l₀` and every `C_*`, with probability tending to one as `n → ∞`, every connected set of
-`N ≥ n` tile indices (for a fixed bounded-range adjacency) within distance `C_* N` of the origin
-contains at most `ε N` non-regular tiles.
+The main result `tendsto_measure_sparseFailures` states that for every `ε > 0` there is `l₀` such
+that for `l ≥ l₀` and every `C_*`, with probability tending to one as `n → ∞`, every connected
+set of `N ≥ n` tile indices within distance `C_* N` of the origin contains at most `ε N`
+non-regular tiles. Connectedness is for a fixed adjacency of bounded range.
 
 ## Proof
 
@@ -27,27 +26,12 @@ some level `j` more than `ε_j N` of them fail the test at level `j`, where `ε_
 failures `h = ⌈ε_j N / (2D + 1)^d⌉` tiles at mutual distance more than `D`, the separation in
 tile units beyond which the tests at level `j` depend on disjoint sets of bonds
 (`subset_iUnion_failureSets`). The `h` failures are then independent, so they all occur with
-probability at most `(C exp (-s^c / C))^h` (`measure_biInter_fail_le`). Listing the selected
-tiles in the order of a depth-first walk through `A` gives a path of total length `O(N)`, so
-the number of possible selections is at most `(2 C_* N + 1)^d (2e (1 + 2kN/h))^(dh)`
-(`card_subsets_isConnectedFor_le_exp`). Since `N / h` is polynomial in `s`, for `s ≥ l` large
-the entropy per selected failure is beaten by its probability. One selected failure pays for
-the level `j` and for the polynomial factors, and the others give the decay `N^-(d+2)`
+probability at most `(C exp (-s^c / C))^h` (`measure_biInter_fail_le`). The number of possible
+selections is at most `(2 C_* N + 1)^d (2e (1 + 2kN/h))^(dh)`
+(`card_subsets_isConnectedFor_le_exp`), and `N / h` is polynomial in `s`. Hence for `s ≥ l`
+large the number of selections is beaten by the probability. One selected failure pays for the
+level `j` and for the polynomial factors, and the others give the decay `N^-(d+2)`
 (`sparse_level_bound`). The resulting bound `K / (N^2 2^j)` is summable over `j` and `N`.
-
-## Main definitions
-
-* `IsSparseFailureFamily p fail C c`: the hypotheses on the failure events.
-* `sepRadius C l j`: the separation of tiles beyond which the tests at level `j` are
-  independent.
-* `numSelected d ε D j N`, `failureSets k C_* N D h`: the number of selected failures and the
-  finite set of admissible selections.
-
-## Main statements
-
-* `tendsto_measure_sparseFailures`: the probability that some large connected set of tiles near
-  the origin contains more than a fraction `ε` of non-regular tiles tends to `0`.
-* `tendsto_measure_sparseFailures_good`: the complementary event has probability tending to `1`.
 -/
 
 open MeasureTheory Filter Finset
@@ -91,7 +75,7 @@ theorem exp_neg_le_factorial_div_pow {v : ℝ} (hv : 0 < v) (n : ℕ) :
   rw [div_le_iff₀ hf] at h
   linarith
 
-/-- The entropy of one selected failure times its probability: if `y ≤ A s^m` and
+/-- The number of choices for one selected failure times its probability: if `y ≤ A s^m` and
 `C (2e (1 + κ A))^d s^(m d) ≤ exp (s^c / (2C))`, then
 `(2e (1 + κ y))^d · C exp (-s^c / C) ≤ exp (-s^c / (2C))`. -/
 theorem entropy_mul_le_exp {C c A s κ y : ℝ} {m : ℕ} (hC : 1 ≤ C) (hκ : 0 ≤ κ)
@@ -124,12 +108,10 @@ theorem entropy_mul_le_exp {C c A s κ y : ℝ} {m : ℕ} (hC : 1 ≤ C) (hκ : 
     _ ≤ Real.exp (s ^ c / (2 * C)) * Real.exp (-s ^ c / C) := by gcongr
     _ = Real.exp (-(s ^ c / (2 * C))) := hexp
 
-/-- **The bound at one level and one size.** Let `s ≥ max 1 (2^j)` be a scale at which the
-stretched exponential `exp (s^c / (2C))` dominates the entropy factor (`hQ₁`) and
-`exp (s^c / (4C))` dominates `s^(m (d + 2) + 1)` (`hQ₂`). If `h ≥ 1` selected failures with
-`N ≤ h A s^m` are each counted with entropy `(2e (1 + κ N / h))^d` and probability
-`C exp (-s^c / C)`, and the starting point ranges over a box of radius `C_* N`, then the total
-is at most `(2 C_* + 1)^d (d + 2)! (4 C A)^(d + 2) / (N^2 2^j)`. -/
+/-- The bound at one level and one size. If `h ≥ 1` selected failures with `N ≤ h A s^m` are each
+counted with `(2e (1 + κ N / h))^d` choices and probability `C exp (-s^c / C)`, and the starting
+point ranges over a box of radius `C_* N`, then for `s` large enough the total is at most
+`(2 C_* + 1)^d (d + 2)! (4 C A)^(d + 2) / (N^2 2^j)`. -/
 theorem sparse_level_bound {C c A s κ : ℝ} {m j N h Cstar : ℕ} (hC : 1 ≤ C) (hc : 0 < c)
     (hA : 0 < A) (hκ : 0 ≤ κ) (hs : 1 ≤ s) (hjs : (2 : ℝ) ^ j ≤ s) (hN : 1 ≤ N) (hh : 1 ≤ h)
     (hNh : (N : ℝ) ≤ h * (A * s ^ m))
@@ -146,7 +128,7 @@ theorem sparse_level_bound {C c A s κ : ℝ} {m j N h Cstar : ℕ} (hC : 1 ≤ 
   have hsc : 1 ≤ s ^ c := Real.one_le_rpow hs hc.le
   set u := s ^ c / (2 * C) with hu
   have hu₀ : 0 < u := by positivity
-  -- The selected failures: entropy times probability.
+  -- The selected failures: number of choices times probability.
   have ha : (2 * Real.exp 1 * (1 + κ * N / h)) ^ (d * h) * (C * Real.exp (-s ^ c / C)) ^ h ≤
       Real.exp (-(h * u)) := by
     have hy : (N : ℝ) / h ≤ A * s ^ m := by
@@ -226,7 +208,7 @@ end Scalar
 
 section Selection
 
-/-- **Pigeonhole over levels.** If more than a fraction `ε` of the points of `A` satisfy some
+/-- If more than a fraction `ε` of the points of `A` satisfy some
 `P j`, then for some `j` more than a fraction `ε / 2^(j + 1)` of them satisfy `P j`. -/
 theorem exists_lt_card_filter_of_lt_card_filter_exists {α : Type*} {A : Finset α}
     {P : ℕ → α → Prop} [∀ j, DecidablePred (P j)] [DecidablePred fun x => ∃ j, P j x]
@@ -290,7 +272,7 @@ theorem mem_failureSets {k Cstar N D h : ℕ} {T : Finset (Site d)} :
   linarith
 
 open scoped Classical in
-/-- **Selection of failures.** If a `supAdj k`-connected set `A` of at least `n` tile indices,
+/-- If a `supAdj k`-connected set `A` of at least `n` tile indices,
 meeting the box of radius `C_* #A`, contains more than `ε #A` tiles failing a test at some
 level, then for some level `j` it contains an admissible set of `numSelected d ε (D j) j #A`
 pairwise `D j`-separated tiles all failing the test at level `j`. -/
@@ -321,11 +303,10 @@ end Selection
 
 section Failures
 
-/-- Hypotheses on a family of failure events of local tests on tiles. For a tile side `l`, a
-level `j` and a tile index `τ`, the event `fail l j τ` stands for the failure of the test at
-scale `s = 2^j l` on the tile with centre `l • τ`. The constants `C ≥ 1` and `c > 0` are
-uniform: for `l > 0` the event is measurable, has probability at most `C exp (-s^c / C)`, and is
-determined by the bonds within sup-distance `C s^C` of the centre. -/
+/-- Hypotheses on a family of failure events of local tests on tiles. The event `fail l j τ` is
+the failure of the test at scale `s = 2^j l` on the tile of side `l` with center `l • τ`. For
+`l > 0` it is measurable, has probability at most `C exp (-s^c / C)`, and is determined by the
+bonds within sup-distance `C s^C` of the center, with `C ≥ 1` and `c > 0` fixed. -/
 structure IsSparseFailureFamily (p : unitInterval) (fail : ℕ → ℕ → Site d → Set (Config d))
     (C c : ℝ) : Prop where
   one_le : 1 ≤ C
@@ -340,7 +321,7 @@ structure IsSparseFailureFamily (p : unitInterval) (fail : ℕ → ℕ → Site 
 depend on disjoint sets of bonds: `⌊2 C s^C / l⌋₊` with `s = 2^j l`. -/
 noncomputable def sepRadius (C : ℝ) (l j : ℕ) : ℕ := ⌊2 * (C * ((2 ^ j * l : ℕ) : ℝ) ^ C) / l⌋₊
 
-/-- Bonds near the centres `l • τ` and `l • τ'` of two tiles are disjoint when the tile indices
+/-- Bonds near the centers `l • τ` and `l • τ'` of two tiles are disjoint when the tile indices
 are `⌊2 R / l⌋₊`-separated. -/
 theorem disjoint_bondsNear_of_supSeparated {l : ℕ} (hl : 0 < l) {R : ℝ} {τ τ' : Site d}
     (h : SupSeparated ⌊2 * R / l⌋₊ τ τ') :
@@ -363,7 +344,7 @@ theorem disjoint_bondsNear_of_supSeparated {l : ℕ} (hl : 0 < l) {R : ℝ} {τ 
 
 variable {p : unitInterval} {fail : ℕ → ℕ → Site d → Set (Config d)} {C c : ℝ}
 
-/-- **Independent failures.** The probability that the tests at level `j` fail on all tiles of
+/-- The probability that the tests at level `j` fail on all tiles of
 a set of pairwise `sepRadius C l j`-separated tiles is at most `(C exp (-s^c / C))^#T`. -/
 theorem measure_biInter_fail_le (hfail : IsSparseFailureFamily p fail C c) {l : ℕ} (hl : 0 < l)
     (j : ℕ) {T : Finset (Site d)}
@@ -458,10 +439,9 @@ end Failures
 /-! ### Sparse failures -/
 
 open scoped Classical in
-/-- **Sparse failures.** Let `fail l j τ` be a family of local failure events satisfying
-`IsSparseFailureFamily p fail C c`, and call a tile `τ` non-regular when it fails some test,
-`∃ j, ω ∈ fail l j τ`. Fix a range `k` for the adjacency of tile indices and a fraction
-`ε > 0`. There is `l₀` such that for every tile side `l ≥ l₀` and every `C_*`, the probability
+/-- Let `fail l j τ` satisfy `IsSparseFailureFamily p fail C c`, and call a tile `τ` non-regular
+when it fails some test, `∃ j, ω ∈ fail l j τ`. For a range `k` of the adjacency of tile indices
+and `ε > 0`, there is `l₀` such that for every tile side `l ≥ l₀` and every `C_*`, the probability
 that some `supAdj k`-connected set `A` of at least `n` tile indices meeting the box of radius
 `C_* #A` contains more than `ε #A` non-regular tiles tends to `0` as `n → ∞`. -/
 theorem tendsto_measure_sparseFailures {p : unitInterval}
@@ -539,11 +519,10 @@ theorem tendsto_measure_sparseFailures {p : unitInterval}
   exact ENNReal.tsum_le_tsum fun N => hlevels (N + n) (by omega)
 
 open scoped Classical in
-/-- **Sparse failures, probability one form.** Under the hypotheses of
-`tendsto_measure_sparseFailures`, there is `l₀` such that for every tile side `l ≥ l₀` and every
-`C_*`, the probability that every `supAdj k`-connected set `A` of at least `n` tile indices
-meeting the box of radius `C_* #A` contains at most `ε #A` non-regular tiles tends to `1` as
-`n → ∞`. -/
+/-- Under the hypotheses of `tendsto_measure_sparseFailures`, there is `l₀` such that for every
+tile side `l ≥ l₀` and every `C_*`, the probability that every `supAdj k`-connected set `A` of
+at least `n` tile indices meeting the box of radius `C_* #A` contains at most `ε #A` non-regular
+tiles tends to `1` as `n → ∞`. -/
 theorem tendsto_measure_sparseFailures_good {p : unitInterval}
     {fail : ℕ → ℕ → Site d → Set (Config d)} {C c : ℝ} (hfail : IsSparseFailureFamily p fail C c)
     (k : ℕ) {ε : ℝ} (hε : 0 < ε) :

@@ -8,10 +8,11 @@ import SandpilePercolationBall.Continuum.BallPotential
 
 Let `b = ballRadius d ρ`, and suppose that every subsequence of the sandpiles has a further
 subsequence along which the rescaled stabilizations converge to `ρ 1_{B_b}` (`IsHeightLimit`).
-This file proves the conclusions of Theorem 1.1 along the full sequence, as in Section 8.4: the
-weak convergence of the stabilizations, the convergence `R^{-2} u_n(x) → U(X_x)` locally
-uniformly off the origin, and the toppling of every vertex with `|X_x| < b - ε`. Near the source
-the toppling follows from (8.5) along each subsequence, since `Γ(r) → ∞` as `r → 0`.
+This file proves the conclusions of Theorem 1.1 along the full sequence, as in Section 4.4: the
+weak convergence of the stabilizations, the convergence `R^{-2} u_n(x) → U(X_x)` uniformly on
+compact sets avoiding the origin, and the toppling of every vertex with `|X_x| < b - ε`. Near
+the source the toppling follows from a form of (4.5) along each subsequence, since `Γ(r) → ∞` as
+`r → 0`.
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction Metric Set Asymptotics
@@ -47,7 +48,7 @@ namespace IsHeightLimit
 
 variable {a ρ : ℝ} {ω : Config d} {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {N : ℕ → ℕ}
 
-/-- Along a subsequence with height limit `ρ 1_{B_b}`, the heights converge weakly to
+/-- Along a subsequence with height limit `ρ 1_{B_b}`, the stabilizations converge weakly to
 `ρ 1_{B_b} dX`. -/
 theorem tendsto_heights_ball
     (h : IsHeightLimit d a ω o u N ((ball 0 (ballRadius d ρ)).indicator fun _ => ρ))
@@ -58,8 +59,9 @@ theorem tendsto_heights_ball
   rw [← integral_mul_indicator_ball_radius (ballRadius d ρ) ρ φ]
   exact h.1 φ
 
-/-- **The estimate (8.5).** Along a subsequence with height limit `ρ 1_{B_b}`, uniformly on `V`,
-`R^{-2} u(x) - R^{d-2} g_R(x, o) - P(X_x) → 0`, where `P = poleProfile d a ρ`. -/
+/-- **A form of (4.5).** Along a subsequence with height limit `ρ 1_{B_b}`, uniformly on `V`,
+`R^{-2} u(x) - R^{d-2} g_R(x, o) - P(X_x) → 0`, where `P = poleProfile d a ρ` is the continuous
+extension of `U - Γ`. -/
 theorem eventually_abs_sub_poleProfile_lt (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 < ρ)
     (h : IsHeightLimit d a ω o u N ((ball 0 (ballRadius d ρ)).indicator fun _ => ρ))
     {g : Site d → Site d → ℝ} (hg : IsNormalizedGreenFunction d a ω g) {ε : ℝ} (hε : 0 < ε) :
@@ -72,8 +74,8 @@ theorem eventually_abs_sub_poleProfile_lt (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 <
   have := hj x hx
   rwa [newtonPotential_indicator_closedBall hd ha hρ, ← sub_eq_add_neg] at this
 
-/-- Along a subsequence with height limit `ρ 1_{B_b}`, the rescaled odometer converges to the
-profile `U = odometerProfile d a ρ`, uniformly on compact sets avoiding the origin. -/
+/-- Along a subsequence with height limit `ρ 1_{B_b}`, `R^{-2} u` converges to the profile
+`U = odometerProfile d a ρ`, uniformly on compact sets avoiding the origin. -/
 theorem eventually_abs_sub_odometerProfile_lt (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 < ρ)
     (h : IsHeightLimit d a ω o u N ((ball 0 (ballRadius d ρ)).indicator fun _ => ρ))
     {K : Set (Space d)} (hK : IsCompact K) (hK0 : (0 : Space d) ∉ K) {ε : ℝ} (hε : 0 < ε) :
@@ -94,8 +96,8 @@ section Conclusions
 
 variable {a ρ : ℝ} {ω : Config d} {o : ℕ → Site d} {u : ℕ → Site d → ℕ}
 
-/-- **Weak convergence of the heights.** If every extraction has a further extraction with
-height limit `ρ 1_{B_b}`, then `n⁻¹ ∑_{x ∈ V} s(x) δ_{X_x} → ρ 1_{B_b} dX` weakly. -/
+/-- If every subsequence has a further subsequence with height limit `ρ 1_{B_b}`, then
+`n⁻¹ ∑_{x ∈ V} η_n(x) δ_{X_x} → ρ 1_{B_b} dX` weakly. -/
 theorem tendsto_heights_of_forall_subseq
     (hsub : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧
       IsHeightLimit d a ω o u (ψ ∘ ψ') ((ball 0 (ballRadius d ρ)).indicator fun _ => ρ))
@@ -107,9 +109,9 @@ theorem tendsto_heights_of_forall_subseq
   obtain ⟨ψ', hψ', h⟩ := hsub ψ hψ
   exact ⟨ψ', hψ', h.tendsto_heights_ball φ⟩
 
-/-- **Locally uniform convergence off the origin.** If every extraction has a further extraction
-with height limit `ρ 1_{B_b}`, then `R^{-2} u(x) → U(X_x)` uniformly on cluster sites whose scaled
-position lies in a fixed compact set avoiding the origin. -/
+/-- If every subsequence has a further subsequence with height limit `ρ 1_{B_b}`, then
+`R^{-2} u(x) → U(X_x)` uniformly over the vertices `x ∈ V` with `X_x` in a fixed compact set
+avoiding the origin. -/
 theorem eventually_abs_sub_odometerProfile_lt_of_forall_subseq (hd : 2 ≤ d) (ha : 0 < a)
     (hρ : 0 < ρ)
     (hsub : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧
@@ -123,11 +125,10 @@ theorem eventually_abs_sub_odometerProfile_lt_of_forall_subseq (hd : 2 ≤ d) (h
 
 end Conclusions
 
-/-! ### Thresholds at the sources -/
+/-! ### Minimal scales at the sources -/
 
-/-- Thresholds that are at most a fixed power of `log l` on boxes of radius `l^{C₀}`, for every
-`C₀` and all large `l`, are eventually at most `ε R`, `R = n^{1/d}`, at sources `o n` with
-`|o n| ≤ C R`. -/
+/-- Let `T` be at most `(log l)^{C₁}` on boxes of side `l^{C₀}`, for every `C₀` and all large
+`l`. Then `T (o n) ≤ ε R` eventually, where `R = n^{1/d}`, for sources with `|o n| ≤ C R`. -/
 theorem eventually_le_mul_scale_of_forall_rpow (hd : d ≠ 0) {C₁ : ℝ} {T : Site d → ℝ}
     (hT : ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → T y ≤ Real.log l ^ C₁)
@@ -168,7 +169,7 @@ theorem IsHeightLimit.exists_eventually_le_div_scale_sq (hd : 2 ≤ d) (ha : 0 <
     ∃ δ > 0, ∀ᶠ j in atTop, ∀ x ∈ infiniteCluster ω,
       ‖scaledPosition d (o (N j)) (N j) x‖ < δ → M ≤ (u (N j) x : ℝ) / scale d (N j) ^ 2 := by
   obtain ⟨C', C₁, hC', -, T, -, hT, ⟨g, hg⟩, hasym⟩ := hgreen
-  -- `P` is bounded below near the origin
+  -- `P` is continuous at the origin
   obtain ⟨δ₀, hδ₀, hPδ⟩ :=
     Metric.continuousAt_iff.1 ((continuous_poleProfile (d := d) (a := a) hρ).continuousAt
       (x := 0)) 1 one_pos
@@ -198,9 +199,8 @@ theorem IsHeightLimit.exists_eventually_le_div_scale_sq (hd : 2 ≤ d) (ha : 0 <
   have e₄ := abs_lt.1 e₃
   linarith
 
-/-- **Toppling inside the ball.** If every subsequence has a further subsequence with height
-limit `ρ 1_{B_b}`, then for every `ε > 0`, eventually every vertex of `V` with `|X_x| < b - ε`
-topples. -/
+/-- If every subsequence has a further subsequence with height limit `ρ 1_{B_b}`, then for every
+`ε > 0`, eventually every vertex of `V` with `|X_x| < b - ε` topples. -/
 theorem eventually_pos_of_norm_lt_of_forall_subseq (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 < ρ)
     (hgreen : HasGreenInput d a ω) {C : ℝ}
     (ho : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧ ‖toEuclidean (o n)‖ ≤ C * scale d n)

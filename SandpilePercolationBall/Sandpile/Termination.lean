@@ -1,25 +1,25 @@
 import SandpilePercolationBall.Sandpile.Burning
 
 /-!
-# Existence of the odometer
+# Existence of the odometer function
 
-We show that the sandpile started from `n` grains at a site `o` stabilises: some legal firing
-sequence ends with a configuration that is stable on the infinite cluster (`exists_isOdometer`).
+A form of Lemma 4.1: the sandpile started from `n` grains at `o` stabilizes, that is, some legal
+sequence of topplings ends in a sandpile that is stable on the infinite cluster
+(`exists_isOdometer`).
 
-Suppose not. Then every legal sequence can be extended by one more legal firing, and choosing
-these firings gives an infinite sequence of firings all of whose prefixes are legal. By the
-burning bound, the configurations produced by these prefixes are supported in the box of radius
-`n + 1` around `o` and take values in `[0, n]`, so two of them coincide. The firings `ys`
-performed in between then satisfy `laplacian ω (firingCount ys) = 0`. This is impossible: the
-sites of `ys` lie in the infinite cluster, so some open bond leaves the set of sites of `ys`,
-and its outer endpoint gains grains (`exists_laplacian_firingCount_neg`).
+Otherwise a legal toppling is always available, which gives an infinite sequence of topplings all
+of whose prefixes are legal. The sandpiles they produce are supported in the box of radius `n + 1`
+about `o` (`IsLegalSequence.abs_sub_le_of_finalConfig_ne_zero`) and take values in `[0, n]`, so
+two of them coincide. The topplings `ys` between them satisfy
+`laplacian ω (firingCount ys) = 0`. This is impossible, since an open bond leaves the set of
+vertices of `ys` and its outer endpoint receives grains (`exists_laplacian_firingCount_neg`).
 -/
 
 namespace SandpileBall
 
 variable {d : ℕ} {ω : Config d}
 
-/-- Firing a nonempty list of sites of the infinite cluster changes the configuration: some site
+/-- Toppling a nonempty list of vertices of the infinite cluster changes the sandpile: some vertex
 outside the list receives grains. -/
 theorem exists_laplacian_firingCount_neg {ys : List (Site d)} (hne : ys ≠ [])
     (hys : ∀ y ∈ ys, y ∈ infiniteCluster ω) :
@@ -36,13 +36,12 @@ theorem exists_laplacian_firingCount_neg {ys : List (Site d)} (hne : ys ≠ [])
     hab.symm
   linarith
 
-/-- **Existence of the odometer.** The sandpile started from `n` grains at `o` stabilises:
-there is a legal firing sequence whose final configuration is stable on the infinite cluster.
-(If `o` is not in the infinite cluster, nothing ever fires.) -/
+/-- The sandpile started from `n` grains at `o` stabilizes: there is a legal sequence of
+topplings whose final sandpile is stable on the infinite cluster. -/
 theorem exists_isOdometer {d : ℕ} (ω : Config d) (o : Site d) (n : ℕ) :
     ∃ u, IsOdometer ω o n u := by
   by_contra hno
-  -- Every legal sequence can be extended by one legal firing.
+  -- Every legal sequence can be extended by one legal toppling.
   have hext : ∀ xs, IsLegalSequence ω (pointMass o n) xs →
       ∃ x, CanFire ω (finalConfig ω (pointMass o n) xs) x := by
     intro xs hxs
@@ -51,7 +50,7 @@ theorem exists_isOdometer {d : ℕ} (ω : Config d) (o : Site d) (n : ℕ) :
     by_contra hle
     exact hstuck ⟨x, hx, not_lt.1 hle⟩
   choose! next hnext using hext
-  -- An infinite sequence of firings all of whose prefixes are legal.
+  -- An infinite sequence of topplings all of whose prefixes are legal.
   obtain ⟨seq, hseq₀, hseq⟩ : ∃ seq : ℕ → List (Site d),
       seq 0 = [] ∧ ∀ k, seq (k + 1) = seq k ++ [next (seq k)] :=
     ⟨fun k => Nat.rec [] (fun _ xs => xs ++ [next xs]) k, rfl, fun _ => rfl⟩
@@ -70,7 +69,7 @@ theorem exists_isOdometer {d : ℕ} (ω : Config d) (o : Site d) (n : ℕ) :
       obtain ⟨ys, hys, hlen⟩ := ih
       refine ⟨ys ++ [next (seq (a + k))], ?_, by simp [hlen]⟩
       rw [← add_assoc, hseq, hys, List.append_assoc]
-  -- The configurations visited take finitely many values.
+  -- The sandpiles visited take finitely many values.
   let η : ℕ → Site d → ℤ := fun k => finalConfig ω (pointMass o n) (seq k)
   let B : Finset (Site d) := Fintype.piFinset fun i => Finset.Icc (o i - (n + 1)) (o i + (n + 1))
   have hB : ∀ k y, y ∉ B → η k y = 0 := by
@@ -92,7 +91,7 @@ theorem exists_isOdometer {d : ℕ} (ω : Config d) (o : Site d) (n : ℕ) :
     by_cases hy : y ∈ B
     · exact congrFun heq ⟨y, hy⟩
     · rw [hB a y hy, hB b y hy]
-  -- The firings performed between times `a` and `b` leave the configuration unchanged.
+  -- The topplings performed between times `a` and `b` leave the sandpile unchanged.
   obtain ⟨ys, hys, hlen⟩ := hprefix a (b - a)
   rw [Nat.add_sub_cancel' hab.le] at hys
   have hne : ys ≠ [] := by

@@ -3,22 +3,15 @@ import SandpilePercolationBall.Sandpile.LeastAction
 /-!
 # The burning bound
 
-Consider a legal firing sequence `xs` started from `n` grains at `o`, and let `F` be the set of
-sites fired by `xs`.
-
-* `IsLegalSequence.isBurnable`: the final configuration is *burnable* on `F`: every nonempty
-  finite `E ⊆ F` contains a site `x` carrying at least `degreeIn ω E x` grains, the number of
-  open neighbours of `x` in `E`. The witness is the site of `E` whose last firing comes first.
-* `IsBurnable.sum_degreeIn_le`: removing witnesses one at a time shows that the number of open
-  bonds with both ends in `E` is at most the number of grains on `E`.
-* Every fired site other than `o` has an open neighbour fired before it. Hence `F` lies in the
-  open cluster of `o` (`IsLegalSequence.mem_cluster`), and `F` has at least `#F - 1` open bonds
-  inside it.
-* `IsLegalSequence.card_toFinset_le`: at most `n + 1` sites fire.
-* `IsLegalSequence.abs_sub_le_of_finalConfig_ne_zero`: all grains stay in the box of radius
-  `n + 1` around `o`.
-
-The last section specialises these results to odometers.
+Consider a sequence of legal topplings started from `n` grains at `o`, and let `F` be the set of
+vertices that topple. The resulting sandpile has no forbidden subconfiguration in `F`
+(`IsLegalSequence.isBurnable`), so for every finite `E ⊆ F` its sum over `E` is at least the number
+of open bonds with both ends in `E`, which is (3.1) (`IsBurnable.sum_degreeIn_le`). A vertex of `F`
+other than `o` has an open neighbor that toppled before it, so `F` lies in the open cluster of `o`
+and has at least `#F - 1` open bonds inside it. Hence at most `n + 1` vertices topple
+(`IsLegalSequence.card_toFinset_le`), and all grains stay in the box of radius `n + 1` around `o`
+(`IsLegalSequence.abs_sub_le_of_finalConfig_ne_zero`). The last section applies these results to
+odometer functions.
 -/
 
 namespace SandpileBall
@@ -31,7 +24,7 @@ variable {d : ℕ} {ω : Config d}
 theorem openAdj_comm {x y : Site d} : OpenAdj ω x y ↔ OpenAdj ω y x :=
   ⟨OpenAdj.symm, OpenAdj.symm⟩
 
-/-- Open neighbours differ by at most one in each coordinate. -/
+/-- Open neighbors differ by at most one in each coordinate. -/
 theorem abs_sub_le_one_of_openAdj {x y : Site d} (h : OpenAdj ω x y) (i : Fin d) :
     |x i - y i| ≤ 1 := by
   have key : ∀ j : Fin d, |unitVec j i| ≤ 1 := fun j => by
@@ -48,38 +41,37 @@ theorem abs_sub_le_one_of_openAdj {x y : Site d} (h : OpenAdj ω x y) (i : Fin d
 section DegreeIn
 
 open scoped Classical in
-/-- The number of open neighbours of `x` lying in the finite set `E`. -/
+/-- The number of open neighbors of `x` lying in the finite set `E`. -/
 noncomputable def degreeIn (ω : Config d) (E : Finset (Site d)) (x : Site d) : ℕ :=
   (E.filter (OpenAdj ω x)).card
 
 variable {E : Finset (Site d)} {x y z : Site d}
 
-/-- `degreeIn ω E x` is the number of open neighbours of `x` in `E`, for any decidability
-instance. -/
+/-- `degreeIn ω E x` is the number of open neighbors of `x` in `E`. -/
 theorem degreeIn_eq_card_filter [DecidablePred (OpenAdj ω x)] :
     degreeIn ω E x = (E.filter (OpenAdj ω x)).card := by
   unfold degreeIn
   convert rfl
 
-/-- No site has open neighbours in the empty set. -/
+/-- No vertex has open neighbors in the empty set. -/
 @[simp]
 theorem degreeIn_empty : degreeIn ω ∅ x = 0 := by
   classical
   simp [degreeIn_eq_card_filter]
 
-/-- The number of open neighbours in `E` is monotone in `E`. -/
+/-- The number of open neighbors in `E` is monotone in `E`. -/
 theorem degreeIn_mono {E' : Finset (Site d)} (h : E ⊆ E') : degreeIn ω E x ≤ degreeIn ω E' x := by
   classical
   simp only [degreeIn_eq_card_filter]
   exact Finset.card_le_card (Finset.filter_subset_filter _ h)
 
-/-- A site with an open neighbour in `E` has at least one open neighbour in `E`. -/
+/-- A vertex with an open neighbor in `E` has at least one open neighbor in `E`. -/
 theorem one_le_degreeIn (hy : y ∈ E) (h : OpenAdj ω x y) : 1 ≤ degreeIn ω E x := by
   classical
   rw [degreeIn_eq_card_filter]
   exact Finset.card_pos.2 ⟨y, Finset.mem_filter.2 ⟨hy, h⟩⟩
 
-/-- Removing a site from `E` removes at most one open neighbour of `z`. -/
+/-- Removing a vertex from `E` removes at most one open neighbor of `z`. -/
 theorem degreeIn_le_degreeIn_erase_add_one (E : Finset (Site d)) (x z : Site d) :
     degreeIn ω E z ≤ degreeIn ω (E.erase x) z + 1 := by
   classical
@@ -87,7 +79,7 @@ theorem degreeIn_le_degreeIn_erase_add_one (E : Finset (Site d)) (x z : Site d) 
   have := Finset.pred_card_le_card_erase (s := E.filter (OpenAdj ω z)) (a := x)
   omega
 
-/-- Removing from `E` a site that is not adjacent to `z` does not change the open neighbours
+/-- Removing from `E` a vertex that is not adjacent to `z` does not change the open neighbors
 of `z` in `E`. -/
 theorem degreeIn_erase_of_not_openAdj (h : ¬ OpenAdj ω z x) :
     degreeIn ω (E.erase x) z = degreeIn ω E z := by
@@ -95,20 +87,20 @@ theorem degreeIn_erase_of_not_openAdj (h : ¬ OpenAdj ω z x) :
   simp only [degreeIn_eq_card_filter, Finset.filter_erase]
   rw [Finset.erase_eq_of_notMem fun hx => h (Finset.mem_filter.1 hx).2]
 
-/-- Adding `x` to `E` does not change the number of open neighbours of `x` in `E`. -/
+/-- Adding `x` to `E` does not change the number of open neighbors of `x` in `E`. -/
 theorem degreeIn_insert_self : degreeIn ω (insert x E) x = degreeIn ω E x := by
   classical
   simp only [degreeIn_eq_card_filter, Finset.filter_insert]
   rw [ite_eq_right fun h : OpenAdj ω x x => h.ne rfl]
 
-/-- Adding to `E` a new open neighbour of `y` adds one open neighbour of `y`. -/
+/-- Adding to `E` a new open neighbor of `y` adds one open neighbor of `y`. -/
 theorem degreeIn_insert_of_openAdj (hx : x ∉ E) (h : OpenAdj ω y x) :
     degreeIn ω (insert x E) y = degreeIn ω E y + 1 := by
   classical
   simp only [degreeIn_eq_card_filter, Finset.filter_insert]
   rw [ite_eq_left h, Finset.card_insert_of_notMem fun hx' => hx (Finset.mem_filter.1 hx').1]
 
-/-- Adding to `E` a site that is not adjacent to `y` does not change the open neighbours
+/-- Adding to `E` a vertex that is not adjacent to `y` does not change the open neighbors
 of `y` in `E`. -/
 theorem degreeIn_insert_of_not_openAdj (h : ¬ OpenAdj ω y x) :
     degreeIn ω (insert x E) y = degreeIn ω E y := by
@@ -116,8 +108,8 @@ theorem degreeIn_insert_of_not_openAdj (h : ¬ OpenAdj ω y x) :
   simp only [degreeIn_eq_card_filter, Finset.filter_insert]
   rw [ite_eq_right h]
 
-/-- Adding a new site `x` to `E` adds `2 * degreeIn ω E x` to the sum of the degrees inside the
-set (this sum is twice the number of open bonds inside the set). -/
+/-- Adding a new vertex `x` to `E` adds `2 * degreeIn ω E x` to the sum of the degrees inside
+the set, which is twice the number of open bonds inside the set. -/
 theorem sum_degreeIn_insert (hx : x ∉ E) :
     ∑ y ∈ insert x E, degreeIn ω (insert x E) y =
       ∑ y ∈ E, degreeIn ω E y + 2 * degreeIn ω E x := by
@@ -137,12 +129,12 @@ theorem sum_degreeIn_insert (hx : x ∉ E) :
 
 end DegreeIn
 
-/-! ### Burnable configurations -/
+/-! ### Sandpiles without forbidden subconfigurations -/
 
 section Burnable
 
-/-- A configuration `η` is *burnable* on a set `F` of sites when every nonempty finite subset
-`E` of `F` contains a site `x` carrying at least as many grains as it has open neighbours
+/-- `IsBurnable ω η F` says that `η` has no forbidden subconfiguration in `F`: every nonempty
+finite subset `E` of `F` contains a vertex `x` with at least as many grains as open neighbors
 in `E`. -/
 def IsBurnable (ω : Config d) (η : Site d → ℤ) (F : Set (Site d)) : Prop :=
   ∀ E : Finset (Site d), E.Nonempty → (E : Set (Site d)) ⊆ F →
@@ -150,23 +142,23 @@ def IsBurnable (ω : Config d) (η : Site d → ℤ) (F : Set (Site d)) : Prop :
 
 variable {η : Site d → ℤ} {F : Set (Site d)} {x : Site d}
 
-/-- Every configuration is burnable on the empty set. -/
+/-- Every sandpile is burnable on the empty set. -/
 theorem isBurnable_empty (η : Site d → ℤ) : IsBurnable ω η ∅ := fun E hE hEF => by
   obtain ⟨y, hy⟩ := hE
   exact absurd (hEF hy) (Set.notMem_empty y)
 
-/-- A configuration burnable on `F` is burnable on every subset of `F`. -/
+/-- A sandpile burnable on `F` is burnable on every subset of `F`. -/
 theorem IsBurnable.mono {F' : Set (Site d)} (h : IsBurnable ω η F) (hF : F' ⊆ F) :
     IsBurnable ω η F' :=
   fun E hE hEF => h E hE (hEF.trans hF)
 
-/-- A legal firing at `x` keeps the configuration burnable on the set of fired sites, `x` being
+/-- A legal toppling at `x` keeps the sandpile burnable on the set of toppled vertices, with `x`
 added to it. -/
 theorem IsBurnable.fire (h : IsBurnable ω η F) (hx : CanFire ω η x) :
     IsBurnable ω (fire ω x η) (insert x F) := by
   intro E hE hEF
   by_cases hne : (E.erase x).Nonempty
-  · -- A witness for `E.erase x` before the firing is a witness for `E` after it.
+  · -- A vertex of `E.erase x` as in the definition before the toppling works for `E` after it.
     have hsub : ((E.erase x : Finset (Site d)) : Set (Site d)) ⊆ F := by
       intro y hy
       rw [Finset.coe_erase] at hy
@@ -196,7 +188,7 @@ theorem IsBurnable.fire (h : IsBurnable ω η F) (hx : CanFire ω η x) :
     push_cast
     linarith
 
-/-- The final configuration of a legal sequence is burnable on the set of fired sites. -/
+/-- The sandpile after a legal sequence is burnable on the set of toppled vertices. -/
 theorem IsLegalSequence.isBurnable {xs : List (Site d)} (h : IsLegalSequence ω η xs) :
     IsBurnable ω (finalConfig ω η xs) (xs.toFinset : Set (Site d)) := by
   have := h.invariant (P := fun η F => IsBurnable ω η (F : Set (Site d)))
@@ -204,9 +196,8 @@ theorem IsLegalSequence.isBurnable {xs : List (Site d)} (h : IsLegalSequence ω 
     (by rw [Finset.coe_empty]; exact isBurnable_empty η)
   rwa [Finset.empty_union] at this
 
-/-- If `η` is burnable on `F`, then for every finite `E ⊆ F` the sum of the degrees inside `E`,
-which is twice the number of open bonds with both ends in `E`, is at most twice the number of
-grains on `E`. -/
+/-- If `η` is burnable on `F`, then for every finite `E ⊆ F` the number of open bonds with both
+ends in `E` is at most the number of grains on `E`. -/
 theorem IsBurnable.sum_degreeIn_le (h : IsBurnable ω η F) {E : Finset (Site d)}
     (hE : (E : Set (Site d)) ⊆ F) : ∑ x ∈ E, (degreeIn ω E x : ℤ) ≤ 2 * ∑ x ∈ E, η x := by
   induction E using Finset.strongInduction with
@@ -228,14 +219,14 @@ theorem IsBurnable.sum_degreeIn_le (h : IsBurnable ω η F) {E : Finset (Site d)
 
 end Burnable
 
-/-! ### Growth of the fired set -/
+/-! ### Growth of the set of toppled vertices -/
 
 section Growth
 
 variable {o : Site d} {n : ℕ}
 
-/-- Invariants of the set `F` of sites fired from a point mass at `o`: `F` is grown from `o` by
-adding open neighbours, so it lies in the cluster of `o`, it has at least `#F - 1` open bonds
+/-- Properties of the set `F` of vertices that topple from a point mass at `o`: `F` grows from `o`
+by adding open neighbors, so it lies in the cluster of `o`, it has at least `#F - 1` open bonds
 inside, and it lies in the box of radius `#F - 1` around `o`. -/
 private structure Rooted (ω : Config d) (o : Site d) (F : Finset (Site d)) : Prop where
   root : F.Nonempty → o ∈ F
@@ -280,8 +271,8 @@ private theorem Rooted.grow {F : Finset (Site d)} {x : Site d} (hF : Rooted ω o
       · have := hF.box y hy i
         linarith
 
-/-- Invariant of legal sequences from a point mass at `o`: the fired set `F` is rooted at `o`,
-and grains only sit at `o`, on `F`, or next to `F`. -/
+/-- Property kept by legal sequences from a point mass at `o`: the set `F` of toppled vertices
+is rooted at `o`, and grains only sit at `o`, on `F`, or next to `F`. -/
 private structure GrowthInv (ω : Config d) (o : Site d) (η : Site d → ℤ)
     (F : Finset (Site d)) : Prop where
   rooted : Rooted ω o F
@@ -325,8 +316,8 @@ private theorem IsLegalSequence.growthInv {xs : List (Site d)}
     (growthInv_pointMass o n)
   rwa [Finset.empty_union] at this
 
-/-- Every site fired by a legal sequence from `n` grains at `o` lies in the open cluster
-of `o`. -/
+/-- Every vertex that topples in a legal sequence from `n` grains at `o` lies in the open
+cluster of `o`. -/
 theorem IsLegalSequence.mem_cluster {xs : List (Site d)} (h : IsLegalSequence ω (pointMass o n) xs)
     {x : Site d} (hx : x ∈ xs) : x ∈ cluster ω o :=
   h.growthInv.rooted.subset_cluster x (List.mem_toFinset.2 hx)
@@ -340,8 +331,8 @@ theorem sum_le_finsum_of_nonneg {f : Site d → ℤ} (hf : f.HasFiniteSupport) (
     Finset.mem_coe.2 (Finset.mem_union_right _ ((Set.Finite.mem_toFinset hf).2 hx))]
   exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun x _ _ => h0 x
 
-/-- **Burning bound.** A legal sequence from `n` grains at `o` fires at most `n + 1` distinct
-sites. -/
+/-- **Burning bound.** A legal sequence from `n` grains at `o` topples at most `n + 1` distinct
+vertices. -/
 theorem IsLegalSequence.card_toFinset_le {xs : List (Site d)}
     (h : IsLegalSequence ω (pointMass o n) xs) : xs.toFinset.card ≤ n + 1 := by
   have h₁ := h.isBurnable.sum_degreeIn_le subset_rfl
@@ -354,8 +345,8 @@ theorem IsLegalSequence.card_toFinset_le {xs : List (Site d)}
   have : (xs.toFinset.card : ℤ) ≤ n + 1 := by linarith
   exact_mod_cast this
 
-/-- A site fired by a legal sequence from `n` grains at `o` lies in the box of radius `n`
-around `o`. -/
+/-- A vertex that topples in a legal sequence from `n` grains at `o` lies in the box of radius
+`n` around `o`. -/
 theorem IsLegalSequence.abs_sub_le_of_mem {xs : List (Site d)}
     (h : IsLegalSequence ω (pointMass o n) xs) {x : Site d} (hx : x ∈ xs) (i : Fin d) :
     |x i - o i| ≤ n := by
@@ -386,53 +377,52 @@ section Odometer
 
 variable {o : Site d} {n : ℕ} {u : Site d → ℕ}
 
-/-- The set of sites fired by an odometer is finite. -/
+/-- The set of vertices that topple for an odometer function is finite. -/
 theorem IsOdometer.finite_setOf_pos (hu : IsOdometer ω o n u) : {x | 0 < u x}.Finite := by
   obtain ⟨xs, -, -, rfl⟩ := hu
   rw [setOf_firingCount_pos]
   exact xs.toFinset.finite_toSet
 
-/-- An odometer of `n` grains fires at most `n + 1` distinct sites. -/
+/-- An odometer function of `n` grains is positive at most at `n + 1` vertices. -/
 theorem IsOdometer.ncard_setOf_pos_le (hu : IsOdometer ω o n u) : {x | 0 < u x}.ncard ≤ n + 1 := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
   rw [setOf_firingCount_pos, Set.ncard_coe_finset]
   exact hxs.card_toFinset_le
 
-/-- The sites fired by an odometer lie in the open cluster of `o`. -/
+/-- An odometer function is positive only in the open cluster of `o`. -/
 theorem IsOdometer.setOf_pos_subset_cluster (hu : IsOdometer ω o n u) :
     {x | 0 < u x} ⊆ cluster ω o := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
   exact fun x hx => hxs.mem_cluster (firingCount_pos_iff.1 hx)
 
-/-- An odometer vanishes outside the open cluster of `o`. -/
+/-- An odometer function vanishes outside the open cluster of `o`. -/
 theorem IsOdometer.eq_zero_of_notMem_cluster (hu : IsOdometer ω o n u) {x : Site d}
     (hx : x ∉ cluster ω o) : u x = 0 := by
   by_contra h
   exact hx (hu.setOf_pos_subset_cluster (Nat.pos_of_ne_zero h))
 
-/-- The sites fired by an odometer of `n` grains lie in the box of radius `n` around `o`. -/
+/-- An odometer function of `n` grains is positive only in the box of radius `n` around `o`. -/
 theorem IsOdometer.abs_sub_le (hu : IsOdometer ω o n u) {x : Site d} (hx : 0 < u x)
     (i : Fin d) : |x i - o i| ≤ n := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
   exact hxs.abs_sub_le_of_mem (firingCount_pos_iff.1 hx) i
 
-/-- The final heights of an odometer are burnable on the set of fired sites. -/
+/-- The stabilization of an odometer function is burnable on the set where it is positive. -/
 theorem IsOdometer.isBurnable (hu : IsOdometer ω o n u) :
     IsBurnable ω (heights ω o n u) {x | 0 < u x} := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
   rw [setOf_firingCount_pos]
   exact hxs.isBurnable
 
-/-- Every nonempty finite set `E` of sites fired by an odometer contains a site `x` whose final
-height is at least the number of open neighbours of `x` in `E`. -/
+/-- Every nonempty finite set `E` of vertices where an odometer function is positive contains a
+vertex `x` at which the stabilization is at least the number of open neighbors of `x` in `E`. -/
 theorem IsOdometer.exists_degreeIn_le_heights (hu : IsOdometer ω o n u) {E : Finset (Site d)}
     (hE : E.Nonempty) (hEu : ∀ x ∈ E, 0 < u x) :
     ∃ x ∈ E, (degreeIn ω E x : ℤ) ≤ heights ω o n u x :=
   hu.isBurnable E hE hEu
 
-/-- For every finite set `E` of sites fired by an odometer, twice the total final height on `E`
-is at least the sum of the degrees inside `E`, that is, twice the number of open bonds with both
-ends in `E`. -/
+/-- For every finite set `E` of vertices where an odometer function is positive, the number of
+open bonds with both ends in `E` is at most the sum of the stabilization over `E`. -/
 theorem IsOdometer.sum_degreeIn_le (hu : IsOdometer ω o n u) {E : Finset (Site d)}
     (hEu : ∀ x ∈ E, 0 < u x) :
     ∑ x ∈ E, (degreeIn ω E x : ℤ) ≤ 2 * ∑ x ∈ E, heights ω o n u x :=

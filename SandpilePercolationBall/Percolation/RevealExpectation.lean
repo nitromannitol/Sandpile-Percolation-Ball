@@ -4,38 +4,20 @@ import SandpilePercolationBall.Probability.MixedCancellationLast
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Averaging over the unrevealed bonds
+# Averaging over the states of some bonds
 
 Under bond percolation with parameter `p`, the states of the bonds of a finite set `S` are
-independent Bernoulli bits with parameter `p`, independent of the other bonds. Hence the
-expectation of a bounded function `F` is the expectation of its *average over `S`*,
+independent Bernoulli variables with parameter `p`, independent of the other bonds. Hence the
+expectation of a bounded function `F` equals the expectation of its average over `S`,
 `revealAverage p S F ω = ∑_x w_p(x) F(overwrite ω S x)`, `w_p(x) = ∏_{b ∈ S} p^{x_b}(1-p)^{1-x_b}`,
 in which the states of the bonds of `S` are averaged out and the other bonds keep their states.
 
-The same holds when `S = R ω` is a random set, provided `R` lies in a fixed finite set, the events
-`b ∈ R` are measurable, and `R ω` does not change when the states of the bonds of `R ω` are
-overwritten (`IsUnrevealedSet R`). Then the event `{R = S}` only depends on the bonds outside
-`S`; splitting according to the finitely many values of `R` reduces to a fixed set `S`.
-
-A bounded function `G` which is not changed by overwriting the bonds of `R ω` (a function of the
-revealed bonds) can be put in front of the average. In particular, conditional bounds on the
-average on a revealed event `A` integrate to unconditional bounds on `A`.
-
-## Main definitions
-
-* `revealAverage p S F ω`: the average of `F` over the states of the bonds of `S`.
-* `IsUnrevealedSet R`: `R ω` is determined by the states of the bonds outside `R ω`.
-
-## Main statements
-
-* `integral_indicator_bondCylinder`: `E[1_{ω = x on S} h(ω)] = P(ω = x on S) E[h(overwrite ω S x)]`.
-* `integral_revealAverage`: `E[revealAverage p S F] = E[F]` for a fixed finite set `S`.
-* `IsUnrevealedSet.integral_eq_integral_revealAverage`: `E[F] = E[revealAverage p (R ω) F ω]`.
-* `IsUnrevealedSet.integral_smul_eq_integral_smul_revealAverage`: the same with a factor `G`
-  depending only on the revealed bonds.
-* `IsUnrevealedSet.norm_integral_indicator_le`, `IsUnrevealedSet.integral_indicator_le`,
-  `IsUnrevealedSet.measureReal_inter_le`: conditional bounds on a revealed event give
-  unconditional bounds.
+The same holds when `S = R ω` is a random set, provided `R` takes values in a fixed finite set,
+the events `b ∈ R` are measurable, and `R ω` does not change when the states of the bonds of
+`R ω` are overwritten (`IsUnrevealedSet R`). Then the event `{R = S}` depends only on the bonds
+outside `S`, and splitting according to the finitely many values of `R` reduces to a fixed set `S`.
+A bounded factor `G` that is unchanged by this overwriting can be put in front of the average. In
+particular, bounds on the average on such an event `A` give bounds on `A` itself.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -152,7 +134,7 @@ section Integral
 
 variable (p : unitInterval)
 
-/-- **Independence of the bonds of `S` from the other bonds.** For every `h`,
+/-- The bonds of `S` are independent of the other bonds:
 `E[1_{ω = x on S} h(ω)] = P(ω = x on S) E[h(overwrite ω S x)]`. -/
 theorem integral_indicator_bondCylinder (S : Finset (Bond d)) (x : S → Bool)
     {h : Config d → E} (hh : StronglyMeasurable h) :
@@ -186,8 +168,7 @@ lemma integrable_of_norm_le {F : Config d → E} (hF : StronglyMeasurable F) {C 
     (hC : ∀ ω, ‖F ω‖ ≤ C) : Integrable F (percolation d p) :=
   Integrable.of_bound hF.aestronglyMeasurable C (Filter.Eventually.of_forall hC)
 
-/-- **Averaging out the bonds of a fixed finite set.** For bounded measurable `F`,
-`E[F] = E[revealAverage p S F]`. -/
+/-- For bounded measurable `F`, `E[F] = E[revealAverage p S F]`. -/
 theorem integral_revealAverage (S : Finset (Bond d)) {F : Config d → E}
     (hF : StronglyMeasurable F) {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) :
     ∫ ω, revealAverage p S F ω ∂(percolation d p) = ∫ ω, F ω ∂(percolation d p) := by
@@ -215,11 +196,11 @@ theorem integral_revealAverage (S : Finset (Bond d)) {F : Config d → E}
 
 end Integral
 
-/-! ### Random sets of unrevealed bonds -/
+/-! ### Random sets of bonds -/
 
-/-- A random finite set of bonds `R` can be left unrevealed when it lies in a fixed finite set,
-the events `{b ∈ R}` are measurable, and `R ω` does not change when the states of the bonds of
-`R ω` are overwritten. Then `R ω` is determined by the states of the bonds outside `R ω`. -/
+/-- A random finite set of bonds `R` with values in a fixed finite set, measurable events
+`{b ∈ R}`, and `R ω` unchanged when the states of the bonds of `R ω` are overwritten. Then `R ω`
+is determined by the states of the bonds outside `R ω`. -/
 structure IsUnrevealedSet (R : Config d → Finset (Bond d)) : Prop where
   exists_subset : ∃ K : Finset (Bond d), ∀ ω, R ω ⊆ K
   measurableSet_mem : ∀ b, MeasurableSet {ω | b ∈ R ω}
@@ -288,8 +269,7 @@ lemma integrable_revealAverage (p : unitInterval) {F : Config d → E} (hF : Str
   integrable_of_norm_le p (hR.stronglyMeasurable_revealAverage p hF) fun _ =>
     norm_revealAverage_le p.2.1 p.2.2 fun _ => hC _
 
-/-- **Averaging out the unrevealed bonds.** If `R` is a random set of unrevealed bonds, then for
-bounded measurable `F`, `E[F] = E[∑_x w_p(x) F(overwrite ω (R ω) x)]`. -/
+/-- For bounded measurable `F`, `E[F] = E[∑_x w_p(x) F(overwrite ω (R ω) x)]`. -/
 theorem integral_eq_integral_revealAverage (p : unitInterval) {F : Config d → E}
     (hF : StronglyMeasurable F) {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) :
     ∫ ω, F ω ∂(percolation d p) = ∫ ω, revealAverage p (R ω) F ω ∂(percolation d p) := by
@@ -327,8 +307,7 @@ theorem integral_eq_integral_revealAverage (p : unitInterval) {F : Config d → 
     _ = ∫ ω, revealAverage p (R ω) F ω ∂(percolation d p) := by
         simp only [sum_indicator_eq hK fun S => revealAverage p S F]
 
-/-- **Averaging out the unrevealed bonds, with a revealed factor.** If `G` is bounded,
-measurable, and does not change when the bonds of `R ω` are overwritten, then
+/-- If `G` is bounded, measurable, and unchanged when the bonds of `R ω` are overwritten, then
 `E[G F] = E[G(ω) ∑_x w_p(x) F(overwrite ω (R ω) x)]`. -/
 theorem integral_smul_eq_integral_smul_revealAverage (p : unitInterval) {F : Config d → E}
     (hF : StronglyMeasurable F) {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) {G : Config d → ℝ}
@@ -347,7 +326,8 @@ variable {A : Set (Config d)} (hA : MeasurableSet A)
   (hAR : ∀ ω (x : R ω → Bool), overwrite ω (R ω) x ∈ A ↔ ω ∈ A)
 include hA hAR
 
-/-- **Averaging out the unrevealed bonds on a revealed event.** -/
+/-- The same for the integral over an event `A` that is unchanged when the bonds of `R ω` are
+overwritten. -/
 theorem integral_indicator_eq (p : unitInterval) {F : Config d → E} (hF : StronglyMeasurable F)
     {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) :
     ∫ ω, A.indicator F ω ∂(percolation d p) =
@@ -363,8 +343,8 @@ theorem integral_indicator_eq (p : unitInterval) {F : Config d → E} (hF : Stro
     · simp [hω, (hAR ω x).2 hω]
     · simp [hω, mt (hAR ω x).1 hω]
 
-/-- **Conditional bounds integrate.** If the average over the unrevealed bonds of `F` has norm at
-most `ε` on a revealed event `A`, then `‖E[1_A F]‖ ≤ ε P(A)`. -/
+/-- If the average of `F` over the bonds of `R ω` has norm at most `ε` on `A`, then
+`‖E[1_A F]‖ ≤ ε P(A)`. -/
 theorem norm_integral_indicator_le (p : unitInterval) {F : Config d → E}
     (hF : StronglyMeasurable F) {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) {ε : ℝ}
     (hε : ∀ ω ∈ A, ‖revealAverage p (R ω) F ω‖ ≤ ε) :
@@ -372,8 +352,8 @@ theorem norm_integral_indicator_le (p : unitInterval) {F : Config d → E}
   rw [hR.integral_indicator_eq hA hAR p hF hC, integral_indicator hA]
   exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) hε
 
-/-- **Conditional bounds integrate**, real form: if the average over the unrevealed bonds of `F`
-is at most `ε` on a revealed event `A`, then `E[1_A F] ≤ ε P(A)`. -/
+/-- For real `F`: if the average of `F` over the bonds of `R ω` is at most `ε` on `A`, then
+`E[1_A F] ≤ ε P(A)`. -/
 theorem integral_indicator_le (p : unitInterval) {F : Config d → ℝ} (hF : StronglyMeasurable F)
     {C : ℝ} (hC : ∀ ω, ‖F ω‖ ≤ C) {ε : ℝ} (hε : ∀ ω ∈ A, revealAverage p (R ω) F ω ≤ ε) :
     ∫ ω, A.indicator F ω ∂(percolation d p) ≤ ε * (percolation d p).real A := by
@@ -384,9 +364,7 @@ theorem integral_indicator_le (p : unitInterval) {F : Config d → ℝ} (hF : St
           (integrable_const ε).integrableOn hA hε
     _ = ε * (percolation d p).real A := by rw [setIntegral_const, smul_eq_mul, mul_comm]
 
-/-- **Conditional probabilities integrate.** If, on a revealed event `A`, the probability of `T`
-given the revealed bonds, `revealAverage p (R ω) 1_T ω`, is at most `ε`, then
-`P(A ∩ T) ≤ ε P(A)`. -/
+/-- If `revealAverage p (R ω) 1_T ω ≤ ε` on `A`, then `P(A ∩ T) ≤ ε P(A)`. -/
 theorem measureReal_inter_le (p : unitInterval) {T : Set (Config d)} (hT : MeasurableSet T)
     {ε : ℝ} (hε : ∀ ω ∈ A, revealAverage p (R ω) (T.indicator 1) ω ≤ ε) :
     (percolation d p).real (A ∩ T) ≤ ε * (percolation d p).real A := by

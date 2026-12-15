@@ -1,26 +1,15 @@
 import SandpilePercolationBall.Sandpile.LeastAction
 
 /-!
-# Local structure of the final configuration
+# Local structure of the stabilization
 
-Let `u` be the odometer of the sandpile started from `n` grains at `o`, and let
-`s = heights ω o n u = n δ_o - laplacian ω u` be the final heights. This file records local
-relations between `u` and `s`.
-
-## Main results
-
-* `IsOdometer.one_le_heights_of_openAdj`: if `x` fires (`u x > 0`) but ends empty (`s x = 0`),
-  then every open neighbour of `x` ends with at least one grain. Indeed, after the last firing
-  of `x` no open neighbour of `x` fires, since `x` would otherwise end with a grain; so each
-  open neighbour keeps the grain it received from that last firing.
-* `IsOdometer.exists_heights_pos_of_pos`, `exists_pos_of_heights_pos`: every site of `{u > 0}`
-  is within one step of `{s > 0}`, and every site of `{s > 0}` other than `o` is within one
-  step of `{u > 0}`.
-* `IsOdometer.inv_le_neg_laplacian`: with `η = (2 d + 1)⁻¹`, the function `w = u + η s`
-  satisfies `-laplacian ω w x ≥ η` at every site `x ≠ o` where `w x > 0`.
-
-We also record that every site has at most `2 d` open bonds (`degree_le`), and a comparison
-bound for the Laplacian (`laplacian_apply_le_degree_mul`).
+Let `u` be the odometer function of the sandpile started from `n` grains at `o`, and let
+`s = heights ω o n u = n δ_o - laplacian ω u` be the stabilization. This file proves the local
+statements of Lemma 4.1 relating `u` and `s`: a vertex that topples and ends with no grain has
+only neighbors that end with a grain (`IsOdometer.one_le_heights_of_openAdj`), every vertex with
+`u > 0` is within distance one of a vertex with `s > 0`, and every vertex `x ≠ o` with `s > 0`
+has a neighbor with `u > 0`. It also proves (4.2) for `w = u + s / (2 d + 1)`
+(`IsOdometer.inv_le_neg_laplacian`).
 -/
 
 namespace SandpileBall
@@ -29,7 +18,7 @@ variable {d : ℕ} {ω : Config d}
 
 /-! ### Degree and Laplacian bounds -/
 
-/-- Every site of `ℤ^d` has at most `2 d` open bonds. -/
+/-- Every vertex of `ℤ^d` has at most `2 d` open bonds. -/
 theorem degree_le (ω : Config d) (x : Site d) : degree ω x ≤ 2 * d := by
   unfold degree
   calc ∑ i : Fin d, (bondIndicator ω (x, i) + bondIndicator ω (x - unitVec i, i))
@@ -38,7 +27,7 @@ theorem degree_le (ω : Config d) (x : Site d) : degree ω x ≤ 2 * d := by
         split_ifs <;> simp
     _ = 2 * d := by simp [mul_comm]
 
-/-- If `w x - w y ≤ c` for every open neighbour `y` of `x`, then
+/-- If `w x - w y ≤ c` for every open neighbor `y` of `x`, then
 `laplacian ω w x ≤ degree ω x * c`. -/
 theorem laplacian_apply_le_degree_mul {w : Site d → ℤ} {x : Site d} {c : ℤ}
     (h : ∀ y, OpenAdj ω x y → w x - w y ≤ c) : laplacian ω w x ≤ degree ω x * c := by
@@ -56,21 +45,21 @@ theorem laplacian_apply_le_degree_mul {w : Site d → ℤ} {x : Site d} {c : ℤ
   · linarith [h₂ hω₂]
   · simp
 
-/-! ### Firing sequences avoiding a site -/
+/-! ### Topplings that avoid a vertex -/
 
 section Avoid
 
 variable {η : Site d → ℤ} {ys : List (Site d)} {y z : Site d}
 
-/-- A site that does not fire along `ys` does not lose grains. -/
+/-- A vertex that does not topple along `ys` does not lose grains. -/
 theorem le_finalConfig_apply_of_notMem (hz : z ∉ ys) : η z ≤ finalConfig ω η ys z := by
   have := laplacian_apply_nonpos (ω := ω) (w := fun x => (firingCount ys x : ℤ))
     (fun _ => Nat.cast_nonneg _) (by rw [Nat.cast_eq_zero, firingCount_eq_zero_iff]; exact hz)
   rw [finalConfig, Pi.sub_apply]
   linarith
 
-/-- A site that does not fire along `ys` gains at least one grain when one of its open
-neighbours fires along `ys`. -/
+/-- A vertex that does not topple along `ys` gains at least one grain when one of its open
+neighbors topples along `ys`. -/
 theorem add_one_le_finalConfig_apply (hz : z ∉ ys) (hy : y ∈ ys) (hzy : OpenAdj ω z y) :
     η z + 1 ≤ finalConfig ω η ys z := by
   have := laplacian_apply_le_neg (ω := ω) (w := fun x => (firingCount ys x : ℤ))
@@ -99,15 +88,15 @@ section Odometer
 
 variable {o : Site d} {n : ℕ} {u : Site d → ℕ} {x y : Site d}
 
-/-- Every site fired by an odometer lies in the infinite cluster. -/
+/-- Every vertex that topples lies in the infinite cluster. -/
 theorem IsOdometer.mem_infiniteCluster_of_pos (hu : IsOdometer ω o n u) (hx : 0 < u x) :
     x ∈ infiniteCluster ω := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
   exact hxs.mem_infiniteCluster (firingCount_pos_iff.1 hx)
 
-/-- If `x` fires but ends with no grain, then every open neighbour of `x` ends with at least
-one grain: after the last firing of `x`, no open neighbour of `x` fires again, so each keeps
-the grain received from that firing. -/
+/-- If `x` topples but ends with no grain, then every open neighbor of `x` ends with at least one
+grain. After the last toppling of `x`, no open neighbor of `x` topples, so each keeps the grain it
+received from `x`. -/
 theorem IsOdometer.one_le_heights_of_openAdj (hu : IsOdometer ω o n u) (hux : 0 < u x)
     (hsx : heights ω o n u x = 0) (hxy : OpenAdj ω x y) : 1 ≤ heights ω o n u y := by
   obtain ⟨xs, hxs, -, rfl⟩ := hu
@@ -115,7 +104,7 @@ theorem IsOdometer.one_le_heights_of_openAdj (hu : IsOdometer ω o n u) (hux : 0
   obtain ⟨has, hbs⟩ := isLegalSequence_append.1 hxs
   have hcan := (isLegalSequence_cons.1 hbs).1
   rw [heights_firingCount, finalConfig_append, finalConfig_cons] at hsx ⊢
-  -- The configuration `η₁` right after the last firing of `x`.
+  -- The sandpile `η₁` right after the last toppling of `x`.
   set η₀ := finalConfig ω (pointMass o n) as
   set η₁ := fire ω x η₀
   have h₀ : ∀ z, 0 ≤ η₀ z := has.finalConfig_nonneg (pointMass_nonneg o n)
@@ -125,8 +114,7 @@ theorem IsOdometer.one_le_heights_of_openAdj (hu : IsOdometer ω o n u) (hux : 0
     linarith [add_one_le_finalConfig_apply (η := η₁) hxbs hy hxy]
   linarith [le_finalConfig_apply_of_notMem (ω := ω) (η := η₁) hybs]
 
-/-- Every site fired by an odometer carries a grain at the end, or has an open neighbour that
-does. -/
+/-- Every vertex that topples ends with a grain, or has an open neighbor that does. -/
 theorem IsOdometer.exists_heights_pos_of_pos (hu : IsOdometer ω o n u) (hux : 0 < u x) :
     0 < heights ω o n u x ∨ ∃ y, OpenAdj ω x y ∧ 0 < heights ω o n u y := by
   rcases (hu.heights_nonneg x).lt_or_eq with h | h
@@ -134,9 +122,8 @@ theorem IsOdometer.exists_heights_pos_of_pos (hu : IsOdometer ω o n u) (hux : 0
   · obtain ⟨y, hy⟩ := exists_openAdj_of_mem_infiniteCluster (hu.mem_infiniteCluster_of_pos hux)
     exact Or.inr ⟨y, hy, hu.one_le_heights_of_openAdj hux h.symm hy⟩
 
-/-- A site carrying a grain at the end is `o`, or it fires, or one of its open neighbours
-fires. This holds for every `u : Site d → ℕ`, since `heights ω o n u x` only involves `u` at `x`
-and at the open neighbours of `x`. -/
+/-- A vertex with a grain at the end is `o`, or it topples, or one of its open neighbors
+topples. -/
 theorem exists_pos_of_heights_pos (hx : 0 < heights ω o n u x) :
     0 < u x ∨ x = o ∨ ∃ y, OpenAdj ω x y ∧ 0 < u y := by
   by_cases hxo : x = o
@@ -153,13 +140,13 @@ theorem exists_pos_of_heights_pos (hx : 0 < heights ω o n u x) :
   rw [heights, Pi.sub_apply, pointMass_apply_of_ne hxo, hL, sub_zero] at hx
   exact lt_irrefl 0 hx
 
-/-- **Superharmonicity of `u + η s`.** Let `η = (2 d + 1)⁻¹` and `w = u + η s`, where `s` are
-the final heights. At every site `x ≠ o` with `w x > 0`, we have `-laplacian ω w x ≥ η`.
+/-- The inequality (4.2). Let `s` be the stabilization and `w = u + s / (2 d + 1)`. At every
+vertex `x ≠ o` with `w x > 0`, `Δ w x ≥ 1 / (2 d + 1)`.
 
-Away from `o`, `-laplacian ω u = s`, so `-laplacian ω w x = s x - η laplacian ω s x`. If
-`s x > 0`, then `laplacian ω s x ≤ degree ω x * s x ≤ 2 d s x` since `s ≥ 0`, and
-`-laplacian ω w x ≥ η s x ≥ η`. If `s x = 0`, then `x` fires, its open neighbours end with a
-grain (`IsOdometer.one_le_heights_of_openAdj`), and `-laplacian ω w x ≥ η degree ω x ≥ η`. -/
+Away from `o`, `Δ u = s`, so `Δ w x = s x + Δ s x / (2 d + 1)`. If `s x > 0`, then
+`Δ s x ≥ -2 d s x` since `s ≥ 0`, and `Δ w x ≥ s x / (2 d + 1)`. If `s x = 0`, then `x` topples
+and its open neighbors end with a grain (`IsOdometer.one_le_heights_of_openAdj`), so
+`Δ w x ≥ degree ω x / (2 d + 1)`. -/
 theorem IsOdometer.inv_le_neg_laplacian (hu : IsOdometer ω o n u) (hxo : x ≠ o)
     (hw : 0 < (u x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u x) :
     (2 * d + 1 : ℝ)⁻¹ ≤
@@ -170,7 +157,7 @@ theorem IsOdometer.inv_le_neg_laplacian (hu : IsOdometer ω o n u) (hxo : x ≠ 
   have hc₀ : 0 ≤ c := inv_nonneg.2 hD.le
   have hcD : c * (2 * d + 1) = 1 := inv_mul_cancel₀ hD.ne'
   have hs₀ : ∀ z, 0 ≤ s z := hu.heights_nonneg
-  -- Away from `o`, the Laplacian of `u` is `-s`.
+  -- Away from `o`, `Δ u = s`.
   have hLu : laplacian ω (fun y => (u y : ℤ)) x = -s x := by
     rw [hs, heights, Pi.sub_apply, pointMass_apply_of_ne hxo, zero_sub, neg_neg]
   have hL : laplacian ω (fun y => (u y : ℝ) + c * s y) x =
@@ -199,7 +186,7 @@ theorem IsOdometer.inv_le_neg_laplacian (hu : IsOdometer ω o n u) (hxo : x ≠ 
       ring
     rw [key]
     exact le_mul_of_one_le_right hc₀ (by linarith)
-  · -- If `s x = 0`, then `x` fires and all its open neighbours end with a grain.
+  · -- If `s x = 0`, then `x` topples and all its open neighbors end with a grain.
     have hux : 0 < u x := by
       rw [← hzero] at hw
       simpa using hw

@@ -3,27 +3,19 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# Twins and iterated Cauchy–Schwarz for exponential sums
+# Iterated Cauchy–Schwarz for exponential sums
 
 Let `y = (y₀, …, y_{n-1})` and `z` be independent random variables taking finitely many values,
 with laws given by explicit weights, and let `Ψ(y, z)` be a real phase. Replacing the coordinates
-of `y` one at a time by independent copies (*twins*) and applying the Cauchy–Schwarz inequality
-at each step gives the van der Corput–Gowers bound
+of `y` one at a time by independent copies and applying the Cauchy–Schwarz inequality at each
+step gives the van der Corput–Gowers bound
 `|E e^{iΨ}| ^ 2 ^ n ≤ E_{y, y'} |E_z exp (i Δ₀ ⋯ Δ_{n-1} Ψ (y, y', z))|`,
-where `Δ_c` replaces the phase by its difference between `y_c` and its twin `y'_c`.
+where `Δ_c` replaces the phase by its difference between `y_c` and `y'_c`.
 
-We define the iterated twin difference `twinDiff n Ψ y y' z` by recursion on `n`, prove the
-inequality, and compute the iterated difference of a product `(∏ c, f c (y c)) * g z`: it is
-`(∏ c, (f c (y c) - f c (y' c))) * g z`. Iterated differences are additive, so this computes
-them for every polynomial in the coordinates of `y`.
-
-## Main statements
-
-* `SandpileBall.twinDiff`: the iterated twin difference of a phase.
-* `SandpileBall.norm_sum_mul_sum_sq_le`: one Cauchy–Schwarz step with twins.
-* `SandpileBall.norm_expect_exp_pow_le_twinDiff`: the iterated inequality.
-* `SandpileBall.twinDiff_sum`, `SandpileBall.twinDiff_prod_mul`: iterated differences of sums
-  and of products.
+The file defines the iterated difference `twinDiff n Ψ y y' z` by recursion on `n`, proves this
+inequality (`norm_expect_exp_pow_le_twinDiff`), and computes the iterated difference of a product
+`(∏ c, f c (y c)) * g z`: it is `(∏ c, (f c (y c) - f c (y' c))) * g z`. Iterated differences are
+additive, so this gives them for every polynomial in the coordinates of `y`.
 -/
 
 namespace SandpileBall
@@ -32,8 +24,8 @@ open Finset Complex
 
 variable {V W : Type*}
 
-/-- The iterated twin difference of a phase `Ψ : (Fin n → V) → W → ℝ`: the phase is differenced
-in each coordinate `y c` against its twin `y' c`, so that
+/-- The iterated difference of a phase `Ψ : (Fin n → V) → W → ℝ`: the phase is differenced
+in each coordinate `y c` against `y' c`, so that
 `twinDiff n Ψ y y' z = ∑_{T ⊆ Fin n} (-1) ^ #T Ψ (y with the coordinates in T replaced by y') z`.
 It is defined by recursion on `n`, differencing the first coordinate first. -/
 noncomputable def twinDiff : (n : ℕ) → ((Fin n → V) → W → ℝ) → (Fin n → V) → (Fin n → V) → W → ℝ
@@ -53,7 +45,7 @@ theorem twinDiff_succ (n : ℕ) (Ψ : (Fin (n + 1) → V) → W → ℝ) (y y' :
         (Fin.tail y) (Fin.tail y') z :=
   rfl
 
-/-- Iterated twin differences are additive. -/
+/-- Iterated differences are additive. -/
 theorem twinDiff_sum {ι : Type*} (s : Finset ι) :
     ∀ (n : ℕ) (Ψ : ι → (Fin n → V) → W → ℝ) (y y' : Fin n → V) (z : W),
       twinDiff n (fun y z => ∑ i ∈ s, Ψ i y z) y y' z = ∑ i ∈ s, twinDiff n (Ψ i) y y' z
@@ -62,7 +54,7 @@ theorem twinDiff_sum {ι : Type*} (s : Finset ι) :
     simp only [twinDiff_succ, ← sum_sub_distrib]
     exact twinDiff_sum s n _ _ _ z
 
-/-- The iterated twin difference of a product of functions of the separate coordinates. -/
+/-- The iterated difference of a product of functions of the separate coordinates. -/
 theorem twinDiff_prod_mul :
     ∀ (n : ℕ) (f : Fin n → V → ℝ) (g : W → ℝ) (y y' : Fin n → V) (z : W),
       twinDiff n (fun y z => (∏ c, f c (y c)) * g z) y y' z =
@@ -81,8 +73,8 @@ theorem twinDiff_prod_mul :
     simp only [Fin.tail]
     ring
 
-/-- **One Cauchy–Schwarz step with twins.** For nonnegative weights `μ` and `ν`, `ν` of total
-mass one, `‖E_ν E_μ g‖² ≤ E_{μ ⊗ μ} ‖E_ν g(x, ·) conj (g (x', ·))‖`. -/
+/-- One Cauchy–Schwarz step with an independent copy. For nonnegative weights `μ` and `ν`, `ν` of
+total mass one, `‖E_ν E_μ g‖² ≤ E_{μ ⊗ μ} ‖E_ν g(x, ·) conj (g (x', ·))‖`. -/
 theorem norm_sum_mul_sum_sq_le {α β : Type*} [Fintype α] [Fintype β] (μ : α → ℝ) (ν : β → ℝ)
     (hμ : ∀ x, 0 ≤ μ x) (hν : ∀ y, 0 ≤ ν y) (hν₁ : ∑ y, ν y = 1) (g : α → β → ℂ) :
     ‖∑ y, (ν y : ℂ) * ∑ x, (μ x : ℂ) * g x y‖ ^ 2 ≤
@@ -139,7 +131,7 @@ theorem exp_mul_I_mul_conj (x x' : ℝ) :
   push_cast
   ring
 
-/-- **Iterated Cauchy–Schwarz with twins.** For independent `y = (y₀, …, y_{n-1})` and `z` with
+/-- Iterated Cauchy–Schwarz. For independent `y = (y₀, …, y_{n-1})` and `z` with
 laws given by nonnegative weights of total mass one,
 `‖E e^{iΨ(y, z)}‖ ^ 2 ^ n ≤ E_{y, y'} ‖E_z exp (i twinDiff n Ψ y y' z)‖`,
 where `y'` is an independent copy of `y`. -/
@@ -159,7 +151,7 @@ theorem norm_expect_exp_pow_le_twinDiff [Fintype V] [Fintype W] (ν : W → ℝ)
         ∏ c, μ c ((Fin.cons a t : Fin (n + 1) → V) c) = μ 0 a * μ' t := by
       intro a t
       simp [Fin.prod_univ_succ, hμ']
-    -- the twin-differenced phase in the first coordinate
+    -- the phase differenced in the first coordinate
     set Ψ' : V → V → (Fin n → V) → W → ℝ :=
       fun a a' t w => Ψ (Fin.cons a t) w - Ψ (Fin.cons a' t) w with hΨ'
     set X : V → V → ℝ := fun a a' =>

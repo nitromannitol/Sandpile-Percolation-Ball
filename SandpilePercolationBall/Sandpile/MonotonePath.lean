@@ -3,25 +3,13 @@ import SandpilePercolationBall.LocalDensity.Recurrent
 /-!
 # Strictly monotone paths of harmonic functions
 
-Let `f` be harmonic at every site of a finite set `U`: `laplacian ω f = 0` on `U`. At a site of
-`U` with an open neighbour carrying a strictly larger value, some open neighbour carries a
-strictly smaller value, since the Laplacian `∑_{y ∼ z} (f z - f y)` vanishes; symmetrically for
-a strictly smaller value.
-
-Starting from an open bond `(x, y)` with `f y < f x`, follow strictly smaller values from `y` and
-strictly larger values from `x` as long as the current site lies in `U`. This gives a path of
-open bonds through `(x, y)` along which `f` is strictly decreasing. The path is simple, since `f`
-is strictly decreasing along it. All its sites except the two endpoints lie in `U`, and the two
-endpoints lie outside `U`; in particular the path has at most `#U + 2` sites, and the
-construction terminates because `U` is finite.
-
-## Main statements
-
-* `exists_openAdj_gt_of_laplacian_nonpos`, `exists_openAdj_lt_of_laplacian_nonneg`: one step.
-* `exists_descending_path`: a strictly descending path of open bonds from a site to the
-  complement of `U`.
-* `exists_strictAnti_path`: a strictly descending path of open bonds through a given open bond,
-  with both endpoints outside `U` and all other sites in `U`.
+Let `f` be harmonic on a finite set `U`, that is, `laplacian ω f = 0` on `U`. At a vertex of `U`
+with an open neighbor of strictly larger value there is an open neighbor of strictly smaller
+value, and conversely. So from an open bond `(x, y)` with `f y < f x` one can follow strictly
+smaller values from `y` and strictly larger values from `x` until the path leaves `U`. This gives
+a simple path of open bonds through `(x, y)` along which `f` is strictly decreasing, with both
+endpoints outside `U`, all other vertices in `U`, and at most `#U + 2` vertices
+(`exists_strictAnti_path`).
 -/
 
 namespace SandpileBall
@@ -31,26 +19,26 @@ open Finset
 variable {d : ℕ} {ω : Config d} {G : Type*} [AddCommGroup G] [LinearOrder G]
   [IsOrderedAddMonoid G] {f : Site d → G} {U : Finset (Site d)}
 
-/-- At a site where the Laplacian is nonpositive, an open neighbour with a strictly smaller value
-forces an open neighbour with a strictly larger value. -/
+/-- At a vertex where `Δ f ≥ 0`, an open neighbor with a strictly smaller value forces an open
+neighbor with a strictly larger value. -/
 theorem exists_openAdj_gt_of_laplacian_nonpos {x y : Site d} (hL : laplacian ω f x ≤ 0)
     (hxy : OpenAdj ω x y) (hlt : f y < f x) : ∃ z, OpenAdj ω x z ∧ f x < f z := by
   by_contra h
   push Not at h
   exact absurd hL (not_le.2 (laplacian_apply_pos h hxy hlt))
 
-/-- At a site where the Laplacian is nonnegative, an open neighbour with a strictly larger value
-forces an open neighbour with a strictly smaller value. -/
+/-- At a vertex where `Δ f ≤ 0`, an open neighbor with a strictly larger value forces an open
+neighbor with a strictly smaller value. -/
 theorem exists_openAdj_lt_of_laplacian_nonneg {x y : Site d} (hL : 0 ≤ laplacian ω f x)
     (hxy : OpenAdj ω x y) (hlt : f x < f y) : ∃ z, OpenAdj ω x z ∧ f z < f x := by
   obtain ⟨z, hxz, h⟩ := exists_openAdj_gt_of_laplacian_nonpos (f := -f)
     (by rw [laplacian_neg, Pi.neg_apply]; exact neg_nonpos.2 hL) hxy (by simpa using hlt)
   exact ⟨z, hxz, by simpa using h⟩
 
-/-- **Descending paths.** Let `0 ≤ laplacian ω f` on a finite set `U`, and let the site `z` have
-an open neighbour `y` with `f z < f y`. Then there is a path `q ++ [t]` of open bonds starting at
-`z`, along which `f` is strictly decreasing, whose sites in `q` lie in `U` and whose last site
-`t` lies outside `U`. -/
+/-- **Descending paths.** Let `Δ f ≤ 0` on a finite set `U`, and let the vertex `z` have an open
+neighbor `y` with `f z < f y`. Then there is a path `q ++ [t]` of open bonds starting at `z`, along
+which `f` is strictly decreasing, whose vertices in `q` lie in `U` and whose last vertex `t` lies
+outside `U`. -/
 theorem exists_descending_path (hU : ∀ u ∈ U, 0 ≤ laplacian ω f u) {y z : Site d}
     (hzy : OpenAdj ω z y) (hlt : f z < f y) :
     ∃ (r q : List (Site d)) (t : Site d), q ++ [t] = z :: r ∧ (∀ a ∈ q, a ∈ U) ∧ t ∉ U ∧
@@ -60,7 +48,7 @@ theorem exists_descending_path (hU : ∀ u ∈ U, 0 ≤ laplacian ω f u) {y z :
   | _ n ih =>
   by_cases hz : z ∈ U
   · obtain ⟨z', hzz', hlt'⟩ := exists_openAdj_lt_of_laplacian_nonneg (hU z hz) hzy hlt
-    -- The number of sites of `U` with value at most the current one decreases.
+    -- The number of vertices of `U` with value at most the current one decreases.
     have hcard : #{u ∈ U | f u ≤ f z'} < n := by
       rw [← hn]
       refine card_lt_card ⟨fun u hu => ?_, fun hsub => ?_⟩
@@ -80,7 +68,7 @@ theorem exists_descending_path (hU : ∀ u ∈ U, 0 ≤ laplacian ω f u) {y z :
 /-- **Strictly monotone paths.** Let `f` be harmonic on a finite set `U`, and let `(x, y)` be an
 open bond with `f y < f x`. Then there is a simple path `p` of open bonds that traverses `(x, y)`
 and along which `f` is strictly decreasing, whose two endpoints lie outside `U` and whose other
-sites all lie in `U`. In particular `p` has at most `#U + 2` sites. -/
+vertices all lie in `U`. In particular `p` has at most `#U + 2` vertices. -/
 theorem exists_strictAnti_path (hU : ∀ u ∈ U, laplacian ω f u = 0) {x y : Site d}
     (hxy : OpenAdj ω x y) (hlt : f y < f x) :
     ∃ p : List (Site d), (∃ p₁ p₂, p = p₁ ++ x :: y :: p₂) ∧ p.IsChain (OpenAdj ω) ∧
@@ -114,7 +102,7 @@ theorem exists_strictAnti_path (hU : ∀ u ∈ U, laplacian ω f u = 0) {x y : S
   refine ⟨p, ⟨r₁.reverse, r₂, ?_⟩, hchain _ (hc₁.imp fun a b h => h.symm) hc₂ hxy, hdec, hnodup,
     ?_, t₁, t₂, q₁.reverse ++ q₂, hshape, ht₁, ht₂, hmU⟩
   · simp [hp, hq₁, hq₂]
-  · -- The sites other than the endpoints are distinct sites of `U`.
+  · -- The vertices other than the endpoints are distinct vertices of `U`.
     have hm : (q₁.reverse ++ q₂).Nodup := by
       rw [hshape] at hnodup
       exact ((List.nodup_cons.1 (List.nodup_append.1 hnodup).1).2)

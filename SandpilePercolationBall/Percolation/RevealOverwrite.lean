@@ -6,22 +6,8 @@ import SandpilePercolationBall.Percolation.Basic
 For a configuration `ω`, a finite set of bonds `S` and values `x : S → Bool`, the configuration
 `overwrite ω S x` has the state `x b` at the bonds `b ∈ S` and the state of `ω` elsewhere.
 
-We also record when changing the states of some bonds does not change connectivity: if the
-endpoints of each changed bond are joined by an open path made of bonds which are open in both
-configurations, then the two configurations have the same open clusters. In particular they have
-the same infinite cluster.
-
-## Main definitions
-
-* `overwrite ω S x`: the configuration `ω` with the states of the bonds of `S` replaced by `x`.
-
-## Main statements
-
-* `overwrite_overwrite`, `overwrite_restrict`, `overwrite_eq_of_eqOn`: the algebra of overwriting.
-* `measurable_overwrite`: overwriting is measurable.
-* `reachable_iff_of_bypass`, `cluster_eq_of_bypass`, `infiniteCluster_eq_of_bypass`: changing
-  bonds whose endpoints are joined by an open path of bonds open in both configurations changes
-  no connectivity.
+Changing the states of bonds whose endpoints are joined by an open path of bonds open in both
+configurations does not change the open clusters, hence not the infinite cluster.
 -/
 
 open MeasureTheory
@@ -112,7 +98,7 @@ lemma measurable_overwrite (S : Finset (Bond d)) (x : S → Bool) :
 
 end Overwrite
 
-/-! ### Changing bonds with an open bypass -/
+/-! ### Changing bonds whose endpoints are joined by an open path -/
 
 /-- More open bonds give more edges of the open graph. -/
 lemma openGraph_mono {ω ω' : Config d} (h : ∀ b, ω b = true → ω' b = true) :
@@ -141,7 +127,7 @@ lemma reachable_of_adj_of_bypass (h₂ : ∀ b, ω₀ b = true → ω₂ b = tru
   · exact (key y i hi).symm
 
 /-- Let `ω₁` and `ω₂` agree outside `S`, let the open bonds of `ω₀` be open in `ω₂`, and let the
-endpoints of every bond of `S` be joined by an open path of `ω₀`. Then sites joined by an open
+endpoints of every bond of `S` be joined by an open path of `ω₀`. Then vertices joined by an open
 path of `ω₁` are joined by an open path of `ω₂`. -/
 theorem reachable_of_bypass (h₂ : ∀ b, ω₀ b = true → ω₂ b = true)
     (h₁₂ : ∀ b ∉ S, ω₁ b = ω₂ b) (hS : ∀ b ∈ S, (openGraph ω₀).Reachable b.1 (b.1 + unitVec b.2))
@@ -151,10 +137,9 @@ theorem reachable_of_bypass (h₂ : ∀ b, ω₀ b = true → ω₂ b = true)
   | nil => exact SimpleGraph.Reachable.refl _
   | cons hadj _ ih => exact (reachable_of_adj_of_bypass h₂ h₁₂ hS hadj).trans ih
 
-/-- **Bonds with an open bypass do not matter for connectivity.** Let `ω₁` and `ω₂` agree
-outside `S`, let the open bonds of `ω₀` be open in both, and let the endpoints of every bond of
-`S` be joined by an open path of `ω₀`. Then two sites are joined by an open path of `ω₁` if
-and only if they are joined by an open path of `ω₂`. -/
+/-- Let `ω₁` and `ω₂` agree outside `S`, let the open bonds of `ω₀` be open in both, and let the
+endpoints of every bond of `S` be joined by an open path of `ω₀`. Then two vertices are joined
+by an open path of `ω₁` if and only if they are joined by an open path of `ω₂`. -/
 theorem reachable_iff_of_bypass (h₁ : ∀ b, ω₀ b = true → ω₁ b = true)
     (h₂ : ∀ b, ω₀ b = true → ω₂ b = true) (h₁₂ : ∀ b ∉ S, ω₁ b = ω₂ b)
     (hS : ∀ b ∈ S, (openGraph ω₀).Reachable b.1 (b.1 + unitVec b.2)) (x y : Site d) :

@@ -22,33 +22,18 @@ Integrating against the Haar probability measure of the annihilator `Λ^⊥` of 
 central binomial estimate `4^N ≤ (2N + 1) binom(2N, N)` gives `∫ K_N ≥ (2N + 1)^{-|S|}`.
 
 Away from `0` the kernel is small: if some coordinate of `h` is at distance at least `ε` from `0`
-in `𝕋`, then `K_N(h) ≤ cos^{2N}(π ε)`. Hence, once `N` is so large that `cos^{2N}(π ε)` is at
+in `𝕋`, then `K_N(h) ≤ cos^{2N}(π ε)`. Hence, once `N` is large enough that `cos^{2N}(π ε)` is at
 most half of `∫ K_N`, at least half of the mass of `K_N` lies on the points all of whose
 coordinates are within distance `ε` of `0`.
 
-## Main definitions
-
-* `cosPow N`: the function `t ↦ cos^{2N}(π t)` on `𝕋`.
-* `cosPowCoeff N k = binom(2N, N + k) / 4^N`: its Fourier coefficients, for `|k| ≤ N`.
-* `cosKernel N`: the kernel `h ↦ ∏_x cos^{2N}(π h_x)` on `𝕋^S`.
-* `cosKernelSupport S N`: the box `{n : S → ℤ | ∀ x, |n x| ≤ N}`.
-* `cosKernelCoeff N n = ∏_x cosPowCoeff N (n x)`: the Fourier coefficients of `cosKernel N`.
-
 ## Main statements
 
-* `cos_pow_two_mul_eq_sum`: the binomial expansion of `cos^{2N}(π t)` in characters of `𝕋`.
-* `cosKernel_eq_sum_mFourier`: the expansion of `cosKernel N` in characters of `𝕋^S`.
-* `cosKernelCoeff_nonneg`, `sum_cosKernelCoeff`: the coefficients are nonnegative and sum to `1`.
-* `integral_cosKernel_haarAnnihilator`: `∫ K_N d(haarAnnihilator Λ) = ∑_{n ∈ Λ} c_n`.
 * `integral_cosKernel_haarAnnihilator_ge`: `(2N + 1)^{-|S|} ≤ ∫ K_N d(haarAnnihilator Λ)`.
-* `cosKernel_le_of_le_norm`: `K_N(h) ≤ cos^{2N}(π ε)` if `ε ≤ ‖h x‖` for some `x`.
 * `cosKernel_mass_outside_le`: the integral of `K_N` against a probability measure over the points
   with some coordinate at distance at least `ε` from `0` is at most `cos^{2N}(π ε)`.
-* `eventually_cos_pow_le`: for `0 < ε < 1` and `k : ℕ`, eventually
-  `cos^{2N}(π ε) ≤ (2N + 1)^{-k} / 2`.
-* `integral_cosKernel_haarAnnihilator_le_two_mul_setIntegral`: under the previous condition with
-  `k = |S|`, at least half of `∫ K_N d(haarAnnihilator Λ)` comes from the points all of whose
-  coordinates are at distance less than `ε` from `0`.
+* `integral_cosKernel_haarAnnihilator_le_two_mul_setIntegral`: if
+  `cos^{2N}(π ε) ≤ (2N + 1)^{-|S|} / 2`, at least half of `∫ K_N d(haarAnnihilator Λ)` comes from
+  the points all of whose coordinates are at distance less than `ε` from `0`.
 -/
 
 open MeasureTheory Filter Topology Set UnitAddTorus
@@ -116,8 +101,7 @@ lemma exists_coe_eq_and_abs_eq_norm (r : UnitAddCircle) :
     rw [AddCircle.coe_sub, sub_eq_self]
     exact (AddCircle.coe_eq_zero_iff 1).mpr ⟨round t, by simp⟩
 
-/-- The Fourier coefficients `binom(2N, N + k) / 4^N` of `cos^{2N}(π t)`. Only the values with
-`|k| ≤ N` are meaningful: all sums below run over `-N ≤ k ≤ N`. -/
+/-- The Fourier coefficients `binom(2N, N + k) / 4^N` of `cos^{2N}(π t)`, for `|k| ≤ N`. -/
 noncomputable def cosPowCoeff (N : ℕ) (k : ℤ) : ℝ :=
   ((2 * N).choose ((N : ℤ) + k).toNat : ℝ) / 4 ^ N
 
