@@ -25,18 +25,11 @@ env:
   LANDRUN_REV: "811cfff51ceaf3d9843708aa6d22e9b84ccac8b4"     # Zouuup/landrun
 
 jobs:
-  # The project's own runner holds the four verification tools in SPB_TOOLS, built at the commits
-  # pinned above, and the Lake directory of the CI run.
   comparator:
     name: Comparator over the audit pairs
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: [self-hosted, Linux, X64, spb-suna]
-    timeout-minutes: 720
-    env:
-      LEAN_NUM_THREADS: "2"
-    defaults:
-      run:
-        shell: bash
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -44,20 +37,31 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
-      - name: Use the runner's Lake directory and the pinned Lean toolchain
+      - name: Reclaim runner disk space
+        shell: bash
         run: |
-          test -n "$SPB_RUNNER_CACHE"
-          fingerprint=$(sha256sum lean-toolchain lake-manifest.json | sha256sum | cut -d ' ' -f 1)
-          lake_cache="$SPB_RUNNER_CACHE/lake-$fingerprint"
-          mkdir -p "$lake_cache"
-          rm -rf .lake
-          ln -s "$lake_cache" .lake
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          # The system git of the runner is too old for the partial clones that Lake makes.
-          echo "$SPB_TOOLS/gitbin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell \
+                      /usr/share/swift /usr/local/share/boost || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      # elan retries a failed toolchain download only once; this step retries the pinned release
+      # asset with backoff and checks its SHA-256.
+      - name: Prefetch the pinned Lean toolchain with retries
+        run: python3 scripts/prefetch_toolchain.py
+
+      # The action's own cache of `.lake` is off, as in the CI workflow, and the Mathlib cache is
+      # fetched with retries in the next step.
+      - name: Set up Lean
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
 
       - name: Fetch the Mathlib cache with retries
+        shell: bash
         run: |
           for attempt in 1 2 3 4 5; do
             if lake exe cache get; then exit 0; fi
@@ -66,33 +70,95 @@ jobs:
           done
           exit 1
 
-      - name: Check the pinned verification tools
-        run: |
-          set -euo pipefail
-          T="$SPB_TOOLS"
-          pinned() { test "$(git -C "$1" rev-parse HEAD)" = "$(git -C "$1" rev-parse "$2^{commit}")" || { echo "$1 is not at $2"; exit 1; }; }
-          pinned "$T/comparator" "$COMPARATOR_REV"
-          pinned "$T/lean4export" "$LEAN4EXPORT_REV"
-          pinned "$T/nanoda_lib" "$NANODA_REV"
-          pinned "$T/landrun-src" "$LANDRUN_REV"
-          test "$(cat "$T/lean4export/lean-toolchain")" = "$(cat lean-toolchain)" \
-            || { echo "lean4export toolchain does not match project toolchain"; exit 1; }
-          for f in comparator/.lake/build/bin/comparator lean4export/.lake/build/bin/lean4export \
-                   nanoda_lib/target/release/nanoda_bin bin/landrun; do
-            test -x "$T/$f" || { echo "missing $T/$f"; exit 1; }
-          done
+      # Build artifacts of an earlier run of this workflow, if any; the audit modules are always
+      # rebuilt in a fresh copy of the source tree.
+      - name: Restore build artifacts
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.event.workflow_run.head_sha || github.sha }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
-      # The script checks every comparator.json, checks that the landrun sandbox blocks writes
-      # outside it, rebuilds the audit modules in a fresh copy of the source tree and runs the
-      # comparator on each pair.
+      - name: Restore verification tools
+        id: tools-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/tools
+          key: cmp-tools-${{ env.COMPARATOR_REV }}-${{ env.LEAN4EXPORT_REV }}-${{ env.NANODA_REV }}-${{ env.LANDRUN_REV }}
+
+      - name: Build comparator
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/leanprover/comparator ~/tools/comparator
+          git -C ~/tools/comparator checkout "$COMPARATOR_REV"
+          cd ~/tools/comparator && lake build
+
+      - name: Build lean4export (toolchain-matched)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/leanprover/lean4export ~/tools/lean4export
+          git -C ~/tools/lean4export checkout "$LEAN4EXPORT_REV"
+          test "$(cat ~/tools/lean4export/lean-toolchain)" = "$(cat lean-toolchain)" \
+            || { echo "lean4export toolchain does not match project toolchain"; exit 1; }
+          cd ~/tools/lean4export && lake build
+
+      - name: Set up Go (for landrun)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.24'
+
+      - name: Build landrun (static)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/Zouuup/landrun ~/tools/landrun-src
+          git -C ~/tools/landrun-src checkout "$LANDRUN_REV"
+          mkdir -p ~/tools/bin
+          cd ~/tools/landrun-src && CGO_ENABLED=0 go build -o ~/tools/bin/landrun ./cmd/landrun
+
+      - name: Build nanoda
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          command -v rustup >/dev/null || {
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain none
+            . "$HOME/.cargo/env"
+          }
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install stable --profile minimal
+          git clone https://github.com/ammkrn/nanoda_lib ~/tools/nanoda_lib
+          git -C ~/tools/nanoda_lib checkout "$NANODA_REV"
+          cd ~/tools/nanoda_lib && PATH="$HOME/.cargo/bin:$PATH" cargo +stable build --release
+
+      - name: Save verification tools
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/tools
+          key: cmp-tools-${{ env.COMPARATOR_REV }}-${{ env.LEAN4EXPORT_REV }}-${{ env.NANODA_REV }}-${{ env.LANDRUN_REV }}
+
+      # The runner validates every comparator.json (exactly the three standard axioms, NanoDa
+      # enabled), proves that the landrun sandbox refuses an out-of-sandbox write, builds the
+      # library, rebuilds every audit module in a fresh copy of the source tree, and runs the
+      # comparator on each pair; any missing pair or failure is fatal.
       - name: Run the comparator on every pair
+        shell: bash
         run: |
           set -euo pipefail
-          export COMPARATOR_BIN="$SPB_TOOLS/comparator/.lake/build/bin/comparator"
-          export COMPARATOR_LANDRUN="$SPB_TOOLS/bin/landrun"
-          export COMPARATOR_LEAN4EXPORT="$SPB_TOOLS/lean4export/.lake/build/bin/lean4export"
-          export COMPARATOR_NANODA="$SPB_TOOLS/nanoda_lib/target/release/nanoda_bin"
+          export COMPARATOR_BIN="$HOME/tools/comparator/.lake/build/bin/comparator"
+          export COMPARATOR_LANDRUN="$HOME/tools/bin/landrun"
+          export COMPARATOR_LEAN4EXPORT="$HOME/tools/lean4export/.lake/build/bin/lean4export"
+          export COMPARATOR_NANODA="$HOME/tools/nanoda_lib/target/release/nanoda_bin"
           bash scripts/run_comparators.sh
+
+      # Later runs on the same Lake manifest start from this build.
+      - name: Save build artifacts
+        if: always()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Upload comparator logs
         if: always()
@@ -101,8 +167,3 @@ jobs:
           name: comparator-logs
           path: .lake/comparator-logs/
           if-no-files-found: warn
-
-      # Each fresh copy of the source tree holds a copy of the build.
-      - name: Remove the audit copies
-        if: always()
-        run: rm -rf .lake/comparator-runs
