@@ -108,10 +108,11 @@ end Representation
 /-- **Convergence of the odometer function along a weak limit of the heights.** Let `u n` be the
 odometer function for `n` grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`, and where
 `{w > 0}` is confined to `|X_x| ≤ K`. If along `N j → ∞` the rescaled heights converge weakly to
-a bounded density `σ` with compact support and `∫ σ = 1`, then `IsHeightLimit d a ω o u N σ`. -/
-theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
-    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+a bounded density `σ` with compact support and `∫ σ = 1`, then `IsHeightLimit d a ω o u N σ`.
+Only the Green function input with the conductivity `θ κ` is used. -/
+theorem isHeightLimit_of_tendsto_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < θ) {ω : Config d}
+    (hgreen : HasGreenInput d (θ * κ) ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
       ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n))
     {K : ℝ} (hK : ∀ᶠ n in atTop, ∀ x,
@@ -124,12 +125,12 @@ theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInter
           (heights ω (o (N j)) (N j) (u (N j)) x : ℝ) *
             φ (scaledPosition d (o (N j)) (N j) x))
         atTop (𝓝 (∫ X, φ X * σ X))) :
-    IsHeightLimit d (homogenizedConductivity d p κ) ω o u N σ := by
+    IsHeightLimit d (θ * κ) ω o u N σ := by
   classical
-  set a := homogenizedConductivity d p κ
+  set a := θ * κ
   have ha : 0 < a := mul_pos hθ hκ
   have hd₀ : d ≠ 0 := by omega
-  obtain ⟨CG, C₁, hCG, -, TG, -, hTG, ⟨g₀, hg₀⟩, hasym⟩ := hω.green
+  obtain ⟨CG, C₁, hCG, -, TG, -, hTG, ⟨g₀, hg₀⟩, hasym⟩ := hgreen
   have ho : ∀ᶠ n in atTop, ‖toEuclidean (o n)‖ ≤ C * scale d n := hseq.mono fun n h => h.2.1
   -- the values of `n` where all the hypotheses hold
   set G : ℕ → Prop := fun j => o (N j) ∈ infiniteCluster ω ∧
@@ -268,24 +269,46 @@ theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInter
   rw [e]
   exact (abs_add_le _ _).trans_lt (by linarith)
 
+/-- `isHeightLimit_of_tendsto_of_hasGreenInput` for a good environment, with `θ = θ(p)`. -/
+theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
+    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+    (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
+      ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n))
+    {K : ℝ} (hK : ∀ᶠ n in atTop, ∀ x,
+      0 < (u n x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o n) n (u n) x →
+        ‖scaledPosition d (o n) n x‖ ≤ K)
+    {N : ℕ → ℕ} (hN : Tendsto N atTop atTop) {σ : Space d → ℝ} (hσ : Measurable σ)
+    (hσb : ∃ M, ∀ X, |σ X| ≤ M) (hσc : HasCompactSupport σ) (hσ₁ : ∫ X, σ X = 1)
+    (hweak : ∀ φ : Space d →ᵇ ℝ,
+      Tendsto (fun j => (N j : ℝ)⁻¹ * ∑ᶠ x ∈ infiniteCluster ω,
+          (heights ω (o (N j)) (N j) (u (N j)) x : ℝ) *
+            φ (scaledPosition d (o (N j)) (N j) x))
+        atTop (𝓝 (∫ X, φ X * σ X))) :
+    IsHeightLimit d (homogenizedConductivity d p κ) ω o u N σ :=
+  isHeightLimit_of_tendsto_of_hasGreenInput hd hκ hθ hω.green hseq hK hN hσ hσb hσc hσ₁ hweak
+
 /-! ### Existence of subsequential limits -/
 
 /-- **Subsequential limits of the rescaled sandpile.** Let `u n` be the odometer function for `n`
 grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`. Every strictly increasing sequence
 `ψ` has a further subsequence `ψ ∘ ψ'` along which the rescaled heights converge weakly to a
 density `σ` with `0 ≤ σ ≤ 2 d`, compact support and `∫ σ = 1`, and
-`IsHeightLimit d a ω o u (ψ ∘ ψ') σ` holds, with `a = θ(p) κ`. -/
-theorem IsGoodEnvironment.exists_isHeightLimit (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
-    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+`IsHeightLimit d a ω o u (ψ ∘ ψ') σ` holds, with `a = θ κ`.
+Only the Green function input with the conductivity `θ κ` and the density input with the
+density `θ` are used. -/
+theorem exists_isHeightLimit_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < θ) {ω : Config d}
+    (hgreen : HasGreenInput d (θ * κ) ω) (hdensity : HasDensityInput d θ ω)
+    {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
       ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n))
     {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
     ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∃ σ : Space d → ℝ, Measurable σ ∧ (∀ X, 0 ≤ σ X) ∧
       (∀ X, σ X ≤ 2 * d) ∧ HasCompactSupport σ ∧ ∫ X, σ X = 1 ∧
-      IsHeightLimit d (homogenizedConductivity d p κ) ω o u (ψ ∘ ψ') σ := by
+      IsHeightLimit d (θ * κ) ω o u (ψ ∘ ψ') σ := by
   have hd₀ : d ≠ 0 := by omega
-  obtain ⟨K, hK⟩ := hω.confinement hd hκ hθ hseq
+  obtain ⟨K, hK⟩ := confinement_of_hasGreenInput hd hκ hθ hgreen hdensity hseq
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (hseq.and (hK.and (eventually_gt_atTop 0)))
   -- the shifted sequence `χ`, along which all the hypotheses hold
   set χ : ℕ → ℕ := fun k => ψ (k + n₀)
@@ -323,9 +346,22 @@ theorem IsGoodEnvironment.exists_isHeightLimit (hd : 2 ≤ d) {p : unitInterval}
     integral_eq_of_tendsto_scaledPairing_one (l := l) (z := fun k => o (χ k)) (f := f) hψ''
       hσlim hm
   refine ⟨fun j => ψ'' j + n₀, hψ''.add_const n₀, σ, hσm, hσ₀, hσM, hσc, hσ₁, ?_⟩
-  refine hω.isHeightLimit_of_tendsto hd hκ hθ hseq hK (hψ.comp (hψ''.add_const n₀)).tendsto_atTop
-    hσm ⟨2 * d, fun X => abs_le.2 ⟨by linarith [hσ₀ X, (by positivity : (0 : ℝ) ≤ 2 * d)],
+  refine isHeightLimit_of_tendsto_of_hasGreenInput hd hκ hθ hgreen hseq hK
+    (hψ.comp (hψ''.add_const n₀)).tendsto_atTop hσm
+    ⟨2 * d, fun X => abs_le.2 ⟨by linarith [hσ₀ X, (by positivity : (0 : ℝ) ≤ 2 * d)],
       hσM X⟩⟩ hσc hσ₁ fun φ => ?_
   exact (hσlim φ).congr fun j => hpair (ψ'' j) φ
+
+/-- `exists_isHeightLimit_of_hasGreenInput` for a good environment, with `θ = θ(p)`. -/
+theorem IsGoodEnvironment.exists_isHeightLimit (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
+    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+    (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
+      ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n))
+    {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
+    ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∃ σ : Space d → ℝ, Measurable σ ∧ (∀ X, 0 ≤ σ X) ∧
+      (∀ X, σ X ≤ 2 * d) ∧ HasCompactSupport σ ∧ ∫ X, σ X = 1 ∧
+      IsHeightLimit d (homogenizedConductivity d p κ) ω o u (ψ ∘ ψ') σ :=
+  exists_isHeightLimit_of_hasGreenInput hd hκ hθ hω.green hω.density hseq hψ
 
 end SandpileBall

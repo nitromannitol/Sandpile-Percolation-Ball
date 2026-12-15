@@ -36,8 +36,8 @@ import sys
 
 root, destination = map(pathlib.Path, sys.argv[1:])
 audit = root / 'SandpileBallAudit'
-# Theorem 1.1, the main theorem.
-required = {'Ball'}
+# Theorem 1.1, the main theorem, and Theorem 1.2 along subsequences.
+required = {'Ball', 'Zd'}
 paths = sorted(audit.glob('*/comparator.json'))
 missing = required - {p.parent.name for p in paths}
 if missing:

@@ -1,5 +1,5 @@
 import SandpilePercolationBall.Main.Statement
-import SandpilePercolationBall.Continuum.ProfileLemmas
+import SandpilePercolationBall.Continuum.ProfileGreen
 import SandpilePercolationBall.Percolation.Laplacian
 
 /-!

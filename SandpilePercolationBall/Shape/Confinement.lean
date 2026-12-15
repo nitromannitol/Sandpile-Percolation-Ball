@@ -146,10 +146,13 @@ theorem tendsto_log_floor_rpow_pow_div {l : ℕ → ℝ} (hl : Tendsto l atTop a
 /-- **The contradiction at scale `l`.** Let `u k` be odometer functions for `N k` grains at
 sources `o k ∈ V`, and let `x k` maximize `|x - o k|` over the vertices with `w x > 0`, with
 `l k = |x k - o k|`. If `|o k| ≤ C l k`, `l k → ∞` and `N k / l_k^d → 0`, then we reach a
-contradiction. -/
-theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
-    (hω : IsGoodEnvironment d p κ lam ω) {o x : ℕ → Site d} {N : ℕ → ℕ}
+contradiction.
+Only the Green function input with the conductivity `θ κ` and the density input with the
+density `θ` are used. -/
+theorem false_of_forall_dist_le_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < θ) {ω : Config d}
+    (hgreen : HasGreenInput d (θ * κ) ω) (hdensity : HasDensityInput d θ ω)
+    {o x : ℕ → Site d} {N : ℕ → ℕ}
     {u : ℕ → Site d → ℕ} {C : ℝ} (ho : ∀ k, o k ∈ infiniteCluster ω)
     (hu : ∀ k, IsOdometer ω (o k) (N k) (u k))
     (hoC : ∀ k, ‖toEuclidean (o k)‖ ≤ C * dist (toEuclidean (x k)) (toEuclidean (o k)))
@@ -160,10 +163,10 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
     (hN : Tendsto (fun k => (N k : ℝ) / dist (toEuclidean (x k)) (toEuclidean (o k)) ^ d)
       atTop (𝓝 0)) : False := by
   set l : ℕ → ℝ := fun k => dist (toEuclidean (x k)) (toEuclidean (o k))
-  set a := homogenizedConductivity d p κ
+  set a := θ * κ
   have ha : 0 < a := mul_pos hθ hκ
-  obtain ⟨c, hc, hgrowth⟩ := hω.growth hd hκ hθ
-  obtain ⟨CG, C₁, hCG, -, TG, -, hTG, ⟨g, hg⟩, hasym⟩ := hω.green
+  obtain ⟨c, hc, hgrowth⟩ := growth_of_hasGreenInput hd hκ hθ hgreen hdensity
+  obtain ⟨CG, C₁, hCG, -, TG, -, hTG, ⟨g, hg⟩, hasym⟩ := hgreen
   have hasym' : HasGreenAsymptotics d a CG ω g TG := hasym g hg
   set L : ℕ → ℕ := fun k => ⌊l k⌋₊ with hL_def
   have hL : Tendsto L atTop atTop := tendsto_nat_floor_atTop.comp hl
@@ -341,14 +344,32 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
   obtain ⟨_, h⟩ := hev.exists
   exact h
 
+/-- `false_of_forall_dist_le_of_hasGreenInput` for a good environment, with `θ = θ(p)`. -/
+theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
+    (hω : IsGoodEnvironment d p κ lam ω) {o x : ℕ → Site d} {N : ℕ → ℕ}
+    {u : ℕ → Site d → ℕ} {C : ℝ} (ho : ∀ k, o k ∈ infiniteCluster ω)
+    (hu : ∀ k, IsOdometer ω (o k) (N k) (u k))
+    (hoC : ∀ k, ‖toEuclidean (o k)‖ ≤ C * dist (toEuclidean (x k)) (toEuclidean (o k)))
+    (hx : ∀ k, 0 < (u k (x k) : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o k) (N k) (u k) (x k))
+    (hmax : ∀ k y, 0 < (u k y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o k) (N k) (u k) y →
+      dist (toEuclidean y) (toEuclidean (o k)) ≤ dist (toEuclidean (x k)) (toEuclidean (o k)))
+    (hl : Tendsto (fun k => dist (toEuclidean (x k)) (toEuclidean (o k))) atTop atTop)
+    (hN : Tendsto (fun k => (N k : ℝ) / dist (toEuclidean (x k)) (toEuclidean (o k)) ^ d)
+      atTop (𝓝 0)) : False :=
+  false_of_forall_dist_le_of_hasGreenInput hd hκ hθ hω.green hω.density ho hu hoC hx hmax hl hN
+
 /-! ### Confinement -/
 
 /-- **Confinement (4.4).** There is `K` such that for all large `n`, every vertex `x` with
 `w x > 0`, `w = u n + (2 d + 1)⁻¹ η`, has `|X_x| = |x - o n| / R ≤ K`. Here `u n` is the odometer
-function for `n` grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`. -/
-theorem IsGoodEnvironment.confinement (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
-    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
-    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+function for `n` grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`.
+Only the Green function input with the conductivity `θ κ` and the density input with the
+density `θ` are used. -/
+theorem confinement_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < θ) {ω : Config d}
+    (hgreen : HasGreenInput d (θ * κ) ω) (hdensity : HasDensityInput d θ ω)
+    {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
       ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n)) :
     ∃ K : ℝ, ∀ᶠ n in atTop, ∀ x,
@@ -402,7 +423,8 @@ theorem IsGoodEnvironment.confinement (hd : 2 ≤ d) {p : unitInterval} {κ lam 
       _ ≤ scale d (φ k) / dist (toEuclidean (x k)) (toEuclidean (o (φ k))) :=
           pow_le_of_le_one hq₀ (hq.trans hq₁) (by omega)
       _ ≤ 1 / ((k : ℝ) + 1) := hq
-  refine hω.false_of_forall_dist_le hd hκ hθ (o := fun k => o (φ k)) (N := φ)
+  refine false_of_forall_dist_le_of_hasGreenInput hd hκ hθ hgreen hdensity
+    (o := fun k => o (φ k)) (N := φ)
     (u := fun k => u (φ k)) (C := |C|) hoV hu (fun k => ?_) hx hmax hl hN
   calc ‖toEuclidean (o (φ k))‖ ≤ C * scale d (φ k) := hoC k
     _ ≤ |C| * scale d (φ k) := mul_le_mul_of_nonneg_right (le_abs_self C) (hR₀ k).le
@@ -410,5 +432,16 @@ theorem IsGoodEnvironment.confinement (hd : 2 ≤ d) {p : unitInterval} {κ lam 
         refine mul_le_mul_of_nonneg_left ((le_mul_of_one_le_left (hR₀ k).le ?_).trans (hlR k))
           (abs_nonneg C)
         linarith [k.cast_nonneg (α := ℝ)]
+
+/-- `confinement_of_hasGreenInput` for a good environment, with `θ = θ(p)`. -/
+theorem IsGoodEnvironment.confinement (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
+    (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
+    (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
+    (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
+      ‖toEuclidean (o n)‖ ≤ C * scale d n ∧ IsOdometer ω (o n) n (u n)) :
+    ∃ K : ℝ, ∀ᶠ n in atTop, ∀ x,
+      0 < (u n x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o n) n (u n) x →
+        ‖scaledPosition d (o n) n x‖ ≤ K :=
+  confinement_of_hasGreenInput hd hκ hθ hω.green hω.density hseq
 
 end SandpileBall

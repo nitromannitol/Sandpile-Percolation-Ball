@@ -28,8 +28,11 @@ stated it explicitly as a conjecture. The right half of the animation shows a cl
 `p = 0.7`; the orange circles have the same area as the sandpiles.
 
 **This repository proves Theorem 1.1 in Lean 4**, with no `sorry` and only the standard axioms. The
-results of other papers that its proof uses are proved here too. Theorem 1.2 is proved in the paper
-and is not formalized.
+results of other papers that its proof uses are proved here too. It also proves Theorem 1.2 along
+subsequences: every subsequential limit of the rescaled sandpile on `ℤ^d` has flat pieces of
+boundary at the `2d` points where it meets the coordinate axes, so it is not a ball, and no
+subsequence of the rescaled toppled sets converges to a ball. The convergence of the whole
+sequence, which the paper takes from Pegden and Smart, is not formalized.
 
 > Ahmed Bou-Rabee, [*The sandpile on the supercritical percolation cluster*](paper/main.pdf).
 
@@ -81,6 +84,18 @@ library proves that each exists and is unique. `IsHomogenizedDiffusivity d p κ`
 says that `κ > 0` and that the random walk on `V` satisfies the central limit theorem with
 generator `κΔ`.
 
+Theorem 1.2 along subsequences is `SandpileBall.sandpileZdStatement` in
+[`Zd/Theorem.lean`](SandpilePercolationBall/Zd/Theorem.lean), and its statement is
+`SandpileZdStatement` in [`Zd/Statement.lean`](SandpilePercolationBall/Zd/Statement.lean). Its
+only hypothesis is `2 ≤ d`. Start with `n` grains at the origin of `ℤ^d` and rescale by
+`n^{1/d}`. Every subsequence of the rescaled odometer functions has a further subsequence that
+converges locally uniformly off the origin. Along every such subsequence, with limit `U` and
+`K` the closure of `{U > 0}`, the rescaled set of toppled sites and the rescaled set of sites with
+grains converge to `K` in the Hausdorff distance, and `U` equals `(2d − 1) t₊² / 2` near each of
+the `2d` points where `K` meets the coordinate axes, where `t` is the depth below the supporting
+hyperplane. So `K` is not a Euclidean ball, and no subsequence of the rescaled toppled sets
+converges to a closed Euclidean ball.
+
 ## The proof
 
 The proof has three parts:
@@ -109,18 +124,19 @@ modules described [below](#copied-code).
 
 ## Checking the proofs
 
-- **No `sorry`.** The library has none. The comparator challenge has one, in place of the proof of
+- **No `sorry`.** The library has none. Each comparator challenge has one, in place of the proof of
   its theorem, and the matching solution supplies the proof.
 - **Standard axioms only.** [`SandpileBallAudit/Axioms.lean`](SandpileBallAudit/Axioms.lean) prints
-  the axioms of Theorem 1.1 and fails on any axiom other than `propext`, `Classical.choice` and
-  `Quot.sound`.
+  the axioms of Theorem 1.1 and of Theorem 1.2 along subsequences, and fails on any axiom other
+  than `propext`, `Classical.choice` and `Quot.sound`.
 - **Independent check of the statement.**
   [`SandpileBallAudit/Ball/Challenge.lean`](SandpileBallAudit/Ball/Challenge.lean) imports only
   Mathlib and restates Theorem 1.1 with every definition it uses, and
   [`Solution.lean`](SandpileBallAudit/Ball/Solution.lean) proves it from the library.
   [leanprover/comparator](https://github.com/leanprover/comparator) checks that the two statements
   agree and that only the standard axioms are used, and it checks the proof again with an
-  independent implementation of the Lean kernel.
+  independent implementation of the Lean kernel. [`SandpileBallAudit/Zd/`](SandpileBallAudit/Zd/)
+  is the same pair for Theorem 1.2 along subsequences.
 
 On every push to `main`, the CI workflow builds the library, fails on any warning and checks the
 axioms. The comparator then runs on the commit that CI built.
@@ -133,8 +149,8 @@ Install [elan](https://github.com/leanprover/elan). The toolchain is pinned in
 ```bash
 lake exe cache get                          # prebuilt Mathlib
 lake build                                  # the library and the copied modules it uses
-lake build SandpileBallAudit                # the comparator pair and the axiom report
-lake env lean SandpileBallAudit/Axioms.lean # the axioms of Theorem 1.1
+lake build SandpileBallAudit                # the comparator pairs and the axiom report
+lake env lean SandpileBallAudit/Axioms.lean # the axioms of the two theorems
 ```
 
 The copied modules have no prebuilt cache, so the first build compiles them too.
@@ -157,9 +173,10 @@ SandpilePercolationBall/
   Lifts/                      harmonic functions on the cluster close to harmonic polynomials
   LocalDensity/               the local density theorem
   Shape/                      the estimates on the cluster and the shape theorem
+  Zd/                         Theorem 1.2 along subsequences: the sandpile on ℤ^d
   Combinatorics/, LinearAlgebra/, Probability/
                               lemmas on counting, linear algebra and probability
-SandpileBallAudit/            the axiom report and the comparator pair
+SandpileBallAudit/            the axiom report and the comparator pairs
 vendor/                       modules copied from three other formalizations
 paper/                        the paper and the code of its figure
 ```

@@ -2,6 +2,7 @@ import SandpilePercolationBall.Main.Theorem
 import SandpilePercolationBall.LocalDensity.Theorem
 import SandpilePercolationBall.Walk.FullLattice
 import SandpilePercolationBall.Continuum.ProfileLemmas
+import SandpilePercolationBall.Continuum.ProfileGreen
 import SandpilePercolationBall.Green.Normalized
 import SandpilePercolationBall.Percolation.Uniqueness
 import SandpilePercolationBall.LinearAlgebra.Sparsification
@@ -183,3 +184,16 @@ import SandpilePercolationBall.Walk.DiffusivityOfHeatKernel
 import SandpilePercolationBall.Green.GreenFromHeatKernel
 import SandpilePercolationBall.Green.HeatKernelHolds
 import SandpilePercolationBall.Green.GreenFunction
+import SandpilePercolationBall.Zd.Basic
+import SandpilePercolationBall.Zd.Comparison
+import SandpilePercolationBall.Zd.Concavity
+import SandpilePercolationBall.Zd.Inputs
+import SandpilePercolationBall.Zd.Limit
+import SandpilePercolationBall.Zd.Monotone
+import SandpilePercolationBall.Zd.Statement
+import SandpilePercolationBall.Zd.Hausdorff
+import SandpilePercolationBall.Zd.Depth
+import SandpilePercolationBall.Zd.Slope
+import SandpilePercolationBall.Zd.Quad
+import SandpilePercolationBall.Zd.Pole
+import SandpilePercolationBall.Zd.Theorem

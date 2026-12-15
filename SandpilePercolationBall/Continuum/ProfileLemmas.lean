@@ -1,12 +1,12 @@
-import SandpilePercolationBall.Main.Statement
+import SandpilePercolationBall.Continuum.Profile
 
 /-!
 # Elementary properties of the limiting profile
 
 For a conductivity `a > 0` and a density `ρ > 0`: the volume of the unit ball is
-`ω_d = π^{d/2} / Γ(d/2 + 1)`, the homogenized Green function `ḡ` of Dario and Gu is `Γ(|x|)` for
-`a = θ κ`, the radius `b` satisfies `ω_d ρ b^d = 1`, the function `U - Γ` is continuous on `ℝ^d`,
-and for `d ≥ 2` the profile `U` is positive on `0 < |X| < b` and nonnegative away from the origin.
+`ω_d = π^{d/2} / Γ(d/2 + 1)`, the radius `b` satisfies `ω_d ρ b^d = 1`, the function `U - Γ` is
+continuous on `ℝ^d`, and for `d ≥ 2` the profile `U` is positive on `0 < |X| < b` and nonnegative
+away from the origin.
 
 The positivity of `U` inside the ball is reduced, with `t = |X| / b ∈ (0, 1)`, to the elementary
 inequalities `log (t²) < t² - 1` and `1 + x ≤ exp x`.
@@ -66,23 +66,6 @@ theorem natCast_mul_sub_two_mul_unitBallVolume (hd₀ : d ≠ 0) (hd₂ : d ≠ 
   · simp [hG]
   · field_simp
     ring
-
-/-! ### The homogenized Green function -/
-
-/-- The homogenized Green function `ḡ` of Dario–Gu, with diffusivity `2κ` on a cluster of
-density `θ`, is the fundamental solution `Γ(|x|)` for the conductivity `a = θ κ`. -/
-theorem homogenizedGreen_eq_fundamentalSolution (d : ℕ) (p : unitInterval) (κ : ℝ)
-    (x : Space d) :
-    homogenizedGreen d p κ x = fundamentalSolution d (homogenizedConductivity d p κ) ‖x‖ := by
-  unfold homogenizedGreen fundamentalSolution homogenizedConductivity
-  split_ifs with h₂
-  · ring
-  · rcases eq_or_ne d 0 with rfl | h₀
-    · have hG : Gamma (-1) = 0 := by simpa using Gamma_neg_nat_eq_zero 1
-      simp [hG]
-    · rw [natCast_mul_sub_two_mul_unitBallVolume h₀ h₂]
-      simp only [div_eq_mul_inv, mul_inv, inv_inv]
-      ring
 
 /-! ### The radius of the ball -/
 
