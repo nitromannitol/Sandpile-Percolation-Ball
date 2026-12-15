@@ -3,16 +3,34 @@
 [![CI](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/workflows/build.yml)
 [![Comparator audit](https://img.shields.io/badge/Comparator_audit-running-yellow)](https://github.com/nitromannitol/Sandpile-Percolation-Ball/actions/runs/49438220862)
 
-A Lean 4 formalization of Theorem 1.1 of the paper
+<p align="center">
+  <img src="docs/sandpile.gif" width="760"
+       alt="The sandpile on Z² (left) and on a percolation cluster with p = 0.7 (right), as the number of grains grows">
+</p>
+
+Drop `n` grains of sand on one site of the lattice `ℤ^d`. Any site with at least as many grains as
+neighbors topples, sending one grain to each neighbor, and this repeats until every site is stable.
+What shape does the sand fill?
+
+**On `ℤ^d` it is not a ball.** Pegden and Smart proved that the rescaled sandpile has a scaling
+limit. The limit shape has flat pieces of boundary where it meets the coordinate axes, so it is not
+a Euclidean ball in any dimension `d ≥ 2`. Kalinin proved this for `d = 2`, and Theorem 1.2 of the
+paper proves it for every `d ≥ 2`. The left half of the animation shows `ℤ²`.
+
+**On a percolation cluster it is a ball.** Delete each bond of `ℤ^d` independently with probability
+`1 − p`, and run the same sandpile on the infinite cluster that remains, where a site topples once it
+has at least as many grains as open bonds. Theorem 1.1 of the paper: for every `d ≥ 2` and every
+`p` between the critical probability `p_c(d)` and `1`, the sand fills a Euclidean ball as `n → ∞`,
+with a deterministic density. This was conjectured by Bou-Rabee, Cooperman and Dario. The right half of
+the animation shows a cluster with `p = 0.7`; the orange circles have the same area as the sandpiles.
+
+**This repository proves Theorem 1.1 in Lean 4**, with no `sorry` and only the standard axioms. The
+results of other papers that its proof uses are proved here too. Theorem 1.2 is proved in the paper
+and is not formalized.
 
 > Ahmed Bou-Rabee, [*The sandpile on the supercritical percolation cluster*](paper/main.pdf).
 
-Place `n` grains of sand at one vertex of the infinite cluster of supercritical bond percolation on
-`ℤ^d`, and let the sandpile topple until it is stable. Almost surely, as `n → ∞`, the set of vertices
-that toppled, scaled down by `n^{1/d}`, converges to a Euclidean ball. Lean proves this theorem, and
-the results of other papers that its proof uses, with no hypothesis beyond the setting of the paper.
-
-## The theorem
+## The theorem in detail
 
 Fix `d ≥ 2` and `p_c(d) < p < 1`. Each bond of `ℤ^d` is open independently with probability `p`,
 and `V` is the infinite open cluster, which is unique almost surely. Let `deg(x)` be the number of
