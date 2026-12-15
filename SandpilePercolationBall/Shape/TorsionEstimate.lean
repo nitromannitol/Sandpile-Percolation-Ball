@@ -2,29 +2,22 @@ import SandpilePercolationBall.Shape.TorsionEstimateSequence
 import SandpilePercolationBall.Shape.Environment
 
 /-!
-# The torsion estimate in a good environment
+# The torsion estimate
 
-Display (torsion) of the linear estimates: in a good environment, the torsion function of a ball
-`D = clusterBall ω y r` of the infinite cluster `V` (the zero exterior solution of `L τ = 1` on
-`D`) is close to the continuum torsion function of the ball for the homogenized operator
-`-κ Δ`:
-`|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²` for all `x ∈ V`,
-uniformly over the centers `y` in boxes of radius `l^{C₀}` and the radii `r` between
-`(log l)^{C₂}` and `l^{C₀}`, for all large `l`.
+A form of Lemma 2.7 and (2.10). For a good configuration, the torsion function `τ_D` of
+`D = clusterBall ω y r`, the set `V ∩ B_r(y)`, satisfies
+`|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²` for all `x ∈ V`, uniformly over the centers `y`
+in boxes of radius `l^{C₀}` and the radii `r` between `(log l)^{C₂}` and `l^{C₀}`, for all large
+`l`.
 
-The exponent `C₂` only depends on the exponents `C₁` of the polylogarithmic bounds on the
-thresholds of the Green function and density inputs: `C₂ = d C₁ + C₁' + 1`. The sites of `D`
-lie in a box of radius `l^{C₀ + 1}`, so their Green thresholds are at most `τ = (log l)^{C₁}`,
-and `τ^d / r ≤ (log l)^{-(C₁' + 1)} → 0`; the density threshold at the center is at most
+The exponent `C₂ = d C₁ + C₁' + 1` depends on the exponents `C₁` and `C₁'` of the polylogarithmic
+bounds for the minimal scales of Lemmas 2.3 and 2.1. The vertices of `D` lie in a box of radius
+`l^{C₀ + 1}`, so their minimal scales for Lemma 2.3 are at most `t = (log l)^{C₁}`, and
+`t^d / r ≤ (log l)^{-(C₁' + 1)} → 0`. The minimal scale of Lemma 2.1 at the center is at most
 `(log l)^{C₁'} ≤ r`.
 
-The proof is by contradiction along a sequence `l_k → ∞` of counterexamples, to which the
-sequential estimate `eventually_abs_torsion_clusterBall_sub_le` applies.
-
-## Main statements
-
-* `torsion_estimate_of_hasGreenInput`: under the Green function and density inputs.
-* `IsGoodEnvironment.torsion_estimate`: in a good environment.
+The proof is by contradiction along a sequence `l_k → ∞` of counterexamples, to which
+`eventually_abs_torsion_clusterBall_sub_le` applies.
 -/
 
 open Filter Topology
@@ -45,8 +38,7 @@ private lemma two_mul_rpow_le_rpow_add_one {L C₀ : ℝ} (hL : 2 ≤ L) :
   rw [Real.rpow_add_one (by positivity : L ≠ 0), mul_comm]
   exact mul_le_mul_of_nonneg_left hL (Real.rpow_nonneg (by positivity) _)
 
-/-- The ratio of a Green threshold bound `(t^{C₁})^d` to a radius `r ≥ t^{d C₁ + C₁' + 1}` is
-at most `t^{-(C₁' + 1)}`, for `t ≥ 1`. -/
+/-- For `t ≥ 1` and `r ≥ t^{d C₁ + C₁' + 1}`, we have `(t^{C₁})^d / r ≤ t^{-(C₁' + 1)}`. -/
 private lemma rpow_pow_div_le {t r C₁ C₁' : ℝ} (ht : 1 ≤ t)
     (hr : t ^ (d * C₁ + C₁' + 1) ≤ r) : (t ^ C₁) ^ d / r ≤ t ^ (-(C₁' + 1)) := by
   have ht₀ : 0 < t := zero_lt_one.trans_le ht
@@ -61,11 +53,9 @@ private lemma rpow_pow_div_le {t r C₁ C₁' : ℝ} (ht : 1 ≤ t)
         congr 1
         ring
 
-/-- **The torsion estimate.** Let `d ≥ 2`, `κ, θ > 0`, and let `ω` satisfy the Green function
-input with the conductivity `θ κ` and the density input with the density `θ`. There is an exponent
-`C₂ > 0` such that for every `C₀` and `ε > 0`, for all large `l`, every site `y` with
-`|y|_∞ ≤ l^{C₀}`, every radius `r` with `(log l)^{C₂} ≤ r ≤ l^{C₀}` and every site `x` of the
-infinite cluster,
+/-- **The torsion estimate.** Suppose that `ω` satisfies the Green function input for `θ κ` and the
+density input for `θ`. There is `C₂ > 0` such that for every `C₀` and `ε > 0`, all large `l`,
+every `y` with `|y|_∞ ≤ l^{C₀}`, every `r` with `(log l)^{C₂} ≤ r ≤ l^{C₀}` and every `x ∈ V`,
 `|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²`, where `τ_D` is the torsion function of
 `D = clusterBall ω y r`. -/
 theorem torsion_estimate_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ} (hκ : 0 < κ) (hθ : 0 < θ)
@@ -93,7 +83,7 @@ theorem torsion_estimate_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ} (hκ : 0 
   have hlogL : Tendsto (fun k => Real.log (L k)) atTop atTop := Real.tendsto_log_atTop.comp hL
   have hr : Tendsto r atTop atTop :=
     tendsto_atTop_mono hr₁ ((tendsto_rpow_atTop (by positivity : 0 < C₂)).comp hlogL)
-  -- the Green thresholds at the sites of the balls
+  -- the minimal scales of the Green function on the balls
   set τ : ℕ → ℝ := fun k => Real.log (L k) ^ C₁ with hτ_def
   have hτ : Tendsto (fun k => τ k ^ d / r k) atTop (𝓝 0) := by
     have hlim := (tendsto_rpow_neg_atTop (by positivity : 0 < C₁' + 1)).comp hlogL
@@ -115,7 +105,7 @@ theorem torsion_estimate_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ} (hκ : 0 
     have h₆ := hr₂ k
     simp only [hL_def] at h₄
     linarith
-  -- the density thresholds at the centers
+  -- the minimal scales of the density at the centers
   have hdensk : ∀ᶠ k in atTop, HasDensityAt ω θ 2 (densityConstant d 2) (y k) (r k) := by
     filter_upwards [hφ.tendsto_atTop.eventually (hTD C₀), hlogL.eventually_ge_atTop 1]
       with k hk hk₁
@@ -129,10 +119,9 @@ theorem torsion_estimate_of_hasGreenInput (hd : 2 ≤ d) {θ κ : ℝ} (hκ : 0 
   obtain ⟨k, hk⟩ := hmain.exists
   exact absurd (hk (x k) (hx k)) (not_le.2 (hxε k))
 
-/-- **The torsion estimate in a good environment.** Let `d ≥ 2`, `κ > 0`, `θ = θ(p) > 0`, and let
-`ω` be a good environment. There is an exponent `C₂ > 0` such that for every `C₀` and `ε > 0`,
-for all large `l`, every site `y` with `|y|_∞ ≤ l^{C₀}`, every radius `r` with
-`(log l)^{C₂} ≤ r ≤ l^{C₀}` and every site `x` of the infinite cluster,
+/-- **The torsion estimate for a good configuration.** There is `C₂ > 0` such that for every `C₀`
+and `ε > 0`, all large `l`, every `y` with `|y|_∞ ≤ l^{C₀}`, every `r` with
+`(log l)^{C₂} ≤ r ≤ l^{C₀}` and every `x ∈ V`,
 `|τ_D(x) - max(0, r² - |x - y|²) / (2 d κ)| ≤ ε r²`, where `τ_D` is the torsion function of
 `D = clusterBall ω y r`. -/
 theorem IsGoodEnvironment.torsion_estimate (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}

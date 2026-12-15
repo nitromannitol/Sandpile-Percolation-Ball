@@ -4,27 +4,20 @@ import SandpilePercolationBall.Shape.IdentifyLimitGrowth
 /-!
 # Identification of the height limit
 
-Identification step of Section 1. Along a subsequence, the rescaled heights converge weakly to a
-density `σ` with `0 ≤ σ ≤ 2 d` and compact support, and the rescaled odometer converges to the
-candidate profile `U = Γ - Γ ⋆ σ` (`IsHeightLimit`). In a good environment, under confinement
-of the sites with `w = u + (2 d + 1)⁻¹ s > 0` and density of the rescaled cluster, the limit is
-identified: `σ = ρ 1_{B_b}` almost everywhere and `U` is the explicit profile
-`odometerProfile d a ρ` away from the origin, where `a = θ κ`, `ρ = θ lam` and `b` is the radius
-of the ball of volume `1 / ρ`.
+Section 4.3. Along a subsequence, the rescaled heights converge weakly to `σ dX` with
+`0 ≤ σ ≤ 2 d` and compact support, and `R^{-2} u` converges to `Ū = Γ - Γ ⋆ σ` away from the
+origin (`IsHeightLimit`). For a good configuration, under confinement and density of `V`, we have
+`σ = ρ 1_{B_b}` almost everywhere and `Ū = U` away from the origin, where `U` is
+`odometerProfile d a ρ` of (1.2), `a = θ κ`, `ρ = θ lam`, and `b` is the radius of the ball of
+volume `1 / ρ`.
 
-Where the source argues with interior Sobolev regularity of `U`, the identification here is the
-comparison theorem for the obstacle problem `candidateProfile_eq_odometerProfile`, whose four
-hypotheses are supplied as follows.
-
-1. `U ≥ 0` off the origin: `IsHeightLimit.candidateProfile_nonneg`.
-2. `U` vanishes outside a bounded set: `IsHeightLimit.isBounded_support_candidateProfile`.
-3. `σ = ρ` almost everywhere on `{U > 0} \ {0}`, from the local density theorem:
-   `IsGoodEnvironment.ae_eq_of_candidateProfile_pos`.
-4. Nondegeneracy, from the growth estimate: `IsGoodEnvironment.exists_nondegenerate`.
-
-## Main statement
-
-* `IsGoodEnvironment.identify_heightLimit`.
+The proof applies the uniqueness for the obstacle problem (4.6),
+`candidateProfile_eq_odometerProfile`. Its hypotheses are that `Ū ≥ 0`
+(`IsHeightLimit.candidateProfile_nonneg`), that `Ū` vanishes outside a bounded set
+(`IsHeightLimit.isBounded_support_candidateProfile`), that `σ = ρ` almost everywhere on
+`{Ū > 0} \ {0}` by Theorem 3.3 (`IsGoodEnvironment.ae_eq_of_candidateProfile_pos`), and that `Ū`
+grows quadratically near the support of `σ` by a form of Lemma 4.2
+(`IsGoodEnvironment.exists_nondegenerate`).
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -33,14 +26,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Identification of the height limit.** Let `ω` be a good environment, `a = θ κ` and
-`ρ = θ lam`. Let the sources `o n` lie in the infinite cluster with `|o n| ≤ C R`, and let `u n`
-be the odometers. Suppose that eventually every site with `u + (2 d + 1)⁻¹ s > 0` has rescaled
-position of norm at most `K` (confinement), and that the rescaled cluster is eventually
-`δ`-dense in every ball. Then any height limit `σ` along a subsequence `N`, with
-`0 ≤ σ ≤ 2 d` measurable and compactly supported, equals `ρ 1_{B_b}` almost everywhere, and the
-candidate profile `Γ - Γ ⋆ σ` is the explicit profile `odometerProfile d a ρ` away from the
-origin. -/
+/-- **Identification of the height limit.** Suppose that confinement holds and that `V` is dense
+at scale `R`. Then every height limit `σ` along a subsequence satisfies `σ = ρ 1_{B_b}` almost
+everywhere, and `Ū = Γ - Γ ⋆ σ` equals `odometerProfile d a ρ` away from the origin. -/
 theorem IsGoodEnvironment.identify_heightLimit (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ}
     (hκ : 0 < κ) (hlam : 0 < lam) (hθ : 0 < percolationProbability d p)
     (hρ : ρ = percolationProbability d p * lam) {ω : Config d}

@@ -2,35 +2,24 @@ import SandpilePercolationBall.Shape.Conclusions
 import SandpilePercolationBall.Shape.GrowthEstimate
 
 /-!
-# The Hausdorff limits and the shape theorem from the subsequential limits
+# The Hausdorff limits and the shape theorem
 
-This file completes the deduction of the shape theorem (end of Section 1 of the source) from
-three statements about the sequence of sandpiles started from `n` grains at sources `o n`:
+The proof of Theorem 1.1 in Section 4.4. Let `u` be the odometer function and `η` the stabilization
+of the sandpile with `n` grains at a source `o n`, let `w = u + (2 d + 1)⁻¹ η`, and let
+`X_x = (x - o n) / R`. Three statements are assumed:
 
-* **confinement**: for some `K`, eventually every site with `w > 0`, `w = u + (2 d + 1)⁻¹ s`,
-  has `|X_x| ≤ K`;
-* **density of the cluster**: for all `K` and `δ > 0`, eventually every point of the closed ball
-  of radius `K` lies within `δ` of a scaled cluster site;
-* **subsequential limits**: every extraction has a further extraction along which the rescaled
-  sandpile has the height limit `ρ 1_{B_b}` (`IsHeightLimit`).
+* confinement (4.4): for some `K`, eventually every vertex with `w > 0` has `|X_x| ≤ K`;
+* density of `V`: for all `K` and `δ > 0`, eventually every point of the closed ball of radius `K`
+  lies within `δ` of some `X_x` with `x ∈ V`;
+* subsequential limits: every subsequence has a further subsequence along which the rescaled
+  heights converge weakly to `ρ 1_{B_b}` (`IsHeightLimit`).
 
-## Main statements
-
-* `eventually_norm_le_of_add_pos`: the growth estimate excludes even one site with `w > 0`
-  beyond any fixed outer margin `b + ε`. Indeed, the growth estimate
-  (`IsGoodEnvironment.growth`) gives a site `y` within `ε R / 2` with `w(y) ≥ c (ε R / 2)²`,
-  while on the compact annulus `b + ε / 2 ≤ |X| ≤ K` the profile `U` vanishes and
-  `R^{-2} u → U` uniformly.
-* `eventually_exists_pos_dist_le`: by inner firing and the density of the cluster, every point
-  of `B̄_b` is eventually within `ε` of a scaled fired site.
-* `tendsto_hausdorffEDist_fired`, `tendsto_hausdorffEDist_occupied`: the scaled sets of fired
-  and of occupied sites converge to `B̄_b` in Hausdorff distance. For the occupied sites we use
-  that every fired site is within one lattice step of an occupied site
-  (`IsOdometer.exists_heights_pos_of_pos`).
-* `shape_of_heightLimits`: the conclusions of `shape_of_isGoodEnvironment` for one sequence of
-  sources and odometers, from confinement, density and subsequential limits along it.
-* `shape_of_isGoodEnvironment_of_heightLimits`: the conclusion of `shape_of_isGoodEnvironment`,
-  from confinement, density and subsequential limits along every admissible sequence.
+By a form of Lemma 4.2, no vertex with `w > 0` lies beyond `|X_x| = b + ε`, since there
+`R^{-2} u → U = 0` (`eventually_norm_le_of_add_pos`). Every point of `B̄_b` is eventually close to a
+vertex that topples (`eventually_exists_pos_dist_le`). This gives the Hausdorff convergence of the
+toppled vertices and of the vertices with `η > 0` to `B̄_b` (`tendsto_hausdorffEDist_fired`,
+`tendsto_hausdorffEDist_occupied`), and the shape theorem `shape_of_isGoodEnvironment`
+(`shape_of_heightLimits`, `shape_of_isGoodEnvironment_of_heightLimits`).
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction Metric Set
@@ -52,8 +41,7 @@ section Odometer
 
 variable {ω : Config d} {o : Site d} {n : ℕ} {u : Site d → ℕ} {x : Site d}
 
-/-- When the source lies in the infinite cluster, every site with `w > 0`,
-`w = u + (2 d + 1)⁻¹ s`, lies in the infinite cluster. -/
+/-- If `o ∈ V`, every vertex with `w > 0`, `w = u + (2 d + 1)⁻¹ η`, lies in `V`. -/
 theorem IsOdometer.mem_infiniteCluster_of_add_pos (hu : IsOdometer ω o n u)
     (ho : o ∈ infiniteCluster ω)
     (hw : 0 < (u x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u x) : x ∈ infiniteCluster ω := by
@@ -61,7 +49,7 @@ theorem IsOdometer.mem_infiniteCluster_of_add_pos (hu : IsOdometer ω o n u)
   rw [hu.eq_zero_of_notMem_infiniteCluster hx, hu.heights_eq_zero_of_notMem ho hx] at hw
   simp at hw
 
-/-- On the infinite cluster, the final heights are at most `2 d`, so `(2 d + 1)⁻¹ s ≤ 1`. -/
+/-- On `V` the stabilization is at most `2 d`, so `(2 d + 1)⁻¹ η ≤ 1`. -/
 theorem IsOdometer.inv_mul_heights_le_one (hu : IsOdometer ω o n u)
     (hx : x ∈ infiniteCluster ω) : (2 * d + 1 : ℝ)⁻¹ * heights ω o n u x ≤ 1 := by
   have h₁ := hu.heights_lt_degree hx
@@ -81,9 +69,8 @@ section Outer
 variable {p : unitInterval} {κ lam ρ : ℝ} {ω : Config d} {o : ℕ → Site d}
   {u : ℕ → Site d → ℕ}
 
-/-- **No mass beyond the ball.** In a good environment, under confinement and with height limits
-`ρ 1_{B_b}` along subsequences of every extraction, for every `ε > 0`, eventually every site with
-`w > 0`, `w = u + (2 d + 1)⁻¹ s`, has `|X_x| ≤ b + ε`. -/
+/-- **No grains beyond the ball.** For every `ε > 0`, eventually every vertex with `w > 0`,
+`w = u + (2 d + 1)⁻¹ η`, has `|X_x| ≤ b + ε`. -/
 theorem eventually_norm_le_of_add_pos (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < ρ)
     (hθ : 0 < percolationProbability d p) (hω : IsGoodEnvironment d p κ lam ω) {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
@@ -156,7 +143,7 @@ theorem eventually_norm_le_of_add_pos (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < �
     rw [hdist]
     calc ε * l ≤ ε * R := mul_le_mul_of_nonneg_left hl₁ hε.le
       _ ≤ ‖scaledPosition d (o n) n x‖ * R := mul_le_mul_of_nonneg_right (by linarith) hR.le
-  -- growth gives a site `y` near `x` with a large value of `w`
+  -- growth gives a vertex `y` near `x` with a large value of `w`
   obtain ⟨y, hyx, hwy⟩ := hgr (o n) n (u n) hu x hcoord hel hwx
   have hwy0 : 0 < (u n y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o n) n (u n) y := by
     have : 0 < c * (ε * l) ^ 2 := by positivity
@@ -194,16 +181,14 @@ theorem eventually_norm_le_of_add_pos (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < �
 
 end Outer
 
-/-! ### Inner density of the fired sites -/
+/-! ### Inner density of the toppled vertices -/
 
 section Inner
 
 variable {a ρ : ℝ} {ω : Config d} {o : ℕ → Site d} {u : ℕ → Site d → ℕ}
 
-/-- **Inner density of the fired sites.** Under the hypotheses of
-`eventually_pos_of_norm_lt_of_forall_subseq`, if the scaled cluster is eventually `δ`-dense in
-every ball, then for every `ε > 0`, eventually every point of `B̄_b` lies within `ε` of the
-scaled position of a fired site. -/
+/-- **Inner density of the toppled vertices.** For every `ε > 0`, eventually every point of `B̄_b`
+lies within `ε` of the scaled position of a vertex that topples. -/
 theorem eventually_exists_pos_dist_le (hd : 2 ≤ d) (ha : 0 < a) (hρ : 0 < ρ)
     (hgreen : HasGreenInput d a ω) {C : ℝ}
     (ho : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧ ‖toEuclidean (o n)‖ ≤ C * scale d n)
@@ -244,8 +229,8 @@ section Hausdorff
 variable {p : unitInterval} {κ lam ρ : ℝ} {ω : Config d} {o : ℕ → Site d}
   {u : ℕ → Site d → ℕ}
 
-/-- **The fired sites fill the ball.** The scaled positions of the fired sites converge to `B̄_b`
-in Hausdorff distance. -/
+/-- **The toppled vertices fill the ball.** The scaled positions of the vertices that topple
+converge to `B̄_b` in Hausdorff distance. -/
 theorem tendsto_hausdorffEDist_fired (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < ρ)
     (hθ : 0 < percolationProbability d p) (hω : IsGoodEnvironment d p κ lam ω) {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
@@ -275,8 +260,8 @@ theorem tendsto_hausdorffEDist_fired (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < ρ
     obtain ⟨x, hx, hux, hxY⟩ := hn Y hY
     exact ⟨_, ⟨x, ⟨hx, hux⟩, rfl⟩, hxY⟩
 
-/-- **The occupied sites fill the ball.** The scaled positions of the sites carrying a grain at
-the end converge to `B̄_b` in Hausdorff distance. -/
+/-- **The vertices with grains fill the ball.** The scaled positions of the vertices with
+`η > 0` converge to `B̄_b` in Hausdorff distance. -/
 theorem tendsto_hausdorffEDist_occupied (hd : 2 ≤ d) (hκ : 0 < κ) (hρ : 0 < ρ)
     (hθ : 0 < percolationProbability d p) (hω : IsGoodEnvironment d p κ lam ω) {C : ℝ}
     (hseq : ∀ᶠ n in atTop, o n ∈ infiniteCluster ω ∧
@@ -322,11 +307,9 @@ end Hausdorff
 
 /-! ### The shape theorem -/
 
-/-- **The shape theorem from confinement, density and subsequential limits.** In a good
-environment, let `o n` be sources in the infinite cluster with `|o n| ≤ C R` and odometers `u n`.
-Suppose that the sites with `w > 0` stay in a fixed scaled ball (confinement), that the scaled
-cluster is eventually `δ`-dense in every ball, and that every extraction has a further extraction
-along which the rescaled sandpile has the height limit `ρ 1_{B_b}`. Then all the conclusions of
+/-- **The shape theorem from confinement, density and subsequential limits.** Let `o n` be sources
+in `V` with `|o n| ≤ C R` and odometer functions `u n`. Suppose that confinement, the density of `V`
+and the subsequential limits `ρ 1_{B_b}` hold. Then all the conclusions of
 `shape_of_isGoodEnvironment` hold for this sequence. -/
 theorem shape_of_heightLimits (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ}
     (hκ : 0 < κ) (hlam : 0 < lam) (hθ : 0 < percolationProbability d p)
@@ -371,9 +354,8 @@ theorem shape_of_heightLimits (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ
     fun K hK hK0 ε hε =>
       eventually_abs_sub_odometerProfile_lt_of_forall_subseq hd ha hρ' hsub hK hK0 hε⟩
 
-/-- **The shape theorem in a good environment, from confinement, density and subsequential
-limits.** If confinement, the density of the scaled cluster and the subsequential height limits
-`ρ 1_{B_b}` hold along every admissible sequence of sources and odometers, then the conclusion of
+/-- **The shape theorem from confinement, density and subsequential limits.** If these three
+statements hold along every admissible sequence of sources and odometer functions, then
 `shape_of_isGoodEnvironment` holds. -/
 theorem shape_of_isGoodEnvironment_of_heightLimits (hd : 2 ≤ d) {p : unitInterval}
     {κ lam ρ : ℝ} (hκ : 0 < κ) (hlam : 0 < lam) (hθ : 0 < percolationProbability d p)

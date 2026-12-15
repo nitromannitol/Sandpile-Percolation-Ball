@@ -5,18 +5,11 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 /-!
 # The limiting density from two weak equations
 
-In the shape theorem the limiting profile `U` satisfies two weak equations on an open set `O`:
-`a ΔU = σ` (from the limiting heights `σ`) and `κ ΔU = lam` (from the local density theorem),
-with `a = θ κ`. Comparing them identifies the density: `σ = θ lam` almost everywhere on `O`.
-
-* `IsOpen.ae_eq_const_of_forall_integral_mul_eq`: if `∫ σ φ = c ∫ φ` for every test function
-  `φ` supported in `O`, then `σ = c` almost everywhere on `O`.
-* `ae_eq_mul_of_integral_mul_laplacian_eq`: the identification from the two weak equations.
-* `IsWeakPoissonSolution.ae_eq_mul`: the same, with the second equation in the form
-  `IsWeakPoissonSolution κ lam (-U) O`.
-* `IsWeakPoissonSolution.ae_eq_mul_of_candidateProfile`: the same for the candidate profile
-  `U = Γ - Γ ⋆ σ`, whose weak equation `a ΔU = σ - δ₀` carries a Dirac mass at the origin; the
-  conclusion holds on all of `O`, whether or not `O` contains the origin.
+On an open set `O`, the profile satisfies `a ΔU = σ`, from the limit of the heights, and
+`κ ΔU = lam`, from Theorem 3.3, with `a = θ κ`. Comparing them gives `σ = θ lam` almost everywhere
+on `O` (`IsWeakPoissonSolution.ae_eq_mul`). For `Ū = Γ - Γ ⋆ σ`, the equation is
+`a ΔŪ = σ - δ₀`, with a Dirac mass at the origin, and the conclusion holds on all of `O`
+(`IsWeakPoissonSolution.ae_eq_mul_of_candidateProfile`).
 -/
 
 open MeasureTheory Laplacian Set
@@ -62,9 +55,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [IsLocallyFiniteMeasure μ]
   {O : Set E} {σ : E → ℝ}
 
-/-- **Density from two weak equations.** Let `a = θ κ`. If `a ΔU = σ` and `κ ΔU = lam` weakly on
-the open set `O`, i.e. `∫ U a Δφ = ∫ σ φ` and `∫ U κ Δφ = lam ∫ φ` for every smooth `φ` with
-compact support in `O`, then `σ = θ lam` almost everywhere on `O`. -/
+/-- **Density from two weak equations.** Let `a = θ κ`. If `a ΔU = σ` and `κ ΔU = lam` weakly on the
+open set `O`, then `σ = θ lam` almost everywhere on `O`. -/
 theorem ae_eq_mul_of_integral_mul_laplacian_eq (hO : IsOpen O) (hσ : LocallyIntegrableOn σ O μ)
     {U : E → ℝ} {a κ θ lam : ℝ} (ha : a = θ * κ)
     (hU : ∀ φ : E → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) φ → HasCompactSupport φ →
@@ -118,9 +110,9 @@ theorem IsWeakPoissonSolution.ae_eq_mul (hW : IsWeakPoissonSolution κ lam (fun 
     ∀ᵐ X, X ∈ O → σ X = θ * lam :=
   ae_eq_mul_of_integral_mul_laplacian_eq hO hσ ha hU (isWeakPoissonSolution_neg_iff.mp hW)
 
-/-- **Density of a candidate profile.** Let `σ` be bounded, measurable and compactly supported,
-`a = θ κ > 0`, and `U = Γ - Γ ⋆ σ` the candidate profile, which solves `a ΔU = σ - δ₀` weakly.
-If `-κ Δ(-U) = lam` weakly on the open set `O`, then `σ = θ lam` almost everywhere on `O`. -/
+/-- **Density of `Ū`.** Let `σ` be bounded, measurable and compactly supported, let `a = θ κ > 0`,
+and let `Ū = Γ - Γ ⋆ σ`, which solves `a ΔŪ = σ - δ₀` weakly. If `-κ Δ(-Ū) = lam` weakly on the
+open set `O`, then `σ = θ lam` almost everywhere on `O`. -/
 theorem IsWeakPoissonSolution.ae_eq_mul_of_candidateProfile {a θ : ℝ} {σ : Space d → ℝ}
     (hW : IsWeakPoissonSolution κ lam (fun X => -candidateProfile d a σ X) O) (hO : IsOpen O)
     (hd : 2 ≤ d) (ha : 0 < a) (haθ : a = θ * κ) (hσ : Measurable σ)

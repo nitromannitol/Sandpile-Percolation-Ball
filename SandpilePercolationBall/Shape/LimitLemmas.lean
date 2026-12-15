@@ -5,21 +5,19 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
-# General limit lemmas for the shape theorem
+# General limit lemmas
 
-This file collects three general facts used when passing to the limit in the shape theorem.
+Facts used when passing to subsequential limits in Section 4.
 
-* **Subsequence principle.** A property holds eventually along `ℕ` as soon as every strictly
-  increasing extraction has a further extraction along which it holds eventually
-  (`eventually_atTop_of_forall_subseq`); likewise for convergence along any filter
-  (`tendsto_atTop_of_forall_subseq`).
-* **Hausdorff convergence.** `hausdorffEDist (A n) B → 0` if and only if, for every `ε > 0`,
-  eventually every point of `A n` is `ε`-close to `B` and every point of `B` is `ε`-close to
-  `A n` (`tendsto_hausdorffEDist_zero_iff`). For a closed ball `B = B̄(c, b)` in a real normed
-  space the first condition reads `A n ⊆ B̄(c, b + ε)` (`tendsto_hausdorffEDist_closedBall_iff`).
-* **Support of a density.** For a nonnegative locally integrable density `σ` on a proper metric
-  space, almost every point where `σ > 0` sees positive mass in every ball around it
-  (`ae_setIntegral_ball_pos`).
+* A property holds eventually along `ℕ` if every strictly increasing subsequence has a further
+  subsequence along which it holds eventually (`eventually_atTop_of_forall_subseq`), and likewise
+  for convergence (`tendsto_atTop_of_forall_subseq`).
+* `hausdorffEDist (A n) B → 0` if and only if, for every `ε > 0`, eventually every point of `A n`
+  is `ε`-close to `B` and every point of `B` is `ε`-close to `A n`
+  (`tendsto_hausdorffEDist_zero_iff`). For a closed ball `B = B̄(c, b)` the first condition reads
+  `A n ⊆ B̄(c, b + ε)` (`tendsto_hausdorffEDist_closedBall_iff`).
+* For a nonnegative locally integrable density `σ`, almost every point where `σ > 0` sees
+  positive mass in every ball around it (`ae_setIntegral_ball_pos`).
 -/
 
 open MeasureTheory Filter Topology Metric Set
@@ -32,8 +30,8 @@ section Subsequence
 
 variable {α : Type*}
 
-/-- A property holds eventually along `ℕ` if it holds somewhere along every strictly
-increasing extraction. -/
+/-- A property holds eventually along `ℕ` if it holds somewhere along every strictly increasing
+subsequence. -/
 theorem eventually_atTop_of_forall_strictMono_exists {P : ℕ → Prop}
     (h : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∃ n, P (ψ n)) : ∀ᶠ n in atTop, P n := by
   by_contra hP
@@ -41,9 +39,9 @@ theorem eventually_atTop_of_forall_strictMono_exists {P : ℕ → Prop}
   obtain ⟨n, hn⟩ := h ψ hψ
   exact hψP n hn
 
-/-- **Subsequence principle for eventual properties.** If every strictly increasing extraction
-`ψ` has a further strictly increasing extraction `ψ'` along which `P` holds eventually, then `P`
-holds eventually. -/
+/-- **Subsequence principle for eventual properties.** If every strictly increasing sequence `ψ`
+has a strictly increasing `ψ'` such that `P` holds eventually along `ψ ∘ ψ'`, then `P` holds
+eventually. -/
 theorem eventually_atTop_of_forall_subseq {P : ℕ → Prop}
     (h : ∀ ψ : ℕ → ℕ, StrictMono ψ →
       ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ᶠ j in atTop, P (ψ (ψ' j))) :
@@ -54,8 +52,7 @@ theorem eventually_atTop_of_forall_subseq {P : ℕ → Prop}
   exact ⟨ψ' j, hj⟩
 
 /-- **Subsequence principle for convergence.** A sequence converges along a filter `f` if every
-strictly increasing extraction `ψ` has a further strictly increasing extraction `ψ'` along
-which it converges along `f`. -/
+subsequence has a further subsequence along which it converges along `f`. -/
 theorem tendsto_atTop_of_forall_subseq {x : ℕ → α} {f : Filter α}
     (h : ∀ ψ : ℕ → ℕ, StrictMono ψ →
       ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ Tendsto (fun j => x (ψ (ψ' j))) atTop f) :

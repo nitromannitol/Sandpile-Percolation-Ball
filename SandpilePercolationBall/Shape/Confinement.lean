@@ -6,30 +6,19 @@ import SandpilePercolationBall.Green.PotentialLimit
 /-!
 # Confinement of the sandpile
 
-Let `u n` be the odometer of the sandpile started from `n` grains at a site `o n` of the infinite
-cluster, with `|o n| ≤ C R`, `R = n^{1/d}`, final heights `s` and `w = u + (2 d + 1)⁻¹ s`. The
-confinement step of Section 1 of the source shows that the set `{w > 0}` stays within a bounded
-scaled distance of the source: there is `K` with `|x - o n| ≤ K R` whenever `w x > 0`, for all
-large `n` (`IsGoodEnvironment.confinement`).
+Let `u n` be the odometer function and `η` the stabilization of the sandpile with `n` grains at a
+vertex `o n ∈ V` with `|o n| ≤ C R`, `R = n^{1/d}`, and let `w = u + (2 d + 1)⁻¹ η`. Equation (4.4)
+says that the set `{w > 0}` lies within distance `K R` of `o n` for some `K` and all large `n`
+(`IsGoodEnvironment.confinement`).
 
-The proof is by contradiction. Otherwise, along a subsequence, the farthest point `x` with
-`w x > 0` lies at a distance `l` from the source with `l / R → ∞`. At the scale `l`, display
-`(conv)` of the source reads
-`l^{-2} u(y) = (n / l^d) l^{d-2} g_l(y, o) - l^{-2} ∑_z g_l(y, z) s(z)`.
-The charges `s` are bounded by `2 d`, carried by sites within distance `l` of the source, and have
-total scaled mass `n / l^d → 0`, so they converge weakly to `0`; by the convergence of scaled
-Green potentials the second term tends to zero uniformly at sites within distance `l` of the
-source. By the far-field bound the pole term `l^{d-2} g_l(y, o)` stays bounded for
-`|y - o| ≥ l / 2`, so the first term tends to zero there as well. On the other hand, the growth
-estimate at the farthest point gives a site `y` with `l / 2 ≤ |y - o| ≤ l` and
-`w y ≥ c ⌊l⌋²`, so `l^{-2} u(y)` stays bounded below, a contradiction
+The proof is by contradiction, as in Section 4.2. Suppose that the farthest vertex with `w > 0` is
+at distance `l` from the source, with `l / R → ∞` along a subsequence. A form of Lemma 4.2 gives a
+vertex `y` with `l / 2 ≤ |y - o| ≤ l` and `w y ≥ c l²`, so `l^{-2} u(y)` is bounded below. On the
+other hand, the scaled form of (4.1) reads
+`l^{-2} u(y) = (n / l^d) l^{d-2} g_l(y, o) - l^{-2} ∑_z g_l(y, z) η(z)`. The term
+`l^{d-2} g_l(y, o)` is bounded for `|y - o| ≥ l / 2` by (2.4), and `n / l^d → 0`. The second term
+tends to zero by Lemma 2.6, since `0 ≤ η ≤ 2 d` and `∑ η = n`. This contradicts the lower bound
 (`IsGoodEnvironment.false_of_forall_dist_le`).
-
-## Main statements
-
-* `IsOdometer.exists_forall_dist_le`: the farthest point with `w > 0`.
-* `IsGoodEnvironment.false_of_forall_dist_le`: the contradiction at scale `l`.
-* `IsGoodEnvironment.confinement`: confinement.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -38,13 +27,13 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Final heights and the positive set of `w` -/
+/-! ### The stabilization and the positive set of `w` -/
 
 section Odometer
 
 variable {ω : Config d} {o : Site d} {n : ℕ} {u : Site d → ℕ}
 
-/-- The final heights are at most `2 d` when the source lies in the infinite cluster. -/
+/-- On `V` the stabilization is at most `2 d` if `o ∈ V`. -/
 theorem IsOdometer.heights_le_two_mul (hu : IsOdometer ω o n u) (ho : o ∈ infiniteCluster ω)
     (y : Site d) : (heights ω o n u y : ℝ) ≤ 2 * d := by
   by_cases hy : y ∈ infiniteCluster ω
@@ -55,13 +44,13 @@ theorem IsOdometer.heights_le_two_mul (hu : IsOdometer ω o n u) (ho : o ∈ inf
   · rw [hu.heights_eq_zero_of_notMem ho hy, Int.cast_zero]
     positivity
 
-/-- The final heights lie between `0` and `2 d` when the source lies in the infinite cluster. -/
+/-- On `V` the stabilization lies between `0` and `2 d` if `o ∈ V`. -/
 theorem IsOdometer.abs_heights_le (hu : IsOdometer ω o n u) (ho : o ∈ infiniteCluster ω)
     (y : Site d) : |(heights ω o n u y : ℝ)| ≤ 2 * d := by
   rw [abs_of_nonneg (by exact_mod_cast hu.heights_nonneg y)]
   exact hu.heights_le_two_mul ho y
 
-/-- A nonzero final height makes `w = u + (2 d + 1)⁻¹ s` positive. -/
+/-- Where the stabilization is nonzero, `w = u + (2 d + 1)⁻¹ η` is positive. -/
 theorem IsOdometer.pos_of_heights_ne_zero (hu : IsOdometer ω o n u) {y : Site d}
     (hy : heights ω o n u y ≠ 0) :
     0 < (u y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u y := by
@@ -69,14 +58,13 @@ theorem IsOdometer.pos_of_heights_ne_zero (hu : IsOdometer ω o n u) {y : Site d
     exact_mod_cast lt_of_le_of_ne (hu.heights_nonneg y) (Ne.symm hy)
   exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (mul_pos (by positivity) h₁)
 
-/-- A fired site makes `w = u + (2 d + 1)⁻¹ s` positive. -/
+/-- Where a vertex topples, `w = u + (2 d + 1)⁻¹ η` is positive. -/
 theorem IsOdometer.pos_of_pos (hu : IsOdometer ω o n u) {y : Site d} (hy : 0 < u y) :
     0 < (u y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u y := by
   have h₁ : (0 : ℝ) ≤ heights ω o n u y := by exact_mod_cast hu.heights_nonneg y
   exact add_pos_of_pos_of_nonneg (by exact_mod_cast hy) (mul_nonneg (by positivity) h₁)
 
-/-- The sites where `w = u + (2 d + 1)⁻¹ s` is positive lie in the infinite cluster, when the
-source does. -/
+/-- If `o ∈ V`, the vertices where `w = u + (2 d + 1)⁻¹ η` is positive lie in `V`. -/
 theorem IsOdometer.mem_infiniteCluster_of_pos_add (hu : IsOdometer ω o n u)
     (ho : o ∈ infiniteCluster ω) {y : Site d}
     (hy : 0 < (u y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u y) : y ∈ infiniteCluster ω := by
@@ -86,9 +74,8 @@ theorem IsOdometer.mem_infiniteCluster_of_pos_add (hu : IsOdometer ω o n u)
     rw [hs, Int.cast_zero, mul_zero, add_zero] at hy
     exact huy (by exact_mod_cast hy)
 
-/-- **The farthest point.** If `w = u + (2 d + 1)⁻¹ s` is positive at `x₀`, there is a site `x`
-with `w x > 0`, at least as far from the source as `x₀`, and at least as far from the source as
-every site `y` with `w y > 0`: the set `{w > 0}` is finite. -/
+/-- **The farthest vertex.** If `w = u + (2 d + 1)⁻¹ η` is positive at `x₀`, there is a vertex `x`
+with `w x > 0` that is at least as far from the source as `x₀` and as every `y` with `w y > 0`. -/
 theorem IsOdometer.exists_forall_dist_le (hu : IsOdometer ω o n u) {x₀ : Site d}
     (hx₀ : 0 < (u x₀ : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u x₀) :
     ∃ x, 0 < (u x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u x ∧
@@ -108,7 +95,7 @@ theorem IsOdometer.exists_forall_dist_le (hu : IsOdometer ω o n u) {x₀ : Site
     Set.exists_max_image S (fun y => dist (toEuclidean y) (toEuclidean o)) hS ⟨x₀, hx₀⟩
   exact ⟨x, hx, hmax x₀ hx₀, fun y hy => hmax y hy⟩
 
-/-- Sums against the final heights of test values bounded by `B` are at most `n B`. -/
+/-- A sum of the stabilization against test values bounded by `B` is at most `n B`. -/
 theorem IsOdometer.abs_finsum_heights_mul_le (hu : IsOdometer ω o n u) {F : Site d → ℝ}
     {B : ℝ} (hF : ∀ y, |F y| ≤ B) :
     |∑ᶠ y, (heights ω o n u y : ℝ) * F y| ≤ n * B := by
@@ -132,7 +119,7 @@ theorem IsOdometer.abs_finsum_heights_mul_le (hu : IsOdometer ω o n u) {F : Sit
 
 end Odometer
 
-/-! ### Thresholds at scale `l` -/
+/-! ### Minimal scales at scale `l` -/
 
 /-- `((log ⌊l⌋)^{C₁})^d / l → 0` as `l → ∞`. -/
 theorem tendsto_log_floor_rpow_pow_div {l : ℕ → ℝ} (hl : Tendsto l atTop atTop) (C₁ : ℝ) :
@@ -156,11 +143,10 @@ theorem tendsto_log_floor_rpow_pow_div {l : ℕ → ℝ} (hl : Tendsto l atTop a
 
 /-! ### The contradiction at the scale of the farthest point -/
 
-/-- **The contradiction at scale `l`.** Let `d ≥ 2`, `κ > 0`, `θ(p) > 0`, and let `ω` be a good
-environment. Let `u k` be odometers of sandpiles started from `N k` grains at sources `o k` of the
-infinite cluster, `w = u + (2 d + 1)⁻¹ s`, and let `x k` be sites with `w (x k) > 0` and at
-maximal distance `l k = |x k - o k|` from the source among the sites with `w > 0`. If
-`|o k| ≤ C l k`, `l k → ∞` and `N k / l_k^d → 0`, we reach a contradiction. -/
+/-- **The contradiction at scale `l`.** Let `u k` be odometer functions for `N k` grains at
+sources `o k ∈ V`, and let `x k` maximize `|x - o k|` over the vertices with `w x > 0`, with
+`l k = |x k - o k|`. If `|o k| ≤ C l k`, `l k → ∞` and `N k / l_k^d → 0`, then we reach a
+contradiction. -/
 theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {o x : ℕ → Site d} {N : ℕ → ℕ}
@@ -183,7 +169,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
   have hL : Tendsto L atTop atTop := tendsto_nat_floor_atTop.comp hl
   set Cb : ℝ := 2 * (|C| + 1) with hCb_def
   set τ : ℕ → ℝ := fun k => Real.log (L k) ^ C₁
-  -- the sites within distance `l` of the source lie in the boxes of radii `Cb L` and `L²`
+  -- the vertices within distance `l` of `o` lie in the boxes of radii `Cb L` and `L²`
   have hbox : ∀ᶠ k in atTop, ∀ y, dist (toEuclidean y) (toEuclidean (o k)) ≤ l k →
       ∀ i, |(y i : ℝ)| ≤ Cb * L k ∧ |(y i : ℝ)| ≤ (L k : ℝ) ^ (2 : ℝ) := by
     filter_upwards [hl.eventually_ge_atTop 1,
@@ -208,7 +194,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
     refine ⟨h₅, ?_⟩
     rw [Real.rpow_two, sq]
     exact h₅.trans (mul_le_mul_of_nonneg_right hkC' (by positivity))
-  -- Green thresholds near the source
+  -- minimal scales near the source
   have hT : ∀ᶠ k in atTop, ∀ y, dist (toEuclidean y) (toEuclidean (o k)) ≤ l k → TG y ≤ τ k := by
     filter_upwards [hL.eventually (hTG 2), hbox] with k hk hbk y hy
     exact hk y fun i => (hbk y hy i).2
@@ -258,7 +244,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
     hfsupp hfT (σ := (0 : Space d → ℝ)) measurable_const
     ⟨0, fun Y => by rw [Pi.zero_apply, abs_zero]⟩ HasCompactSupport.zero hweak 1
     (ε := c / 32) (by positivity)
-  -- the pole term is bounded at distance at least `l / 2`
+  -- the term `l^{d-2} g_l(y, o)` is bounded at distance at least `l / 2`
   have hfarlim : Tendsto (fun k => CG * ((1 / 2 : ℝ) ^ (2 - (d : ℝ)) *
       (1 / 2 * l k) ^ (-(1 / 2 : ℝ)))) atTop (𝓝 0) := by
     have := ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp
@@ -281,7 +267,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
     have hL₁ : (1 : ℝ) ≤ L k := by exact_mod_cast Nat.floor_pos.2 hl₁
     have hLl : (L k : ℝ) ≤ l k := Nat.floor_le hl₀.le
     have hlL : l k < L k + 1 := Nat.lt_floor_add_one _
-    -- growth at the farthest point
+    -- growth (a form of Lemma 4.2) at the farthest vertex
     obtain ⟨y, hyx, hyw⟩ := hkG (o k) (N k) (u k) (hu k) (x k)
       (fun i => (hkbox (x k) le_rfl i).1) (by rw [one_mul]; exact hLl) (hx k)
     rw [one_mul] at hyx hyw
@@ -305,7 +291,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
       have := mul_le_mul_of_nonneg_left hLsq hc.le
       have e : c * (l k / 2) ^ 2 = c * l k ^ 2 / 4 := by ring
       linarith
-    -- the representation at scale `l`
+    -- the scaled form of (4.1)
     have hrep := (hu k).natCast_eq hd hg (ho k) (l k) hyV
     have h0 : newtonPotential d a (0 : Space d → ℝ)
         ((l k)⁻¹ • (toEuclidean y - toEuclidean (o k))) = 0 := by
@@ -314,7 +300,7 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
     rw [h0, sub_zero] at hQ'
     have hQ : |(l k)⁻¹ ^ 2 * ∑ᶠ z, shiftedGreen d a (l k) g y z *
         (heights ω (o k) (N k) (u k) z : ℝ)| ≤ c / 32 := hQ'
-    -- the pole term
+    -- the term `g_l(y, o)`
     have hTo : TG (o k) ≤ dist (toEuclidean y) (toEuclidean (o k)) :=
       (hkT (o k) (by rw [dist_self]; exact hl₀.le)).trans (hkτ.trans hyo')
     have hfar := hasym'.abs_rpow_mul_shiftedGreen_sub_le_of_le_dist hd hCG.le (ho k) hyV hTo
@@ -357,11 +343,9 @@ theorem IsGoodEnvironment.false_of_forall_dist_le (hd : 2 ≤ d) {p : unitInterv
 
 /-! ### Confinement -/
 
-/-- **Confinement.** Let `d ≥ 2`, `κ > 0`, `θ(p) > 0`, and let `ω` be a good environment. Let
-`u n` be the odometer of the sandpile started from `n` grains at `o n`, where eventually `o n`
-lies in the infinite cluster and `|o n| ≤ C R`, `R = n^{1/d}`. Then there is `K` such that, for
-all large `n`, every site `x` with `w x > 0`, `w = u n + (2 d + 1)⁻¹ s`, has scaled position
-`|X_x| = |x - o n| / R ≤ K`. -/
+/-- **Confinement (4.4).** There is `K` such that for all large `n`, every vertex `x` with
+`w x > 0`, `w = u n + (2 d + 1)⁻¹ η`, has `|X_x| = |x - o n| / R ≤ K`. Here `u n` is the odometer
+function for `n` grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`. -/
 theorem IsGoodEnvironment.confinement (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}

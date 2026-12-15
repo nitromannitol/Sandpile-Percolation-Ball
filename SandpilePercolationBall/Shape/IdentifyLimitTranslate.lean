@@ -3,13 +3,10 @@ import SandpilePercolationBall.LocalDensity.Statement
 /-!
 # Translation of weak solutions
 
-The local density theorem is stated in absolute coordinates `x / R`, while the rescaled odometer
-is written in coordinates `(x - o) / R` centered at the source. When `o / R` converges to `X₀`,
-the two are related by a translation by `X₀`. This file records that weak solutions of
-`-κ ΔW = lam` are translation invariant.
-
-* `IsWeakPoissonSolution.comp_add_right`: if `-κ ΔW = lam` weakly on `O`, then
-  `X ↦ W (X + v)` solves the same equation on `O - v`.
+Theorem 3.3 is stated in the coordinates `x / R`, while the rescaled odometer function is written
+in the coordinates `(x - o) / R`. If `o / R → X₀`, the two differ by the translation by `X₀`. If
+`-κ ΔW = lam` weakly on `O`, then `X ↦ W (X + v)` solves the same equation on `O - v`
+(`IsWeakPoissonSolution.comp_add_right`).
 -/
 
 open MeasureTheory Laplacian InnerProductSpace

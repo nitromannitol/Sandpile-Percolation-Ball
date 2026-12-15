@@ -4,25 +4,18 @@ import SandpilePercolationBall.Shape.GrowthEstimate
 import SandpilePercolationBall.Shape.Representation
 
 /-!
-# Nondegeneracy of the limiting profile
+# Quadratic growth of the limiting profile
 
-The identification theorem `candidateProfile_eq_odometerProfile` needs quadratic growth of the
-candidate profile `U = Γ - Γ ⋆ σ` near almost every point where the height limit `σ` is
-positive: there is `c > 0` such that for almost every `X` with `σ(X) > 0` and all small `ε > 0`,
-`U(Y) ≥ c ε²` for some `Y ∈ B(X, ε)`.
+The identification theorem `candidateProfile_eq_odometerProfile` needs the following: there is
+`c > 0` such that for almost every `X` with `σ(X) > 0` and all small `ε > 0`, we have
+`Ū(Y) ≥ c ε²` for some `Y ∈ B(X, ε)`, where `Ū = Γ - Γ ⋆ σ`.
 
-This is the growth estimate `(growth)` of Section 1 passed to the limit. Near a point `X` where
-every ball carries positive mass of `σ`, the weak convergence of the rescaled heights provides
-occupied sites `x` with `X_x` close to `X`. The growth estimate at scale `l = ⌈R⌉` gives a site
-`y` with `|X_y - X_x| ≤ ε / 2` and `w(y) ≥ c (ε l / 2)²`, where `w = u + (2 d + 1)⁻¹ s`. Since
-the heights are at most `2 d`, `R^{-2} u(y) ≥ c ε² / 4 - R^{-2}`, and the locally uniform
-convergence of `R^{-2} u` to `U` away from the origin transfers this to `U(X_y)`.
-
-* `IsHeightLimit.eventually_exists_heights_ne_zero`: occupied sites near points of positive
-  mass.
-* `IsOdometer.exists_rescaled_growth`: the growth estimate in rescaled form.
-* `IsGoodEnvironment.exists_nondegenerate`: nondegeneracy, with a constant independent of the
-  sources, odometers and subsequence.
+This is a form of Lemma 4.2 passed to the limit. Near a point `X` where every ball carries positive
+mass of `σ`, the weak convergence of the rescaled heights gives vertices `x` with `η(x) > 0` and
+`X_x` close to `X`. A form of Lemma 4.2 at scale `l = ⌈R⌉` gives a vertex `y` with
+`|X_y - X_x| ≤ ε / 2` and `w(y) ≥ c (ε l / 2)²`, where `w = u + (2 d + 1)⁻¹ η`. Since `η ≤ 2 d`, we
+have `R^{-2} u(y) ≥ c ε² / 4 - R^{-2}`, and the uniform convergence of `R^{-2} u` to `Ū` away from
+the origin transfers this to `Ū(X_y)`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -32,10 +25,9 @@ namespace SandpileBall
 variable {d : ℕ} {a : ℝ} {σ : Space d → ℝ} {ω : Config d} {o : ℕ → Site d}
   {u : ℕ → Site d → ℕ} {N : ℕ → ℕ}
 
-/-- **Occupied sites near points of positive mass.** If `σ ≥ 0` is integrable and gives positive
-mass to the ball `B(X, r)`, then eventually along the subsequence some cluster site `x` with
-`|X_x - X| < r` carries a nonzero final height. The test function is the tent
-`Y ↦ max 0 (r - |Y - X|)`. -/
+/-- **Grains near points of positive mass.** If `σ ≥ 0` is integrable and gives positive mass to
+`B(X, r)`, then eventually along the subsequence some `x ∈ V` with `|X_x - X| < r` has
+`η(x) ≠ 0`. -/
 theorem IsHeightLimit.eventually_exists_heights_ne_zero (hlim : IsHeightLimit d a ω o u N σ)
     (hσ0 : ∀ X, 0 ≤ σ X) (hσi : Integrable σ) {X : Space d} {r : ℝ} (hr : 0 < r)
     (hpos : 0 < ∫ Y in ball X r, σ Y) :
@@ -78,11 +70,10 @@ theorem IsHeightLimit.eventually_exists_heights_ne_zero (hlim : IsHeightLimit d 
   rw [hzero, mul_zero] at hj
   exact lt_irrefl _ hj
 
-/-- **The growth estimate in rescaled form.** Let `R = n^{1/d} ≥ 1` and `l = ⌈R⌉`, and suppose
-that the growth estimate holds at scale `l` with constants `c`, `C'` and `e > 0` for the
-odometer `u` started at `o ∈ V`. If `x` is a site with a nonzero final height, `|x| ≤ C' R` and
-`|x - o| ≥ 2 e R`, then there is a cluster site `y` with `|X_y - X_x| ≤ e` and
-`R^{-2} u(y) ≥ c e² - R^{-2}`. -/
+/-- **A form of Lemma 4.2 in rescaled form.** Let `R = n^{1/d} ≥ 1` and `l = ⌈R⌉`, and suppose that
+a form of Lemma 4.2 holds at scale `l` with constants `c`, `C'` and `e > 0` for the odometer
+function `u` of `n` grains at `o ∈ V`. If `η(x) ≠ 0`, `|x| ≤ C' R` and `|x - o| ≥ 2 e R`, then some
+`y ∈ V` has `|X_y - X_x| ≤ e` and `R^{-2} u(y) ≥ c e² - R^{-2}`. -/
 theorem IsOdometer.exists_rescaled_growth {c C' e : ℝ} {o : Site d} {n : ℕ}
     {u : Site d → ℕ} (hu : IsOdometer ω o n u) (ho : o ∈ infiniteCluster ω) (hc : 0 < c)
     (he : 0 < e) (hR : 1 ≤ scale d n)
@@ -141,11 +132,10 @@ theorem IsOdometer.exists_rescaled_growth {c C' e : ℝ} {o : Site d} {n : ℕ}
     rw [le_div_iff₀ hR2, sub_mul, inv_mul_cancel₀ hR2.ne']
     linarith
 
-/-- **Nondegeneracy of the limiting profile.** In a good environment there is `c > 0` such that
-for all sources `o` in the cluster with `|o| ≤ C R`, odometers `u`, and subsequences along which
-the rescaled heights have an integrable limit `σ ≥ 0` (`IsHeightLimit`), for almost every `X`
-with `σ(X) > 0` and all small `ε > 0`, the candidate profile satisfies `U(Y) ≥ c ε²` at some
-`Y ∈ B(X, ε)`. -/
+/-- **Quadratic growth of `Ū`.** There is `c > 0` such that for all sources `o ∈ V` with
+`|o| ≤ C R` and all subsequences along which the rescaled heights have an integrable limit
+`σ ≥ 0` (`IsHeightLimit`), for almost every `X` with `σ(X) > 0` and all small `ε > 0`, we have
+`Ū(Y) ≥ c ε²` at some `Y ∈ B(X, ε)`. -/
 theorem IsGoodEnvironment.exists_nondegenerate (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) (hω : IsGoodEnvironment d p κ lam ω) :
     ∃ c : ℝ, 0 < c ∧ ∀ {a C : ℝ} {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {N : ℕ → ℕ}

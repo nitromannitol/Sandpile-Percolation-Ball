@@ -6,32 +6,19 @@ import Rigidity.Proofs.Green.GreenTimeIntegralThree
 import Rigidity.Proofs.Partition.Uniqueness
 
 /-!
-# The heat kernel of the walk in the encoding of Lattice-Probability
+# The heat kernel of the walk
 
-The vendored heat kernel `Rigidity.Green.openHeatD ω' t x y` is the heat kernel of the walk with
-rate one along each open bond of a configuration `ω'` of Lattice-Probability. It is the Poisson
-average `∑ₙ e^{-2dt} (2dt)ⁿ / n! · Qⁿ(x, y)` of the powers of the lazy kernel `Q`, with
-`Q(x, z) = 1/(2d)` for each open neighbour `z` and `Q(x, x) = 1 - deg x / (2d)`. The lazy step
-`f ↦ f - L f / (2d)` of `heatSemigroup` is the same kernel, so on bounded functions
-`exp(-tL) f (x) = ∑_y p_t(x, y) f(y)` with `p_t = openHeatD (toLatticeConfig ω) t`
+The heat kernel `Rigidity.Green.openHeatD ω' t x y` of Percolation-Rigidity is the heat kernel of
+the walk with rate one along each open bond of a configuration `ω'` of Lattice-Probability. It is
+the Poisson average `∑ₙ e^{-2dt} (2dt)ⁿ / n! · Qⁿ(x, y)` of the powers of the lazy kernel `Q`,
+with `Q(x, z) = 1/(2d)` for each open neighbor `z` and `Q(x, x) = 1 - deg x / (2d)`. The lazy step
+`f ↦ f + Δ f / (2d)` of `heatSemigroup` is the same kernel, so on bounded functions
+`exp(t Δ) f (x) = ∑_y p_t(x, y) f(y)` with `p_t = openHeatD (toLatticeConfig ω) t`
 (`heatSemigroup_eq_tsum_openHeatD`).
 
-The file also transfers the other objects of the vendored statement of Theorem 1 of Dario and
-Gu: almost sure uniqueness of the infinite open component, the identification of its support with
+The file also transfers the other objects in the statement of Theorem 1 of Dario and Gu: almost
+sure uniqueness of the infinite open component, the identification of its support with
 `infiniteCluster`, the displacement `edzD x 0` and the Gaussian kernel `gaussianHeatD`.
-
-## Main statements
-
-* `sum_neighborFinset_latticeOpenGraph`: sums over the open neighbours, bond by bond.
-* `lazyStep_eq_neighborFinset`: the lazy step through the open neighbours.
-* `iterate_lazyStep_eq_tsum_lazyPow`: the iterates of the lazy step are given by `lazyPow`.
-* `heatSemigroup_eq_tsum_openHeatD`: the heat semigroup is given by `openHeatD`.
-* `ae_percolation_of_ae_latticeBondLaw`: almost sure statements transfer to `percolation`.
-* `ae_hasUniqueInfiniteOpenComponent_toLatticeConfig`,
-  `uniqueInfiniteComponent_supp_toLatticeConfig`: the unique infinite open component.
-* `edzD_zero_right`, `gaussianHeatD_eq_gaussianKernel`: the displacement and the Gaussian kernel.
-* `openHeatD_symm`, `openHeatD_toLatticeConfig_eq_zero`: symmetry of the heat kernel, and its
-  vanishing between different open clusters.
 -/
 
 open MeasureTheory
@@ -40,10 +27,10 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Open neighbours -/
+/-! ### Open neighbors -/
 
-/-- A sum over the open neighbours of `x` in the transported configuration is a sum over the open
-bonds at `x`: the bond `(x, i)` contributes the neighbour `x + eᵢ` and the bond `(x - eᵢ, i)`
+/-- A sum over the open neighbors of `x` in the transported configuration is a sum over the open
+bonds at `x`: the bond `(x, i)` contributes the neighbor `x + eᵢ` and the bond `(x - eᵢ, i)`
 contributes `x - eᵢ`. -/
 theorem sum_neighborFinset_latticeOpenGraph {M : Type*} [AddCommMonoid M] (ω : Config d)
     (x : Site d) (g : Site d → M) :
@@ -87,7 +74,7 @@ theorem sum_neighborFinset_latticeOpenGraph {M : Type*} [AddCommMonoid M] (ω : 
   rw [Fintype.sum_bool]
   simp [nb]
 
-/-- The lazy step through the open neighbours:
+/-- The lazy step through the open neighbors:
 `P f (x) = (1 - deg x / (2d)) f(x) + (1 / (2d)) ∑_{z ∼ x} f(z)`. -/
 theorem lazyStep_eq_neighborFinset (ω : Config d) (f : Site d → ℂ) (x : Site d) :
     lazyStep ω f x =
@@ -160,8 +147,8 @@ lemma poissonWeight_two_mul (t : ℝ) (k : ℕ) :
       Real.exp (-(2 * d * t)) * (2 * d * t) ^ k / k.factorial := by
   simp only [Rigidity.Green.poissonWeight, Nat.cast_mul, Nat.cast_ofNat, neg_mul]
 
-/-- **The heat semigroup is given by the vendored heat kernel.** For bounded `f` and `t ≥ 0`,
-`exp(-tL) f (x) = ∑_y p_t(x, y) f(y)`, where `p_t = openHeatD (toLatticeConfig ω) t` is the
+/-- **The heat semigroup is given by the heat kernel `openHeatD`.** For bounded `f` and `t ≥ 0`,
+`exp(t Δ) f (x) = ∑_y p_t(x, y) f(y)`, where `p_t = openHeatD (toLatticeConfig ω) t` is the
 heat kernel of the walk with rate one along each open bond. -/
 theorem heatSemigroup_eq_tsum_openHeatD [NeZero d] (ω : Config d) {t : ℝ} (ht : 0 ≤ t)
     {f : Site d → ℂ} (hf : ∃ B, ∀ y, ‖f y‖ ≤ B) (x : Site d) :
@@ -217,7 +204,7 @@ theorem heatSemigroup_eq_tsum_openHeatD [NeZero d] (ω : Config d) {t : ℝ} (ht
 /-! ### The objects of Theorem 1 of Dario and Gu -/
 
 /-- An almost sure property under the law of Lattice-Probability holds almost surely for the
-transported configuration under bond percolation. The property need not be measurable. -/
+transported configuration under bond percolation. -/
 theorem ae_percolation_of_ae_latticeBondLaw {p : unitInterval}
     {P : LatticeProb.Percolation.Configuration d → Prop}
     (h : ∀ᵐ ω ∂LatticeProb.Percolation.latticeBondLaw d p, P ω) :
@@ -263,17 +250,17 @@ lemma edzD_zero_right (x : Site d) : Rigidity.Green.edzD x 0 = toEuclidean x := 
   change ((x i : ℤ) : ℝ) - (((0 : Site d) i : ℤ) : ℝ) = (x i : ℝ)
   simp
 
-/-- The vendored Gaussian kernel is `gaussianKernel`. -/
+/-- The Gaussian kernel `gaussianHeatD` is `gaussianKernel`. -/
 lemma gaussianHeatD_eq_gaussianKernel (σ t : ℝ) (z : Space d) :
     Rigidity.Green.gaussianHeatD d σ t z = gaussianKernel σ t z := rfl
 
-/-- The vendored heat kernel is symmetric. -/
+/-- The heat kernel `openHeatD` is symmetric. -/
 theorem openHeatD_symm [NeZero d] (ω : LatticeProb.Percolation.Configuration d) (t : ℝ)
     (x y : Site d) : Rigidity.Green.openHeatD ω t x y = Rigidity.Green.openHeatD ω t y x :=
   Rigidity.Green.vsrwHeat_symm Rigidity.Green.two_mul_dim_pos
     (LatticeProb.Percolation.openGraph_degree_le ω) t x y
 
-/-- The vendored heat kernel vanishes between sites in different open clusters. -/
+/-- The heat kernel `openHeatD` vanishes between vertices in different open clusters. -/
 theorem openHeatD_toLatticeConfig_eq_zero {ω : Config d} {x y : Site d}
     (h : ¬ (openGraph ω).Reachable x y) (t : ℝ) :
     Rigidity.Green.openHeatD (toLatticeConfig ω) t x y = 0 := by

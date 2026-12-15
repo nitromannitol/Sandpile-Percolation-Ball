@@ -7,27 +7,18 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
-# Weak convergence of the unit charges on balls of the infinite cluster
+# Weak convergence of the unit charges on balls of `V`
 
-Let `D_k = clusterBall ω y_k r_k` be the sites of the infinite cluster `V` at distance less than
-`r_k` from `y_k`, with `r_k → ∞`, and suppose that the cluster has density `θ` at the centers
-`y_k` and scales `r_k` in the sense of `HasDensityAt` (radius `2`). Then the unit charges on
-`D_k`, rescaled by `r_k`, converge weakly to the uniform density `θ 1_{B_1}`:
-for every continuous `φ` with compact support,
-`r_k^{-d} ∑_{z ∈ D_k} φ((z - y_k) / r_k) → θ ∫_{B_1} φ`.
+Let `D_k = clusterBall ω y_k r_k` be the vertices of `V` at distance less than `r_k` from `y_k`,
+with `r_k → ∞`, and suppose that a form of Lemma 2.1(c) holds at the centers `y_k` and scales `r_k`
+(`HasDensityAt`, radius `2`). Then the unit charges on `D_k`, rescaled by `r_k`, converge weakly
+to `θ 1_{B_1}`: for every continuous `φ` with compact support,
+`r_k^{-d} ∑_{z ∈ D_k} φ((z - y_k) / r_k) → θ ∫_{B_1} φ`
+(`tendsto_inv_pow_mul_finsum_ite_mem_clusterBall`).
 
-`HasDensityAt` only applies to Lipschitz tests supported in the ball of radius `2`. A continuous
-function with compact support is approximated uniformly on the unit ball by such tests
-(`exists_lipschitzWith_abs_sub_le`): cut it off outside the ball of radius `3/2` and mollify at a
-scale below `1/2`. The error is controlled by the number of sites in `D_k`, which is
-`O(r_k^d)` by a lattice-point count.
-
-## Main statements
-
-* `exists_lipschitzWith_abs_sub_le`: uniform approximation on the unit ball by Lipschitz
-  functions vanishing outside the ball of radius `2`.
-* `card_clusterBall_mul_le`: `#D · r^{-d}` is bounded for `r ≥ 1`.
-* `tendsto_inv_pow_mul_finsum_ite_mem_clusterBall`: the weak convergence.
+This form of Lemma 2.1(c) applies to Lipschitz tests only. A continuous function is approximated
+uniformly on the unit ball by such tests (`exists_lipschitzWith_abs_sub_le`), and the error is
+controlled by the number of vertices of `D_k`, which is `O(r_k^d)` (`card_clusterBall_mul_le`).
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -38,12 +29,9 @@ variable {d : ℕ}
 
 /-! ### Lipschitz approximation -/
 
-/-- **Lipschitz approximation on the unit ball.** A continuous function `φ` with compact
-support is uniformly approximated on the open unit ball, within any `η > 0`, by a bounded
-Lipschitz function vanishing outside the ball of radius `2`.
-
-The approximation is the mollification at a small scale `δ' ≤ 1/2` of `φ χ`, where the cutoff
-`χ` equals `1` on the closed unit ball and vanishes outside the ball of radius `3/2`. -/
+/-- **Lipschitz approximation on the unit ball.** A continuous function `φ` with compact support is
+uniformly approximated on the open unit ball, within any `η > 0`, by a bounded Lipschitz function
+vanishing outside the ball of radius `2`. -/
 theorem exists_lipschitzWith_abs_sub_le {φ : Space d → ℝ} (hφ : Continuous φ)
     (hφc : HasCompactSupport φ) {η : ℝ} (hη : 0 < η) :
     ∃ ψ : Space d → ℝ, ∃ L : NNReal, ∃ B : ℝ, LipschitzWith L ψ ∧ (∀ X, |ψ X| ≤ B) ∧
@@ -88,9 +76,9 @@ theorem exists_lipschitzWith_abs_sub_le {φ : Space d → ℝ} (hφ : Continuous
     exact (mem_closedBall_zero_iff.1 ht).trans_lt hδ'δ
   exact (hunif ht').le
 
-/-! ### Counting the sites of a ball -/
+/-! ### Counting the vertices of a ball -/
 
-/-- **Lattice-point count in a ball.** For `r ≥ 1`, the number of sites of `clusterBall ω y r`
+/-- **Lattice-point count in a ball.** For `r ≥ 1`, the number of vertices of `clusterBall ω y r`
 is at most `r^d` times the volume of the closed `√d`-thickening of the closed unit ball. -/
 theorem card_clusterBall_mul_le (ω : Config d) (y : Site d) {r : ℝ} (hr : 1 ≤ r) :
     ((clusterBall ω y r).card : ℝ) * r⁻¹ ^ d ≤
@@ -120,8 +108,8 @@ lemma finsum_ite_mem_mul (D : Finset (Site d)) (F : Site d → ℝ) :
     simp [h] at hz]
   exact Finset.sum_congr rfl fun z hz => by simp [hz]
 
-/-- The rescaled sites of `clusterBall ω y s` are the sites of the infinite cluster whose
-rescaled position lies in the open unit ball. -/
+/-- The rescaled vertices of `clusterBall ω y s` are the vertices of `V` whose rescaled position
+lies in the open unit ball. -/
 lemma setOf_smul_mem_ball_eq_clusterBall (ω : Config d) (y : Site d) {s : ℝ} (hs : 0 < s) :
     {x | x ∈ infiniteCluster ω ∧ s⁻¹ • (toEuclidean x - toEuclidean y) ∈ ball (0 : Space d) 1} =
       ↑(clusterBall ω y s) := by
@@ -160,10 +148,10 @@ private lemma abs_sub_lt_of_three {S S' I I' θ c V₀ Vb η η' e : ℝ} (hη :
   have h₆ := abs_sub_le (c * S') (θ * I') (θ * I)
   nlinarith [abs_nonneg θ]
 
-/-- **Weak convergence of the unit charges on balls.** Let `r_k → ∞` and suppose that,
-eventually, the infinite cluster has density `θ` at the center `y_k` and scale `r_k` with
-radius `2` (`HasDensityAt ω θ 2 C (y k) (r k)`). Then for every continuous `φ` with compact
-support, `r_k^{-d} ∑_{z ∈ D_k} φ((z - y_k) / r_k) → ∫ φ θ 1_{B_1}`, where
+/-- **Weak convergence of the unit charges on balls.** Let `r_k → ∞`, and suppose that eventually
+a form of Lemma 2.1(c) holds at the center `y_k` and scale `r_k` with radius `2`
+(`HasDensityAt ω θ 2 C (y k) (r k)`). Then for every continuous `φ` with compact support,
+`r_k^{-d} ∑_{z ∈ D_k} φ((z - y_k) / r_k) → ∫ φ θ 1_{B_1}`, where
 `D_k = clusterBall ω (y k) (r k)`. -/
 theorem tendsto_inv_pow_mul_finsum_ite_mem_clusterBall {ω : Config d} {θ C : ℝ}
     {r : ℕ → ℝ} (hr : Tendsto r atTop atTop) {y : ℕ → Site d}

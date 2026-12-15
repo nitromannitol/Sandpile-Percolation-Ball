@@ -5,8 +5,8 @@ import SandpilePercolationBall.Walk.Diffusivity
 # From the local limit theorem to the central limit theorem
 
 Let `V ⊆ ℤ^d` have Riemann sums with density `θ > 0` (`HasRiemannSums V θ`), and let
-`q : ℝ → ℤ^d → ℝ` be a kernel (`IsLocalLimitKernel V θ σ δ q`): for `t ≥ 0`, `q_t ≥ 0`,
-`∑_x q_t(x) = 1` and `q_t = 0` off `V`, and the local limit bound of Dario and Gu
+`q : ℝ → ℤ^d → ℝ` satisfy `IsLocalLimitKernel V θ σ δ q`: for `t ≥ 0`, `q_t ≥ 0`,
+`∑_x q_t(x) = 1`, `q_t = 0` off `V`, and the local limit bound of Dario and Gu
 (arXiv:1909.10439v4, Theorem 1) holds at the origin: for some `C, T`, all `x ∈ V`, `t ≥ max 1 T`
 and `|x| ≤ t`,
 `|q_t(x) - θ⁻¹ p̄(t, x)| ≤ C t^{-d/2-(1/2-δ)} exp(-|x|²/(Ct))`, with `δ < 1/2`.
@@ -14,25 +14,15 @@ Then the characteristic function of `q_t` at the scale `√t` converges to that 
 `∑_x q_t(x) exp(i ⟪ξ, x⟫ / √t) → exp(-σ|ξ|²/2)`
 (`IsLocalLimitKernel.tendsto_tsum_mul_scaledPlaneWave`).
 
-The proof is deterministic. Fix `ε > 0` and a cutoff `ψ = radialBump 0 n (n + 1)` with
+To prove this, fix `ε > 0` and a cutoff `ψ = radialBump 0 n (n + 1)` with
 `∫ p̄(1, ·) ψ ≥ 1 - ε` and `|∫ p̄(1, ·) ψ e^{i⟪ξ, ·⟫} - e^{-σ|ξ|²/2}| ≤ ε`. By
 `Walk/LocalLimitRiemann.lean`, `∑_x q_t(x) ψ(x/√t) → ∫ p̄(1, ·) ψ` and
 `∑_x q_t(x) ψ(x/√t) e^{i⟪ξ, x⟫/√t} → ∫ p̄(1, ·) ψ e^{i⟪ξ, ·⟫}`. The rest of the sum is bounded by
 the mass `∑_x q_t(x) (1 - ψ(x/√t)) = 1 - ∑_x q_t(x) ψ(x/√t)`, which is eventually at most `2ε`.
 
-When the heat semigroup of the walk at the origin is given by `q`, this is exactly the property
+When the heat semigroup of the walk at the origin is given by `q`, this is the property
 `IsHomogenizedDiffusivity` with `κ = σ/2` (`IsLocalLimitKernel.tendsto_heatSemigroup`,
 `isHomogenizedDiffusivity_of_isLocalLimitKernel`).
-
-## Main statements
-
-* `IsLocalLimitKernel`: the hypotheses on the kernel.
-* `IsLocalLimitKernel.tendsto_tsum_mul_scaledPlaneWave`: the characteristic function converges.
-* `IsLocalLimitKernel.tendsto_heatSemigroup`: the same for the heat semigroup, when it is given
-  by the kernel on bounded functions.
-* `isHomogenizedDiffusivity_of_isLocalLimitKernel`: if almost surely, when the origin is in the
-  infinite cluster, the heat semigroup at the origin is given by a kernel satisfying the local
-  limit theorem, then `σ/2` is the homogenized diffusivity.
 -/
 
 open MeasureTheory Filter Topology
@@ -41,7 +31,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- The scaled plane wave is the plane wave at the rescaled site: `e^{i⟪ξ, x⟫/√t}` is
+/-- The scaled plane wave is the plane wave at the rescaled point: `e^{i⟪ξ, x⟫/√t}` is
 `planeWave ξ (x / √t)`. -/
 lemma scaledPlaneWave_eq_planeWave (ξ : Space d) (t : ℝ) (x : Site d) :
     scaledPlaneWave ξ t x = planeWave ξ ((Real.sqrt t)⁻¹ • toEuclidean x) := by
@@ -179,7 +169,7 @@ theorem tendsto_tsum_mul_scaledPlaneWave (hq : IsLocalLimitKernel V θ σ δ q) 
 
 /-- **The local limit theorem gives the central limit theorem for the walk.** If moreover the
 heat semigroup at the origin is given by `q` on bounded functions,
-`exp(-tL) f (0) = ∑_x q_t(x) f(x)`, then `exp(-tL) e_{ξ/√t} (0) → exp(-σ|ξ|²/2)`. -/
+`exp(t Δ) f (0) = ∑_x q_t(x) f(x)`, then `exp(t Δ) e_{ξ/√t} (0) → exp(-σ|ξ|²/2)`. -/
 theorem tendsto_heatSemigroup (hq : IsLocalLimitKernel V θ σ δ q) (hθ : 0 < θ) (hσ : 0 < σ)
     (hδ : δ < 1 / 2) (hV : HasRiemannSums V θ) {ω : Config d}
     (hsemi : ∀ t, 0 ≤ t → ∀ f : Site d → ℂ, (∃ B, ∀ x, ‖f x‖ ≤ B) →

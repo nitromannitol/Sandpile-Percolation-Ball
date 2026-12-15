@@ -2,23 +2,17 @@ import SandpilePercolationBall.Shape.Environment
 import SandpilePercolationBall.Shape.Representation
 
 /-!
-# Thresholds near the source and density of cluster sites at scale `R`
+# Minimal scales near the source and density of `V` at scale `R`
 
-Let `o n` be sources with `|o n| ≤ C R`, `R = n^{1/d}`. The thresholds of the Green function and
-density inputs are polylogarithmic in polynomial boxes. The sites within distance `K R` of
-`o n` lie in the box of radius `n` for large `n`, so their thresholds are at most `(log n)^{C₁}`,
-which is eventually below every positive power of `R`
-(`eventually_threshold_le_scale_rpow`).
+Let `o n` be sources with `|o n| ≤ C R`, `R = n^{1/d}`. The minimal scales of Lemmas 2.1 and 2.3
+are polylogarithmic in polynomial boxes. The vertices within distance `K R` of `o n` lie in the box
+of radius `n` for large `n`, so their minimal scales are at most `(log n)^{C₁}`, which is
+eventually below every positive power of `R` (`eventually_threshold_le_scale_rpow`).
 
-In particular the density input applies at the center `o n` and the scale `R`. Testing it with a
-tent function shows that the infinite cluster meets every ball of a fixed radius `δ` in scaled
-coordinates `X_x = (x - o n) / R` around points of a fixed ball
+Hence a form of Lemma 2.1(c) applies at the center `o n` and the scale `R`. Testing it with a tent
+function shows that for every `K` and `δ > 0`, eventually every point of the ball of radius `K` lies
+within `δ` of some `X_x = (x - o n) / R` with `x ∈ V`
 (`IsGoodEnvironment.eventually_exists_mem_ball`).
-
-## Main statements
-
-* `eventually_threshold_le_scale_rpow`: thresholds near the source are below `R^μ`.
-* `IsGoodEnvironment.eventually_exists_mem_ball`: density of cluster sites at scale `R`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -27,9 +21,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-! ### Thresholds near the source -/
+/-! ### Minimal scales near the source -/
 
-/-- A coordinate of a site is at most the Euclidean norm of its position. -/
+/-- A coordinate of a vertex is at most the Euclidean norm of its position. -/
 lemma abs_apply_le_norm_toEuclidean (y : Site d) (i : Fin d) :
     |(y i : ℝ)| ≤ ‖toEuclidean y‖ := by
   have h := PiLp.norm_apply_le (toEuclidean y) i
@@ -48,7 +42,7 @@ theorem eventually_log_rpow_le_scale_rpow (hd : d ≠ 0) (C₁ : ℝ) {μ : ℝ}
   rw [scale, ← Real.rpow_mul hn0, one_div, inv_mul_eq_div]
   exact (le_abs_self _).trans hn
 
-/-- Eventually, every site within distance `K R` of a source `o n` with `|o n| ≤ C R` lies in the
+/-- Eventually, every vertex within distance `K R` of a source `o n` with `|o n| ≤ C R` lies in the
 box of radius `n`, where `R = n^{1/d}` and `d ≥ 2`. -/
 theorem eventually_abs_apply_le_of_dist_le (hd : 2 ≤ d) {o : ℕ → Site d} {C : ℝ}
     (ho : ∀ᶠ n in atTop, ‖toEuclidean (o n)‖ ≤ C * scale d n) (K : ℝ) :
@@ -70,10 +64,9 @@ theorem eventually_abs_apply_le_of_dist_le (hd : 2 ≤ d) {o : ℕ → Site d} {
   rw [Real.rpow_one]
   linarith
 
-/-- **Thresholds near the source.** Let `T` be thresholds that are polylogarithmic in polynomial
-boxes, as in the Green function and density inputs, and let `|o n| ≤ C R` eventually,
-`R = n^{1/d}`, `d ≥ 2`. Then for every `K` and `μ > 0`, eventually, every site `y` within distance
-`K R` of `o n` has `T y ≤ R^μ`. -/
+/-- **Minimal scales near the source.** Let `T` be minimal scales that are polylogarithmic in
+polynomial boxes. If `|o n| ≤ C R` eventually, then for every `K` and `μ > 0`, eventually every
+vertex `y` within distance `K R` of `o n` has `T y ≤ R^μ`. -/
 theorem eventually_threshold_le_scale_rpow (hd : 2 ≤ d) {T : Site d → ℝ} {C₁ : ℝ}
     (hT : ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → T y ≤ Real.log l ^ C₁)
@@ -86,8 +79,7 @@ theorem eventually_threshold_le_scale_rpow (hd : 2 ≤ d) {T : Site d → ℝ} {
     eventually_log_rpow_le_scale_rpow hd₀ C₁ hμ] with n h₁ h₂ h₃ y hy
   exact (h₁ y (h₂ y hy)).trans h₃
 
-/-- **Threshold at the source.** Under the hypotheses of `eventually_threshold_le_scale_rpow`,
-eventually `T (o n) ≤ R^μ`. -/
+/-- **Minimal scale at the source.** Under the same hypotheses, eventually `T (o n) ≤ R^μ`. -/
 theorem eventually_threshold_source_le_scale_rpow (hd : 2 ≤ d) {T : Site d → ℝ} {C₁ : ℝ}
     (hT : ∀ C₀ : ℝ, ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → T y ≤ Real.log l ^ C₁)
@@ -106,7 +98,7 @@ theorem eventually_scale_rpow_le_mul (hd : d ≠ 0) {μ η : ℝ} (hμ : μ < 1)
   rw [Function.comp_apply, neg_sub, Real.rpow_sub hR₀, Real.rpow_one, div_le_iff₀ hR₀] at hn
   exact hn
 
-/-! ### Density of cluster sites at scale `R` -/
+/-! ### Density of `V` at scale `R` -/
 
 /-- The tent function `max (1 - ρ⁻¹ |X - Y|) 0` is `ρ⁻¹`-Lipschitz. -/
 private lemma lipschitzWith_tent {ρ : ℝ} (hρ : 0 < ρ) (Y : Space d) :
@@ -145,14 +137,10 @@ private lemma half_mul_measureReal_le_setIntegral_tent {ρ : ℝ} (hρ : 0 < ρ)
   rw [← h₃]
   exact h₁.trans h₂
 
-/-- **Density of cluster sites at scale `R`.** Let `d ≥ 2`, `θ(p) > 0`, let `ω` be a good
-environment, and let `o n` be sources with `|o n| ≤ C R` eventually, `R = n^{1/d}`. For every
-`K, δ > 0`, eventually in `n`, every point `Y` with `|Y| ≤ K` is within `δ` of the scaled
-position `X_x = (x - o n) / R` of a site `x` of the infinite cluster.
-
-The density input applies at the center `o n` and scale `R`, since the threshold at `o n` is
-polylogarithmic. If no scaled site were within `δ` of `Y`, testing it with a tent function of
-radius `ρ = min δ 1` at `Y` would bound `θ` times a fixed positive integral by `O(R^{-1/8})`. -/
+/-- **Density of `V` at scale `R`.** For every `K, δ > 0`, eventually every point `Y` with `|Y| ≤ K`
+is within `δ` of some `X_x = (x - o n) / R` with `x ∈ V`. If no such `X_x` existed, testing a form
+of Lemma 2.1(c) with a tent function of radius `min δ 1` at `Y` would bound a fixed positive
+multiple of `θ` by `O(R^{-1/8})`. -/
 theorem IsGoodEnvironment.eventually_exists_mem_ball (hd : 2 ≤ d) {p : unitInterval}
     {κ lam : ℝ} (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {C : ℝ}

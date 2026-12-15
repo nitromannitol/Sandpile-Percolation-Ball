@@ -5,18 +5,11 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 # The Gaussian kernel of `ℝ^d`
 
 The Gaussian kernel `p̄(t, z) = (2πσt)^{-d/2} exp(-|z|²/(2σt))` is the density at time `t` of
-Brownian motion with covariance `σ t I` started at `0`. This file collects the facts about it
-used to pass from a local limit theorem for a lattice kernel to the central limit theorem.
-
-## Main statements
-
-* `integral_gaussianKernel`: `∫ p̄(t, z) dz = 1`.
-* `integral_gaussianKernel_mul_planeWave`: `∫ p̄(t, z) e^{i⟪ξ, z⟫} dz = e^{-σt|ξ|²/2}`.
-* `gaussianKernel_eq_rpow_mul`: the scaling `p̄(t, x) = t^{-d/2} p̄(1, x / √t)`.
-* `tendsto_integral_gaussianKernel_mul_radialBump`,
-  `tendsto_integral_gaussianKernel_mul_radialBump_mul_planeWave`: the integrals of `p̄(1, ·)` and
-  of `p̄(1, ·) e^{i⟪ξ, ·⟫}` against the cutoffs `radialBump 0 n (n + 1)` converge to the full
-  integrals. Equivalently, the mass of `p̄(1, ·)` outside large balls tends to `0`.
+Brownian motion with covariance `σ t I` started at `0`. This file proves the facts about it used
+to pass from a local limit theorem for a lattice kernel to the central limit theorem:
+`∫ p̄(t, z) dz = 1`, the characteristic function `∫ p̄(t, z) e^{i⟪ξ, z⟫} dz = e^{-σt|ξ|²/2}`, the
+scaling `p̄(t, x) = t^{-d/2} p̄(1, x / √t)`, and the convergence of the integrals of `p̄(1, ·)` and
+of `p̄(1, ·) e^{i⟪ξ, ·⟫}` against the cutoffs `radialBump 0 n (n + 1)` to the full integrals.
 -/
 
 open MeasureTheory Filter Topology

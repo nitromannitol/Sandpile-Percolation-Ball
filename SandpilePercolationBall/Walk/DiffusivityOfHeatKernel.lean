@@ -8,23 +8,15 @@ import SandpilePercolationBall.Percolation.GoodCube
 /-!
 # The homogenized diffusivity from Theorem 1 of Dario and Gu
 
-`HeatKernelBodyD d p σ` is the quantitative local limit theorem of Dario and Gu
-(arXiv:1909.10439v4, Theorem 1) for the variance `σ`, stated for the vendored heat kernel
-`openHeatD`, Gaussian kernel `gaussianHeatD` and unique infinite open component of
-Lattice-Probability. Transported to our encoding (`Walk/HeatKernelBridge.lean`), its instance at
-the pole `y = 0` says that, almost surely when the origin is in the infinite cluster, the row
-`x ↦ p_t(0, x)` of the heat kernel is a kernel satisfying the local limit theorem on the
-infinite cluster (`ae_isLocalLimitKernel_openHeatD`). Since this row gives the heat semigroup at
-the origin on bounded functions (`heatSemigroup_eq_tsum_openHeatD`), the walk satisfies the
-central limit theorem with covariance `σ t I`, so the homogenized diffusivity is `σ / 2`
+`HeatKernelBodyD d p σ` is the statement of the quantitative local limit theorem of Dario and Gu
+(arXiv:1909.10439v4, Theorem 1) with variance `σ`, for the heat kernel `openHeatD`, the Gaussian
+kernel `gaussianHeatD` and the unique infinite open component of Lattice-Probability. It is
+transported to `percolation` in `Walk/HeatKernelBridge.lean`. At `y = 0` it says that, almost
+surely when `0 ∈ V`, the row `x ↦ p_t(0, x)` of the heat kernel satisfies the local limit theorem
+on `V` (`ae_isLocalLimitKernel_openHeatD`). This row gives the heat semigroup at the origin on
+bounded functions (`heatSemigroup_eq_tsum_openHeatD`), so the walk satisfies the central limit
+theorem with covariance `σ t I`, and the homogenized diffusivity is `σ / 2`
 (`isHomogenizedDiffusivity_of_heatKernelBody`).
-
-## Main statements
-
-* `ae_isLocalLimitKernel_openHeatD`: the row of the heat kernel at the origin satisfies the local
-  limit theorem.
-* `isHomogenizedDiffusivity_of_heatKernelBody`: Theorem 1 of Dario and Gu with variance `σ`
-  identifies the homogenized diffusivity as `σ / 2`.
 -/
 
 open MeasureTheory
@@ -34,9 +26,9 @@ namespace SandpileBall
 variable {d : ℕ}
 
 /-- **The heat kernel from the origin satisfies the local limit theorem.** If Theorem 1 of Dario
-and Gu holds with variance `σ`, then for every `δ > 0`, almost surely when the origin is in the
-infinite cluster, `x ↦ p_t(0, x)` satisfies the local limit theorem on the infinite cluster with
-density `θ(p)`, Gaussian parameter `σ` and exponent `δ`. -/
+and Gu holds with variance `σ`, then for every `δ > 0`, almost surely when `0 ∈ V`, the function
+`x ↦ p_t(0, x)` satisfies the local limit theorem on `V` with density `θ(p)`, Gaussian parameter
+`σ` and exponent `δ`. -/
 theorem ae_isLocalLimitKernel_openHeatD (hd : 2 ≤ d) {p : unitInterval}
     (hpc : criticalProbability d < p) {σ : ℝ} (h : HeatKernelBodyD d p σ) {δ : ℝ}
     (hδ : 0 < δ) :
@@ -60,10 +52,10 @@ theorem ae_isLocalLimitKernel_openHeatD (hd : 2 ≤ d) {p : unitInterval}
     openHeatD_symm] at hb
   exact hb
 
-/-- **Theorem 1 of Dario and Gu identifies the homogenized diffusivity.** For supercritical bond
-percolation in dimension `d ≥ 2`, if the quantitative local limit theorem of Dario and Gu holds
-with variance `σ > 0`, then `σ / 2` is the homogenized diffusivity: the walk from the origin of
-the infinite cluster satisfies `E₀[exp(i ⟪ξ, X_t⟫ / √t)] → exp(-σ |ξ|² / 2)`. -/
+/-- **Theorem 1 of Dario and Gu identifies the homogenized diffusivity.** If the quantitative local
+limit theorem of Dario and Gu holds with variance `σ > 0`, then `σ / 2` is the homogenized
+diffusivity: the walk from the origin of `V` satisfies
+`E₀[exp(i ⟪ξ, X_t⟫ / √t)] → exp(-σ |ξ|² / 2)`. -/
 theorem isHomogenizedDiffusivity_of_heatKernelBody (hd : 2 ≤ d) {p : unitInterval}
     (hpc : criticalProbability d < p) {σ : ℝ} (hσ : 0 < σ) (h : HeatKernelBodyD d p σ) :
     IsHomogenizedDiffusivity d p (σ / 2) := by

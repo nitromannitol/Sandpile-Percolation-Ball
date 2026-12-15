@@ -2,21 +2,14 @@ import SandpilePercolationBall.Shape.TorsionEstimate
 import SandpilePercolationBall.Shape.GrowthEstimateOfTorsion
 
 /-!
-# Quadratic growth of the odometer in a good environment
+# Quadratic growth of the odometer function
 
-Display (growth) of Section 1: let `u` be the odometer of the sandpile started from `n` grains
-at a site `o`, with final heights `s`, and `w = u + (2 d + 1)⁻¹ s`. In a good environment, for
-every `C` and `e > 0` and all large `l`, uniformly over the sites `x` of the box `[-C l, C l]^d`
-at distance at least `e l` from `o` with `w x > 0`,
-`sup_{B_{e l / 2}(x)} w ≥ c (e l)²`.
-
-The constant `c > 0` depends only on `d` and `κ`, not on `C`, `e`, the odometer or the source.
-The proof combines the torsion estimate `IsGoodEnvironment.torsion_estimate` with the iterated
-doubling argument `growth_of_torsion_estimate`.
-
-## Main statement
-
-* `IsGoodEnvironment.growth`.
+A form of Lemma 4.2 and (4.3). Let `u` be the odometer function and `η` the stabilization of the
+sandpile with `n` grains at a vertex `o`, and let `w = u + (2 d + 1)⁻¹ η`. For a good configuration,
+every `C` and `e > 0`, all large `l`, and every vertex `x` of the box `[-C l, C l]^d` with `w x > 0`
+and `|x - o| ≥ e l`, we have `sup_{B_{e l / 2}(x)} w ≥ c (e l)²`. The constant `c > 0` depends
+only on `d` and `κ`. The proof combines `IsGoodEnvironment.torsion_estimate` with
+`growth_of_torsion_estimate`.
 -/
 
 open Filter
@@ -25,11 +18,9 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **Growth of the odometer.** Let `d ≥ 2`, `κ > 0`, `θ(p) > 0`, and let `ω` be a good
-environment. There is `c > 0` such that for all `C` and `e > 0`, for all large `l`, for every
-odometer `u` of a sandpile started at `o` with final heights `s`, and every site `x` with
-`|x|_∞ ≤ C l`, `|x - o| ≥ e l` and `w x > 0`, where `w = u + (2 d + 1)⁻¹ s`, there is a site `y`
-with `|y - x| ≤ e l / 2` and `w y ≥ c (e l)²`. -/
+/-- **Growth of the odometer function.** There is `c > 0` such that for all `C` and `e > 0` and all
+large `l`, every vertex `x` with `|x|_∞ ≤ C l`, `|x - o| ≥ e l` and `w x > 0` has a vertex `y` with
+`|y - x| ≤ e l / 2` and `w y ≥ c (e l)²`. -/
 theorem IsGoodEnvironment.growth (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ} (hκ : 0 < κ)
     (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) :

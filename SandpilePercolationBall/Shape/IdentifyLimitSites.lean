@@ -3,20 +3,15 @@ import SandpilePercolationBall.Shape.Representation
 import SandpilePercolationBall.Continuum.ProfileLemmas
 
 /-!
-# The limiting profile seen from the cluster sites
+# The limiting profile seen from the vertices of `V`
 
-Along a subsequence with height limit `σ` (`IsHeightLimit`), the rescaled odometer converges to
-the candidate profile `U = Γ - Γ ⋆ σ` uniformly on compact sets avoiding the origin. When the
-rescaled cluster is dense, every point `X ≠ 0` is approximated by rescaled positions `X_x` of
-cluster sites, and `R^{-2} u(x)` approximates `U(X)`
-(`IsHeightLimit.eventually_exists_near`). This gives the first two hypotheses of the
-identification theorem `candidateProfile_eq_odometerProfile`:
-
-* `IsHeightLimit.candidateProfile_nonneg`: `U ≥ 0` away from the origin, since `u ≥ 0`;
-* `IsHeightLimit.isBounded_support_candidateProfile`: `U` vanishes outside a bounded set, when
-  the sites with `w = u + (2 d + 1)⁻¹ s > 0` stay in a fixed rescaled ball (confinement).
-
-`continuousAt_candidateProfile` records that `U` is continuous away from the origin.
+Along a subsequence with height limit `σ` (`IsHeightLimit`), `R^{-2} u` converges to
+`Ū = Γ - Γ ⋆ σ` uniformly on compact sets avoiding the origin. When `V` is dense at scale `R`,
+every `X ≠ 0` is approximated by `X_x` with `x ∈ V`, and `R^{-2} u(x)` approximates `Ū(X)`
+(`IsHeightLimit.eventually_exists_near`). Hence `Ū ≥ 0` away from the origin, since `u ≥ 0`
+(`IsHeightLimit.candidateProfile_nonneg`), and `Ū` vanishes outside a bounded set when the set
+`{w > 0}`, `w = u + (2 d + 1)⁻¹ η`, stays in a fixed ball by (4.4)
+(`IsHeightLimit.isBounded_support_candidateProfile`).
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -25,14 +20,14 @@ namespace SandpileBall
 
 variable {d : ℕ} {a : ℝ} {σ : Space d → ℝ}
 
-/-- The candidate profile `U = Γ - Γ ⋆ σ` is continuous away from the origin. -/
+/-- The function `Ū = Γ - Γ ⋆ σ` is continuous away from the origin. -/
 theorem continuousAt_candidateProfile (hd : 2 ≤ d) (ha : 0 < a) (hσ : Measurable σ)
     (hσb : ∃ C, ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) {X : Space d} (hX : X ≠ 0) :
     ContinuousAt (candidateProfile d a σ) X :=
   ((continuousAt_fundamentalSolution (norm_ne_zero_iff.2 hX)).comp
     continuous_norm.continuousAt).sub (continuous_newtonPotential hd ha hσ hσb hσc).continuousAt
 
-/-- The candidate profile `U = Γ - Γ ⋆ σ` is continuous on the complement of the origin. -/
+/-- The function `Ū = Γ - Γ ⋆ σ` is continuous on the complement of the origin. -/
 theorem continuousOn_candidateProfile (hd : 2 ≤ d) (ha : 0 < a) (hσ : Measurable σ)
     (hσb : ∃ C, ∀ Y, |σ Y| ≤ C) (hσc : HasCompactSupport σ) :
     ContinuousOn (candidateProfile d a σ) {0}ᶜ :=
@@ -43,9 +38,9 @@ namespace IsHeightLimit
 
 variable {ω : Config d} {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {N : ℕ → ℕ}
 
-/-- **Approximation from the cluster.** Let `X ≠ 0` be a continuity point of `U`, and suppose
-that the rescaled cluster is dense. Then for every `ε > 0`, eventually along the subsequence
-there is a cluster site `x` with `|X_x - X| < ε` and `|R^{-2} u(x) - U(X)| < ε`. -/
+/-- **Approximation from `V`.** Let `X ≠ 0` be a continuity point of `Ū`, and suppose that `V` is
+dense at scale `R`. Then for every `ε > 0`, eventually along the subsequence there is `x ∈ V` with
+`|X_x - X| < ε` and `|R^{-2} u(x) - Ū(X)| < ε`. -/
 theorem eventually_exists_near (hlim : IsHeightLimit d a ω o u N σ)
     (hN : Tendsto N atTop atTop)
     (hdense : ∀ K δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ Y : Space d, ‖Y‖ ≤ K →
@@ -77,8 +72,8 @@ theorem eventually_exists_near (hlim : IsHeightLimit d a ω o u N σ)
     _ < ε / 2 + ε / 2 := add_lt_add h₁ h₂
     _ = ε := add_halves ε
 
-/-- **Positivity of the limiting profile.** If the rescaled cluster is dense, then `U ≥ 0` at
-every point `X ≠ 0` where `U` is continuous, since the odometer is nonnegative. -/
+/-- **Positivity of `Ū`.** If `V` is dense at scale `R`, then `Ū ≥ 0` at every `X ≠ 0` where `Ū`
+is continuous, since `u ≥ 0`. -/
 theorem candidateProfile_nonneg (hlim : IsHeightLimit d a ω o u N σ)
     (hN : Tendsto N atTop atTop)
     (hdense : ∀ K δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ Y : Space d, ‖Y‖ ≤ K →
@@ -91,9 +86,9 @@ theorem candidateProfile_nonneg (hlim : IsHeightLimit d a ω o u N σ)
   have : 0 ≤ (u (N j) x : ℝ) / scale d (N j) ^ 2 := by positivity
   linarith [(abs_lt.1 hx).2]
 
-/-- **The limiting profile vanishes beyond the confinement radius.** If the rescaled cluster is
-dense and eventually every site with `w = u + (2 d + 1)⁻¹ s > 0` has `|X_x| ≤ K`, then
-`U(X) = 0` at every point with `|X| > K` (and `X ≠ 0`) where `U` is continuous. -/
+/-- **`Ū` vanishes beyond the confinement radius.** If `V` is dense at scale `R` and eventually
+every vertex with `w = u + (2 d + 1)⁻¹ η > 0` has `|X_x| ≤ K`, then `Ū(X) = 0` at every `X` with
+`|X| > K` where `Ū` is continuous. -/
 theorem candidateProfile_eq_zero_of_lt_norm (hlim : IsHeightLimit d a ω o u N σ)
     (hN : Tendsto N atTop atTop)
     (hdense : ∀ K δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ Y : Space d, ‖Y‖ ≤ K →
@@ -121,9 +116,8 @@ theorem candidateProfile_eq_zero_of_lt_norm (hlim : IsHeightLimit d a ω o u N �
   by_contra h
   exact lt_irrefl _ (key _ (abs_pos.2 h))
 
-/-- **Bounded support of the limiting profile.** Under the hypotheses of
-`candidateProfile_eq_zero_of_lt_norm`, if `U` is continuous away from the origin, then `U`
-vanishes outside a bounded set. -/
+/-- **Bounded support of `Ū`.** Under these hypotheses, if `Ū` is continuous away from the origin,
+then `Ū` vanishes outside a bounded set. -/
 theorem isBounded_support_candidateProfile (hlim : IsHeightLimit d a ω o u N σ)
     (hN : Tendsto N atTop atTop)
     (hdense : ∀ K δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ Y : Space d, ‖Y‖ ≤ K →

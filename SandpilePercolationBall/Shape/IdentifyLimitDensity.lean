@@ -5,23 +5,13 @@ import SandpilePercolationBall.Shape.LimitLemmasDensity
 /-!
 # The limiting density on the positive set of the profile
 
-Identification step of Section 1: where the candidate profile `U = Γ - Γ ⋆ σ` is positive away
-from the origin, every relatively compact ball eventually fires throughout its cluster sites, so
-the local density theorem applies to `-u` and gives `-κ Δ(-U) = lam` there. Comparing with
-`a ΔU = σ`, `a = θ κ`, yields `σ = θ lam` almost everywhere on `{U > 0} \ {0}`.
+Section 4.3. Where `Ū = Γ - Γ ⋆ σ` is positive away from the origin, every vertex of a small ball
+topples for large `n`, so Theorem 3.3 applies to `-u` and gives `-κ Δ(-Ū) = lam` there. Comparing
+with `a ΔŪ = σ`, `a = θ κ`, gives `σ = θ lam` almost everywhere on `{Ū > 0} \ {0}`.
 
-The local density theorem is stated in absolute coordinates `x / R`, while `U` is the limit in
-the coordinates `X_x = (x - o) / R` centered at the source. Since `|o| ≤ C R`, along a further
-subsequence `o / R` converges to some `X₀`, and the two coordinate systems differ by the
-translation by `X₀` in the limit.
-
-* `IsHeightLimit.eventually_abs_sub_lt_of_tendsto`: if `o / R → X₀`, then
-  `R^{-2} u(x) - U(x / R - X₀) → 0` uniformly on cluster sites with `x / R` in a compact set
-  avoiding `X₀`.
-* `IsGoodEnvironment.isWeakPoissonSolution_of_tendsto`: the local density theorem applied to
-  `-u`, in absolute coordinates.
-* `IsGoodEnvironment.ae_eq_of_candidateProfile_pos`: `σ = θ lam` almost everywhere on
-  `{U > 0} \ {0}`.
+Theorem 3.3 is stated in the coordinates `x / R`, while `Ū` is the limit in the coordinates
+`X_x = (x - o) / R`. Since `|o| ≤ C R`, along a further subsequence `o / R → X₀`, and the two
+coordinates differ by the translation by `X₀`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -31,9 +21,9 @@ namespace SandpileBall
 variable {d : ℕ} {a : ℝ} {σ : Space d → ℝ} {ω : Config d} {o : ℕ → Site d}
   {u : ℕ → Site d → ℕ} {N : ℕ → ℕ}
 
-/-- **Convergence in absolute coordinates.** Suppose that `o / R → X₀` along the subsequence.
-Then `R^{-2} u(x) - U(x / R - X₀) → 0` uniformly on the cluster sites with `x / R` in a compact
-set `K` not containing `X₀`. -/
+/-- **Convergence in the coordinates `x / R`.** If `o / R → X₀` along the subsequence, then
+`R^{-2} u(x) - Ū(x / R - X₀) → 0` uniformly on `x ∈ V` with `x / R` in a compact set not
+containing `X₀`. -/
 theorem IsHeightLimit.eventually_abs_sub_lt_of_tendsto (hlim : IsHeightLimit d a ω o u N σ)
     (hU : ContinuousOn (candidateProfile d a σ) {0}ᶜ) {X₀ : Space d}
     (hX₀ : Tendsto (fun k => (scale d (N k))⁻¹ • toEuclidean (o (N k))) atTop (𝓝 X₀))
@@ -72,10 +62,9 @@ theorem IsHeightLimit.eventually_abs_sub_lt_of_tendsto (hlim : IsHeightLimit d a
     _ < ε / 2 + ε / 2 := add_lt_add h₁ h₂
     _ = ε := add_halves ε
 
-/-- **The local density theorem along the subsequence.** Suppose that `o / R → X₀` along the
-subsequence. On the open set of points `Y` with `Y ≠ X₀` and `U(Y - X₀) > 0`, every closed ball
-eventually consists of fired sites other than the source, so the local density theorem applies
-to `-u` and gives `-κ ΔW = lam` weakly for `W(Y) = -U(Y - X₀)`. -/
+/-- **Theorem 3.3 along the subsequence.** If `o / R → X₀`, then on the open set of `Y ≠ X₀` with
+`Ū(Y - X₀) > 0`, every closed ball eventually consists of vertices other than `o` that topple, so
+Theorem 3.3 for `-u` gives `-κ ΔW = lam` weakly for `W(Y) = -Ū(Y - X₀)`. -/
 theorem IsGoodEnvironment.isWeakPoissonSolution_of_tendsto {p : unitInterval} {κ lam : ℝ}
     (hω : IsGoodEnvironment d p κ lam ω) (hlim : IsHeightLimit d a ω o u N σ)
     (hN : Tendsto N atTop atTop) (hodo : ∀ᶠ n in atTop, IsOdometer ω (o n) n (u n))
@@ -116,10 +105,8 @@ theorem IsGoodEnvironment.isWeakPoissonSolution_of_tendsto {p : unitInterval} {�
     push_cast
     ring
 
-/-- **The density on the positive set.** In a good environment, along a subsequence with height
-limit `σ`, `σ = θ lam` almost everywhere on the set where the candidate profile
-`U = Γ - Γ ⋆ σ` is positive, away from the origin. Here `a = θ κ` and the sources satisfy
-`|o| ≤ C R`. -/
+/-- **The density on the positive set.** Along a subsequence with height limit `σ`, we have
+`σ = θ lam` almost everywhere on the set where `Ū = Γ - Γ ⋆ σ` is positive, away from the origin. -/
 theorem IsGoodEnvironment.ae_eq_of_candidateProfile_pos (hd : 2 ≤ d) {p : unitInterval}
     {κ lam : ℝ} (hκ : 0 < κ) (hθ : 0 < percolationProbability d p)
     (hω : IsGoodEnvironment d p κ lam ω) {C : ℝ}

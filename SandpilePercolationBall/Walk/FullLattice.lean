@@ -5,20 +5,14 @@ import SandpilePercolationBall.Walk.Diffusivity
 
 When every bond is open, the walk is the continuous-time simple random walk on `ℤ^d` with rate
 one along each bond. Plane waves are eigenfunctions of its generator:
-`L e_ξ = (∑ᵢ (2 - 2 cos ξᵢ)) e_ξ` where `e_ξ(x) = exp(i ⟪ξ, x⟫)`, hence
-`exp(-tL) e_ξ (0) = exp(-t ∑ᵢ (2 - 2 cos ξᵢ))`. With the frequency scaled by `1 / √t`, this
-tends to `exp(-|ξ|²)` as `t → ∞`, because `t (2 - 2 cos (a / √t)) → a²`.
+`Δ e_ξ = -(∑ᵢ (2 - 2 cos ξᵢ)) e_ξ` where `e_ξ(x) = exp(i ⟪ξ, x⟫)`, hence
+`exp(t Δ) e_ξ (0) = exp(-t ∑ᵢ (2 - 2 cos ξᵢ))`. With the frequency scaled by `1 / √t`, this tends
+to `exp(-|ξ|²)` as `t → ∞`, because `t (2 - 2 cos (a / √t)) → a²`
+(`tendsto_heatSemigroup_allOpen_scaledPlaneWave`).
 
-Since bond percolation with parameter `1` opens every bond almost surely, the homogenized
-diffusivity at `p = 1` is `κ = 1`: the homogenized generator is the Laplacian `Δ`.
-
-## Main results
-
-* `ae_eq_allOpen_percolation_one`: under `percolation d 1`, almost every configuration has
-  every bond open.
-* `heatSemigroup_allOpen_scaledPlaneWave`: the closed form of `exp(-tL) e_{ξ/√t} (0)` on the
-  full lattice.
-* `isHomogenizedDiffusivity_one`: the homogenized diffusivity at `p = 1` is `1`.
+Bond percolation with parameter `1` opens every bond almost surely
+(`ae_eq_allOpen_percolation_one`), so the homogenized diffusivity at `p = 1` is `κ = 1`: the
+homogenized generator is `Δ` (`isHomogenizedDiffusivity_one`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -112,7 +106,7 @@ lemma scaledPlaneWave_sub_unitVec (ξ : Space d) (t : ℝ) (x : Site d) (i : Fin
   ring
 
 /-- On the full lattice, plane waves are eigenfunctions of the Laplacian:
-`L e_θ = (∑ᵢ (2 - 2 cos θᵢ)) e_θ`, here with `θ = ξ / √t`. -/
+`Δ e_θ = -(∑ᵢ (2 - 2 cos θᵢ)) e_θ`, here with `θ = ξ / √t`. -/
 theorem laplacian_allOpen_scaledPlaneWave (ξ : Space d) (t : ℝ) (x : Site d) :
     laplacian (allOpen d) (scaledPlaneWave ξ t) x =
       ((∑ i : Fin d, (2 - 2 * Real.cos (ξ i / Real.sqrt t)) : ℝ) : ℂ) *
@@ -145,7 +139,7 @@ lemma tsum_poisson_mul_pow (c m : ℝ) :
         congr 2
         ring
 
-/-- On the full lattice, `exp(-tL) e_{ξ/√t} (0) = exp(-t ∑ᵢ (2 - 2 cos (ξᵢ / √t)))`. -/
+/-- On the full lattice, `exp(t Δ) e_{ξ/√t} (0) = exp(-t ∑ᵢ (2 - 2 cos (ξᵢ / √t)))`. -/
 theorem heatSemigroup_allOpen_scaledPlaneWave (hd : d ≠ 0) (ξ : Space d) (t : ℝ) :
     heatSemigroup (allOpen d) t (scaledPlaneWave ξ t) 0 =
       (Real.exp (-(t * ∑ i : Fin d, (2 - 2 * Real.cos (ξ i / Real.sqrt t)))) : ℂ) := by
@@ -202,7 +196,7 @@ theorem tendsto_mul_two_sub_two_cos_div_sqrt (a : ℝ) :
   · have h := (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (5 / 48 * a ^ 4)
     rwa [mul_zero] at h
 
-/-- On the full lattice, `exp(-tL) e_{ξ/√t} (0) → exp(-|ξ|²)` as `t → ∞`. -/
+/-- On the full lattice, `exp(t Δ) e_{ξ/√t} (0) → exp(-|ξ|²)` as `t → ∞`. -/
 theorem tendsto_heatSemigroup_allOpen_scaledPlaneWave (hd : d ≠ 0) (ξ : Space d) :
     Tendsto (fun t : ℝ => heatSemigroup (allOpen d) t (scaledPlaneWave ξ t) 0) atTop
       (𝓝 (Complex.exp (-(‖ξ‖ ^ 2 : ℝ)))) := by

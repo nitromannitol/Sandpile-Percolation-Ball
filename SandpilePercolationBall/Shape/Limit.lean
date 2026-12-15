@@ -5,18 +5,15 @@ import Mathlib.Topology.ContinuousMap.Bounded.Basic
 /-!
 # Subsequential limits of the rescaled sandpile
 
-Section 1 of the source passes to subsequences along which the rescaled heights converge weakly
-to a density `σ`. Along such a subsequence the rescaled odometer converges to the candidate
-profile `U = Γ - Γ ⋆ σ`. `IsHeightLimit d a ω o u N σ` records the three convergence statements
-used afterwards, along the masses `N j`:
+Section 4.3 passes to subsequences along which the rescaled heights converge weakly to a density
+`σ`. `IsHeightLimit d a ω o u N σ` records three statements along `n = N j`, where `R = n^{1/d}`,
+`X_x = (x - o) / R`, and `η` is the stabilization:
 
-1. the measures `N⁻¹ ∑_{x ∈ V} s(x) δ_{X_x}` converge weakly to `σ dX`;
-2. uniformly on the cluster, `R^{-2} u(x) - R^{d-2} g_R(x, o) + (Γ ⋆ σ)(X_x) → 0`, for every
-   normalized Green function `g`;
-3. `R^{-2} u(x) - U(X_x) → 0` uniformly on cluster sites whose rescaled position lies in a
-   fixed compact set avoiding the origin.
-
-Here `R = N^{1/d}`, `X_x = (x - o) / R` and `s` are the final heights.
+1. the measures `n⁻¹ ∑_{x ∈ V} η(x) δ_{X_x}` converge weakly to `σ dX`;
+2. uniformly on `V`, `R^{-2} u(x) - R^{d-2} g_R(x, o) + (Γ ⋆ σ)(X_x) → 0` for every Green function
+   `g` normalized at infinity by `Γ`, as in (4.5);
+3. `R^{-2} u(x) - Ū(X_x) → 0` uniformly on vertices whose scaled position lies in a fixed compact
+   set avoiding the origin, where `Ū = Γ - Γ ⋆ σ`.
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
@@ -25,9 +22,8 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- Along the masses `N j`, the rescaled heights converge weakly to `σ dX`, and the rescaled
-odometer converges to the candidate profile `Γ - Γ ⋆ σ`: uniformly on the cluster after
-subtraction of the pole term, and uniformly on compact sets avoiding the origin. -/
+/-- Along the values `N j` of `n`, the rescaled heights converge weakly to `σ dX`, and the rescaled
+odometer function converges to `Ū = Γ - Γ ⋆ σ`, as in (4.5). -/
 def IsHeightLimit (d : ℕ) (a : ℝ) (ω : Config d) (o : ℕ → Site d) (u : ℕ → Site d → ℕ)
     (N : ℕ → ℕ) (σ : Space d → ℝ) : Prop :=
   (∀ φ : Space d →ᵇ ℝ,

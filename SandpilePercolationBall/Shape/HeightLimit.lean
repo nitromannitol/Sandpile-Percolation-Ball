@@ -5,30 +5,18 @@ import SandpilePercolationBall.Continuum.LatticeCompactness
 /-!
 # Subsequential limits of the rescaled sandpile
 
-This file carries out the compactness step of Section 1 of the source at the scale `l = R`,
-`R = n^{1/d}`. Let `u n` be the odometer of the sandpile started from `n` grains at `o n`, with
-`|o n| ≤ C R`, final heights `s` and scaled positions `X_x = (x - o n) / R`.
+The compactness step of Section 4.3, at the scale `l = R`, `R = n^{1/d}`. Let `u n` be the odometer
+function and `η` the stabilization of the sandpile with `n` grains at `o n`, where `|o n| ≤ C R`,
+and let `X_x = (x - o n) / R`.
 
-* By confinement the heights are carried by the sites with `|X_x| ≤ K`, and they are bounded by
-  `2 d`. Compactness of rescaled lattice charges gives, along a subsequence of any sequence of
-  masses, a weak limit `σ dX` with `0 ≤ σ ≤ 2 d`, supported in the closed ball of radius `K`, and
-  of mass one by conservation of grains (`IsGoodEnvironment.exists_isHeightLimit`).
-* Along such a subsequence the rescaled odometer converges
-  (`IsGoodEnvironment.isHeightLimit_of_tendsto`). By the scaled Green representation,
-  `R^{-2} u(x) - R^{d-2} g_R(x, o) + (Γ ⋆ σ)(X_x) = (Γ ⋆ σ)(X_x) - R^{-2} ∑_y g_R(x, y) s(y)`.
-  On bounded scaled sets this tends to zero by the convergence of scaled Green potentials. Far
-  away, `u = 0` by confinement, the pole term is within `o(1)` of `Γ(|X_x|)` by the far-field
-  bound (`HasGreenAsymptotics.eventually_abs_scale_rpow_mul_shiftedGreen_sub_le`), and
-  `Γ ⋆ σ - Γ → 0` at infinity since `∫ σ = 1`. The convergence to the candidate profile
-  `U = Γ - Γ ⋆ σ` on compact sets avoiding the origin follows with the far-field bound once more.
-
-## Main statements
-
-* `HasGreenAsymptotics.eventually_abs_scale_rpow_mul_shiftedGreen_sub_le`: the pole term
-  converges to `Γ(|X_x|)` uniformly on `|X_x| ≥ δ`.
-* `IsGoodEnvironment.isHeightLimit_of_tendsto`: weak convergence of the heights gives the
-  convergence of the odometer.
-* `IsGoodEnvironment.exists_isHeightLimit`: existence of subsequential limits.
+* By (4.4) the grains lie on the vertices with `|X_x| ≤ K`, and `0 ≤ η ≤ 2 d`. Along a subsequence
+  of any sequence of values of `n`, the measures `n⁻¹ ∑ η(x) δ_{X_x}` converge weakly to `σ dX`,
+  where `0 ≤ σ ≤ 2 d`, `σ` has compact support and `∫ σ = 1` (`exists_isHeightLimit`).
+* Along such a subsequence, (4.1) with `g` replaced by `g_R` and Lemma 2.6 give (4.5), and
+  `R^{-2} u` converges to `Γ - Γ ⋆ σ` uniformly away from the origin
+  (`isHeightLimit_of_tendsto`). Far from the origin, `R^{d-2} g_R(x, o)` is within `o(1)` of
+  `Γ(|X_x|)` by (2.4) (`eventually_abs_scale_rpow_mul_shiftedGreen_sub_le`), and
+  `Γ ⋆ σ - Γ → 0` at infinity since `∫ σ = 1`.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -40,11 +28,10 @@ variable {d : ℕ}
 
 /-! ### The pole term away from the source -/
 
-/-- **The pole term converges to the fundamental solution away from the source.** For `d ≥ 2`
-and `C ≥ 0`, let `z j` be sources in the infinite cluster (eventually) and `N j → ∞` masses
-such that the thresholds satisfy `T(z j) ≤ η R_j` eventually for every `η > 0`,
-`R_j = (N j)^{1/d}`. Then for all `δ, ε > 0`, eventually in `j`, every site `x` of the infinite
-cluster with `|X_x| ≥ δ` has `|R_j^{d-2} g_{R_j}(x, z j) - Γ(|X_x|)| ≤ ε`. -/
+/-- **The term `R^{d-2} g_R(x, o)` away from the source.** Let `d ≥ 2`, let `z j ∈ V` and
+`N j → ∞`, and let `R_j = (N j)^{1/d}`. If `T(z j) ≤ t R_j` eventually for every `t > 0`, then for
+all `δ, ε > 0`, eventually every `x ∈ V` with `|X_x| ≥ δ` has
+`|R_j^{d-2} g_{R_j}(x, z j) - Γ(|X_x|)| ≤ ε`. -/
 theorem HasGreenAsymptotics.eventually_abs_scale_rpow_mul_shiftedGreen_sub_le (hd : 2 ≤ d)
     {a C : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ} (hC : 0 ≤ C)
     (h : HasGreenAsymptotics d a C ω g T) {z : ℕ → Site d} {N : ℕ → ℕ}
@@ -70,16 +57,15 @@ theorem HasGreenAsymptotics.eventually_abs_scale_rpow_mul_shiftedGreen_sub_le (h
   exact (h.abs_scale_rpow_mul_shiftedGreen_sub_le_of_le_norm hd hC hzj hx (hTj.trans hdist) hδ
     hNj hδx).trans hj
 
-/-! ### The Green representation at the scale `R` -/
+/-! ### The scaled form of (4.1) -/
 
 section Representation
 
 variable {ω : Config d} {o : Site d} {n : ℕ} {u : Site d → ℕ} {a : ℝ}
   {g : Site d → Site d → ℝ}
 
-/-- **The odometer minus the pole term.** For `d ≥ 2`, `n ≥ 1` grains at a source in the infinite
-cluster and `R = n^{1/d}`, at every site `x` of the infinite cluster,
-`R^{-2} u(x) - R^{d-2} g_R(x, o) = -R^{-2} ∑_y g_R(x, y) s(y)`. -/
+/-- **The scaled form of (4.1).** For `n ≥ 1` grains at `o ∈ V`, `R = n^{1/d}` and `x ∈ V`,
+`R^{-2} u(x) - R^{d-2} g_R(x, o) = -R^{-2} ∑_y g_R(x, y) η(y)`. -/
 theorem IsOdometer.natCast_div_scale_sq_sub_eq (hd : 2 ≤ d)
     (hg : IsNormalizedGreenFunction d a ω g) (hu : IsOdometer ω o n u)
     (ho : o ∈ infiniteCluster ω) (hn : 0 < n) {x : Site d} (hx : x ∈ infiniteCluster ω) :
@@ -93,7 +79,7 @@ theorem IsOdometer.natCast_div_scale_sq_sub_eq (hd : 2 ≤ d)
   field_simp
   ring
 
-/-- Conservation of grains, as a real sum: the final heights add up to `n`. -/
+/-- Conservation of grains: `∑ η = n`. -/
 theorem IsOdometer.finsum_heights_real (hu : IsOdometer ω o n u) :
     ∑ᶠ y, (heights ω o n u y : ℝ) = n := by
   set S := hu.finite_support_heights.toFinset
@@ -104,8 +90,8 @@ theorem IsOdometer.finsum_heights_real (hu : IsOdometer ω o n u) :
     by_contra h
     exact hy (by simp [hsS y h]), ← Int.cast_sum, hu.sum_heights hsS, Int.cast_natCast]
 
-/-- The scaled pairing of the final heights at the center `o` and the scale `R = n^{1/d}` is
-`n⁻¹ ∑_{x ∈ V} s(x) φ(X_x)`, for a source in the infinite cluster and `d ≥ 1`. -/
+/-- The scaled pairing of `η` at the center `o` and the scale `R = n^{1/d}` is
+`n⁻¹ ∑_{x ∈ V} η(x) φ(X_x)`. -/
 theorem IsOdometer.scaledPairing_eq (hd : d ≠ 0) (hu : IsOdometer ω o n u)
     (ho : o ∈ infiniteCluster ω) (φ : Space d → ℝ) :
     scaledPairing (scale d n) o (fun y => (heights ω o n u y : ℝ)) φ =
@@ -117,14 +103,12 @@ theorem IsOdometer.scaledPairing_eq (hd : d ≠ 0) (hu : IsOdometer ω o n u)
 
 end Representation
 
-/-! ### Convergence of the odometer along a weak limit of the heights -/
+/-! ### Convergence of the odometer function along a weak limit of the heights -/
 
-/-- **Convergence of the odometer along a weak limit of the heights.** Let `d ≥ 2`, `κ > 0`,
-`θ(p) > 0`, `a = θ(p) κ`, and let `ω` be a good environment. Let `u n` be the odometer of the
-sandpile started from `n` grains at `o n`, where eventually `o n` lies in the infinite cluster
-and `|o n| ≤ C R`, and suppose that the set `{w > 0}` is confined to `|X_x| ≤ K` for large `n`.
-Let `N j → ∞` be masses along which the rescaled heights converge weakly to a bounded measurable
-density `σ` with compact support and `∫ σ = 1`. Then `IsHeightLimit d a ω o u N σ`. -/
+/-- **Convergence of the odometer function along a weak limit of the heights.** Let `u n` be the
+odometer function for `n` grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`, and where
+`{w > 0}` is confined to `|X_x| ≤ K`. If along `N j → ∞` the rescaled heights converge weakly to
+a bounded density `σ` with compact support and `∫ σ = 1`, then `IsHeightLimit d a ω o u N σ`. -/
 theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}
@@ -147,7 +131,7 @@ theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInter
   have hd₀ : d ≠ 0 := by omega
   obtain ⟨CG, C₁, hCG, -, TG, -, hTG, ⟨g₀, hg₀⟩, hasym⟩ := hω.green
   have ho : ∀ᶠ n in atTop, ‖toEuclidean (o n)‖ ≤ C * scale d n := hseq.mono fun n h => h.2.1
-  -- the good masses, where all the hypotheses hold
+  -- the values of `n` where all the hypotheses hold
   set G : ℕ → Prop := fun j => o (N j) ∈ infiniteCluster ω ∧
     IsOdometer ω (o (N j)) (N j) (u (N j)) ∧ 0 < N j ∧ ∀ x,
       0 < (u (N j) x : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω (o (N j)) (N j) (u (N j)) x →
@@ -155,13 +139,13 @@ theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInter
   have hG : ∀ᶠ j in atTop, G j := by
     filter_upwards [hN.eventually (hseq.and (hK.and (eventually_gt_atTop 0)))] with j h
     exact ⟨h.1.1, h.1.2.2, h.2.2, h.2.1⟩
-  -- the thresholds at the sources
+  -- the minimal scales at the sources
   have hTo : ∀ η : ℝ, 0 < η → ∀ᶠ j in atTop, TG (o (N j)) ≤ η * scale d (N j) := fun η hη =>
     hN.eventually ((eventually_threshold_source_le_scale_rpow hd hTG ho
       (by norm_num : (0 : ℝ) < 1 / 2)).and (eventually_scale_rpow_le_mul hd₀
         (by norm_num : (1 / 2 : ℝ) < 1) hη) |>.mono fun n h => h.1.trans h.2)
   have hoV : ∀ᶠ j in atTop, o (N j) ∈ infiniteCluster ω := hG.mono fun j h => h.1
-  -- the charges, cut off at the bad masses
+  -- the charges, cut off at the other values of `n`
   set f : ℕ → Site d → ℝ := fun j y =>
     if G j then (heights ω (o (N j)) (N j) (u (N j)) y : ℝ) else 0 with hf_def
   set l : ℕ → ℝ := fun j => scale d (N j) with hl_def
@@ -286,12 +270,11 @@ theorem IsGoodEnvironment.isHeightLimit_of_tendsto (hd : 2 ≤ d) {p : unitInter
 
 /-! ### Existence of subsequential limits -/
 
-/-- **Subsequential limits of the rescaled sandpile.** Let `d ≥ 2`, `κ > 0`, `θ(p) > 0`, and let
-`ω` be a good environment. Let `u n` be the odometer of the sandpile started from `n` grains at
-`o n`, where eventually `o n` lies in the infinite cluster and `|o n| ≤ C R`, `R = n^{1/d}`.
-Then every strictly increasing sequence of masses `ψ` has a further subsequence `ψ ∘ ψ'` along
-which the rescaled heights converge weakly to a measurable density `σ` with `0 ≤ σ ≤ 2 d`,
-compact support and `∫ σ = 1`, and `IsHeightLimit d a ω o u (ψ ∘ ψ') σ` holds, `a = θ(p) κ`. -/
+/-- **Subsequential limits of the rescaled sandpile.** Let `u n` be the odometer function for `n`
+grains at `o n`, where eventually `o n ∈ V` and `|o n| ≤ C R`. Every strictly increasing sequence
+`ψ` has a further subsequence `ψ ∘ ψ'` along which the rescaled heights converge weakly to a
+density `σ` with `0 ≤ σ ≤ 2 d`, compact support and `∫ σ = 1`, and
+`IsHeightLimit d a ω o u (ψ ∘ ψ') σ` holds, with `a = θ(p) κ`. -/
 theorem IsGoodEnvironment.exists_isHeightLimit (hd : 2 ≤ d) {p : unitInterval} {κ lam : ℝ}
     (hκ : 0 < κ) (hθ : 0 < percolationProbability d p) {ω : Config d}
     (hω : IsGoodEnvironment d p κ lam ω) {o : ℕ → Site d} {u : ℕ → Site d → ℕ} {C : ℝ}

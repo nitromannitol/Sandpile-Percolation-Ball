@@ -3,13 +3,12 @@ import SandpilePercolationBall.Walk.Diffusivity
 /-!
 # Uniqueness of the homogenized diffusivity
 
-If `θ(p) > 0`, the homogenized diffusivity is unique. The event `{0 ∈ C∞}` has positive
+If `θ(p) > 0`, the homogenized diffusivity is unique. The event `{0 ∈ V}` has positive
 probability, so it meets the intersection of the two almost sure events of
-`IsHomogenizedDiffusivity d p κ₁` and `IsHomogenizedDiffusivity d p κ₂`; this only uses the
-subadditivity of the outer measure, and no measurability. For such a configuration and a
-nonzero `ξ`, the two limits of `exp(-tL) e_{ξ/√t} (0)` agree:
-`exp(-κ₁ |ξ|²) = exp(-κ₂ |ξ|²)`, hence `κ₁ = κ₂`. A nonzero `ξ` exists because the cluster of
-the origin is infinite, so it contains a site `x ≠ 0`; take `ξ = x`.
+`IsHomogenizedDiffusivity d p κ₁` and `IsHomogenizedDiffusivity d p κ₂`. For such a configuration
+and a nonzero `ξ`, the two limits of `exp(t Δ) e_{ξ/√t} (0)` agree: `exp(-κ₁ |ξ|²) = exp(-κ₂ |ξ|²)`,
+hence `κ₁ = κ₂`. A nonzero `ξ` exists because the cluster of the origin is infinite, so it
+contains a vertex `x ≠ 0`, and we take `ξ = x`.
 -/
 
 open MeasureTheory Filter Topology

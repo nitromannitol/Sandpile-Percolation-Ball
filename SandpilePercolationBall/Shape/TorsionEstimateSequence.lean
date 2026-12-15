@@ -6,34 +6,26 @@ import SandpilePercolationBall.Continuum.BallPotential
 /-!
 # The torsion function of large balls along a sequence
 
-Let `V` be the infinite cluster, `g` its normalized Green function for the conductivity
-`a = θ κ`, with the bound `(dg)` beyond thresholds `T`, and let `D_k = clusterBall ω y_k r_k`
-with `r_k → ∞`. Suppose that the thresholds at the sites of `D_k` are at most `τ_k` with
-`τ_k^d / r_k → 0`, and that the cluster has density `θ` at the centers `y_k` and scales `r_k`.
-Then the torsion function `τ_{D_k}` (zero exterior solution of `L τ = 1` on `D_k`) satisfies,
-uniformly over `x ∈ V`,
+The proof of Lemma 2.7, in the form used in Section 4.2. Let `g` be the Green function of `V`
+normalized at infinity by `Γ`, with `a = θ κ`, satisfying (2.4) beyond minimal scales `T`. Let
+`D_k = clusterBall ω y_k r_k` with `r_k → ∞`. Suppose that `T ≤ t_k` on `D_k` with
+`t_k^d / r_k → 0`, and that a form of Lemma 2.1(c) holds at the centers `y_k` and scales `r_k`.
+Then the torsion function `τ_{D_k}` satisfies, uniformly over `x ∈ V`,
 `τ_{D_k}(x) = max(0, r_k² - |x - y_k|²) / (2 d κ) + o(r_k²)`.
 
-This is display (torsion) of the linear estimates. The proof compares `τ_{D_k}` with the Green
-potential `G f_k = ∑_{z ∈ D_k} g_{r_k}(·, z)` of the unit charges on `D_k`.
+The proof compares `τ_{D_k}` with the potential `G f_k = ∑_{z ∈ D_k} g_{r_k}(·, z)` of the unit
+charges on `D_k`.
 
-* The scaled charges converge weakly to `θ 1_{B_1}` (`Shape/TorsionEstimateWeak.lean`), so by the
-  convergence of scaled Green potentials (`eventually_abs_sum_shiftedGreen_sub_newtonPotential_le`)
+* The scaled charges converge weakly to `θ 1_{B_1}` (`TorsionEstimateWeak.lean`), so by Lemma 2.6
   `r_k^{-2} G f_k(x) → N((x - y_k) / r_k)` uniformly on `|x - y_k| ≤ 2 r_k`, where `N` is the
   Newtonian potential of `θ 1_{B_1}`.
 * By Newton's theorem, `N(X) = c + (1 - |X|²) / (2 d κ)` on the closed unit ball, with
-  `c = θ ω_d Γ(1)` (`newtonPotential_indicator_ball_of_norm_le`); `N` is continuous, and equals
-  `c` on the unit sphere.
-* `h = G f_k - r_k² c - τ_{D_k}` is harmonic on `D_k`, and `o(r_k²)` at the open neighbours of
-  `D_k` outside `D_k`, which lie in `V` at scaled distance in `[1, 1 + 1 / r_k)` from the center
-  and where `τ_{D_k}` vanishes. By the maximum principle, `h = o(r_k²)` on `D_k`.
+  `c = θ ω_d Γ(1)` (`newtonPotential_indicator_ball_of_norm_le`). The function `N` is continuous
+  and equals `c` on the unit sphere.
+* `h = G f_k - r_k² c - τ_{D_k}` is harmonic on `D_k`, and `o(r_k²)` on `∂D_k`, which lies at
+  scaled distance in `[1, 1 + 1 / r_k)` from the center and where `τ_{D_k}` vanishes. By the
+  maximum principle, `h = o(r_k²)` on `D_k`.
 * Off `D_k`, both sides vanish on `V`.
-
-## Main statements
-
-* `newtonPotential_indicator_ball_of_norm_le`: the Newtonian potential of `θ 1_{B_1}` inside the
-  closed unit ball.
-* `eventually_abs_torsion_clusterBall_sub_le`: the torsion estimate along a sequence.
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -110,12 +102,11 @@ private lemma abs_sub_div_le {s t P c k τ H e₁ e₂ : ℝ} (hs : 0 < s) (hk :
 
 /-! ### The torsion estimate along a sequence -/
 
-/-- **Torsion function of large balls, along a sequence.** Let `θ, κ > 0`, let `g` be the
-normalized Green function of the infinite cluster for the conductivity `θ κ`, with the bound
-`(dg)` beyond the thresholds `T`. Let `r_k → ∞` and `y_k` be sites such that, eventually,
-`T ≤ τ_k` on `D_k = clusterBall ω (y k) (r k)` with `τ_k^d / r_k → 0`, and the cluster has
-density `θ` at the center `y_k` and scale `r_k` (radius `2`). Then for every `ε > 0`,
-eventually, for all `x` in the infinite cluster,
+/-- **The torsion function of large balls, along a sequence.** Let `g` be the Green function of `V`
+normalized at infinity by `Γ`, for the conductivity `θ κ`, satisfying (2.4) beyond minimal scales
+`T`. Let `r_k → ∞` and `y_k ∈ Z^d` be such that eventually `T ≤ t_k` on
+`D_k = clusterBall ω (y k) (r k)` with `t_k^d / r_k → 0`, and a form of Lemma 2.1(c) holds at the
+center `y_k` and scale `r_k`. Then for every `ε > 0`, eventually, for all `x ∈ V`,
 `|τ_{D_k}(x) - max(0, r_k² - |x - y_k|²) / (2 d κ)| ≤ ε r_k²`. -/
 theorem eventually_abs_torsion_clusterBall_sub_le (hd : 2 ≤ d) {θ κ : ℝ} (hθ : 0 < θ)
     (hκ : 0 < κ) {C : ℝ} {ω : Config d} {g : Site d → Site d → ℝ} {T : Site d → ℝ}
@@ -208,7 +199,7 @@ theorem eventually_abs_torsion_clusterBall_sub_le (hd : 2 ≤ d) {θ κ : ℝ} (
     rw [laplacian_sub_apply, laplacian_sub_apply, laplacian_const, hLP x (hDV hxD),
       laplacian_torsion hDV hxD]
     simp [hxD]
-  -- `H` is small at the open neighbours of `D` outside `D`
+  -- `H` is small at the open neighbors of `D` outside `D`
   have hbd : ∀ x ∈ D, ∀ y', OpenAdj ω x y' → y' ∉ D → |H y'| ≤ s ^ 2 * (ε / 3 + ε / 3) := by
     intro x hxD y' hxy' hy'D
     have hy'V : y' ∈ infiniteCluster ω := mem_infiniteCluster_of_openAdj (hDV hxD) hxy'

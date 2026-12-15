@@ -3,24 +3,16 @@ import SandpilePercolationBall.Green.Normalized
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Growth of the odometer from the torsion estimate
+# Growth of the odometer function from the torsion estimate
 
-Let `u` be the odometer of the sandpile started from `n` grains at a site `o`, `s` its final
-heights, and `w = u + (2 d + 1)⁻¹ s`. Suppose that the torsion function of the cluster ball
-`B_r(y)` of the infinite cluster satisfies, uniformly for centres `y` in a polynomially large
-box and radii `r` between `(log l)^{C₂}` and `l^{C₀}`,
-`τ(x) = (r² - |x - y|²)₊ / (2 d κ) + O(ε r²)` on the infinite cluster.
-Then `w` grows quadratically: for every `C, e > 0` and all large scales `l`, if `x` lies in the
-box `[-C l, C l]^d`, at distance at least `e l` from `o`, with `w x > 0`, then `w ≥ c (e l)²`
-somewhere in the ball of radius `e l / 2` about `x`.
-
-The proof applies the iterated doubling estimate `IsOdometer.exists_le_apply_of_torsion_logb`
-with radii `r = A √(w y) + (log l)^{C₂}`. For such a radius the torsion estimate gives the bound
-`τ ≤ r² / (2 d κ) + ε r²` and the lower bound `τ y ≥ r² / (2 d κ) - ε r²` at the centre, which
-is the input of the doubling step.
-
-* `growth_of_torsion_estimate`: the growth estimate, with `c = 1 / (256 A²)` where
-  `A = 3 d κ (2 d + 1) + 1`.
+The proof of a form of Lemma 4.2. Let `u` be the odometer function and `η` the stabilization of the
+sandpile with `n` grains at a vertex `o`, and let `w = u + (2 d + 1)⁻¹ η`. Suppose that the torsion
+function of `V ∩ B_r(y)` satisfies `τ(x) = (r² - |x - y|²)₊ / (2 d κ) + O(ε r²)` as in (2.10),
+uniformly for `y` in a polynomially large box and `r` between `(log l)^{C₂}` and `l^{C₀}`. Then `w`
+grows quadratically (`growth_of_torsion_estimate`): if `x` lies in the box `[-C l, C l]^d` with
+`w x > 0` and `|x - o| ≥ e l`, then `w ≥ c (e l)²` somewhere in `B_{e l / 2}(x)`. The proof is Step
+1 and Step 2 of Lemma 4.2, with `r = A √(w y) + (log l)^{C₂}`, and `c = 1 / (256 A²)` where
+`A = 3 d κ (2 d + 1) + 1`.
 -/
 
 open Filter Asymptotics
@@ -119,10 +111,10 @@ section Witness
 
 variable {ω : Config d}
 
-/-- If the torsion function of the cluster ball `B_r(y)` satisfies
-`τ(x) = (r² - |x - y|²)₊ / (2 d κ) + O(ε r²)` on the infinite cluster, with `ε = 1 / (20 d κ)`,
-then `M' = r² / (2 d κ) + ε r²` bounds `τ`, is more than `2 / 3` of `τ y`, and
-`M' ≥ 3 w / (2 η)` as soon as `r² ≥ 3 d κ (2 d + 1) w`. -/
+/-- If the torsion function of `V ∩ B_r(y)` satisfies
+`τ(x) = (r² - |x - y|²)₊ / (2 d κ) + O(ε r²)` on `V`, with `ε = 1 / (20 d κ)`, and
+`r² ≥ 3 d κ (2 d + 1) w`, then `M' = r² / (2 d κ) + ε r²` bounds `τ`, satisfies `2 M' < 3 τ y`,
+and `3 w ≤ 2 (2 d + 1)⁻¹ M'`. -/
 private lemma exists_torsion_witness (hd : 0 < (d : ℝ)) {κ : ℝ} (hκ : 0 < κ) {y : Site d}
     {r w : ℝ} (hy : y ∈ infiniteCluster ω) (hr : 0 < r) (hw : 3 * d * κ * (2 * d + 1) * w ≤ r ^ 2)
     (h : ∀ x ∈ infiniteCluster ω,
@@ -156,9 +148,8 @@ section Growth
 
 variable {ω : Config d}
 
-/-- A site `y` with `0 < u y + (2 d + 1)⁻¹ s y` (where `s` is the vector of final heights) other
-than the source lies in the infinite cluster: either it fires, or it carries a grain and then
-it is next to a site that fires. -/
+/-- If `y ≠ o` and `u y + (2 d + 1)⁻¹ η y > 0`, then `y ∈ V`: either `y` topples, or it keeps a
+grain and has a neighbor that topples. -/
 private lemma mem_infiniteCluster_of_pos_add {o : Site d} {n : ℕ} {u : Site d → ℕ}
     (hu : IsOdometer ω o n u) {y : Site d} (hyo : y ≠ o)
     (hy : 0 < (u y : ℝ) + (2 * d + 1 : ℝ)⁻¹ * heights ω o n u y) :
@@ -175,7 +166,8 @@ private lemma mem_infiniteCluster_of_pos_add {o : Site d} {n : ℕ} {u : Site d 
   · exact absurd h hyo
   · exact mem_infiniteCluster_of_openAdj (hu.mem_infiniteCluster_of_pos hz) hyz.symm
 
-/-- Coordinates of a site at Euclidean distance at most `t` from `x`. -/
+/-- The coordinates of a vertex at distance at most `t` from `x` are bounded by those of `x`
+plus `t`. -/
 private lemma abs_apply_le_of_dist_le {x y : Site d} {t : ℝ}
     (h : dist (toEuclidean y) (toEuclidean x) ≤ t) (i : Fin d) :
     |(y i : ℝ)| ≤ |(x i : ℝ)| + t := by
@@ -185,14 +177,12 @@ private lemma abs_apply_le_of_dist_le {x y : Site d} {t : ℝ}
 
 end Growth
 
-/-- **Growth of the odometer from the torsion estimate.** Suppose that, on the cluster balls
-`B_r(y)` of the infinite cluster with centre in the box `[-l^{C₀}, l^{C₀}]^d` and radius
-`(log l)^{C₂} ≤ r ≤ l^{C₀}`, the torsion function satisfies
-`|τ(x) - (r² - |x - y|²)₊ / (2 d κ)| ≤ ε r²` on the infinite cluster for large `l` (for every
-`C₀` and `ε > 0`). Then there is `c > 0` such that for all `C, e > 0` and all large `l`, for every
-odometer `u` with source `o` and final heights `s`, every site `x` of the box `[-C l, C l]^d`
-at distance at least `e l` from `o` where `w = u + (2 d + 1)⁻¹ s` is positive, there is a site `y`
-within distance `e l / 2` of `x` with `w y ≥ c (e l)²`. -/
+/-- **Growth of the odometer function from the torsion estimate.** Suppose that the torsion function
+of `V ∩ B_r(y)` satisfies `|τ(x) - (r² - |x - y|²)₊ / (2 d κ)| ≤ ε r²` on `V`, for `y` in the box
+`[-l^{C₀}, l^{C₀}]^d`, `(log l)^{C₂} ≤ r ≤ l^{C₀}`, every `C₀` and `ε > 0`, and all large `l`. Then
+there is `c > 0` such that for all `C, e > 0` and all large `l`, every vertex `x` in the box
+`[-C l, C l]^d` with `|x - o| ≥ e l` and `w x > 0` has a vertex `y` with `|y - x| ≤ e l / 2` and
+`w y ≥ c (e l)²`, where `w = u + (2 d + 1)⁻¹ η` for the odometer function `u` of a source `o`. -/
 theorem growth_of_torsion_estimate (hd : 2 ≤ d) {κ : ℝ} (hκ : 0 < κ) {ω : Config d} {C₂ : ℝ}
     (htors : ∀ C₀ ε : ℝ, 0 < ε → ∀ᶠ l : ℕ in atTop, ∀ y : Site d,
       (∀ i, (|y i| : ℝ) ≤ (l : ℝ) ^ C₀) → ∀ r : ℝ, Real.log l ^ C₂ ≤ r → r ≤ (l : ℝ) ^ C₀ →

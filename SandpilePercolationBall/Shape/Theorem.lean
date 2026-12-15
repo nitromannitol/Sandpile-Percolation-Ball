@@ -3,18 +3,16 @@ import SandpilePercolationBall.Shape.IdentifyLimit
 import SandpilePercolationBall.Shape.HeightLimit
 
 /-!
-# The shape theorem in a good environment
+# The shape theorem for a good configuration
 
-This is the deterministic part of the main theorem (Section 1 of the source). In a good
-environment `ω` (`IsGoodEnvironment`), with local density constant `lam`, the conclusions of the
-main theorem hold with `ρ = θ lam`, where `θ = θ(p)` is the density of the infinite cluster.
+The deterministic part of Theorem 1.1. For a good configuration `ω` (`IsGoodEnvironment`) with
+`λ = lam`, the conclusions of Theorem 1.1(a) and (b) hold with `ρ = θ lam`, where `θ = θ(p)`.
 
-The proof follows Section 1: growth of positive odometers from the torsion estimate
-(`IsGoodEnvironment.growth`), confinement (`IsGoodEnvironment.confinement`), compactness of the
-rescaled heights (`IsGoodEnvironment.exists_isHeightLimit`), identification of every
-subsequential limit through the local density theorem and the obstacle problem
-(`IsGoodEnvironment.identify_heightLimit`), and the conclusions along the full sequence
-(`shape_of_isGoodEnvironment_of_heightLimits`).
+The proof follows Section 4: growth of the odometer function (`IsGoodEnvironment.growth`),
+confinement (`IsGoodEnvironment.confinement`), compactness of the rescaled heights
+(`IsGoodEnvironment.exists_isHeightLimit`), identification of every subsequential limit by
+Theorem 3.3 and the obstacle problem (`IsGoodEnvironment.identify_heightLimit`), and the
+conclusions along the full sequence (`shape_of_isGoodEnvironment_of_heightLimits`).
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
@@ -23,7 +21,7 @@ namespace SandpileBall
 
 variable {d : ℕ}
 
-/-- **The shape theorem in a good environment.** -/
+/-- **Theorem 1.1 for a good configuration.** -/
 theorem shape_of_isGoodEnvironment (hd : 2 ≤ d) {p : unitInterval} {κ lam ρ : ℝ}
     (hκ : 0 < κ) (hlam : 0 < lam) (hθ : 0 < percolationProbability d p)
     (hρ : ρ = percolationProbability d p * lam) {ω : Config d}

@@ -5,27 +5,20 @@ import SandpilePercolationBall.Continuum.LatticeCompactnessCount
 /-!
 # Riemann sums over the infinite cluster
 
-A set of sites `V` has Riemann sums with density `θ` (`HasRiemannSums V θ`) if
+A set `V` of vertices has Riemann sums with density `θ` (`HasRiemannSums V θ`) if
 `s^{-d} ∑_{x ∈ V} φ(x / s) → θ ∫ φ` as `s → ∞` for every continuous compactly supported `φ`.
-Under the density tail, almost every configuration has this property for the infinite cluster
-and `θ = θ(p)` (`ae_hasRiemannSums`).
+Under `DensityTail`, almost every configuration has this property for the infinite cluster and
+`θ = θ(p)` (`ae_hasRiemannSums`).
 
-The second part is deterministic. Let `q : ℝ → ℤ^d → ℝ` vanish off `V` and be close to the
-rescaled Gaussian on `V`: `|q_t(x) - θ⁻¹ p̄(t, x)| ≤ C t^{-d/2-η}` for `|x| ≤ t` and `t ≥ T`, with
-`η > 0`. Then for every continuous compactly supported `φ`,
-`∑_x q_t(x) φ(x / √t) → ∫ p̄(1, z) φ(z) dz` as `t → ∞`.
-Indeed, write `s = √t`. Since `p̄(t, x) = s^{-d} p̄(1, x / s)`, the sum with `q_t` replaced by
-`θ⁻¹ p̄(t, ·)` is `θ⁻¹ s^{-d} ∑_{x ∈ V} (p̄(1, ·) φ)(x / s) → ∫ p̄(1, ·) φ`. For `t` large, the
-sites with `φ(x / s) ≠ 0` satisfy `|x| ≤ R s ≤ t`, so the replacement costs at most
+Let `q : ℝ → ℤ^d → ℝ` vanish off `V` and be close to the rescaled Gaussian on `V`:
+`|q_t(x) - θ⁻¹ p̄(t, x)| ≤ C t^{-d/2-η}` for `|x| ≤ t` and `t ≥ T`, with `η > 0`. Then for every
+continuous compactly supported `φ`,
+`∑_x q_t(x) φ(x / √t) → ∫ p̄(1, z) φ(z) dz` as `t → ∞`
+(`tendsto_tsum_mul_of_abs_sub_gaussianKernel_le`). Indeed, write `s = √t`. Since
+`p̄(t, x) = s^{-d} p̄(1, x / s)`, the sum with `q_t` replaced by `θ⁻¹ p̄(t, ·)` is
+`θ⁻¹ s^{-d} ∑_{x ∈ V} (p̄(1, ·) φ)(x / s) → ∫ p̄(1, ·) φ`. For `t` large, the vertices with
+`φ(x / s) ≠ 0` satisfy `|x| ≤ R s ≤ t`, so the replacement costs at most
 `C t^{-η} s^{-d} ∑_{x ∈ V} |φ|(x / s) → 0 · θ ∫ |φ| = 0`.
-
-## Main statements
-
-* `HasRiemannSums`: the convergence of the rescaled sums over `V` to `θ` times the integral.
-* `ae_hasRiemannSums`: under the density tail, almost surely the infinite cluster has Riemann
-  sums with density `θ(p)`.
-* `tendsto_tsum_mul_of_abs_sub_gaussianKernel_le`: the convergence above for real `φ`.
-* `tendsto_tsum_ofReal_mul_of_abs_sub_gaussianKernel_le`: the same for complex `φ`.
 -/
 
 open MeasureTheory Filter Topology
@@ -55,8 +48,8 @@ theorem HasTriadicDensity.hasRiemannSums {V : Set (Site d)} {θ : ℝ}
   rw [Real.dist_eq]
   exact h.trans_lt (half_lt_self hε)
 
-/-- **Riemann sums over the infinite cluster.** Under the density tail, almost surely the
-infinite cluster has Riemann sums with density `θ(p)`. -/
+/-- **Riemann sums over the infinite cluster.** Under `DensityTail`, almost surely the infinite
+cluster has Riemann sums with density `θ(p)`. -/
 theorem ae_hasRiemannSums {p : unitInterval} (hdens : DensityTail d p) :
     ∀ᵐ ω ∂(percolation d p), HasRiemannSums (infiniteCluster ω) (percolationProbability d p) := by
   filter_upwards [ae_hasTriadicDensity hdens] with ω hω
@@ -73,8 +66,7 @@ lemma exists_norm_le_of_hasCompactSupport {E : Type*} [Zero E] {φ : Space d →
   rw [Metric.mem_closedBall, dist_zero_right] at h
   exact h.trans (le_max_left _ _)
 
-/-- For `φ` compactly supported and `s ≠ 0`, only finitely many sites `x` have
-`φ(x / s) ≠ 0`. -/
+/-- For `φ` compactly supported and `s ≠ 0`, only finitely many `x` have `φ(x / s) ≠ 0`. -/
 lemma finite_support_comp_smul_toEuclidean {E : Type*} [Zero E] {φ : Space d → E}
     (hφ : HasCompactSupport φ) {s : ℝ} (hs : s ≠ 0) :
     (Function.support fun x : Site d => φ (s⁻¹ • toEuclidean x)).Finite := by
@@ -90,7 +82,7 @@ private lemma support_indicator_subset_support (V : Set (Site d)) (f : Site d �
   rw [Set.support_indicator]
   exact Set.inter_subset_right
 
-/-- A finite sum over `V` as a sum of the indicator over all sites. -/
+/-- A finite sum over `V` as a sum of the indicator over all vertices. -/
 lemma tsum_indicator_eq_finsum_mem (V : Set (Site d)) {f : Site d → ℝ}
     (hf : (Function.support f).Finite) : ∑' x, V.indicator f x = ∑ᶠ x ∈ V, f x := by
   rw [tsum_eq_finsum (hf.subset (support_indicator_subset_support V f)), finsum_mem_def]
